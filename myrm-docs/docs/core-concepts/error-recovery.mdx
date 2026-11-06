@@ -263,7 +263,7 @@ When a tool call fails due to transient errors (network timeouts, rate limits, t
 | **Tool Executor** | 2 automatic retries + exponential backoff + `Retry-After` header respect + circuit breaker | TOOL_HEARTBEAT updates elapsed time in real-time |
 | **Planner 3-Strike** | Per-error retry counting + structured attempt history + auto-escalation | Silent for 3 attempts, then escalates to user approval |
 | **Goal Verification** | Automatic verification retries with counter reset on success | Invisible to user |
-| **Stream Recovery** | 10+ recovery strategies (overflow/failover/escalation/transient retry) | Brief pause, then seamless continuation |
+| **Stream Recovery** | 10+ recovery strategies (overflow/failover/truncation/transient retry) | Brief pause, then seamless continuation |
 | **File Snapshot** | Shadow Git + per-operation snapshots for sandbox state recovery | One-click rollback in GUI |
 | **Frontend Heartbeat** | SSE TOOL_HEARTBEAT events with real-time elapsed_ms updates | User sees "Tool running... 15s" instead of a frozen screen |
 
