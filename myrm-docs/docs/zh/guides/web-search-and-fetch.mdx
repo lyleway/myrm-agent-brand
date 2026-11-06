@@ -233,7 +233,7 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 
 ### fetch_and_extract（智能提取）
 
-配置嵌入与重排序模型，并在偏好设置中开启「高级检索」后，`web_fetch` 支持 **fetch_and_extract**：
+在「设置 → 默认模型 → 检索增强」中启用语义搜索并开启「重排序」后，`web_fetch` 支持 **fetch_and_extract**：
 
 1. 3 级爬取（HTTP → Browser → Stealth）
 2. 页面分块
@@ -408,7 +408,7 @@ page = await tools.web_fetch("https://example.com/pricing")
 ## 配置
 
 1. **设置 → 搜索** — 选引擎、API Key、SearxNG URL
-2. 配置嵌入与重排序模型，并在偏好设置中开启「高级检索」— `web_fetch` 只提取长网页中的相关段落
+2. 在「设置 → 默认模型 → 检索增强」中启用语义搜索并开启「重排序」— `web_fetch` 只提取长网页中的相关段落
 3. **Web Fetch** 开箱可用（浏览器级用 Patchright 若已安装）
 
 ## 迁移提示
