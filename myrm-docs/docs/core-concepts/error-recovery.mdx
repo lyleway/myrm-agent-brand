@@ -94,7 +94,7 @@ When errors occur, the system provides structured, actionable feedback:
 | `ContextOverflow` | Window exceeded | Trigger compression |
 | `AuthError` | Invalid credentials | Rotate to next key |
 | `ToolError` | Tool execution failed | Try alternative tool |
-| `ModelError` | Model capability gap | Escalate to stronger model |
+| `ModelError` | Model capability gap | Suggest switching to a stronger model |
 
 Each error includes a structured context with `error_hint`, `error_category` (28 canonical categories via `ToolErrorCategory` StrEnum, fully i18n-translated in 4 languages), and suggested `RecoveryAction` — displayed as clickable buttons in the GUI. A cross-layer sync test suite (46 tests) ensures the harness enum and frontend i18n keys never drift.
 
@@ -201,17 +201,6 @@ A background job can finish while something it started — a dev server, a file 
 Tracking is by process group, so a process that moves itself into a new session or group is outside it, and what a finished job left running is remembered in memory only, so after a crash the next start does not list it. Without a POSIX process table (Windows) no list is shown and a stop ends the leader's process tree.
 
 **Verified**: 989 bash-tool and process-lifecycle tests passing with real child processes, the Background Tasks Chrome E2E, which includes the stop flow in light and dark themes (9 passed), and a live-model run through the chat composer (1 passed) (Nov 2026).
-
-## Model Self-Escalation
-
-When a lightweight model detects it lacks the capability to complete a task:
-
-1. Model outputs a special `<<<NEEDS_PRO>>>` marker
-2. The `EscalationScrubber` intercepts the marker (hidden from user)
-3. Agent automatically switches to the configured stronger model
-4. Task continues seamlessly
-
-This enables cost-efficient routing: simple tasks use cheap models, complex tasks auto-escalate.
 
 ## Loop Detection
 

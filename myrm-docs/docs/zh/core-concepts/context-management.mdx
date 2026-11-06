@@ -156,7 +156,7 @@ Myrm 支持四档提示词模式，按场景控制注入 LLM 的系统指令密�
 
 所有系统提示词规则均用语义化 XML 标签包裹，让 LLM 能精确解析规则边界，避免长会话中的注意力漂移：
 
-- **框架层**（`agent_core_rules.py`）：`<agent_behavior_rules>`、`<escalation_contract>`
+- **框架层**（`agent_core_rules.py`）：`<agent_behavior_rules>`
 - **业务层**（`shared_rules.py`）：`<security_rules>`、`<memory_rules>`、`<task_integrity>`、`<response_rules>`、`<desktop_control_rules>`、`<absolute_obedience_override>`
 - **身份层**（`general_agent_prompt.py`）：`<identity>`、`<ruleset>`、`<tool_guidance>`
 - **中间件层**：`<user_instructions>`、`<workspace_context>`、`<cli_tools>`
