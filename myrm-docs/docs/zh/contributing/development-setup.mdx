@@ -1,6 +1,6 @@
 ---
 title: 开发环境
-description: 配置 Myrm 开发环境（开源产品 + harness monorepo）。
+description: 配置 Myrm 开源产品的开发环境。
 ---
 
 # 开发环境
@@ -22,19 +22,7 @@ myrm setup
 | 后端 + 前端 | `myrm start` —— 后台同时拉起两端（`:8080` + `:3000`） |
 | 仅前端 | `cd myrm-agent-frontend && bun run dev` —— 只在调试前端 UI 时使用；**不要**与 `myrm start` 同时跑（都会占用 `:3000`） |
 
-在 monorepo 中以 editable 方式安装 harness 后，请使用 `.venv/bin/python run.py`（或 `myrm start`），不要用 `uv run run.py` — macOS 上锁文件含 Windows-only wheel 时 `uv run` 可能重新解析锁并失败。
-
-## 完整 monorepo（harness + agent）
-
-进行 harness 框架开发时，克隆 **vortexai** 私有 monorepo（`myrm-agent` 与 `myrm-agent-harness` 同级），然后：
-
-```bash
-./myrm setup            # 将 harness editable 装入 server venv（vortexai 根目录）
-git pull && ./myrm ready  # harness 自愈 + :8080/:3000（与 ./myrm start 同路径）
-./myrm test -n0 <路径>    # monorepo 内禁止 uv run pytest
-```
-
-MCP 真实 Chrome UI 验收：`./myrm ready --chrome`（详见 `MAINTAINER_QUICKSTART.md`）。
+为本地框架开发以 editable 方式安装 harness 后，请使用 `.venv/bin/python run.py`（或 `myrm start`）启动服务端，不要用 `uv run run.py` — macOS 上锁文件含 Windows-only wheel 时 `uv run` 可能重新解析锁并失败。
 
 ## 运行测试
 
@@ -48,10 +36,6 @@ cd myrm-agent-server
 ```
 
 检出 `myrm-agent-harness` 仓库后，在其内运行 harness 单元测试。
-
-## IDE 浏览器 E2E（仅维护者）
-
-Cursor / chrome-devtools-mcp 配置、`:3000` 慢、monorepo 开发守门等内容**不属于**面向用户的产品文档。请参阅私有 monorepo 根目录 **`scripts/dev/MAINTAINER_QUICKSTART.md`**（vortexai）。
 
 ## 代码质量
 

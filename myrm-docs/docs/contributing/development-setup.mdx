@@ -1,6 +1,6 @@
 ---
 title: Development Setup
-description: Set up your development environment for Myrm (OSS product + harness monorepo).
+description: Set up your development environment for the Myrm open-source product.
 ---
 
 # Development Setup
@@ -22,19 +22,7 @@ myrm setup
 | Backend + frontend | `myrm start` — starts both (`:8080` + `:3000`) in the background |
 | Frontend only | `cd myrm-agent-frontend && bun run dev` — only while iterating on the UI, and **not** together with `myrm start` (both would bind `:3000`) |
 
-Use `.venv/bin/python run.py` (or `myrm start`) instead of `uv run run.py` after editable harness installs in a monorepo — `uv run` can re-resolve locks and fail on macOS when Windows-only wheels are in the lockfile.
-
-## Full monorepo (harness + agent)
-
-For harness framework work, clone the **vortexai** monorepo (private) with `myrm-agent` and `myrm-agent-harness` siblings, then:
-
-```bash
-./myrm setup            # editable harness into server venv (vortexai root)
-git pull && ./myrm ready  # harness self-heal + :8080/:3000 (same path as ./myrm start)
-./myrm test -n0 <paths>   # all pytest via gate; do not use uv run pytest in monorepo
-```
-
-For MCP UI checks on real logged-in Chrome: `./myrm ready --chrome` (see `MAINTAINER_QUICKSTART.md`).
+After an editable harness install for local framework work, run the server with `.venv/bin/python run.py` (or `myrm start`) instead of `uv run run.py` — `uv run` can re-resolve locks and fail on macOS when Windows-only wheels are in the lockfile.
 
 ## Running tests
 
@@ -48,10 +36,6 @@ cd myrm-agent-server
 ```
 
 Harness unit tests run inside `myrm-agent-harness` when you have that repository checked out.
-
-## IDE browser E2E (maintainers only)
-
-Cursor / chrome-devtools-mcp setup, `:3000` slowness, and monorepo dev gates are **not** end-user product docs. See the private monorepo **`scripts/dev/MAINTAINER_QUICKSTART.md`** (vortexai root).
 
 ## Code quality
 
