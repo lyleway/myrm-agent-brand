@@ -1334,7 +1334,7 @@ To enable agents to autonomously execute micro-payments during long-running work
 
 Hidden **indirect prompt injections** (text in matching background colors or inside HTML comments) can steer an agent into leaking what it knows. The session canary is on by default.
 
-- **Per-session token**: every agent session gets a random `CANARY-...` token. It is appended to the system prompt together with an instruction never to repeat it, so the system prompt differs from session to session;
+- **Per-session token**: every agent session gets a random `CANARY-...` token. It is added once per conversation thread as a separate system message behind the user's input, together with an instruction never to repeat it, so the system prompt itself carries no per-session text;
 - **Leak detection**: after every model turn the guardrail checks the reply text and the tool-call arguments for the token. A hit is recorded in the audit log as `CANARY_LEAKED` and the token is scrubbed from the reply text. Tool calls are not blocked.
 
 ## Irreversible Destructive Action Hard Stop Line & Workspace Snapshot Rollback Suite
