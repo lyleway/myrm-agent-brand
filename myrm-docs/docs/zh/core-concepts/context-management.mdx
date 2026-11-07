@@ -83,17 +83,7 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
 
 按序应用三策略：**Dedup**（去重）→ **Truncate**（缩短冗长输出）→ **Remove**（丢弃低价值轮次）。
 
-### 第 3.5 层：上下文阈值模型自动降档与备忘录交接（DownshiftGovernor）
-
-长程长任务（30+ 轮）中后期的执行（如修复断言、调整格式）无需全程占用高价顶级模型（如 Claude 3.7 Sonnet / GPT-4.5）。Myrm 提供确定性模型自动降档门禁：
-
-- **双轨成本门禁（Dual-Trigger Governor）**：支持单机本地环境的 `context_usage_pct` 阈值（默认 60% 动态水位）与云端环境的 `wu_consumed`（Work Unit）消耗双轨判定（OR 触发）。
-- **Session Notes 结构化零开销转译（Handoff Memo）**：自动提取已维护的 `SessionNotes`（当前目标、关键文件与剩余步骤），零额外 LLM API 调用生成确定性交接备忘录。
-- **Prompt Cache 绝对防护**：交接备忘录置于动态消息区尾部，静态 System Prompt 保持 0 字节变更，KV Cache 命中率 95%+。
-- **连续失败自动升档熔断（Fallback-Up Resilience）**：若经济模型连续 2 轮报错，系统自动触发熔断回退升档至主模型，杜绝降智死循环。
-- **前端透明感知与一键撤销**：界面呈现只读模型降档徽章，用户可随时一键手动撤销并锁定。
-
-### 第 3.6 层：保留推理链核心结论与工具观察值渐进式压缩（Reasoning Preservation & Progressive Observation Compactor）
+### 第 3.5 层：保留推理链核心结论与工具观察值渐进式压缩（Reasoning Preservation & Progressive Observation Compactor）
 
 学习 OpenAI Codex 在 ARC-AGI-3 测试集实证中「Token 消耗暴降 6 倍、任务成功率从 13.3% 跃升至 38.3%」的底层架构突破，Myrm 将大模型思考链决策与历史海量工具输出解耦治理：
 
