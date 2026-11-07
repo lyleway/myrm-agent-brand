@@ -644,30 +644,17 @@ During long-running agent execution, human-agent interaction has traditionally s
 | **IME Composition Guard** | ✅ **Strict isComposing protection** | ⚠️ Shell-dependent | ❌ False Enter trigger | ⚠️ Basic | ✅ Good | ❌ None |
 | **Multiline Safety Priority** | ✅ **Shift takes precedence (Shift+Alt+Enter safe)**| ⚠️ Accidental trigger | ❌ None | ⚠️ Accidental trigger | ✅ Good | ❌ None |
 
-## Exact Anchor Index & Lean Compaction with Retrieval Refetch
+## Exact Anchor Index
 
-During complex, long-running agent autonomy tasks (20+ turns), traditional context compaction (such as 14-field verbose summaries) suffers from two fundamental bottlenecks:
-1. **Critical Fact Loss via Over-generalization**: When summarizing conversations using natural language, LLMs frequently omit or rewrite crucial file paths, code symbols (function/class names), Git Commit SHAs, and exact raw error messages (Exception/Traceback text) as "unnecessary details", causing amnesia and recurring bugs in subsequent rounds;
-2. **High Summary Token Overhead**: Traditional verbose summaries consume 1,000+ tokens, rapidly cannibalizing the remaining context window.
+During complex, long-running agent autonomy tasks (20+ turns), traditional context compaction suffers from a fundamental bottleneck: **critical fact loss via over-generalization**. When summarizing conversations using natural language, LLMs frequently omit or rewrite crucial file paths, code symbols (function/class names), Git Commit SHAs, and exact raw error messages (Exception/Traceback text) as "unnecessary details", causing amnesia and recurring bugs in subsequent rounds.
 
-Myrm introduces a deep architecture combining zero-LLM deterministic extraction and 4-pillar lean compaction, with a single-turn refetch tool in the harness:
+Myrm extracts those facts deterministically, without an LLM, and pins them above the summary:
 
-### Core Mechanisms
+### Core Mechanism
 
-1. **Exact Anchor Table**:
-   - Bypasses LLM summarization by applying deterministic parsing and AST traversal to mechanically extract **file paths**, **code identifiers** (functions, classes, critical variables), **Git Commit SHAs**, **verbatim exception errors** (`[A-Za-z0-9_.]*(?:Error|Exception|Fault|Failure)` with traceback boundaries), and **key config values**;
-   - Formats extracted symbols into an immutable, top-pinned anchor table, guaranteeing 100% engineering fact retention across any compaction cycle.
-2. **4-Pillar Lean Structured Summary**:
-   - Replaces verbose 14-field summaries with 4 compact pillars:
-     - `completed_actions`: Verified completed milestones;
-     - `verified_state`: System/file states verified by tests or tools;
-     - `critical_anchors`: Machine-extracted symbols and error messages;
-     - `pending_plan`: Explicit next action steps;
-   - Strips away redundant conversational boilerplate, cutting summary token consumption by **over 65%** while strictly preserving monotonic sequence order to preserve Prompt Cache / KV Cache prefixes.
-3. **On-Demand Turn Refetcher (internal compaction engine, not an LLM tool)**:
-   - Compressed turns are never permanently erased; full turns are structured and persisted in local storage;
-   - When downstream reasoning requires examining the full raw input/output of an earlier compacted turn (e.g., complete tool execution outputs), the refetch engine reconstructs and injects that specific turn in sub-milliseconds without re-inflating the entire history.
-   - The harness implements this as an internal refetch function consumed by the compaction pipeline; it is deliberately not exposed as an LLM tool, so it never occupies the product's Turn 1 tool surface.
+**Exact Anchor Table**:
+- Bypasses LLM summarization by applying deterministic parsing and AST traversal to mechanically extract **file paths**, **code identifiers** (functions, classes, critical variables), **Git Commit SHAs**, **verbatim exception errors** (`[A-Za-z0-9_.]*(?:Error|Exception|Fault|Failure)` with traceback boundaries), and **key config values**;
+- Formats extracted symbols into an immutable, top-pinned anchor table, guaranteeing 100% engineering fact retention across any compaction cycle.
 
 ### 6-Competitor Comprehensive Benchmark Matrix
 
@@ -675,9 +662,7 @@ Myrm introduces a deep architecture combining zero-LLM deterministic extraction 
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Deterministic Symbol Extraction** | ✅ Rule + AST, 100% zero-loss | ❌ Relies on LLM summary, prone to loss | ❌ Crude truncation, no symbols | ⚠️ Tracks files only, drops errors | ❌ Scripted one-size-fits-all truncation | ❌ Plain text truncation |
 | **Verbatim Error Preservation** | ✅ Physical exception stack pinned | ❌ Errors rewritten or ignored | ❌ Keeps exit code only | ⚠️ Relies on limited retries | ❌ Errors truncated | ❌ No protection |
-| **Summary Token Reduction** | ✅ **Lean model cuts 65%+** | ⚠️ Traditional summary consumes 1.5K+ | ❌ LCM prone to bloat | ⚠️ Dense text overhead | ❌ No structured summary | ❌ Truncation only |
 | **Prompt Cache Protection** | ✅ Strict monotonic order, 0 mutation | ❌ Rebuild often breaks prefixes | ❌ Dynamic updates reset cache to 0 | ⚠️ Session affinity without order | ❌ No cache awareness | ❌ No cache mechanism |
-| **On-Demand Single-Turn Refetch** | ⚠️ Implemented as a harness tool; not mounted on the default agent | ❌ Must restore all or read raw files | ❌ Global logs only | ❌ No refetch engine | ❌ None | ❌ None |
 | **Real LLM E2E Verification** | ✅ Commercial LLM + Chrome E2E 100% | ⚠️ CLI unit tests only | ⚠️ Basic integration | ⚠️ Benchmark eval only | ⚠️ Offline benchmarks | ❌ No complete E2E |
 
 ## Zero-Friction Universal Session & Skill Migration

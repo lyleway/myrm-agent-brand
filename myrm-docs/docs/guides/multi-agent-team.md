@@ -111,11 +111,11 @@ Verified: none of Codex, OpenClaw, Hermes, pi, opencode or DeepSeek-Harness ship
 
 A team is only useful if what it ships can be checked. Myrm makes three things explicit:
 
-1. **A shared contract with a real home** — project rules live in `AGENTS.md` / workspace rules, and a team blueprint can be reused across projects instead of re-explaining the rules every run.
-2. **Plan, execute, and a separate review role** — the plan/execute/critique split runs as an independent evaluator, so a deliverable is challenged before it reaches you rather than self-certified by the agent that produced it.
+1. **A shared contract with a real home** — project rules live in `AGENTS.md` / workspace rules and are injected into every model call, so nobody re-explains the rules every run.
+2. **A separate review role** — an independent verifier, or a council of experts that cross-review each other before a chair synthesizes, can challenge a deliverable before it reaches you instead of leaving the agent that produced it to self-certify.
 3. **Deliverables you can verify and share** — agent playtests can be recorded, UI changes can be compared with pixel diffs, and finished artifacts get a shareable link instead of a screen recording of a local demo.
 
-Verified: Hermes' multi-agent game demo relies on an `ENGINE_CONTRACT` plus a critic agent, yet shipped no playable deployment and no runtime record of which contract version each agent followed (compared 2026-10-27). Myrm keeps the contract reusable, makes review a separate role, and keeps every deliverable openable.
+Verified: Hermes' multi-agent game demo relies on an `ENGINE_CONTRACT` plus a critic agent, yet shipped no playable deployment and no runtime record of which contract version each agent followed (compared 2026-10-27). Myrm keeps the contract in the workspace rules, makes review a separate role, and keeps every deliverable openable.
 
 ### 15. Coordination Layers Compared: BAND and Friends
 
