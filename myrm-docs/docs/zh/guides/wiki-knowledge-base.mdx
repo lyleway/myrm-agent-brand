@@ -24,7 +24,7 @@ Myrm 提供**编译型知识库（Wiki）**——不是让 Agent 解读的一堆
 | **共享工作区三层事实信任结构** | `FactTrustPolicy`（Truth 1.2x / Draft 0.3x / Deprecated 0.1x）+ `StaleFileArchiver` | 区分拍板真理、过程草稿与废弃材料，检索底层动态置信加权，彻底消灭 Agent 跨版本知识幻觉，草稿自动巡检安全归档。 |
 | **全流程 HITL 审批** | `WikiPendingEdits` 队列 | 所有生成的新概念必须经过用户审阅方可落盘。 |
 | **沙箱原生 Git 快照** | `vault_git.py` SSOT 钩子 | 13 处写路径自动产生本地 Git 提交快照，杜绝远端同步鉴权死锁与凭据泄露。 |
-| **每轮规程主动注入与 150ms 超时降级** | `KnowledgePackSelector` + `ProactivePackMiddleware` | WebUI 与桌面端对话的每一轮开始时按当轮问题并发检索，相关度门槛（挡掉大多数库里没有答案的问题），Jaccard ≥0.70 语义去重，硬预算 ≤600 字符，检索超过 150ms 就放弃本轮注入、对话照常进行；片段只追加在当前问题末尾，系统提示与更早的对话内容保持不变。审批或澄清之后继续的运行、深度研究、工作流运行、零 LLM 的 Quick Lane，以及经 IM 通道、定时任务、语音或 OpenAI 兼容接口进来的请求都不带片段。只读已发布的页面：标为草稿或被拦截的页面不会到达模型；索引缺失或读不出的纯 Markdown 笔记文件夹按文件读取。无痕会话与关闭记忆的会话不带片段。 |
+| **每轮规程主动注入与 150ms 超时降级** | `KnowledgePackSelector` + `ProactivePackMiddleware` | WebUI 与桌面端对话的每一轮开始时按当轮问题并发检索，相关度门槛（挡掉大多数库里没有答案的问题），Jaccard ≥0.70 语义去重，硬预算 ≤600 字符，检索超过 150ms 就放弃本轮注入、对话照常进行；片段只追加在当前问题末尾，系统提示与更早的对话内容保持不变。审批或澄清之后继续的运行、工作流运行、零 LLM 的 Quick Lane，以及经 IM 通道、定时任务、语音或 OpenAI 兼容接口进来的请求都不带片段。只读已发布的页面：标为草稿或被拦截的页面不会到达模型；索引缺失或读不出的纯 Markdown 笔记文件夹按文件读取。无痕会话与关闭记忆的会话不带片段。 |
 | **会话级即时多选挂载** | `KnowledgePickerPopover` + SQLite ATTACH 联邦 | 输入区即席勾选多知识库，零 IPC 单进程 FTS5 联邦检索，毫秒级 Quick Lane 免模型流式直出。 |
 
 
@@ -304,7 +304,6 @@ Wiki 不是「写完就忘」的死水。Myrm 用 **12 条代码级路径** 把�
 - **六工具自动挂载** — 在智能体配置中启用 Wiki 后，ingest / compile / query / maintain / apply 随对话可用。
 - **Evidence Card 精准行号凭证与冲突透出** — `wiki_query` 在检索上下文动态注入行号锚点（`[Evidence Card: source: path#Lxx-Lyy | status | confidence]`），强制模型事实附带精准行级凭证、冲突双向并陈（`disagree -> show both`）且未记载内容诚实拒答，彻底根除模型行号幻觉与常识脑补。
 - **大文件上传引导** — 上传 PDF 等大文档时，系统自动注入「先 wiki_ingest 再 wiki_query」指令，避免整文件塞进 prompt。
-- **Deep Research 入库** — 深度研究报告经共享 archiver 写入同一 Wiki 库并触发编译。
 - **聊天一键保存** — 任意助手消息可「存入 Wiki」，带来源 frontmatter。
 - **压缩后会话笔记归档** — 上下文压缩完成时，会话笔记自动归档到 Wiki（在摘要持久化之后触发，而非每次 note 保存）。
 - **设置页即席查询** — 概览标签直接问 Wiki、编译、维护，并展示库健康状态。
@@ -315,7 +314,6 @@ Wiki 不是「写完就忘」的死水。Myrm 用 **12 条代码级路径** 把�
 
 | 来源 | 触发时机 | 行为 |
 |------|----------|------|
-| **Deep Research** | 研究 lane 完成 | 报告归档 → 安全扫描 → 编译队列 |
 | **回合 digest** | SkillAgent 回合结束 review | 高信号 digest 以 `PUT_IF_ABSENT` 发布 |
 | **Consolidation insights** | 记忆整合回调 | 去重/覆盖后的结构化 insights 桥接入库 |
 | **Session notes** | 压缩后归档 | 摘要持久化后会话笔记归档（非每次 note 保存） |
@@ -382,7 +380,7 @@ Settings **概览** 自动展示三件套就绪状态；无需 CLI。
 
 ## 统一 Vault 路径
 
-所有 Wiki 数据位于**同一工作区下的单一库目录**。设置页、REST API、Agent 工具、存入 Wiki、Deep Research 与压缩归档共用该路径；启动时自动迁移旧路径。
+所有 Wiki 数据位于**同一工作区下的单一库目录**。设置页、REST API、Agent 工具、存入 Wiki 与压缩归档共用该路径；启动时自动迁移旧路径。
 
 在 **设置 → Wiki → 概览** 中，统计信息随页面打开自动加载，并显示：
 
@@ -555,7 +553,7 @@ Settings → Wiki → Overview 的 **Obsidian Vault** 卡片提供反向打开�
 - **Bilibili 视频** — API 直连提取字幕，无需 DOM 解析。
 - **公众号文章** — 多层 fetcher 自动应对微信反爬（HTTP → 浏览器 → 隐身模式逐级降级）。
 - **普通网页** — CrawlEngine 自适应选择最优抓取策略，JS 渲染页面自动升级到浏览器引擎。
-- **高可用降级** — CrawlEngine 故障时自动 fallback 到 `secure_get` + Markdown 转换，保证入库不中断。
+- **失败即明说** — 读不到可用内容时（页面不存在、地址被拦截或无法访问、文件读不出来），导入会失败并给出原因，什么都不写入，也不会用空内容覆盖已经导入的来源。在设置里导入时，失败的链接会连同原因留在输入框，方便修改后重试。
 
 用户只需丢一个链接给 Agent 说「导入这个」，系统自动识别 URL 类型并选择最优提取方式。
 

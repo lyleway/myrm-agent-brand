@@ -24,7 +24,7 @@ When ingesting large books, complex documents, or hundreds of research files, ra
 | **Shared Workspace Trust Structure** | `FactTrustPolicy` (Truth 1.2x / Draft 0.3x / Deprecated 0.1x) + `StaleFileArchiver` | Distinguishes canonical truth, WIP drafts, and deprecated materials with dynamic retrieval weighting and automated stale draft archival. |
 | **HITL Approval** | `WikiPendingEdits` queue | User audits and approves all synthesized concepts before permanent disk commit. |
 | **Sandbox Git Snapshot** | `vault_git.py` SSOT hook | 13 mutation points automatically commit local Git snapshots for complete time-travel auditing without remote credential risks. |
-| **Proactive Knowledge Pack Turn Injection** | `KnowledgePackSelector` + `ProactivePackMiddleware` | Retrieved concurrently at the start of each WebUI or desktop chat turn from that turn's question, relevance floor (blocks most questions the vault cannot answer), Jaccard dedup, <=600 chars hard budget, 150ms lookup timeout (a slower lookup is dropped and the turn runs without snippets). Snippets are appended only to the end of the current question, so the system prompt and earlier messages stay unchanged. A run that continues after an approval or a clarification, Deep Research, workflow runs, the zero-LLM Quick Lane, and requests that arrive through IM channels, scheduled tasks, voice or the OpenAI-compatible API carry no snippets. Only published pages are read: pages marked draft or blocked never reach the model, and a folder of plain Markdown notes whose index is missing or unreadable is read from its files. Incognito chats and chats with memory off carry no snippets. |
+| **Proactive Knowledge Pack Turn Injection** | `KnowledgePackSelector` + `ProactivePackMiddleware` | Retrieved concurrently at the start of each WebUI or desktop chat turn from that turn's question, relevance floor (blocks most questions the vault cannot answer), Jaccard dedup, <=600 chars hard budget, 150ms lookup timeout (a slower lookup is dropped and the turn runs without snippets). Snippets are appended only to the end of the current question, so the system prompt and earlier messages stay unchanged. A run that continues after an approval or a clarification, workflow runs, the zero-LLM Quick Lane, and requests that arrive through IM channels, scheduled tasks, voice or the OpenAI-compatible API carry no snippets. Only published pages are read: pages marked draft or blocked never reach the model, and a folder of plain Markdown notes whose index is missing or unreadable is read from its files. Incognito chats and chats with memory off carry no snippets. |
 | **Session-Level Instant Knowledge Mount** | `KnowledgePickerPopover` + SQLite ATTACH Federation | Ad-hoc multi-vault binding in message input, zero-IPC federated FTS5 search, sub-second zero-LLM Quick Lane streaming. |
 
 
@@ -54,7 +54,6 @@ Myrm connects the wiki to the Agent through **12 code-level paths** (no manual A
 - **Six tools auto-mounted** when Wiki is enabled on an agent profile (ingest / compile / query / maintain / apply).
 - **Evidence Card line anchors & conflict disclosure** — `wiki_query` injects line anchors (`[Evidence Card: source: path#Lxx-Lyy | status | confidence]`), enforcing source groundings, transparent two-sided conflict reporting (`disagree -> show both`), and honest refusal when facts are absent.
 - **Large upload hints** inject wiki_ingest → wiki_query instructions so PDFs are not pasted into the chat context.
-- **Deep Research vault** writes reports into the same wiki vault via the shared archiver and triggers compilation.
 - **Save to Wiki** on any assistant message with provenance frontmatter.
 - **Post-compaction session notes** — when context is compressed, session notes are automatically archived to the wiki (after summary persist, not on every note save).
 - **Settings overview tab** for ad-hoc query, compile, maintain, and vault health badges.
@@ -65,7 +64,6 @@ When **Wiki is enabled** on an agent profile, four automatic ingress paths land 
 
 | Source | When | What happens |
 |--------|------|----------------|
-| **Deep Research** | Research lane completes | Report archived to vault → security scan → compile queue |
 | **Turn digest** | SkillAgent end-of-turn review | High-signal digest published with `PUT_IF_ABSENT` |
 | **Consolidation insights** | Memory consolidation callback | Structured insights bridged after dedup/subsumption |
 | **Session notes** | Post-compaction archive | Session notes archived after summary persist (not every note save) |
@@ -157,7 +155,7 @@ Settings **Overview** auto-loads trio readiness stats — no CLI required.
 
 ## Unified vault path
 
-All wiki data lives under a **single vault directory** per workspace. Settings, REST API, Agent tools, Save to Wiki, Deep Research, and compaction archive share the same path. On startup, legacy paths are migrated automatically.
+All wiki data lives under a **single vault directory** per workspace. Settings, REST API, Agent tools, Save to Wiki, and compaction archive share the same path. On startup, legacy paths are migrated automatically.
 
 In **Settings → Wiki → Overview**, stats load on page open and show:
 
@@ -548,7 +546,7 @@ When ingesting URLs into the Wiki, Myrm routes all links through the **CrawlEngi
 - **Bilibili videos** — subtitle extraction via direct API, no DOM parsing needed.
 - **WeChat articles** — multi-tier fetcher automatically handles anti-crawl protections (HTTP → browser → stealth mode progressive degradation).
 - **Regular web pages** — CrawlEngine adaptively selects the optimal fetching strategy; JS-rendered pages are automatically upgraded to the browser engine.
-- **High-availability fallback** — if CrawlEngine fails, the system automatically falls back to `secure_get` + Markdown conversion, ensuring ingestion is never blocked.
+- **Honest failure** — if nothing readable can be fetched (a missing page, a blocked or unreachable address, a file that cannot be read), the import fails with a clear reason. Nothing is written, and a source that was already imported is never overwritten with empty content. In Settings, the links that failed stay in the import box together with the reason, so you can fix and retry them.
 
 Users simply share a link with the Agent and say "import this" — the system automatically identifies the URL type and selects the optimal extraction method.
 
