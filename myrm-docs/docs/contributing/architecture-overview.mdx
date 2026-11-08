@@ -95,7 +95,7 @@ The open-source `myrm-agent` tree uses a **four-layer doc stack** so contributor
 | L3 | `_ARCH.md` per folder | Module duty + file table |
 | L4 | File header `INPUT` / `OUTPUT` / `POS` | Single-file placement |
 
-**Scale (verified 2026-08-13):** **521+** `_ARCH.md` files across server, frontend, desktop, and shared packages. CI runs `check_fractal_docs.py` (directory coverage, strict headers, no stubs on `api/` and `channels/providers/`) plus **696** architecture pytest gates (`run_architecture_gates.sh`). Typical agent competitors ship centralized `docs/` only — **zero** per-module `_ARCH` maps.
+**Scale (verified 2026-08-13):** **521+** `_ARCH.md` files across server, frontend, desktop, and shared packages. CI runs `check_fractal_docs.py` (directory coverage, strict headers, no stubs on `api/` and `channels/providers/`) plus the architecture pytest gates (`run_architecture_gates.sh`). Typical agent competitors ship centralized `docs/` only — **zero** per-module `_ARCH` maps.
 
 ### CI Gates & Cross-Language Contract Parity
 
@@ -103,7 +103,7 @@ Beyond docs, the open product layer enforces **machine-checkable contracts** so 
 
 | Gate | What it enforces |
 |------|------------------|
-| Server `run_architecture_gates.sh` | Ruff lint + 4-way fractal docs + Prometheus rule semantics + **696 architecture pytest** |
+| Server `run_architecture_gates.sh` | Ruff lint + 4-way fractal docs + Prometheus rule semantics + architecture pytest |
 | Frontend `frontend-build.yml` | Oxlint (errors fail), `tsc` strict zero-regression, barrel-export whitelist, i18n completeness, >400-line module budget, Next.js build, Service Worker Push |
 | `test_memory_injection_contract_parity` | Frontend `MemoryBriefInjectionStatus` state/source/reason unions **must equal** the harness memory-injection contract |
 | `test_sse_event_type_parity` | Frontend SSE event manifest must cover every harness `AgentEventType` |

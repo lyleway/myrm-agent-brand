@@ -52,7 +52,7 @@ Before executing a complex task, agents can propose a plan for user review. When
 
 - The agent's first plan creation triggers a **PlanConfirmationCard** in the chat UI
 - Users can **Confirm** (proceed as-is), **Edit** (modify the plan before execution), or **Skip** (let the agent proceed without plan constraints)
-- Supports both Deep Research and General Agent workflows
+- Supports both Dynamic Workflow and General Agent workflows
 - Works alongside approval modes — even with YOLO enabled, plan review can still be required
 
 This provides a high-level checkpoint before the agent begins work, complementing the per-tool-call approval system.
@@ -512,7 +512,7 @@ DNS Pinning prevents agents from being tricked into accessing internal networks 
 - **Comprehensive IP blocklist**: RFC1918 private, CGNAT, link-local, multicast, reserved, cloud metadata endpoints (AWS/GCP/Alibaba/Tencent), plus IPv4-mapped IPv6 detection
 - **Data exfiltration detection**: 6 pattern categories (API keys, file paths, base64, JWT, secret keys, DB connection strings) prevent sensitive data leaking through URL parameters
 - **Domain HITL approval**: Non-allowlisted domains trigger human-in-the-loop approval when `domainHitlEnabled` is active — per-agent network allowlist configurable via UI
-- **Parser-confusing character defense**: Tab, newline, and backslash in URLs are blocked to prevent hostname extraction divergence between parsers (CVE-class SSRF bypass prevention)
+- **Parser-confusing character defense**: URLs with a tab, newline or backslash, a percent-encoded host or a malformed authority are refused, and every other URL is judged and dialed in one canonical spelling (UTS 46, Punycode labels, numeric IPv4 as dotted decimal), so the policy and the HTTP client or browser always read the same host (CVE-class SSRF bypass prevention)
 - **Internal hostname suffix blocking**: `.local`, `.svc`, `.cluster.local`, `.home.arpa` suffixes are blocked to prevent mDNS and cluster-internal service access
 - **Audit trail**: Blocked requests emit `SSRF_BLOCKED` security decisions for SIEM and frontend audit views
 - **Agent API scope**: `/v1/chat/completions` runs Myrm agents only (no raw LLM passthrough). User-configured Provider apiUrl SSRF checks remain on in-agent LLM calls — deploy-mode-aware: local mode allows loopback hosts (Ollama/vLLM), cloud/sandbox mode blocks private networks and cloud metadata endpoints

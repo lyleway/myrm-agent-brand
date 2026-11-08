@@ -301,7 +301,7 @@ Myrm takes a fundamentally different approach: **timed-out sub-agents keep runni
 
 ### Delegation Heartbeat & Gateway Keepalive
 
-When a sub-agent runs for minutes (large code refactors, deep research, complex analysis), the parent's SSE connection must stay alive — otherwise proxies, load balancers, or the gateway itself will drop the idle connection and the user sees a mysterious disconnect.
+When a sub-agent runs for minutes (large code refactors, research, complex analysis), the parent's SSE connection must stay alive — otherwise proxies, load balancers, or the gateway itself will drop the idle connection and the user sees a mysterious disconnect.
 
 Myrm solves this with **three complementary heartbeat layers**:
 

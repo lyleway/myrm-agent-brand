@@ -50,7 +50,7 @@ Myrm 六层纵深防御，确保 Agent 在广泛自主权下仍安全运行。
 
 - Agent 首次创建计划时会在聊天界面弹出 **PlanConfirmationCard**
 - 用户可以选择**确认**（按原计划执行）、**编辑**（修改计划后再执行）或**跳过**（让 Agent 自由执行）
-- 同时支持深度研究和通用 Agent 两种工作流
+- 同时支持动态工作流和通用 Agent 两种工作流
 - 与审批模式协同工作 —— 即使开启 YOLO 模式，仍可要求计划审核
 
 这提供了 Agent 开始工作前的高层级检查点，与逐工具审批系统互补。
@@ -474,7 +474,7 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 - **全面 IP 黑名单**：RFC1918 私网、CGNAT、链路本地、多播、云元数据端点（AWS/GCP/阿里云/腾讯云）+ IPv4-mapped IPv6 检测
 - **数据外泄检测**：6 类模式（API 密钥、文件路径、base64、JWT、密钥模式、数据库连接串）防止敏感数据通过 URL 参数泄漏
 - **Domain HITL 审批**：非白名单域名自动触发人工审批（`domainHitlEnabled`），每个 Agent 可独立配置网络域名白名单
-- **URL 解析混淆防护**：阻断 Tab/换行/反斜杠等混淆字符，防止 urlparse 与 HTTP 客户端的解析歧义（CVE 级 SSRF 绕过防御）
+- **URL 解析混淆防护**：拒绝含 Tab/换行/反斜杠的 URL、百分号编码的主机与畸形 authority，其余 URL 统一按唯一的规范写法（UTS 46、Punycode 标签、数字 IPv4 写成点分十进制）判定并拨号，策略与 HTTP 客户端、浏览器读到的始终是同一个主机（CVE 级 SSRF 绕过防御）
 - **内网后缀阻断**：`.local`、`.svc`、`.cluster.local`、`.home.arpa` 等后缀默认拦截，防止 mDNS 和集群内网访问
 - **审计链**：拦截请求写入 `SSRF_BLOCKED` 安全决策，可在审计面板追溯
 - **Agent API 范围**：`/v1/chat/completions` 仅运行 Myrm 智能体（无 LLM 直通）。用户配置的 Provider apiUrl 在智能体内 LLM 调用路径仍执行 SSRF 检查，deploy 模式感知——本地模式允许 localhost/127.0.0.1 等 loopback（Ollama/vLLM），云/沙箱模式阻断私网和云元数据端点

@@ -125,7 +125,7 @@ Each agent can be configured with 11+ independent model slots for different task
 | **Safety** | Content moderation, risk assessment | Claude Haiku |
 | **Fallbacks** | Auto-switches on failure per slot | Configurable |
 
-Each slot supports per-agent override (inherit or customize), with automatic fallback to the main model when unset. The model discipline system detects weak models and injects behavioral constraints to ensure quality output regardless of model tier.
+Each slot supports per-agent override (inherit or customize), with automatic fallback to the main model when unset.
 
 ### Thinking Intensity
 
@@ -223,13 +223,13 @@ Memory persists across sessions, enabling agents to learn and adapt. See [Memory
 
 ## Iteration Budget (Per-Agent Max Iterations)
 
-Each agent controls its own **tool-call budget** (`max_iterations`, 5–500) independently — a deep-research agent can be given enough rounds to finish, while a lightweight assistant is capped to save tokens. No single global value applies to every agent.
+Each agent controls its own **tool-call budget** (`max_iterations`, 5–500) independently — a long-running agent can be given enough rounds to finish, while a lightweight assistant is capped to save tokens. No single global value applies to every agent.
 
 Configure it visually in **Agent Settings → Capabilities → Max Iterations** (WebUI, desktop, and API).
 
 | Capability | Myrm | Competitors |
 |------------|------|-------------|
-| Per-agent iteration budget | Yes — every agent (built-in search/deep-research/custom/sub-agent) configures its own (5–500), GUI-editable | Global limits only (Claude Code subagent `maxTurns` via YAML, no GUI) |
+| Per-agent iteration budget | Yes — every agent (built-in search/custom/sub-agent) configures its own (5–500), GUI-editable | Global limits only (Claude Code subagent `maxTurns` via YAML, no GUI) |
 | Budget semantics | Honored literally — internally maps `max_iterations × 2` to LangGraph's model+tools node pair, so 100 rounds = real 100 rounds (never silently halved) | — |
 | Sub-agent independence | Sub-agent budgets derive from `max_turns × 2` alone — a parent's low limit never throttles a deep sub-task | Parent limits can implicitly cap child budgets |
 | Hitting the cap | **Graceful summary** — auto-generates a wrap-up, keeps completed work, and surfaces an `ITERATION_LIMIT_REACHED` badge | Hard stop, completed work lost |
@@ -312,7 +312,7 @@ When an agent has too many skills loaded, the LLM may invoke irrelevant ones —
 - **Full matrix regression** — `CAPABILITY_GAP_REGISTRY` covers **14 GUI-togglable** builtins (web_search, memory, cron, answer_tool, browser, external_cli, computer_use, wiki, kanban, planning, **structured_clarify**, media trio). Agent baseline `file_ops` / `code_execute` are runtime-forced and excluded from gap hints. Editable whiteboards: [Diagrams via MCP](/guides/diagram-via-mcp).
 - **Entitlement gap** — **preflight** scans each user message before the agent loop (SSE `capability_gap` / `skill_gap` without mutating Turn1 schema); discover miss uses the same registry. WebUI receives preflight events on the turn's own response stream. The toast is informational and links straight into Settings.
 - **Session tools panel** — the chat input **wrench** icon shows live **Turn1-bound** tools via SSE `tools_snapshot` (with layer badges), reflecting what the Agent can call right now—not just what is toggled in settings.
-- **Control-plane tools (zero default Turn1 token)** — orchestration signals (Deep Research), CompletionGuard (`_completion_check`), Verifier (`submit_verdict`), and Workflow PTC (`spawn_subagent`/`notify`) are registered for audit but **excluded from default Chat bind** — casual chat does not pay spawn/orchestration schema tax. Measured default profile: **15 tools / ~8,354 tok tool layer** (Jul 2026 SSOT).
+- **Control-plane tools (zero default Turn1 token)** — orchestration signals (Verifier), CompletionGuard (`_completion_check`), Verifier (`submit_verdict`), and Workflow PTC (`spawn_subagent`/`notify`) are registered for audit but **excluded from default Chat bind** — casual chat does not pay spawn/orchestration schema tax. Measured default profile: **15 tools / ~8,354 tok tool layer** (Jul 2026 SSOT).
 
 ### vs. Competitor Approaches
 

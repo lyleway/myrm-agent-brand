@@ -78,7 +78,7 @@ When the agent generates artifacts (reports, slide decks, documents, mind maps, 
 
 Research Studio supports the complete research-to-deliverable pipeline without leaving the workbench:
 
-1. **Research** — Select materials in the resource pool and ask the agent to conduct deep research. The `builtin-researcher` agent supports HITL plan confirmation, where you can review and edit the research plan before execution.
+1. **Research** — Select materials in the resource pool and ask the agent to conduct deep research with the `deep-research` skill.
 2. **Save as note** — When the agent produces a report, click the **Save to Wiki** button on the message action bar. Notes are saved with provenance metadata (source chat, message ID, timestamp), so you can always trace back to the original conversation.
 3. **Edit** — Open the saved note in the Wiki knowledge base panel and edit the Markdown content directly.
 4. **Generate presentation** — Ask the agent "Create a PPT from this report" in the chat. The `office-document` skill generates fully editable `.pptx` files using `python-pptx` in a sandboxed environment. The agent has full control over slide content, layout, charts, and styling—no fixed template constraints.

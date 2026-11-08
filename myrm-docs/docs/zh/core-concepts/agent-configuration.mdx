@@ -125,7 +125,7 @@ Myrm 通过 LiteLLM 支持 100+ 模型：
 | **安全 (Safety)** | 内容审核、风险评估 | Claude Haiku |
 | **各槽位 Fallback** | 故障时自动切换 | 可配置 |
 
-每个槽位支持 Agent 级覆盖（继承或自定义），未设置时自动回退到主模型。模型纪律系统自动检测弱模型并注入行为约束，确保任何模型层级都能输出高质量结果。
+每个槽位支持 Agent 级覆盖（继承或自定义），未设置时自动回退到主模型。
 
 ### 思考强度
 
@@ -223,13 +223,13 @@ Agent 配置面板提供进度模式（默认关闭，不占 Turn1 Token）：
 
 ## 迭代预算（每 Agent 独立设置）
 
-每个 Agent 都能独立控制自己的**工具调用轮数**（`max_iterations`，5–500）——深度研究 Agent 给足轮数跑完，轻量助手限住轮数省资源，不再被一个全局值"一锅烩"。
+每个 Agent 都能独立控制自己的**工具调用轮数**（`max_iterations`，5–500）——长任务 Agent 给足轮数跑完，轻量助手限住轮数省资源，不再被一个全局值"一锅烩"。
 
 在 **Agent 设置 → 能力（Capabilities）→ 最大迭代次数** 可视化配置（WebUI / 桌面端 / API 均可）。
 
 | 能力 | Myrm | 竞品 |
 |------|------|------|
-| 每 Agent 独立迭代预算 | ✅ 每个 Agent（内置搜索/深度研究/自建/子代理）独立配置（5–500），GUI 可编辑 | 仅全局限制（Claude Code subagent `maxTurns` 走 YAML，无 GUI） |
+| 每 Agent 独立迭代预算 | ✅ 每个 Agent（内置搜索/自建/子代理）独立配置（5–500），GUI 可编辑 | 仅全局限制（Claude Code subagent `maxTurns` 走 YAML，无 GUI） |
 | 预算语义 | **真实生效**——内部将 `max_iterations × 2` 映射到 LangGraph 的 model+tools 双节点，配 100 轮就是真实 100 轮（绝不静默减半） | — |
 | 子代理独立 | 子代理预算仅由 `max_turns × 2` 决定——父 Agent 的低配置不误伤深度子任务 | 父限制可能隐式封顶子代理预算 |
 | 达到上限 | **优雅总结**——自动生成收尾总结、保留已完成工作、展示 `ITERATION_LIMIT_REACHED` 徽章 | 硬停，已完成工作丢失 |
@@ -312,7 +312,7 @@ GUI 配置编辑器提供 5 个独立面板（技能 / MCP / 内置工具 / 子�
 - **全矩阵回归**：`CAPABILITY_GAP_REGISTRY` 覆盖 **14 个 GUI 可切换** builtin（含 web_search、memory、cron、answer_tool、**structured_clarify** 及 browser/external_cli/computer_use/wiki/kanban/planning/三媒体）。Agent 基线 `file_ops` / `code_execute` 运行时强制，不参与 Gap 提示。可编辑白板见 [通过 MCP 绘制图表](/zh/guides/diagram-via-mcp)。
 - **权限缺口（Entitlement Gap）**：每条用户消息在 Agent 循环前 **preflight** 扫描（SSE 推送 `capability_gap` / `skill_gap`，不改 Turn1 schema）；`discover_capability` miss 走同一 registry。WebUI 在该回合自己的响应流上接收预检事件，toast 为信息提示，并提供直达设置页的入口。
 - **会话工具面板**：聊天输入框 **wrench 图标**通过 SSE `tools_snapshot` 展示本会话 **Turn1 已绑定**工具列表（含 layer 标签），比静态配置页更准确反映「此刻 Agent 能调用什么」。
-- **控制面工具（默认 0 Turn1 token）**：编排信号（Deep Research）、CompletionGuard（`_completion_check`）、Verifier（`submit_verdict`）、Workflow PTC（`spawn_subagent`/`notify`）**登记供审计，但不进入默认 Chat bind**——简单对话不为 spawn/编排工具付 schema 税。典型默认 profile 实测 **15 工具 / ~8,354 tok 工具层**（2026-07-03 SSOT）。
+- **控制面工具（默认 0 Turn1 token）**：编排信号（Verifier）、CompletionGuard（`_completion_check`）、Verifier（`submit_verdict`）、Workflow PTC（`spawn_subagent`/`notify`）**登记供审计，但不进入默认 Chat bind**——简单对话不为 spawn/编排工具付 schema 税。典型默认 profile 实测 **15 工具 / ~8,354 tok 工具层**（2026-07-03 SSOT）。
 
 | 能力 | Skill Bundles | Agent Profile |
 |------------|:---:|:---:|
