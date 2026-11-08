@@ -95,7 +95,9 @@ Harness 引擎零业务逻辑，提供通用 Agent 能力（工具、记忆、�
 | L3 | 各目录 `_ARCH.md` | 模块职责 + 文件表 |
 | L4 | 文件头 `INPUT` / `OUTPUT` / `POS` | 单文件定位 |
 
-**规模（2026-08-13 实测）**：server、frontend、desktop、shared 合计 **521+** 份 `_ARCH.md`。CI 运行 `check_fractal_docs.py`（目录覆盖、严格文件头、`api/` 与 `channels/providers/` 禁 stub）及架构 pytest 门禁（`run_architecture_gates.sh`）。典型 Agent 竞品仅有集中式 `docs/`，**无**模块级 `_ARCH` 地图。
+**规模（2026-11-08 实测）**：开源仓库共 **1,200+** 份 `_ARCH.md`（harness、server、frontend、desktop、shared 等）。CI 运行 `check_fractal_docs.py`（server 的 `app/` 下每个目录都要有 `_ARCH.md`、严格文件头、`api/` 与 `channels/providers/` 禁 stub），校验 markdown 引用的每个路径真实存在，并运行架构 pytest 门禁（`run_architecture_gates.sh`：每个 PR 与每次推送到 `main` 运行 1,393 项）。
+
+**其他项目怎么做（2026-11-08 读取的仓库）**：它们靠手写文档，门禁管的是别的属性。仓库根目录以下的 `AGENTS.md` / `CLAUDE.md`，Hermes、OpenClaw、Codex、DeepSeek-Harness、Pi、OpenCode 分别有 14、26、3、32、0、17 份。Hermes 与 OpenClaw 限制 `AGENTS.md` 的长度，避免智能体的上下文被截断；DeepSeek-Harness 要求每个包导出都写 JSDoc，并给常驻文档设字数预算；OpenCode 把一个 SDK 包的文档与源码对照检查；Codex 与 Pi 我们没有找到针对 `AGENTS.md` 的检查。Myrm 在此之上多了一层目录级地图，并由 CI 把关。
 
 ### CI 门禁与跨语言契约一致性
 

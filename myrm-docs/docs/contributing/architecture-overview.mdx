@@ -95,7 +95,9 @@ The open-source `myrm-agent` tree uses a **four-layer doc stack** so contributor
 | L3 | `_ARCH.md` per folder | Module duty + file table |
 | L4 | File header `INPUT` / `OUTPUT` / `POS` | Single-file placement |
 
-**Scale (verified 2026-08-13):** **521+** `_ARCH.md` files across server, frontend, desktop, and shared packages. CI runs `check_fractal_docs.py` (directory coverage, strict headers, no stubs on `api/` and `channels/providers/`) plus the architecture pytest gates (`run_architecture_gates.sh`). Typical agent competitors ship centralized `docs/` only — **zero** per-module `_ARCH` maps.
+**Scale (verified 2026-11-08):** **1,200+** `_ARCH.md` files across the open-source tree (harness, server, frontend, desktop, and shared packages). CI runs `check_fractal_docs.py` (every directory under the server's `app/` needs its `_ARCH.md`, strict file headers, no stubs on `api/` and `channels/providers/`), verifies that every path a markdown file cites exists, and runs the architecture pytest gates (`run_architecture_gates.sh`: 1,393 tests on every pull request and every push to `main`).
+
+**How other projects compare (repositories read 2026-11-08):** they document code by hand and gate other properties. Below the repository root, Hermes, OpenClaw, Codex, DeepSeek-Harness, Pi, and OpenCode hold 14, 26, 3, 32, 0, and 17 `AGENTS.md` / `CLAUDE.md` files. Hermes and OpenClaw cap `AGENTS.md` length so an agent's context is not truncated; DeepSeek-Harness requires JSDoc on every package export and budgets the length of its standing docs; OpenCode checks one SDK package's docs against its source; we found no check of `AGENTS.md` files in Codex or Pi. Myrm adds a directory-level map and gates it in CI.
 
 ### CI Gates & Cross-Language Contract Parity
 
