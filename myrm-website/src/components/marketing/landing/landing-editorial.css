@@ -1360,7 +1360,6 @@ html { scroll-behavior: smooth; }
 .hl-carousel-section[data-hl-active='aiWorkstation'] { --hl-beam-x: 6%; }
 .hl-carousel-section[data-hl-active='agentSandbox'] { --hl-beam-x: 18%; }
 .hl-carousel-section[data-hl-active='memoryKnowsYou'] { --hl-beam-x: 30%; }
-.hl-carousel-section[data-hl-active='deepResearch'] { --hl-beam-x: 42%; }
 .hl-carousel-section[data-hl-active='desktopComputerUse'] { --hl-beam-x: 54%; }
 .hl-carousel-section[data-hl-active='multiAgent'] { --hl-beam-x: 66%; }
 .hl-carousel-section[data-hl-active='omniChannel'] { --hl-beam-x: 78%; }

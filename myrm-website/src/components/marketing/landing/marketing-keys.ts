@@ -28,7 +28,6 @@ export const HIGHLIGHT_SLIDE_KEYS = [
   'memoryKnowsYou',
   'memoryPoisonGuard',
   'memoryStorageResilience',
-  'deepResearch',
   'desktopComputerUse',
   'multiAgent',
   'agentGovernance',
@@ -175,14 +174,14 @@ export const COMPARE_ROW_KEYS = [
   'securePushCredential',
   'autoCommitIdentity',
   'webhookSelfService',
-  'worktreeIsolation',
+  'reversibleFileChanges',
   'parallelE2eSignoff',
   'skillPermissionGate',
   'perAgentIterationBudget',
   'agentPluginMemory',
   'agentPluginRuntime',
   'smartCommandInput',
-  'newTaskWorkContextCard',
+  'taskWorkspaceRow',
   'stopTransparency',
   'memoryEvolutionAudit',
   'parallelSessionIsolation',
@@ -214,7 +213,7 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'securePushCredential',
     'autoCommitIdentity',
     'webhookSelfService',
-    'worktreeIsolation',
+    'reversibleFileChanges',
   ],
   memory: [
     'memory',
@@ -291,7 +290,7 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'modelFailoverKeepsContext',
     'desktopStateVisibility',
   ],
-  platform: ['gui', 'chatHistoryManagement', 'parallelSessionIsolation', 'desktopApp', 'smartDesktopDistribution', 'appshotFlowPad', 'configRuntime', 'harnessUpgradeContract', 'crossPlatformHandoff', 'configSync', 'taskResilience', 'steerToken', 'threeDGraph', 'chatOpsIM', 'serverless', 'smartCommandInput', 'agentPluginRuntime', 'newTaskWorkContextCard', 'desktopNativeBridge', 'agentPublicIdentity'],
+  platform: ['gui', 'chatHistoryManagement', 'parallelSessionIsolation', 'desktopApp', 'smartDesktopDistribution', 'appshotFlowPad', 'configRuntime', 'harnessUpgradeContract', 'crossPlatformHandoff', 'configSync', 'taskResilience', 'steerToken', 'threeDGraph', 'chatOpsIM', 'serverless', 'smartCommandInput', 'agentPluginRuntime', 'taskWorkspaceRow', 'desktopNativeBridge', 'agentPublicIdentity'],
 };
 
 export function highlightSlideBasePath(slideKey: HighlightSlideKey): string {
