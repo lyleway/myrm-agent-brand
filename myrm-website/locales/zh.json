@@ -35,7 +35,7 @@
         "记得深、答的准、跑的稳——强大又一切都在掌控之中",
         "0门槛、0折腾、0配置——装完就自带 5 个通用办公技能：读文档 · 数据分析 · 联网调研 · 生成 Word/PPT/Excel · 导出 PDF"
       ],
-      "differentiator": "开源自托管 · 约省 86% Token · 26 渠道 · 100+全模型 · 多端远程访问 · 精美GUI可视化 · 前沿能力覆盖",
+      "differentiator": "开源自托管 · 26 渠道 · 100+全模型 · 多端远程访问 · 精美GUI可视化 · 前沿能力覆盖",
       "pathHint": "原生桌面 App · BYOK · 数据留在本机",
       "cloudPricingStrip": "MyrmAgent Cloud · $19–$149/月",
       "cloudPricingStripA11y": "查看 MyrmAgent Cloud 付费方案，$19–$149/月",
@@ -581,13 +581,13 @@
           "feature": "目标驱动 · 复杂项目全程管控",
           "hermes": "/goal",
           "openclaw": "_no",
-          "myrmAgent": "12状态机 · 4维预算(tokens/USD/时间/轮次) · GUI配置向导 · **Fast-Path 物理验收 Exit 0 即时完工短路**（全绿且无篡改毫秒级收敛，免去多轮机械空转（Token 节省幅度随任务而异）） · **动态工件防作弊不可变快照（Dynamic Invariant Snapshot）**（动态测试工件 SHA-256 即刻锁定，彻底阻断模型偷改弱化断言作弊） · **自愈预算独立解耦（max_verification_retries）**（创建预算与自愈预算分离，彻底消除死循环重试风险） · **高 Effort 意图模糊前置反向访谈澄清门禁（Ambiguity Gate & Spec Interview）**（直击 Terminal-Bench 实测高算力深度思考下需求误读激增 88% 的死穴，深思启动前由轻量探针感知歧义，主动弹出结构化卡片反向访谈澄清，将长任务误读率归零） · **反口头免责·大规模业务数据阶梯计时压测门禁（Scale Benchmarking Gate）**（彻底消灭写出 O(N^2) 慢算法仅靠末尾口头免责的敷衍恶习，沙箱内强制生成 10^2~10^5 阶梯规模真实数据计时压测，耗时超标即刻阻断验收并逼迫推倒算法重构） · **续跑继承 Saved Agent**（dequeue/后台WAIT/循环重启 — 敬语后缀如韩国합니다体、Team名册、工具绑定不丢） · 17层无人值守安全网(9步守卫链：预算→抑制→取消→转向→收敛→循环重启→**沙箱边界HITL**→**轨迹偏离检测**→**逐步人工确认**→语义Judge + shell+semantic验收网关熔断 + Judge解析熔断器 + 优雅收尾轮 + 零进度自动暂停 + interactive工具标签过滤 + 保护路径不变性验证 + 上下文溢出保护) · **轨迹偏离检测**(每5轮LITE_MODEL评估偏离分0-10, ≥3纠偏/≥7暂停, fail-open) · **沙箱边界HITL**(连续3次PERMISSION_DENIED→优雅暂停而非暴力中断，前端红色警报) · **Per-Todo逐步确认**(opt-in开关，每完成一个todo自动暂停等待用户确认后继续，高风险任务每步可控——6大竞品均无此能力) · 逐条验收pass/fail(含耗时+错误日志+历史时间线) · 文件篡改检测 · IM约束管理 · 队列系统 · Git分支保存/恢复 · 全局实时NavBar追踪(badge+SSE推送+OS通知) · 跨会话Goal概览面板 · Goal Chrome E2E 2/2 通过(~3分钟)"
+          "myrmAgent": "12状态机 · 4维预算(tokens/USD/时间/轮次) · GUI配置向导 · **Fast-Path 物理验收 Exit 0 即时完工短路**（全绿且无篡改毫秒级收敛，免去多轮机械空转（Token 节省幅度随任务而异）） · **动态工件防作弊不可变快照（Dynamic Invariant Snapshot）**（动态测试工件 SHA-256 即刻锁定，彻底阻断模型偷改弱化断言作弊） · **自愈预算独立解耦（max_verification_retries）**（创建预算与自愈预算分离，彻底消除死循环重试风险） · **反口头免责·大规模业务数据阶梯计时压测门禁（Scale Benchmarking Gate）**（彻底消灭写出 O(N^2) 慢算法仅靠末尾口头免责的敷衍恶习，沙箱内强制生成 10^2~10^5 阶梯规模真实数据计时压测，耗时超标即刻阻断验收并逼迫推倒算法重构） · **续跑继承 Saved Agent**（dequeue/后台WAIT/循环重启 — 敬语后缀如韩国합니다体、Team名册、工具绑定不丢） · 17层无人值守安全网(9步守卫链：预算→抑制→取消→转向→收敛→循环重启→**沙箱边界HITL**→**轨迹偏离检测**→**逐步人工确认**→语义Judge + shell+semantic验收网关熔断 + Judge解析熔断器 + 优雅收尾轮 + 零进度自动暂停 + interactive工具标签过滤 + 保护路径不变性验证 + 上下文溢出保护) · **轨迹偏离检测**(每5轮LITE_MODEL评估偏离分0-10, ≥3纠偏/≥7暂停, fail-open) · **沙箱边界HITL**(连续3次PERMISSION_DENIED→优雅暂停而非暴力中断，前端红色警报) · **Per-Todo逐步确认**(opt-in开关，每完成一个todo自动暂停等待用户确认后继续，高风险任务每步可控——6大竞品均无此能力) · 逐条验收pass/fail(含耗时+错误日志+历史时间线) · 文件篡改检测 · IM约束管理 · 队列系统 · Git分支保存/恢复 · 全局实时NavBar追踪(badge+SSE推送+OS通知) · 跨会话Goal概览面板 · Goal Chrome E2E 2/2 通过(~3分钟)"
         },
         "skillEvolution": {
           "feature": "技能进化 · 越用越聪明，渐进按需加载",
           "hermes": "基础（2级scope、CLI、静默写入）",
           "openclaw": "仅布尔开关",
-          "myrmAgent": "独创安全 XML 摘要与 L1/L2 双层感知按需加载架构，极低 Token 消耗，告别上下文爆炸；企业级脚手架防错（一键打包、安全扫描防毒）；Agent 当场修正报错技能，即刻复用（FIX/Patch）。会话级 Skill 精选：可视化选择当前对话所需技能子集。自动从对话轨迹提取可复用技能（10维评分+安全红线+沙箱验证+去重+GUI审批）。**Settings 学习向导**：目录+URL+说明+五场景 chip → 一键 `/learn`（自动开对话）→ 草稿审阅 → `[use skill]` 调用引导 — 与 Hermes 同 server SSOT，且多 GUI 场景 chip。**ConfidenceApprovalFlow 多信号风控审批**（高置信度自动合并 + diff比例红线 + 历史成功率检查 → 高风险提案降级人工Diff Review）。失败归因修复（失败的工具调用归因到唯一已加载的技能 → 起草的 FIX 等待你审批；凭据/依赖/网络错误不触发）。基于真实工具调用统计的单技能成功率（运行 3 次以上且成功率低于 50% 的技能，其进化提案不会自动合并）。Curator 真实 usage 驱动生命周期。企业级Marketplace：一键发布到组织内部。4层审查机制：10维语义Rubric评分+独立LLM-as-Judge（架构原生支持异源模型）+ExecutionMetrics预筛（物理阻止幻觉）+审核生命周期全链路（create/approve/reject/revise/rollback），全通过。**Growth Center 统一读路径**：list 摘要 + lazy detail + SQL 精确 stats，筛选徽章与全库一致，Chrome E2E 验证。**进化质量守护 (Improvement Gate)**：每个进化候选必须与原版 baseline 参与评分竞争——仅真正优于原版时才更新，自动防止质量退化。**技能相关测试 1,300+ 项**（2026-10-21 实测口径：myrm-agent-server/tests 下 skill 相关测试函数，参数化用例更多）。**Settings 复利闭环**：四行 checklist（记忆基线 / 技能 / Cron / 验收规则）— GUI 版「越做越熟」，入库边界引擎自动过滤一次性 workaround（竞品多靠 CLI 或纯 prompt） **密钥配置自动对账**：技能密钥在配置中心统一管理，每次构建 Agent 自动校准——卸载/改名零残留，密钥永不进对话。"
+          "myrmAgent": "独创安全 XML 摘要与 L1/L2 双层感知按需加载架构，极低 Token 消耗，告别上下文爆炸；企业级脚手架防错（一键打包、安全扫描防毒）；Agent 当场修正报错技能，即刻复用（FIX/Patch）。会话级 Skill 精选：可视化选择当前对话所需技能子集。自动从对话轨迹提取可复用技能（10维评分+安全红线+沙箱验证+去重+GUI审批）。**Settings 学习向导**：目录+URL+说明+五场景 chip → 一键 `/learn`（自动开对话）→ 草稿审阅 → `[use skill]` 调用引导 — 与 Hermes 同 server SSOT，且多 GUI 场景 chip。**ConfidenceApprovalFlow 多信号风控审批**（高置信度自动合并 + diff比例红线 + 历史成功率检查 → 高风险提案降级人工Diff Review）。失败归因修复（失败的工具调用归因到唯一已加载的技能 → 起草的 FIX 等待你审批；凭据/依赖/网络错误不触发）。基于真实工具调用统计的单技能成功率（运行 3 次以上且成功率低于 50% 的技能，其进化提案不会自动合并）。Curator 真实 usage 驱动生命周期。4层审查机制：10维语义Rubric评分+独立LLM-as-Judge（架构原生支持异源模型）+ExecutionMetrics预筛（物理阻止幻觉）+审核生命周期全链路（create/approve/reject/revise/rollback），全通过。**Growth Center 统一读路径**：list 摘要 + lazy detail + SQL 精确 stats，筛选徽章与全库一致，Chrome E2E 验证。**进化质量守护 (Improvement Gate)**：每个进化候选必须与原版 baseline 参与评分竞争——仅真正优于原版时才更新，自动防止质量退化。**技能相关测试 1,300+ 项**（2026-10-21 实测口径：myrm-agent-server/tests 下 skill 相关测试函数，参数化用例更多）。**Settings 复利闭环**：四行 checklist（记忆基线 / 技能 / Cron / 验收规则）— GUI 版「越做越熟」，入库边界引擎自动过滤一次性 workaround（竞品多靠 CLI 或纯 prompt） **密钥配置自动对账**：技能密钥在配置中心统一管理，每次构建 Agent 自动校准——卸载/改名零残留，密钥永不进对话。"
         },
         "cron": {
           "feature": "定时任务 · 原生/loop命令+自然语言自适应解析+即时首跑验证+聊天流内任务卡片+23个GUI组件+调度器存活探针+27项配置+8种触发器(含实时WS/SSE流监听+URL轮询变更检测)+3种会话模式+智能重试+误火恢复+到期/限额自动通知+云安全脚本模式+一键蓝图模板+心跳Agent绑定与模型继承+AI每日总结+成长仪表板+会话级自适应退避自唤醒轮询调度引擎+目标驱动--until自动停机+语义指纹防空转+WebUI悬浮胶囊状态栏",
@@ -620,10 +620,10 @@
           "myrmAgent": "28 内置供应商经 LiteLLM（含预填 API URL + 国内/国际区域一键切换）+ **四大模型编排经典范式全景指南（Model Orchestration Playbook）**：新对话（EmptyChat）与模型设置页内置一键呼出式可视化教学（Brain & Hands 大脑规划与敏捷双手分工、Dynamic Tier Routing 动态阶梯智能路由、Routing vs MoA 正交解耦、Specialist Slots 视觉与自进化专家槽位），告别参数黑盒与瞎选翻车 + **原生流式多级有序回退（Multi-Tier Resilient Fallback）**：主模型遭遇 429/503 或配额耗尽时，在流式生命周期内部无感按序降级切换（如 Claude 3.7 -> DeepSeek V3 -> GPT-4o），自动校验目标上下文并重建执行图，长任务永不掉线 + **SuperGrok / xAI OAuth 官方设备码鉴权与高优先级裁决**：原生支持 RFC 8628 设备码授权流，凭证组装严格执行 OAuth > API Key，确保订阅权益优先消耗 + 三种兼容协议(OpenAI/Gemini/Anthropic-like)无极接入自定义供应商 + models.dev 实时模型发现（自动填充参数）+ **受信任局域网与 Tailscale 私网分机免密直连（Split-Stack 架构）**：环境自适应白名单 + RFC1918/CGNAT/.local 零门槛直连 + 显式阻断 169.254 Link-Local 元数据，盘活闲置算力且安全防穿透 + 模型搜索+批量导入+能力标签(vision/tool/reasoning/audio/video) + 多密钥轮换 + 拖拽排序供应商优先级 + 2M Token 超大上下文全链路 + API 方言自动转换 + 6 级思考强度调节 + 思考面板 + 20+ 推理模型检测 + **推理模型智能预算（Thinking Headroom）**：自动检测 Claude/DeepSeek R1/OpenAI o系列/Gemini 2.5+ 等思考模型，按 5 级 effort 提升 max_tokens 到安全下限（8K~65K），防止思考 token 耗尽预算导致回复截断，配合 stream recovery 双层防线，竞品均无此能力 + 逐模型超时底线（19 模型族自动适配，思考期间永不超时）+ 双层 Schema Normalizer（Myrm 通用层 + LiteLLM per-provider 层）：Anthropic 约束-描述语义折叠 + Gemini 8 步净化 + **模型 SSOT 保护**：工具栏临时切换仅为内存 Sticky，不自动写入数据库；只有在配置面板显式点击 Update 才持久化；刷新页面自动回退到 Agent 默认模型（Hermes localStorage 永久覆盖导致账单惊吓 #62055；CoPaw setActiveLlm 每次点击直接写 DB 污染配置）+ **199 项模型配置/路由/能力/Tier/解析器测试全通过（2026-07-15 实测）**——随意切换模型，工具零 400 报错 + **切换压缩预检**（GUI 原生，独家）：打开模型选择器，每个目标模型实时显示徽标——若当前对话的估算 Token 会在该模型窗口下立即触发上下文压缩，切换前就能看到（复用运行时同源压缩公式、按模型 Tier 推断阈值、长会话动态收紧、anti-thrash 防误报）；竞品要么只提示价格，要么等压缩失败后才报错。换模型不换工作流：记忆、技能、审批、工作区都留在原处。"
         },
         "tokenEfficiency": {
-          "feature": "Token 消耗 · 同样预算约 7 倍任务量 + 零 LLM 规则压缩",
+          "feature": "Token 消耗 · 零 LLM 规则压缩",
           "hermes": "~15,520",
           "openclaw": "~18,000",
-          "myrmAgent": "2,167 省86% + **零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）**>> Tokenomics Lite 单层 8–15%/轮**；内置工具 Turn1 直出零代理开销 + MCP 技能 discover→skill_select 渐进加载（比全量注入省下绝大部分技能 Token）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化，杜绝 Schema 频繁微抖击穿提示词缓存，长会话 Cache Write 成本立省 90%"
+          "myrmAgent": "2,167（知识问答基准） + **零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）**>> Tokenomics Lite 单层 8–15%/轮**；内置工具 Turn1 直出零代理开销 + MCP 技能 discover→skill_select 渐进加载（比全量注入省下绝大部分技能 Token）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化，杜绝 Schema 频繁微抖击穿提示词缓存，长会话 Cache Write 成本立省 90%"
         },
         "costRouting": {
           "feature": "三维智能路由 + 自动升级 · 复杂度+隐私+容错",
@@ -707,7 +707,7 @@
           "feature": "统一工具网关 · 渐进暴露与三步痛点装配",
           "hermes": "硬切换 (易报错)",
           "openclaw": "无",
-          "myrmAgent": "四合一网关 + 双技能路径：discover_capability（已绑定库） vs skill_discovery（外部市场安装）+ 全局共享技能池（Cross-Agent HotSync，一次安装全员共享，双轨分发+卸载孤儿自动清理+安装溯源渠道感知）+ **MCP 与技能三级渐进暴露（Level 1 极简元数据 ➔ Level 2 按需 SKILL.md ➔ Level 3 参数文档，按层级加载参数文档，省下大量 Token 并根治 Tool Confusion）** + **痛点对齐 3 步极简装配向导（选职业痛点 ➔ 自动推荐核心技能组合 ➔ 1 秒实例化上岗）** + **Per-Agent 技能实例绑定**（工作/私人等多套凭据 — Chat 与 Settings 下拉选择，服务端拒绝无效实例）+ **三层信任衰减**（信任基线→26类113种威胁安全扫描→allowed_tools限制）+ 7种运行时权限（文件读/写/删、Shell、代码解释器、网络、环境变量）+ per-Agent per-MCP per-Tool 三级粒度控制 + HMAC-SHA256 Marketplace 包签名 + 自动蓬忘策略（active→stale→archived）+ 弹性 BYOK · Chrome LIVE 市场 E2E 全绿"
+          "myrmAgent": "四合一网关 + 双技能路径：discover_capability（已绑定库） vs skill_discovery（外部市场安装）+ 全局共享技能池（Cross-Agent HotSync，一次安装全员共享，双轨分发+卸载孤儿自动清理+安装溯源渠道感知）+ **MCP 与技能三级渐进暴露（Level 1 极简元数据 ➔ Level 2 按需 SKILL.md ➔ Level 3 参数文档，按层级加载参数文档，省下大量 Token 并根治 Tool Confusion）** + **痛点对齐 3 步极简装配向导（选职业痛点 ➔ 自动推荐核心技能组合 ➔ 1 秒实例化上岗）** + **Per-Agent 技能实例绑定**（工作/私人等多套凭据 — Chat 与 Settings 下拉选择，服务端拒绝无效实例）+ **三层信任衰减**（信任基线→26类113种威胁安全扫描→allowed_tools限制）+ 7种运行时权限（文件读/写/删、Shell、代码解释器、网络、环境变量）+ per-Agent per-MCP per-Tool 三级粒度控制 + 自动蓬忘策略（active→stale→archived）+ 弹性 BYOK · Chrome LIVE 市场 E2E 全绿"
         },
         "computerUse": {
           "feature": "桌面操控 · SDC 语义优先与标准化 MCP Server 输出",
@@ -752,10 +752,10 @@
           "myrmAgent": "完整 PWA（Serwist 离线缓存+安装引导+版本自动更新）· E2EE 加密配对令牌 Hub · 实时 Status Board（SSE 进度·视觉审批·语音 push-to-talk·中途 steer 纠正·紧急停止·**Browser/Desktop Live Preview** — Agent 操作画面实时截图预览，Lightbox 全屏放大，浏览器/桌面 Tab 切换，可折叠卡片，零新 API）· **Remote Spawn 远程派活**（手机上直接新建任务：选 Agent + Project + 初始消息 → 自动建会话+签发 scoped token+autoStart 首消息，30次/分限流）· **Mobile Artifact 交付物**（手机直接查看 AI 生成的文件——图标+文件名+大小+预览+下载，16 种类型全覆盖，零后端改动）· **Web Push VAPID 离线推送**（8 类事件——审批/目标/健康/预算/任务/渠道/系统/OAuth；关闭浏览器仍通过 Push Service 收到告警；**点审批推送一键打开 ApprovalDrawer，聊天 Tab 已开也不漏**；iOS PWA 引导安装；过期订阅自动清理）· 远程节点事件触发（iOS Shortcuts/Tasker→Agent 自动化，零保活零耗电）· （2026-10-21 实测口径） · 零安装浏览器即用——碾压 OpenClaw CLI-first 远程模式和 Orca Tailscale"
         },
         "agentTemplates": {
-          "feature": "Agent Hub · 模板+Marketplace组织集市+导出导入",
+          "feature": "Agent Hub · 模板+导出导入",
           "hermes": "仅~15预设",
           "openclaw": "_no",
-          "myrmAgent": "27预设（每个预设配备专属场景引导提示，即选即用）+ 10+ 模板（个人+团队原子创建含回滚，新增企业财务与关账审计专家模板）+ Org Marketplace（一键发布/安装/版本管理/热门排行/7类敏感字段自动剥离/Skill·MCP·SubAgent依赖打包/HMAC完整性+SHA-256验证/权限管控/管理员远程强制推送+自动快照回滚（空字段不覆盖本地设置，本地技能/子代理绑定保持）/5语言国际化）+ 一键克隆完整Agent配置 + Profile Time Machine（10版本历史回溯，业界独有）+ 17种沟通风格 + 导出导入"
+          "myrmAgent": "27预设（每个预设配备专属场景引导提示，即选即用）+ 10+ 模板（个人+团队原子创建含回滚，新增企业财务与关账审计专家模板）+ 一键克隆完整Agent配置 + Profile Time Machine（10版本历史回溯，业界独有）+ 17种沟通风格 + 导出导入"
         },
         "companion": {
           "feature": "AI 伴侣 · 15 物种 + Hermes 7 态 Petdex + HITL waiting + 游戏化进化",
@@ -1178,7 +1178,7 @@
     },
     "tokenBenchmark": {
       "title": "同样任务，谁更省 Token？",
-      "subtitle": "同样问题、同样模型，平均少花约 86% Token——预算不变，大约能多完成 7 倍任务。",
+      "subtitle": "我们知识问答基准下的单次请求提示词用量；你启用的工具、技能和模型都会改变这些数字。",
       "label": "prompt tokens / 请求",
       "myrmAgent": "MyrmAgent",
       "hermes": "Hermes Agent",
@@ -1186,8 +1186,8 @@
       "myrmAgentValue": "2,167",
       "hermesValue": "15,520",
       "openclawValue": "~18,000",
-      "savings": "省 86% Token · 同样预算约 7 倍任务量",
-      "savingsCache": "缓存命中后再省 97% · 重复问题几乎不花钱",
+      "savings": "实测值，不是保证",
+      "savingsCache": "在支持 Prompt 缓存的服务商上，缓存会降低重复上下文的成本",
       "footnote": "基于相同知识问答场景的真实使用对比；柱状图为单次请求的提示词用量。",
       "ptcFootnote": "两轨制程序化工具调用（PTC）：将查车站代码➔查票➔余票过滤等多步骤依赖链折叠至沙箱内存原子串联，从 4 轮模型网络交互缩短为 1 轮单次脚本执行，耗时从 25 秒降至 2 秒内，Token 消耗节省 85%，中间 60 趟车次原始报文在沙箱内被吸收，不污染上下文。复杂工作流场景下，编排执行比直连工具再省约一半输入用量。Kanban LLM 工具按角色绑定（聊天 orchestrator 6 / Worker 6，full 仅 opt-in 12）。PTC 适合同脚本批量本地工具；单次搜网仍走 native。Planning 默认关闭，按需启用约 200 tok/轮；启用后 `todo_write` 写入沙箱 todos SSOT，CompletionGuard 防早退。MAX_TODOS=20 + 单一 in_progress 约束防止规划爆炸和执行失焦。",
       "breakdown": {
@@ -1260,7 +1260,7 @@
         "costEfficiency": {
           "title": "极致省 Token，用量透明可控",
           "desc": "多层对话缓存 + 复杂操作隔离执行 + 超长输出自动精简 —— 用量、费用、时间四维上限，支出一目了然。",
-          "point1": "多模态图片端侧秒级速压 98% 杜绝 413，配合量子化阶梯淘汰缓冲区与结构化元数据，100% 固化前缀缓存（Prompt Cache），长会话视觉 Token 成本降低 80%；机械符号锚点（Exact Anchor Table）：压缩后 Git SHA、报错原文与关键代码符号 100% 零丢失；多轮深度长任务节省 90% 以上上下文，同等预算完成约 7 倍任务量",
+          "point1": "多模态图片端侧秒级速压 98% 杜绝 413，配合量子化阶梯淘汰缓冲区与结构化元数据，100% 固化前缀缓存（Prompt Cache），长会话视觉 Token 成本降低 80%；机械符号锚点（Exact Anchor Table）：压缩后 Git SHA、报错原文与关键代码符号 100% 零丢失",
           "point2": "两轨制程序化工具调用（PTC）：多步骤依赖链（如查代码➔查票➔过滤）在沙箱内存原子串联，4 轮等待缩为 1 轮（耗时缩短 90%、Token 降 85%），避免海量中间态撑爆上下文",
           "point3": "用量、费用、时间、子任务四维硬上限，防止意外超额；受控微预算自主支付保险箱（整型美分分位记账+商户白名单+冷重启自愈对账+一键紧急冻结），兼具无感自动化与绝对资金安全"
         },
@@ -1775,16 +1775,6 @@
           "tag1": "亲眼验证 / 推断 / 你告知——永不混淆",
           "tag2": "绝不把失败检查说成成功",
           "tag3": "先自查再询问 · 否定结论有界"
-        },
-        "marketplaceAgentInstall": {
-          "label": "智能体集市 · 安全升级",
-          "title": "一个包装好整个智能体，每次升级都能撤销",
-          "desc": "Claude Code 和 Cursor 要求你手工拼装一个智能体：subagent YAML、插件、MCP 工具、技能绑定——四个彼此脱节的步骤。Myrm 用一次原子操作安装完整智能体包（模型 + 提示词 + 自带技能 + 子代理 + MCP + 安全策略），并把 publisher 侧 ID 自动重映射到你的本地存储，绑定永不悬空。云端推送新版本时：空字段永不覆盖你的自定义配置，本地技能/子代理绑定原样保留，每次推送前自动写快照，升级行为异常时可一键回滚。",
-          "stat": "1",
-          "statLabel": "原子安装 · 安全推送 · 一键回滚",
-          "tag1": "完整智能体包：模型 · 技能 · 子代理 · MCP · 安全策略",
-          "tag2": "升级永不覆盖本地自定义与绑定",
-          "tag3": "每次推送前快照 · 任何升级都可撤销"
         },
         "rewindUndo": {
           "label": "快照回退 · 刷新不丢后悔药",

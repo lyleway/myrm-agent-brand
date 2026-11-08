@@ -24,7 +24,7 @@ Myrm embeds the Agent configuration panel directly inside the chat page, enablin
 - **Inline config panel**: Click the Agent indicator button next to the input box to expand the config panel. Changes to System Prompt, skills, and MCP tools take effect on the very next message
 - **Smart collapse**: The panel auto-collapses after sending a message so it never obstructs the conversation; expand it again with one click
 - **Auto-save on navigate**: Clicking "Start Chat" from the editor page automatically saves unsaved changes before navigating to the chat page
-- **Consistent navigation**: All entry points (sidebar, settings, template market, org marketplace) navigate within the same tab — never opens a new browser tab
+- **Consistent navigation**: All entry points (sidebar, settings, template market) navigate within the same tab — never opens a new browser tab
 
 ## Per-Turn Capability Chips (Skill/MCP)
 
@@ -145,7 +145,7 @@ Three prompt modes control system prompt construction:
 | **Standard** | Full capabilities with tools | ~2,200 tokens |
 | **Extended** | All features + context injection | Variable |
 
-Myrm's optimized system prompt uses only ~1,765 tokens in minimal mode — **86% less** than comparable platforms (Hermes: ~15,520, OpenClaw: ~18,000).
+In our knowledge Q&A benchmark, Myrm's system prompt in minimal mode is about 1,765 tokens. Treat it as a measured value for that setup, not a guarantee: the enabled tools, skills, and model change the number.
 
 ## Custom System Prompt
 

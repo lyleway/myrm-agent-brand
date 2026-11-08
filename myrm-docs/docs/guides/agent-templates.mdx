@@ -51,62 +51,9 @@ The Template Market provides ready-to-use templates covering team collaboration 
 
 28 built-in agents covering common use cases: General Assistant, Content Creator, Research Analyst, Code Developer, Translator, SEO Strategist, Social Intelligence, and more.
 
-## Agent Marketplace (Enterprise)
+## Clone & Snapshots
 
-For teams and organizations, the **Agent Marketplace** lets members publish, discover, and install agent configurations across the org — turning individual expertise into shared organizational assets.
-
-### Publishing an Agent
-
-When you publish an agent to the org marketplace:
-
-- **Dependency bundling** — Skills, MCP tools, and SubAgents referenced by the agent are automatically bundled into the package
-- **Credential stripping** — 7 categories of sensitive fields (`api_key`, `auth_token`, `secret`, `password`, `token`, `credentials`, `private_key`) are recursively stripped before publishing
-- **Auto-versioning** — Each publish increments the version number; previous versions remain accessible
-
-### Installing from Marketplace
-
-1. Browse the org marketplace from **Agents > Marketplace**
-2. Select an agent and click **Install**
-3. The agent profile is pushed to your sandbox with automatic ID remapping (no UUID conflicts) and dependency deduplication
-4. Configure your own API keys and start using the agent
-
-### Marketplace Features
-
-| Feature | Description |
-|---------|-------------|
-| **Org-scoped isolation** | Only org members can browse, publish, or install — external users are denied |
-| **Install count & popularity** | Each install increments a counter; popular agents surface to the top |
-| **Search & filter** | Search by name or description to find the right agent |
-| **Version management** | Retrieve the latest or any specific version of a published agent |
-| **Archive** | Publishers can archive their own entries; org admins can archive any entry |
-| **RBAC** | Publishing requires org membership; archiving respects publisher ownership and admin privileges |
-| **Force-push updates** | Org admins can push the latest version to all installed sandboxes — active sandboxes receive the update immediately via Control Plane HTTP import; inactive sandboxes are skipped until they are active again. Before overwriting, the server auto-snapshots the current profile so users can roll back with one click. The push button is only visible to org admins |
-| **Batch status query** | Listing marketplace entries shows install status for all entries in a single optimized query (no N+1 performance issues) |
-
-<Tip>
-New team members can get productive in minutes by installing proven agent configurations from the marketplace instead of building from scratch.
-</Tip>
-
-#### Safe upgrades & one-click rollback
-
-Force-push updates are designed to never break what you customized locally:
-
-- **`None` fields never overwrite** — package fields serialized as empty are treated as "leave untouched", so your local settings (memory policy, workspace policy, tool bindings) survive the update
-- **Local skill/subagent bindings are preserved** — publisher-side IDs were remapped to your local store at install time and are never replaced by force-push
-- **Snapshot before every push** — each update writes a `pre-force-push` snapshot and emits an `AGENT_CONFIG_UPDATED` event; if the new version misbehaves, roll back with one click to the exact pre-upgrade configuration
-- **Secure channel** — the Control Plane authenticates every push (token + package signature); a missing or wrong token is rejected with `403`, and pushing to a non-existent target returns `404` (fail-closed)
-
-## Export, Import & Clone
-
-Share agent configurations across instances or back them up.
-
-### Export
-
-Export any agent as a JSON file from **Agent Settings > Export**. The export automatically strips sensitive authentication fields (`api_key`, `auth_token`, `secret`, `password`, `token`) to prevent credential leakage. Team agents are exported recursively — all SubAgent configurations are included.
-
-### Import
-
-Import a previously exported agent JSON via **Agent Settings > Import**. Imported agents are always created as user agents (`is_built_in=false`), preventing malicious injection of system agents.
+To share an agent with others, use the Agent Plugins package described in [Agent Configuration](/core-concepts/agent-configuration).
 
 ### Clone
 
