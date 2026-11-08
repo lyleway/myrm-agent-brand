@@ -136,31 +136,18 @@ Files you attach to a message (drag-and-drop or click-to-upload) are automatical
 
 This means you can upload a 5 MB CSV and ask "analyze quarterly trends with Python" — the agent accesses the full file without any manual file transfer or path configuration.
 
-## Workspace Sandbox (Git Worktree Isolation)
+## File Changes Are Reversible (Automatic Snapshots)
 
-For project-level isolation, enable **Sandbox Mode** in any chat session:
+Every file write, delete, patch and command execution snapshots the workspace first, so a bad turn never has to be undone by hand:
 
-- **One-click toggle**: Click the "Sandbox" button in the message input toolbar
-- **Git worktree**: Creates an isolated branch where all changes are confined
-- **Merge or discard**: When done, merge good changes back or discard the experiment
-- **Zero risk**: Your main codebase is never modified until you explicitly merge
-
-This is ideal for:
-- Refactoring experiments ("try this approach without risk")
-- Letting the agent explore multiple solutions in parallel
-- Code reviews where you want to test changes before accepting
+- **Nothing to enable**: the snapshot happens on its own; there is no mode switch
+- **Rewind to any message**: roll back the conversation only, or the conversation and the files together
+- **Any folder**: works outside git repositories too; without git it falls back to file-copy snapshots
+- **No silent overwrite**: the result lists which files were restored and which were skipped
 
 **Parallel Sub-Agent Workspace**: Parallel sub-agents work in the chat's one workspace. A write whose line range overlaps another agent's recent edit to the same file is blocked; `alternatives` candidates are read-only (write, edit and command tools are removed), so they cannot change the workspace.
 
 Seven orchestration modes (Spawn / Chain / Batch / DAG / Verified / Swarm Fission / Alternatives), cascade cancellation, and delegation budgets ensure safe, cost-controlled parallel execution. 2-tier sandbox (OS namespace / Docker container) starts in milliseconds without Docker dependency. **1,101 tests verify the full sub-agent & sandbox stack.**
-
-**Robustness guarantees:**
-- Locale-safe: All git commands use `LANG=C` to prevent parsing failures on non-English systems
-- Auto-cleanup: On startup, stale worktrees and orphaned sandbox branches are automatically pruned
-- Git-invisible: Sandbox directories are auto-excluded from `git status` via `.git/info/exclude`
-- Structured errors: Failures return specific reasons (branch-exists, already-checked-out, path-exists) for clear diagnostics
-
-Unlike Claude Code's CLI-only `--worktree` flag, Myrm's workspace sandbox is available via a GUI toggle, can be enabled/disabled mid-session, and includes a complete merge/discard workflow with pre-approval integration.
 
 ## Git & PR Delivery
 

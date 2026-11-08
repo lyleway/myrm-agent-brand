@@ -96,7 +96,7 @@ Three strategies are applied in order: **Dedup** (remove exact duplicates) → *
 
 ### Layer 3.5: Reasoning Preservation & Progressive Observation Compaction
 
-Adopting OpenAI Codex's ARC-AGI-3 validated architectural breakthrough (where runtime-only reasoning preservation and context compaction surged GPT-5.6 Sol benchmark accuracy from 13.3% to 38.3% while slashing Token usage 6-fold), Myrm decouples chain-of-thought decisions from historical bloated tool observations:
+In the public ARC-AGI-3 results, preserving the reasoning chain while progressively compacting tool observations cut Token usage about 6-fold and raised task success from 13.3% to 38.3%. Myrm decouples chain-of-thought decisions from historical bloated tool observations:
 
 - **Immutable Reasoning Anchor Pinning**: Extracts critical deductions, falsified hypotheses, and milestone decisions from the thinking trajectory (CoT/Thinking) and pins them into the protected context head. This permanently eradicates long-session cognitive drift and amnesia ("losing the original goal after 10+ turns").
 - **3-Tier Progressive Observation Lifecycle**:
@@ -601,21 +601,18 @@ The picker then shows an amber "will compress" badge on affected models with the
 **Dedicated tests**: `test_model_switch_preflight.py` (server) + `model-picker-popover.preflight.test.tsx` (frontend) cover window resolution, tier inference, dynamic thresholds, anti-thrash consumption, and the acknowledged-count UI guard.
 
 
-## New Task Unified Work Context
+## New Task Workspace
 
-When initiating a new task, clearly defining workspace boundaries and isolation levels is foundational for stable agent execution. Myrm introduces a Unified Work Context Card (`NewTaskWorkContextCard`) directly under the composer on the empty chat screen, supporting three execution modes:
+A new task needs an explicit folder boundary. Myrm puts a single **workspace row** (`WorkspaceDirPicker`) between the composer and its action bar, in the same place on desktop and mobile:
 
-1. **Local Workspace**:
-   - Binds a specific local directory on the host as the agent operating context.
-   - WebUI provides path filtering and LRU 5 recent directory history; Tauri desktop invokes the native OS folder dialog (`@tauri-apps/plugin-dialog`).
-   - One-click **Office Standardization Scaffold** (creates the missing ones of `00_原始资料/`, `01_参考/`, `02_生成结果/`, `03_历史版本/`; folders that already exist are left untouched).
-2. **Cloud Sandbox**:
-   - Provisions an isolated computing sandbox with persistent volume storage for cloud-hosted environments.
-   - Out-of-the-box readiness with zero local configuration.
-3. **Quick Chat**:
-   - Lightweight Q&A and general assistance without requiring a bound workspace.
+- **Chosen**: shows the compact path; the agent reads and writes inside that folder.
+- **Not chosen**: shows "Session folder"; the agent works only inside this chat's own folder and leaves your files alone.
+- **Two ways to pick**: the WebUI offers a path field, subdirectory filtering and the five most recent folders; the Tauri desktop app opens the native folder dialog directly.
+- **One-click office folders**: the folder popover creates whichever of `00_原始资料/`, `01_参考/`, `02_生成结果/`, `03_历史版本/` are missing and leaves existing ones untouched.
 
-No mode blocks typing: you can send the first message without choosing anything. A chat with no bound folder gets a private workspace folder of its own when the agent first needs one.
+The chosen folder travels with the first message: a chat that is not persisted yet never fails to bind, and the first turn already runs in that folder. Chats bound to a project use the project folder.
+
+**Isolation needs no decision from you**: every file write, delete, patch and command execution is snapshotted first, and you can rewind the conversation or the conversation and the files together. It covers any folder, requires no git repository, and needs nothing enabled.
 
 ## Dual-Channel Steering & Follow-up Queue
 
