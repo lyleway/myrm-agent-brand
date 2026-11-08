@@ -55,25 +55,20 @@ Myrm offers dedicated **X/Twitter real-time search** via xAI's Responses API —
 
 OAuth tokens are AES-256-GCM encrypted at rest, auto-refreshed before expiry, and reused across 5 xAI services (X Search, Image Gen, Video Gen, TTS, STT) — one login unlocks the full xAI multimodal stack.
 
-### Intent Detection (Zero LLM Cost)
+### Queries Reach the Provider As Written
 
-Myrm auto-detects **7 intent types** and adjusts engine parameters:
+The Agent writes the queries, and each one is sent to the provider as written. Only what the Agent states explicitly changes a request: `time_range`; `site:` operators (mapped to Tavily's domain filter); exact-phrase quoting of CVE ids and DOIs so engines match them whole (a phrase the Agent already quoted is left as written); and `site:bilibili.com` (or `site:bilibili.com/video`) in every question, which the Bilibili API answers instead of the provider (a set `time_range` sends every question to the provider as written, and so does an API that returns nothing for a question).
 
-- Code, News, Academic, Finance, Security, Social, General
+### 4-Layer Intelligent Routing
 
-Say *"latest AI security CVEs"* — no mode picker needed.
-
-### 5-Layer Intelligent Routing
-
-Unlike competitors that use a single retrieval path, Myrm employs 5 layers of routing intelligence — all without a separate Planner LLM call:
+Unlike competitors that use a single retrieval path, Myrm employs 4 layers of routing intelligence — all without a separate Planner LLM call:
 
 | Layer | Mechanism | Benefit |
 |-------|-----------|---------|
 | 1 | LLM natural selection | Agent decides which tools to call per step |
 | 2 | Tool description guidance | Each tool states when it should be invoked |
-| 3 | Intent optimizer | Zero-cost keyword routing to engine categories |
-| 4 | Capability discovery | `discover_capability_tool` progressive loading for MCP skills (all builtin tools Turn1 eager; no mid-thread bind_tools mutate) |
-| 5 | RSG post-verification | Evaluates quality and guides follow-up searches |
+| 3 | Capability discovery | `skill_search_tool` finds the bound skills (MCP and user skills) that the inline catalog does not list, by BM25 or regex; it is mounted only while such skills exist |
+| 4 | RSG post-verification | Evaluates quality and guides follow-up searches |
 
 ### Web Fetch vs Browser (Smart Routing)
 
@@ -91,7 +86,7 @@ This means: no extra latency, no prompt cache break, and more flexible than a st
 
 ### Multi-Query Merge
 
-When one call carries several questions, results are merged round-robin across the questions, so no single question crowds out the others. Duplicates are removed by URL and content, then the merged list goes through the domain diversity sort below and the first 10 results reach the model.
+When one call carries several questions, results are taken from the questions in turn. Duplicates are removed by URL and content, then the merged list goes through the domain diversity sort below and the first 10 results reach the model. When several questions return results from the same sites, the sort can push one question's results out of those 10.
 
 ### Domain Diversity Sort
 
@@ -139,22 +134,23 @@ The Agent can explicitly restrict search results by time through `time_range` on
 
 For official or authoritative sources, add `site:` operators in the query (e.g. `site:gov.cn`, `site:github.com`).
 
-**Three-layer parameter priority fusion:**
+**Parameter priority:**
 
 1. **Agent explicit** (highest) — parameters the Agent passes directly
-2. **Intent auto-detection** — zero-cost keyword-based inference (News → 1 day, Finance → 1 week)
-3. **Config defaults** (lowest) — provider-level `extra_params`
+2. **Config defaults** (lowest) — provider-level `extra_params`
 
-**Parameter normalization** (`_normalize_explicit_params`) translates semantic parameters into provider-specific formats:
+**Per-provider mapping** translates `time_range` into the parameters of the provider that serves the request (each provider in a failover chain maps it for itself):
 
 | Semantic | Volcengine | SearxNG | Tavily |
 |----------|-----------|---------|--------|
-| `time_range="week"` | `TimeRange="OneWeek"` | `time_range="week"` | `days=7` |
-| `time_range="2026-01-01..2026-07-30"` | Direct passthrough | Graceful fallback | Graceful fallback |
+| `time_range="week"` | `TimeRange="OneWeek"` | `time_range="week"` | `time_range="week"` |
+| `time_range="2026-01-01..2026-07-30"` | Direct passthrough | Smallest bucket covering the range start | `start_date` / `end_date` |
+
+A provider without a time parameter, or a value that cannot be parsed, gets no time filter; the search result then ends with a "Time filter notice" naming what was not applied.
 
 **Strategy D (Parameter Escalation):** When the Retrieval Sufficiency Guard reports insufficient results, the Agent autonomously retries with adjusted queries or a narrower `time_range` — no RSG code changes needed.
 
-**Per-turn search budget:** inside each delegated sub-agent run (for example a Deep Research worker), `ToolTurnBudgetGuard` limits `web_search_tool` to 20 search queries (harness `SECURITY_SYSTEM.md` §6.2). The main agent's own searches are bounded by LoopGuard and the iteration budget.
+**Per-turn search budget:** inside each delegated sub-agent run (for example a delegated research worker), `ToolTurnBudgetGuard` limits `web_search_tool` to 20 search queries (harness `SECURITY_SYSTEM.md` §6.2). The main agent's own searches are bounded by LoopGuard and the iteration budget.
 
 ### Visual references (no dedicated image search tool)
 
@@ -260,21 +256,9 @@ Before text enters the Agent context:
 - ETag / Last-Modified conditional requests
 - 35+ tracking params stripped from URLs
 
-## Deep Research: 5-Phase Lifecycle
-
-Myrm's Deep Research runs a structured **CLARIFY → PLAN → EXPLORE → RESEARCH → REPORT** pipeline — not a single-shot "search and summarize":
-
-| Phase | What happens | Why it matters |
-|-------|-------------|---------------|
-| **CLARIFY** | Structured form asks the user to confirm intent | 100% accurate understanding vs AI guessing |
-| **PLAN** | Generates ≤6-step research plan, **pauses for user review** (approve / edit / skip) | Ensures systematic coverage; user controls direction before spending tokens |
-| **EXPLORE** | Auto-queries your Wiki knowledge base via FTS5 full-text search (zero LLM cost) | Skips redundant web searches for topics you already have notes on; sub-agents focus on **new** information only |
-| **RESEARCH** | Parallel sub-agents search + self-reflect via `think` tool; local context injected into orchestrator prompt | Faster with quality checkpoints at each cycle; known information excluded from search tasks |
-| **REPORT** | Multi-page structured report with inline citations【1】【2】, Information Integrity Rules, and Limitations/Gaps disclosure | Verifiable, honest about unknowns, zero extra LLM calls |
-
 ### Research Studio (Three-Column Workbench)
 
-The `/research` route provides a dedicated three-column layout optimized for deep research workflows:
+The `/research` route provides a dedicated three-column layout optimized for research workflows:
 
 | Column | Purpose | Key features |
 |--------|---------|-------------|
@@ -286,28 +270,6 @@ The `/research` route provides a dedicated three-column layout optimized for dee
 - **Mobile**: auto-degrades to tab switching (768px breakpoint)
 - **Context sync**: checking a resource in the pool automatically injects it into the chat context via `mentionReferences`; unchecking removes it without affecting other @ references
 - **Output actions**: download artifacts or save them to your Wiki with one click (scoped to the active agent)
-
-### Mid-Research Controls
-
-- **Plan confirmation gate** — review, edit, or approve the research plan before execution begins
-- **HITL callback** — pause after any cycle to adjust direction
-- **Budget guard** — `max_budget_usd` + threshold warnings
-- **Cancel + keep** — stop anytime, partial results preserved
-- **ReplanMiddleware** — auto-detects drift and self-corrects
-
-### vs MiroFlow (GAIA/BrowseComp benchmark leader)
-
-| | Myrm | MiroFlow |
-|---|:---:|:---:|
-| Task understanding | ✅ User confirms via CLARIFY | ⚠️ AI guesses "traps" ($0.5–2/call) |
-| Research planning | ✅ Structured plan | ❌ None |
-| Self-reflection | ✅ `think` tool | ❌ None |
-| Mid-research control | ✅ HITL + cancel + budget | ❌ None |
-| Parallel sub-agents | ✅ Semaphore-controlled | ❌ Single serial agent |
-| Source dedup | ✅ SourceTracker | ❌ None |
-| Extra cost | $0 | $0.5–2 per o3 hint call |
-| Report output | ✅ Multi-page report + inline citations + gaps | ⚠️ `\boxed{42}` short answer (benchmark-only) |
-| Report integrity | ✅ Strict source-based, unverified marked | ❌ None |
 
 ## vs Competitors
 

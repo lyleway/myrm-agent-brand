@@ -55,25 +55,20 @@ Myrm 提供专属 **X/Twitter 实时搜索**，基于 xAI Responses API —— �
 
 OAuth token 以 AES-256-GCM 加密存储，过期前自动刷新，在 5 项 xAI 服务（X 搜索、图片生成、视频生成、TTS、STT）间复用 —— 一次登录解锁完整 xAI 多模态能力。
 
-### 意图检测（零 LLM 成本）
+### 查询原样送达搜索服务
 
-自动识别 **7 种意图**并调整引擎参数：
+查询由 Agent 撰写，每条都原样发给搜索服务。只有 Agent 明确声明的内容才会改动请求：`time_range`；`site:` 操作符（映射为 Tavily 的域名过滤）；对 CVE 编号与 DOI 加双引号做精确短语匹配，让引擎把它们当作整体（Agent 已加引号的短语保持原样）；以及每个问题都带 `site:bilibili.com`（或 `site:bilibili.com/video`），此时由 B 站接口代替搜索服务回答（设了 `time_range` 时，所有问题原样交给搜索服务；接口对某个问题没有结果时，该问题也原样交给搜索服务）。
 
-- Code、News、Academic、Finance、Security、Social、General
+### 4 层智能路由
 
-说 *「最新 AI 安全 CVE」* — 无需选手动模式。
-
-### 5 层智能路由
-
-不同于竞品的单一检索路径，Myrm 采用 5 层路由智能 —— 全程无需额外 Planner LLM 调用：
+不同于竞品的单一检索路径，Myrm 采用 4 层路由智能 —— 全程无需额外 Planner LLM 调用：
 
 | 层级 | 机制 | 收益 |
 |------|------|------|
 | 1 | LLM 自然选择 | Agent 每步自主决定调用哪些工具 |
 | 2 | 工具描述引导 | 每个工具注明何时应被调用 |
-| 3 | 意图优化器 | 零成本关键词路由至搜索引擎类别 |
-| 4 | 能力发现 | 10+ 工具时语义搜索延迟加载工具 |
-| 5 | RSG 后验评估 | 评估检索质量并指导补搜方向 |
+| 3 | 能力发现 | `skill_search_tool` 按 BM25 或正则检索内联目录里没有列出的已绑定技能（MCP 与用户技能），只有存在这类技能时才挂载 |
+| 4 | RSG 后验评估 | 评估检索质量并指导补搜方向 |
 
 ### web_fetch vs browser（智能分工）
 
@@ -91,7 +86,7 @@ OAuth token 以 AES-256-GCM 加密存储，过期前自动刷新，在 5 项 xAI
 
 ### 多查询合并
 
-一次调用带多个问题时，结果按问题轮流取用，避免某个问题被其他问题挤掉；再按 URL 与内容去重，经下面的同源衰减排序后，前 10 条结果交给模型。
+一次调用带多个问题时，结果按问题轮流取用；再按 URL 与内容去重，经下面的同源衰减排序后，前 10 条结果交给模型。多个问题的结果集中在同一站点时，同源衰减可能把其中某个问题的结果挤出这 10 条。
 
 ### 同源衰减排序（Domain Diversity Sort）
 
@@ -139,22 +134,23 @@ Agent 可通过 `web_search_tool` 的 `time_range` 显式限制结果时间窗�
 
 需要官方或权威来源时，在 query 中使用 `site:` 操作符（如 `site:gov.cn`、`site:github.com`）。
 
-**三层参数优先级融合：**
+**参数优先级：**
 
 1. **Agent 显式**（最高）— Agent 直接传递的参数
-2. **意图自动检测** — 零 LLM 成本关键词推断（新闻 → 1 天、金融 → 1 周）
-3. **配置默认值**（最低）— Provider 级 `extra_params`
+2. **配置默认值**（最低）— Provider 级 `extra_params`
 
-**参数归一化**（`_normalize_explicit_params`）将语义参数转换为引擎特定格式：
+**按供应商映射**：把 `time_range` 转换成实际服务该请求的供应商所接受的参数（故障转移链中的每个供应商各自映射）：
 
 | 语义 | 火山引擎 | SearxNG | Tavily |
 |------|---------|---------|--------|
-| `time_range="week"` | `TimeRange="OneWeek"` | `time_range="week"` | `days=7` |
-| `time_range="2026-01-01..2026-07-30"` | 直接传递 | 优雅降级 | 优雅降级 |
+| `time_range="week"` | `TimeRange="OneWeek"` | `time_range="week"` | `time_range="week"` |
+| `time_range="2026-01-01..2026-07-30"` | 直接传递 | 能覆盖区间起点的最小时间档 | `start_date` / `end_date` |
+
+没有时间参数的供应商、或无法解析的取值，不会带上时间过滤；此时搜索结果末尾会附一条「Time filter notice」，说明哪部分没有生效。
 
 **策略 D（参数递进）：** 当充分性守卫（RSG）报告结果不足时，Agent 自主决策重试并调整 query 或缩窄 `time_range`，无需修改 RSG 内部逻辑。
 
-**单轮搜索配额：** 在每个委托子 Agent run（例如深度研究的 worker）内，`ToolTurnBudgetGuard` 将 `web_search_tool` 的上限设为 20 条搜索问题（详见 harness `SECURITY_SYSTEM.md` §6.2）。主 Agent 自己的搜索由 LoopGuard 与迭代预算约束。
+**单轮搜索配额：** 在每个委托子 Agent run（例如委派的调研 worker）内，`ToolTurnBudgetGuard` 将 `web_search_tool` 的上限设为 20 条搜索问题（详见 harness `SECURITY_SYSTEM.md` §6.2）。主 Agent 自己的搜索由 LoopGuard 与迭代预算约束。
 
 ### 视觉参考（无独立 image search 工具）
 
@@ -260,21 +256,9 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 - ETag / Last-Modified 条件请求
 - 剥离 35+ 跟踪 URL 参数
 
-## Deep Research：五阶段生命周期
-
-Myrm 的 Deep Research 采用结构化的 **CLARIFY → PLAN → EXPLORE → RESEARCH → REPORT** 管线 — 不是简单的"搜一下再总结"：
-
-| 阶段 | 做什么 | 为什么重要 |
-|------|--------|-----------|
-| **CLARIFY** | 结构化表单向用户确认意图 | 100% 准确理解，不靠 AI 猜测 |
-| **PLAN** | 生成 ≤6 步研究计划，**暂停等用户审阅**（批准/编辑/跳过） | 系统覆盖，用户掌控方向，执行前不浪费 token |
-| **EXPLORE** | 自动检索 Wiki 知识库（FTS5 全文搜索，零 LLM 成本） | 已有笔记的主题无需再搜索，子 Agent 只聚焦**新信息** |
-| **RESEARCH** | 并行子 Agent 搜索 + `think` 工具自省；本地知识注入编排器提示词 | 更快且每轮有质量检查，已知信息不重复搜索 |
-| **REPORT** | 多页结构化报告：内联引用【1】【2】+ 信息完整性规则 + Limitations/Gaps 声明，零额外 LLM 调用 | 可溯源验证，坦诚信息不足，不凭空杜撰 |
-
 ### Research Studio（三栏研究工作台）
 
-`/research` 路由提供专为深度研究优化的三栏布局：
+`/research` 路由提供专为调研工作流优化的三栏布局：
 
 | 栏位 | 用途 | 核心功能 |
 |------|------|----------|
@@ -286,28 +270,6 @@ Myrm 的 Deep Research 采用结构化的 **CLARIFY → PLAN → EXPLORE → RES
 - **移动端**：自动降级为 Tab 切换（768px 断点）
 - **资料同步**：勾选资料池中的条目自动注入对话上下文（mentionReferences）；取消勾选自动移除，不影响用户手动 @ 的其他引用
 - **产出操作**：下载工件或一键存入 Wiki（按当前 Agent 作用域）
-
-### 研究中途控制
-
-- **计划确认闸门** — 审阅、编辑或批准研究计划后才开始执行
-- **HITL 回调** — 每轮结束可暂停调整方向
-- **预算守卫** — `max_budget_usd` + 阈值告警
-- **取消保留** — 随时停止，已完成结果保留
-- **ReplanMiddleware** — 自动检测偏离并纠正
-
-### vs MiroFlow（GAIA/BrowseComp 基准测试领先者）
-
-| | Myrm | MiroFlow |
-|---|:---:|:---:|
-| 任务理解 | ✅ 用户通过 CLARIFY 确认 | ⚠️ AI 猜测"陷阱"（$0.5–2/次） |
-| 研究规划 | ✅ 结构化计划 | ❌ 无 |
-| 自我反思 | ✅ `think` 工具 | ❌ 无 |
-| 中途控制 | ✅ HITL + 取消 + 预算 | ❌ 无 |
-| 并行子 Agent | ✅ 信号量控制 | ❌ 单线串行 |
-| 源去重 | ✅ SourceTracker | ❌ 无 |
-| 额外成本 | $0 | $0.5–2/次 o3 hint 调用 |
-| 报告输出 | ✅ 多页结构化报告 + 内联引用 + 信息缺口声明 | ⚠️ `\boxed{42}` 短答案（仅 benchmark 评分用） |
-| 报告可信度 | ✅ 严格基于来源，未验证信息标注 | ❌ 无 |
 
 ## 对比竞品
 
