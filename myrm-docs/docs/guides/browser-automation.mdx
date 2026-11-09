@@ -711,7 +711,7 @@ Myrm's browser system is designed to run efficiently on everything from $5/month
 
 | Optimization | What It Does | Impact |
 |:-------------|:-------------|:-------|
-| **Adaptive Routing** | 70% of pages resolved via lightweight HTTP (no browser launched) | ~0MB per HTTP-only page |
+| **Adaptive Routing** | Fetches over lightweight HTTP first; a browser is launched only when the HTTP result is unusable (empty JavaScript shell, anti-bot block) | No browser memory spent on pages that render over plain HTTP |
 | **Dual Engine** | Camoufox (Firefox, ~40MB idle, optional install) available alongside Chromium (~200MB+) | 5x memory reduction for stealth tasks |
 | **MemoryGuard** | Monitors system memory; blocks new browser pages above 85% usage | Prevents OOM crashes in containers |
 | **Resource Blocking** | Blocks images, stylesheets, scripts, fonts, media + 3500 ad domains | Fewer network requests, less memory per page |
@@ -733,7 +733,7 @@ Configure via your browser pool settings. Most users never need to change from t
 | Without resource management | With Myrm |
 |:----------------------------|:----------|
 | 3 browser tabs = container OOM kill | MemoryGuard prevents new pages when memory is tight |
-| Every page request launches a full browser | 70% of pages use zero-browser HTTP path |
+| Every page request launches a full browser | Pages that render over plain HTTP never launch one |
 | Ad trackers consume bandwidth and RAM | 3500+ domains blocked automatically |
 | One bad domain wastes unlimited retries | Circuit breaker trips after consecutive failures |
 
