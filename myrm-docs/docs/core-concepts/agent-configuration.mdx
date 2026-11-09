@@ -137,15 +137,7 @@ Each model remembers your preferred thinking level via localStorage.
 
 ## Prompt Modes
 
-Three prompt modes control system prompt construction:
-
-| Mode | Description | Token Cost |
-|------|-------------|------------|
-| **Minimal** | Essential instructions only | ~1,765 tokens |
-| **Standard** | Full capabilities with tools | ~2,200 tokens |
-| **Extended** | All features + context injection | Variable |
-
-In our knowledge Q&A benchmark, Myrm's system prompt in minimal mode is about 1,765 tokens. Treat it as a measured value for that setup, not a guarantee: the enabled tools, skills, and model change the number.
+The system picks the prompt for each agent. There is no switch to flip, and the model name never changes it. Fast Search and Deep Search use a compact, dedicated search prompt. Every other agent uses the full prompt (identity, response rules and task integrity), so a small model gets exactly the same agent as a strong one.
 
 ## Custom System Prompt
 
@@ -214,12 +206,7 @@ Memory persists across sessions, enabling agents to learn and adapt. See [Memory
 
 ## Personality
 
-16 built-in personality presets (8 professional + 8 creative) with:
-
-- Chinese and English bilingual support
-- Emoji + tone customization
-- Category-based gallery in the GUI
-- Custom personality creation
+An agent's voice is plain text in its system prompt, so any tone, role, or house style can be written there directly. In IM channels, `/personality list` shows 17 built-in styles (8 practical + 9 playful) and `/personality <style>` applies one to the current conversation; choosing the default style (`professional`) clears it.
 
 ## Iteration Budget (Per-Agent Max Iterations)
 

@@ -142,16 +142,14 @@ This means agents can "look back" at earlier details even after compression.
 
 ## System Prompt Architecture
 
-### Four Prompt Modes
+### Two Prompt Modes
 
-Myrm supports four prompt modes that control the density and scope of system instructions injected into each LLM call:
+The system picks one of two prompt modes for each agent. Users do not choose it, and the model name never changes it:
 
-| Mode | Content | Use Case |
-|------|---------|----------|
-| **full** | Identity + obedience rules + response rules + security + task integrity + memory rules | Default for all conversations |
-| **lean** | Identity + security + task integrity | Advanced users who want less AI intervention |
-| **naked** | Security rules + tool guidance only | Full user control, minimal system overhead |
-| **search** | Dedicated search prompt | Lightweight fast-search interactions |
+| Mode | Content | Used by |
+|------|---------|---------|
+| **full** | Identity + response rules + task integrity | Every agent except the built-in search agents |
+| **search** | Dedicated search prompt | Fast Search and Deep Search |
 
 Each mode is pre-built as a static string at startup, ensuring the same parameter combination always returns the identical string object — maximizing KV Cache hit rates across users.
 
@@ -160,9 +158,9 @@ Each mode is pre-built as a static string at startup, ensuring the same paramete
 All system prompt rules are wrapped in semantic XML tags, enabling LLMs to parse rule boundaries precisely and avoid attention drift during long sessions:
 
 - **Framework layer** (`agent_core_rules.py`): `<agent_behavior_rules>`
-- **Business layer** (`shared_rules.py`): `<security_rules>`, `<memory_rules>`, `<task_integrity>`, `<response_rules>`, `<desktop_control_rules>`, `<absolute_obedience_override>`
-- **Identity layer** (`general_agent_prompt.py`): `<identity>`, `<ruleset>`, `<tool_guidance>`
-- **Middleware layer**: `<user_instructions>`, `<workspace_context>`, `<cli_tools>`
+- **Business layer** (`shared_rules.py`): `<task_integrity>`, `<response_rules>`, `<desktop_control_rules>`
+- **Identity layer** (`general_agent_prompt.py`): `<identity>`, `<ruleset>`
+- **Middleware layer**: `<user_instructions>`, `<workspace_context>`
 
 ### Execution Discipline
 
@@ -574,13 +572,12 @@ Switching to a model with a smaller context window mid-session can silently trig
 
 ### How It Works
 
-When the user opens the model picker, Myrm sends a preflight request (`POST /integrations/llm/model-switch-preflight`) for each candidate model with the current session's real state (estimated tokens, prompt mode, turn count, chat ID). The server computes — using the **same harness compression formula as the runtime** (no frontend-hardcoded drift):
+When the user opens the model picker, Myrm sends a preflight request (`POST /integrations/llm/model-switch-preflight`) for each candidate model with the current session's real state (estimated tokens, turn count, chat ID). The server computes — using the **same harness compression formula as the runtime** (no frontend-hardcoded drift):
 
 1. **Target window resolution** — `_resolve_target_max_input_tokens` prefers the explicit frontend capability value, falling back to LiteLLM model info. Unknown windows skip the warning (never a false alarm).
 2. **Compression threshold** — derived from harness `ContextConfig(max_context_tokens=window)`, the exact formula the runtime uses to decide when to compress.
-3. **Tier-aware compression start** — in full prompt mode, the threshold is inferred from the target model's tier (WEAK=30% / MEDIUM=50%), matching `_apply_small_model_tuning`.
-4. **Dynamic tightening** — when a `turn_count` is supplied, harness `ContextBudget` recalculates the threshold for long sessions (tighter threshold as pressure grows).
-5. **Anti-thrash awareness** — when a `chat_id` is supplied, the server consumes the compression-ineffective streak: streak ≥ 2 with tokens below 90% of the window means runtime already skips ineffective compression, so the preflight does **not** warn (matching `should_block_automatic_compression`); streak ≥ 2 at ≥90% (OOM safety net) still warns.
+3. **Dynamic tightening** — when a `turn_count` is supplied, harness `ContextBudget` recalculates the threshold for long sessions (tighter threshold as pressure grows).
+4. **Anti-thrash awareness** — when a `chat_id` is supplied, the server consumes the compression-ineffective streak: streak ≥ 2 with tokens below 90% of the window means runtime already skips ineffective compression, so the preflight does **not** warn (matching `should_block_automatic_compression`); streak ≥ 2 at ≥90% (OOM safety net) still warns.
 
 The picker then shows an amber "will compress" badge on affected models with the exact threshold in the tooltip. The same model is only warned twice per session (acknowledged-count guard) — after that the UI stays quiet.
 

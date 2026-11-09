@@ -129,16 +129,14 @@ Agent 压缩后仍可「回看」早期细节。
 
 ## 系统提示词架构
 
-### 四档 Prompt 模式
+### 两档 Prompt 模式
 
-Myrm 支持四档提示词模式，按场景控制注入 LLM 的系统指令密度和范围：
+系统为每个 Agent 在两档提示词模式中选一档。用户不需要选择，模型名也不会改变它：
 
-| 模式 | 内容 | 适用场景 |
+| 模式 | 内容 | 使用者 |
 |------|---------|----------|
-| **full** | 身份 + 服从规则 + 回复规则 + 安全 + 任务完整性 + 记忆规则 | 所有对话的默认模式 |
-| **lean** | 身份 + 安全 + 任务完整性 | 高级用户减少 AI 干预 |
-| **naked** | 仅安全规则 + 工具调用指引 | 用户完全控制，最小系统开销 |
-| **search** | 专用搜索提示词 | 轻量快速搜索交互 |
+| **full** | 身份 + 回复规则 + 任务完整性 | 除内置搜索智能体外的所有 Agent |
+| **search** | 专用搜索提示词 | 快速搜索与深度搜索 |
 
 每种模式在启动时预构建为静态字符串，确保同一参数组合始终返回相同字符串对象——最大化跨用户 KV Cache 命中率。
 
@@ -147,9 +145,9 @@ Myrm 支持四档提示词模式，按场景控制注入 LLM 的系统指令密�
 所有系统提示词规则均用语义化 XML 标签包裹，让 LLM 能精确解析规则边界，避免长会话中的注意力漂移：
 
 - **框架层**（`agent_core_rules.py`）：`<agent_behavior_rules>`
-- **业务层**（`shared_rules.py`）：`<security_rules>`、`<memory_rules>`、`<task_integrity>`、`<response_rules>`、`<desktop_control_rules>`、`<absolute_obedience_override>`
-- **身份层**（`general_agent_prompt.py`）：`<identity>`、`<ruleset>`、`<tool_guidance>`
-- **中间件层**：`<user_instructions>`、`<workspace_context>`、`<cli_tools>`
+- **业务层**（`shared_rules.py`）：`<task_integrity>`、`<response_rules>`、`<desktop_control_rules>`
+- **身份层**（`general_agent_prompt.py`）：`<identity>`、`<ruleset>`
+- **中间件层**：`<user_instructions>`、`<workspace_context>`
 
 ### 执行纪律
 
