@@ -205,7 +205,7 @@ When L1–L3 all fail, you can **opt in** to a remote reader fallback (Settings 
 - **Custom API Base** — point to your own self-hosted Firecrawl instance for enterprise privacy or higher throughput
 - **One-click verify** — the Settings UI tests connectivity against your configured endpoint (including self-hosted)
 
-**Design guarantees (vs competitors that always hit cloud APIs):**
+**Design guarantees:**
 
 - **Default OFF** — no extra Turn1 tools, prompt cache unchanged
 - **Per-session cap** (1–50) — prevents runaway remote billing
@@ -213,7 +213,7 @@ When L1–L3 all fail, you can **opt in** to a remote reader fallback (Settings 
 - **No built-in bulk crawl** — use search+fetch+browser locally, or Firecrawl MCP for site-wide indexing
 - **Plane deny switch** — `MYRM_WEB_FETCH_ESCALATION=denied` for enterprise hard blocks
 
-OpenClaw/Hermes often depend on Firecrawl for hard pages and always require an API key; Myrm keeps **local-first**, supports keyless free-tier out of the box, and treats cloud as an explicit, capped last resort.
+Hermes extracts through backend services (Firecrawl is the default) and OpenClaw can fall back to Firecrawl after a local HTTP fetch; both work keyless or with an API key. Myrm keeps **local-first**, supports keyless free-tier out of the box, and treats cloud as an explicit, capped last resort.
 
 ### Privacy Protection
 
@@ -236,7 +236,7 @@ When semantic search is enabled and **Reranking** is turned on in **Settings →
 3. **BM25 + vector hybrid retrieval** narrows large chunk sets in memory (50 chunks or fewer by default skip straight to reranking)
 4. Reranker re-ranking → top relevant passages only
 
-Unlike cloud LLM summarization (e.g. Hermes `web_extract` + Gemini), this is **zero-LLM local filtering**.
+Unlike LLM-based page summarization, this is **zero-LLM local filtering**.
 
 ### Content Cleaning
 
@@ -277,24 +277,24 @@ The `/research` route provides a dedicated three-column layout optimized for res
 |---|:---:|:------:|:--------:|:--------:|
 | Built-in search | ✅ | ✅ | ✅ | ✅ |
 | Multi-query merge + dedup | ✅ round-robin + URL/content dedup | ❌ API passthrough | ❌ raw snippet | ❌ API passthrough |
-| Built-in fetch | ✅ 3-tier local + L4 Firecrawl v2 keyless | ⚠️ Firecrawl+LLM (key required) | ⚠️ HTTP/Firecrawl (key required) | ⚠️ HTTP only |
-| Vector extract mode | ✅ fetch_and_extract | ❌ (LLM summary) | ❌ | ❌ |
+| Built-in fetch | ✅ 3-tier local + L4 Firecrawl v2 keyless | ⚠️ Backend services (Firecrawl default, key optional) | ⚠️ HTTP, no JS (+ optional Firecrawl fallback) | ⚠️ HTTP only |
+| Vector extract mode | ✅ fetch_and_extract | ❌ (fixed character budget) | ❌ | ❌ |
 | DOM pruning | ✅ | ❌ | ❌ regex/text | ❌ Turndown full page |
 | Chinese search | ✅ SearxNG+Baidu | ⚠️ backend-dependent | ❌ DDG poor | ⚠️ cloud API |
 | Image search | ❌ (web_search + web_fetch / browser) | ❌ | ❌ | ❌ |
-| Monthly cost (local) | **$0** (keyless free tier included) | API fees (key required) | Firecrawl fallback fees (key required) | Exa/Parallel fees |
+| Monthly cost (local) | **$0** (keyless free tier included) | Keyless free tiers; fees beyond them | **$0** (local HTTP); Firecrawl fallback optional | Exa/Parallel fees |
 
-### Where Hermes Differs (not stronger)
+### Where Hermes Differs
 
-- Plugin backends (Exa/Tavily/Firecrawl) — more cloud vendors, but all require API keys
-- `web_extract` skips local embedding setup by using **LLM summarization instead** — easier setup, **costs tokens per page**
+- Plugin backends (Firecrawl, Exa, Parallel, Tavily, Perplexity, Keenable) — more vendors to choose from; all but Perplexity also run keyless
+- `web_extract` needs no embedding or reranker setup: it cuts long pages to a fixed character budget (head + tail window, full text saved to disk) and uses **no LLM summarization** — easier setup, but the cut is positional, not relevance-based
 - SSRF + URL secret blocking — mature, same class as Myrm (not a differentiator)
 
 ### Auto Strip Ads & Redundancy
 
 | Cleanup | Myrm | OpenClacky | OpenCode | Hermes |
 |---------|:----:|:----------:|:--------:|:------:|
-| Remove nav/sidebar/footer | ✅ DOM tree prune | ❌ full regex | ❌ Turndown full page | ⚠️ API/LLM dependent |
+| Remove nav/sidebar/footer | ✅ DOM tree prune | ❌ full regex | ❌ Turndown full page | ⚠️ Backend dependent |
 | Remove ads (link_density scoring) | ✅ ContentPruningFilter | ❌ | ❌ | ❌ |
 | Clean search snippets | ✅ | ❌ | ❌ | ❌ |
 | Dedup multi-query results | ✅ URL+content hash | ❌ | ❌ | ❌ |
@@ -307,11 +307,11 @@ The `/research` route provides a dedicated three-column layout optimized for res
 
 | | Myrm | Hermes |
 |---|------|--------|
-| web_fetch out of box | ✅ **Local 3-tier + L4 Firecrawl v2 keyless**, no API key needed | ❌ Needs Firecrawl/Exa API key |
-| web_search out of box | ✅ GUI one-click SearxNG/DuckDuckGo | ⚠️ `hermes tools` + backend key |
-| Smart long-page extract | ✅ fetch_and_extract (BM25+vector+Reranker) | ⚠️ LLM summary (costs tokens) |
+| web_fetch out of box | ✅ **Local 3-tier + L4 Firecrawl v2 keyless**, no API key needed | ✅ Keyless free-tier rotation (rate limits apply) |
+| web_search out of box | ✅ GUI one-click SearxNG/DuckDuckGo | ✅ Keyless free-tier rotation; `hermes tools` picks a backend |
+| Smart long-page extract | ✅ fetch_and_extract (BM25+vector+Reranker) | ⚠️ Fixed character budget (head + tail) |
 
-**Myrm is more zero-config on fetch** — cleaning works locally without cloud APIs.
+**Both fetch out of the box** — Myrm fetches and cleans pages locally, while Hermes' keyless default sends each URL to a vendor's public free tier.
 
 ## Retrieval Sufficiency Guard (RSG)
 
@@ -377,7 +377,7 @@ No extra API round-trips — search and fetch run inside the sandbox.
 
 | From | Action |
 |------|--------|
-| Hermes | Import config; disable Firecrawl-only web_extract; use local web_fetch |
+| Hermes | Import config; use local web_fetch in place of web_extract |
 | OpenClaw | Import config; remove manual Tavily/baidu Skills |
 | Claude Code | Enable SearxNG for self-hosted search; configure same models via LiteLLM |
 

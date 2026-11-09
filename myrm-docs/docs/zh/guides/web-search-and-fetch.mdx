@@ -205,7 +205,7 @@ L1–L3 全部失败后，可在 **设置 → 搜索 → 网页抓取远程兜�
 - **自定义 API Base** — 指向你自己的 Firecrawl 自托管实例，满足企业隐私或高吞吐需求
 - **一键验证** — 设置界面可测试你配置的端点连通性（含自托管地址）
 
-**与竞品差异（Hermes/OpenClaw 常直接走云 API 且必须 Key）：**
+**设计保证：**
 
 - **默认关闭** — 不影响 Turn1 工具装载与 Prompt 缓存
 - **会话次数上限**（1–50）— 防止远程抓取失控计费
@@ -213,7 +213,7 @@ L1–L3 全部失败后，可在 **设置 → 搜索 → 网页抓取远程兜�
 - **无内置批量爬取** — 全站索引请用本地 search+fetch+browser，或接入 Firecrawl MCP
 - **企业级 deny** — `MYRM_WEB_FETCH_ESCALATION=denied` 硬阻断
 
-Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
+Hermes 通过后端服务提取页面（默认后端为 Firecrawl），OpenClaw 先本地 HTTP 抓取、必要时可回退到 Firecrawl；二者均可无 Key 或配置 Key 使用。Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
 
 ### 隐私保护
 
@@ -236,7 +236,7 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 3. **BM25 + 向量混合检索**在内存中缩小大分块集合（默认不超过 50 块时直接重排）
 4. Reranker 重排 → 仅 top 相关段落
 
-与云端 LLM 摘要（如 Hermes `web_extract` + Gemini）不同，这里是**零 LLM 本地过滤**。
+与基于 LLM 的页面摘要不同，这里是**零 LLM 本地过滤**。
 
 ### 内容清洗
 
@@ -277,24 +277,24 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 |---|:---:|:------:|:--------:|:--------:|
 | 内置搜索 | ✅ | ✅ | ✅ | ✅ |
 | 多查询合并与去重 | ✅ 轮流取 + URL/内容去重 | ❌ API 直通 | ❌ 原始片段 | ❌ API 直通 |
-| 内置抓取 | ✅ 3 级本地 + L4 Firecrawl v2 Keyless | ⚠️ Firecrawl+LLM（需 Key） | ⚠️ HTTP/Firecrawl（需 Key） | ⚠️ 仅 HTTP |
-| 向量提取模式 | ✅ fetch_and_extract | ❌（LLM 摘要） | ❌ | ❌ |
+| 内置抓取 | ✅ 3 级本地 + L4 Firecrawl v2 Keyless | ⚠️ 后端服务（默认 Firecrawl，Key 可选） | ⚠️ HTTP、不执行 JS（可选 Firecrawl 回退） | ⚠️ 仅 HTTP |
+| 向量提取模式 | ✅ fetch_and_extract | ❌（固定字符预算） | ❌ | ❌ |
 | DOM 剪枝 | ✅ | ❌ | ❌ 正则/文本 | ❌ Turndown 整页 |
 | 中文搜索 | ✅ SearxNG+百度 | ⚠️ 依赖后端 | ❌ DDG 差 | ⚠️ 云端 API |
 | 图片搜索 | ❌（web_search + web_fetch / browser） | ❌ | ❌ | ❌ |
-| 本地月成本 | **$0**（含 Keyless 免费层） | API 费（需 Key） | Firecrawl 回退费（需 Key） | Exa/Parallel 费 |
+| 本地月成本 | **$0**（含 Keyless 免费层） | Keyless 免费层；超出后收费 | **$0**（本地 HTTP）；Firecrawl 回退可选 | Exa/Parallel 费 |
 
-### Hermes 差异（非更强）
+### Hermes 差异
 
-- 插件后端（Exa/Tavily/Firecrawl）— 更多云厂商，均需 API Key
-- `web_extract` 用 **LLM 摘要**跳过本地 embedding — 配置简单，**每页耗 Token**
+- 插件后端（Firecrawl、Exa、Parallel、Tavily、Perplexity、Keenable）— 可选厂商更多；除 Perplexity 外均可无 Key 运行
+- `web_extract` 无需配置 embedding 或重排序：长页按固定字符预算截取（头 + 尾窗口，全文落盘），**不做 LLM 摘要** — 配置更简单，但截取依据是位置而非与问题的相关性
 - SSRF + URL 秘密阻断 — 成熟，与 Myrm 同级（非差异化）
 
 ### 自动去广告与冗余
 
 | 清洗 | Myrm | OpenClacky | OpenCode | Hermes |
 |---------|:----:|:----------:|:--------:|:------:|
-| 去 nav/侧栏/页脚 | ✅ DOM 树剪枝 | ❌ 全页正则 | ❌ Turndown 全页 | ⚠️ API/LLM |
+| 去 nav/侧栏/页脚 | ✅ DOM 树剪枝 | ❌ 全页正则 | ❌ Turndown 全页 | ⚠️ 取决于后端 |
 | 去广告（link_density） | ✅ | ❌ | ❌ | ❌ |
 | 清洗搜索片段 | ✅ | ❌ | ❌ | ❌ |
 | 多查询去重 | ✅ URL+内容 hash | ❌ | ❌ | ❌ |
@@ -307,11 +307,11 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 
 | | Myrm | Hermes |
 |---|------|--------|
-| 开箱 web_fetch | ✅ **本地 3 级 + L4 Firecrawl v2 Keyless**，无需 API Key | ❌ 需 Firecrawl/Exa Key |
-| 开箱 web_search | ✅ GUI 一键 SearxNG/DuckDuckGo | ⚠️ `hermes tools` + 后端 Key |
-| 长页智能提取 | ✅ fetch_and_extract | ⚠️ LLM 摘要（耗 Token） |
+| 开箱 web_fetch | ✅ **本地 3 级 + L4 Firecrawl v2 Keyless**，无需 API Key | ✅ Keyless 免费层轮换（有速率限制） |
+| 开箱 web_search | ✅ GUI 一键 SearxNG/DuckDuckGo | ✅ Keyless 免费层轮换；用 `hermes tools` 选择后端 |
+| 长页智能提取 | ✅ fetch_and_extract | ⚠️ 固定字符预算（头 + 尾） |
 
-**Myrm 在抓取上更零配置** — 本地清洗无需云 API。
+**两者开箱都能抓取** — Myrm 在本地抓取并清洗页面，而 Hermes 的 Keyless 默认路径会把每个 URL 发给供应商的公共免费层。
 
 ## 检索充分性守卫 (RSG)
 
@@ -377,7 +377,7 @@ page = await tools.web_fetch("https://example.com/pricing")
 
 | 来自 | 操作 |
 |------|--------|
-| Hermes | 导入配置；停用仅 Firecrawl 的 web_extract；用本地 web_fetch |
+| Hermes | 导入配置；用本地 web_fetch 替代 web_extract |
 | OpenClaw | 导入配置；移除手工 Tavily/百度 Skill |
 | Claude Code | 启用 SearxNG 自托管搜索；经 LiteLLM 配相同模型 |
 

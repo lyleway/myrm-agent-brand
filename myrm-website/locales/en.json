@@ -717,7 +717,7 @@
         },
         "webFetch": {
           "feature": "Web Fetch & Data Perception · Adaptive Charset Probe + Structured API Passthrough + 4-Tier Degradation + Corpus Reuse",
-          "hermes": "LLM sum costs tokens · Non-UTF8 legacy sites corrupted · API data distorted by HTML parser · often needs wigolo MCP",
+          "hermes": "Long pages cut to a fixed head+tail window · Non-UTF8 legacy sites corrupted · API data distorted by HTML parser · often needs wigolo MCP",
           "openclaw": "Single HTTP · Corrupted by complex encodings · No API/JSON passthrough mechanism",
           "myrmAgent": "3-tier smart charset probe (Header → HTML Meta 4KB fast scan → CJK all-language adaptive decoding, completely eliminating GBK/Big5/Shift_JIS garbled text) + REST API / JSON / XML structured data bypass parser (auto-formatted as clean Markdown code blocks, skipping HTML tag-density pruning with zero structural distortion) + HTTP→browser→stealth 3-tier auto-degradation (invisible to users) · per-domain tier breaker (skips a tier that keeps failing, re-probes it periodically) · anti-bot bypass · optional L4 remote fallback (Jina/Firecrawl v2 keyless free-tier — zero API key needed, 1000 req/mo free + custom api_base for self-hosted, OFF by default + per-session cap, local-first) · search coalescing (same-session dedupe) + sessions corpus cross-session recall + batch fetch · YouTube captions · 3500+ ad domains blocked · Smart routing: read-only content prefers web_fetch over browser (Dynamic Hints + Loop Guard, no System Prompt coupling) · no Hermes-style wigolo MCP sidecar needed"
         },

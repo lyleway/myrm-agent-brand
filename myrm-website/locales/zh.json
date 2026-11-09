@@ -717,7 +717,7 @@
         },
         "webFetch": {
           "feature": "网页抓取与数据感知 · 智能字符集自适应 + API 结构化直通 + 4 层阶梯降级 + 语料复用",
-          "hermes": "LLM 摘要费 Token · 非 UTF-8 历史站点乱码 · API 数据常被 HTML 解析器破坏 · 常外挂 wigolo MCP",
+          "hermes": "长页按固定头尾窗口截断 · 非 UTF-8 历史站点乱码 · API 数据常被 HTML 解析器破坏 · 常外挂 wigolo MCP",
           "openclaw": "单层 HTTP · 遇复杂编码乱码 · 无 API/JSON 直通机制",
           "myrmAgent": "三级字符集智能探测（Header→HTML Meta 4KB 极速嗅探→CJK 全语系自适应解码，彻底终结 GBK/Big5/Shift_JIS 乱码）+ REST API / JSON / XML 结构化数据直通解析（自动美化为 Markdown 代码块，绕过 HTML 标签密度剪裁，零结构破坏）+ HTTP→浏览器→隐身三层自动降级（用户无感）· 按域名的层级熔断（跳过反复失败的层级并定期回探） · 反爬绕过主流 WAF · 可选 L4 远程兜底（Jina/Firecrawl v2 Keyless 免费层——无需 Key 即用，1000次/月免费 + 自定义 api_base 自托管，默认关闭+会话次数上限，本地优先）· 搜索合并（同会话 coalescing）+ sessions corpus 跨会话 recall + 批量抓取· YouTube 字幕 · 3500+ 广告拦截 · 智能分工：只读内容优先 web_fetch，少开浏览器（Dynamic Hints + Loop Guard，不耦合 System Prompt）· 44+ 项 WFEL 测试验证 · 无需 Hermes 式 wigolo MCP 外挂"
         },
