@@ -767,13 +767,13 @@ Browser sessions are fully self-managing — you never need to manually start, s
 | **Circuit Breaker** | Per-domain circuit breaker trips after consecutive failures, auto-recovers after timeout | One bad domain doesn't bring down your entire task |
 | **Rate Limiting** | Per-domain Token Bucket algorithm prevents over-requesting that triggers anti-bot systems | Stays under the radar by design |
 
-Plus: 10 CAPTCHA types auto-detected with human takeover (see above), and the Adaptive Router learns which sites need stealth browsing and remembers across sessions.
+Plus: 10 CAPTCHA types auto-detected with human takeover (see above), and a per-domain tier breaker that stops retrying a tier that keeps failing on a site where a higher tier succeeds (kept while the server runs).
 
 ### Real-World Impact
 
 - Crawl 10,000+ pages without manual intervention
 - Blocked IPs are replaced automatically with lossless session migration
-- The system gets smarter over time — persistent rules remember that site X needs L3 Stealth
+- The system adapts as it runs — once HTTP and Browser keep failing on site X where Stealth succeeds, requests start at L3 Stealth directly
 - Zero configuration required — all protections are enabled by default
 
 ### How It Compares
@@ -785,7 +785,7 @@ Plus: 10 CAPTCHA types auto-detected with human takeover (see above), and the Ad
 | Per-domain token bucket rate limiting | Yes | No | No |
 | Lossless session migration on block | Yes | No | No |
 | 10-provider CAPTCHA detection + HITL | Yes | No | No |
-| Self-learning tier escalation (L1→L2→L3) | Yes | No | No |
+| Per-domain adaptive tier escalation (L1→L2→L3) | Yes | No | No |
 
 ## Browser Extension Bridge
 

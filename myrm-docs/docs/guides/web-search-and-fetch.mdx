@@ -188,7 +188,7 @@ Beyond generic web search, Myrm ships a built-in **x-live-search** skill wired d
 | L2 Browser | ~1–3s | JavaScript-rendered pages |
 | L3 Stealth | ~3–5s | Cloudflare, anti-bot sites |
 
-**AdaptiveRouter** learns per-domain costs and picks the optimal tier automatically.
+A per-domain **tier breaker** skips a tier once a higher tier has repeatedly succeeded where it failed on the same site, and re-probes it periodically.
 
 ### Optional L4 Remote Fallback (Default OFF)
 

@@ -188,7 +188,7 @@ Agent 可通过 `web_search_tool` 的 `time_range` 显式限制结果时间窗�
 | L2 Browser | ~1–3s | JS 渲染页 |
 | L3 Stealth | ~3–5s | Cloudflare、反爬站 |
 
-**AdaptiveRouter** 学习每域成本并自动选最优级。
+按域名的**层级熔断**：某站点的低层级反复失败、更高层级又能成功时，之后直接从更高层级起步，并定期回探低层级。
 
 ### 可选 L4 远程兜底（默认关闭）
 
