@@ -54,7 +54,7 @@ The desktop app provides deep system integration that no browser-based AI tool c
 - **Survivor Diagnosis & Port Self-Healing** — Automatically identifies old Myrm instances on port conflict, triggers intelligent Re-kill, and backs off until port is completely free
 - **Port Conflict Detection** — Pre-launch checks to prevent port collisions
 - **Out-of-the-box API alignment** — In default Desktop mode the UI talks to backend on `127.0.0.1:8080` automatically (no manual port hunting). Enable **WebUI mode** when you need remote access; the UI then reads your configured port (e.g. `25808`) from system config
-- **Boot screen backend gate** — On cold start, the boot animation waits until the Python backend `/health` succeeds before entering the main UI, avoiding connection-error floods; Rust also polls health for up to 30s
+- **Boot screen backend gate** — The first-launch boot animation starts only after the Python backend answers `/health` and reports its database ready; API requests wait for the same gate instead of failing with raw connection errors. The Rust shell polls `/health` for up to 120s and stops waiting at once if the backend process exits
 - **Local dev browser parity** — When developing with `bun run dev` on `:3000`, API rewrites authenticate correctly even when the proxy connects via IPv4-mapped loopback (`::ffff:127.0.0.1` on macOS); no ConfigSync 401 on first load
 - **Sidecar build CLI** — Maintainers run `./myrm desktop sidecar` to build release binaries; `./myrm desktop check-sidecar` fails on empty placeholders
 - **Public Ingress** — Paste your own HTTPS tunnel URL (cpolar, NATAPP, frp, etc.); see [Tunnel Guide](/guides/tunnel)
