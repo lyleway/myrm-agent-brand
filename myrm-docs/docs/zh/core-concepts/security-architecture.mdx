@@ -679,7 +679,7 @@ AI 分类器（`TranscriptClassifier`）审查工具调用是否符合用户原�
 
 密码与 TOTP **永不进 LLM 上下文**。在 **设置 → 凭证** 配置带标签凭证；Agent 只见标签名（如 `github-personal`），调用统一的 `fill_credential`（浏览器与桌面相同动作）；Harness 在 DOM/OS 层注入，明文不回流对话或工具日志。Server 侧 AES-256-GCM 加密存储，启动时同步到 Harness 内存金库。
 
-Provider API 密钥（OpenAI、Anthropic、Gemini 等）通过 LiteLLM `api_key` 参数传递，**零 `os.environ` 写入**——配合 agent-in-sandbox 进程级隔离，从架构层面杜绝跨用户凭证泄漏。**279 项**凭证安全测试全通过。
+Provider API 密钥（OpenAI、Anthropic、Gemini 等）随每次模型调用以 `api_key` 显式传入，**零 `os.environ` 写入**——配合 agent-in-sandbox 进程级隔离，从架构层面杜绝跨用户凭证泄漏。
 
 ### 泄漏检测
 

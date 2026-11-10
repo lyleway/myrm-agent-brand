@@ -544,7 +544,7 @@ Switching models or adjusting context parameters takes effect on the next messag
    - `compress_force_threshold` = 70% of N
    - `summarize_trigger_threshold` = 90% of N
    - Switch from GPT-4o (128K) to Claude Sonnet (200K) → all thresholds scale up automatically.
-5. **Auto context window discovery**: `enrich_model_context_window()` fetches the real `max_input_tokens` from the LiteLLM registry for 500+ models. No manual `context_length` config needed.
+5. **Auto context window discovery**: `enrich_model_context_window()` reads the real `max_input_tokens` from your custom model info, then from the built-in model catalog. No manual `context_length` config needed.
 6. **Auto summarizer model**: `summarizer_llm` defaults to `lite_model` (cheaper, faster) with automatic fallback to the main model if unavailable.
 7. **Circuit breaker protection**: Summarization failures trigger a circuit breaker with half-open probe recovery — no cascading errors.
 
@@ -559,7 +559,7 @@ Switching models or adjusting context parameters takes effect on the next messag
 |--------|--------|------|
 | Config changes | Edit `config.yaml` → next message rebuilds agent | GUI Settings → DB → per-message fingerprint → auto rebuild |
 | Compression params | 15+ manual YAML keys (`threshold`, `target_ratio`, `protect_last_n`, etc.) | Zero-config: proportional auto-calculation from `max_context_tokens` |
-| Context window | Manual `model.context_length` in YAML | Auto-fetched from LiteLLM registry (500+ models) |
+| Context window | Manual `model.context_length` in YAML | Auto-resolved from custom model info or the built-in model catalog |
 | Compression model | Manual `auxiliary.compression.model/provider` | Auto-selects `lite_model` with main-model fallback |
 | Visibility | CLI text progress bar (60% info / 85% warning) | GUI Health Ring + 3-card analytics panel + fork guidance |
 | Error handling | `hygiene_timeout_seconds` + cooldown | Circuit breaker with half-open auto-recovery |
@@ -574,7 +574,7 @@ Switching to a model with a smaller context window mid-session can silently trig
 
 When the user opens the model picker, Myrm sends a preflight request (`POST /integrations/llm/model-switch-preflight`) for each candidate model with the current session's real state (estimated tokens, turn count, chat ID). The server computes — using the **same harness compression formula as the runtime** (no frontend-hardcoded drift):
 
-1. **Target window resolution** — `_resolve_target_max_input_tokens` prefers the explicit frontend capability value, falling back to LiteLLM model info. Unknown windows skip the warning (never a false alarm).
+1. **Target window resolution** — `_resolve_target_max_input_tokens` prefers the explicit frontend capability value, falling back to the built-in model catalog. Unknown windows skip the warning (never a false alarm).
 2. **Compression threshold** — derived from harness `ContextConfig(max_context_tokens=window)`, the exact formula the runtime uses to decide when to compress.
 3. **Dynamic tightening** — when a `turn_count` is supplied, harness `ContextBudget` recalculates the threshold for long sessions (tighter threshold as pressure grows).
 4. **Anti-thrash awareness** — when a `chat_id` is supplied, the server consumes the compression-ineffective streak: streak ≥ 2 with tokens below 90% of the window means runtime already skips ineffective compression, so the preflight does **not** warn (matching `should_block_automatic_compression`); streak ≥ 2 at ≥90% (OOM safety net) still warns.

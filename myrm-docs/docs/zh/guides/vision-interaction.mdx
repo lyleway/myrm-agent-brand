@@ -25,7 +25,7 @@ Myrm 支持在 WebUI 对话、IM 渠道和桌面端上传图片。当**主模型
 5. 若主模型为纯文本且未配置备选，可能出现 **使用此模型** 一键推荐卡片——从已启用 Provider 中选取首个 `supports_vision` 模型。
 6. 可选：在模型选择器中查看能力图标——带眼睛图标的模型原生支持视觉。
 
-Myrm 通过 LiteLLM 与 models.dev 自动探测模型能力；也可在模型卡片中手动覆盖。
+Myrm 通过内置模型目录与 models.dev 自动探测模型能力；也可在模型卡片中手动覆盖。
 
 ## 未配置视觉能力时
 
@@ -60,7 +60,7 @@ Vision Fallback 运行期间，聊天区显示 **正在分析图片**（或 **�
 
 **安全（云托管与桌面）：** API Key 与 Gateway Token 在写入本地 `tasks.db` **之前**即 AES-GCM 加密——备份与沙箱卷内无明文密钥。
 
-在 **设置 → 模型**（或智能体工具面板）中启用图片模型并选择提供商（LiteLLM 20+ 模型，支持自动 Failover）。
+在 **设置 → 模型**（或智能体工具面板）中启用图片模型并选择提供商：OpenAI 兼容网关（含 Azure、xAI、Together、火山引擎）、Gemini、Stability AI 或 MiniMax，支持自动 Failover。
 
 ## 使用建议
 

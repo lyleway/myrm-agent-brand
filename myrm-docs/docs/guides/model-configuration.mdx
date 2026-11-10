@@ -5,7 +5,7 @@ description: Configure and switch between 100+ LLM models.
 
 # Model Configuration
 
-Myrm uses LiteLLM for unified access to 100+ models from 28 built-in providers, with three compatibility protocols (OpenAI-like, Gemini-like, Anthropic-like) for infinite custom provider extension. Each built-in provider comes with pre-filled API URLs and supports one-click domestic/international region switching — truly zero-configuration ready.
+Myrm gives you unified access to the models of 28 built-in providers through its own model transport, with three compatibility protocols (OpenAI-like, Gemini-like, Anthropic-like) for infinite custom provider extension. Each built-in provider comes with pre-filled API URLs and supports one-click domestic/international region switching — truly zero-configuration ready.
 
 ## First-Time Setup
 
@@ -82,7 +82,7 @@ In the Smart Routing step of a hosted workspace's setup wizard, Myrm natively re
 
 **Auto-detection:** The thinking intensity button only appears when the current model supports reasoning. Non-reasoning models (e.g. GPT-4o-mini) show no button — zero clutter. Detection uses a dual-layer approach: API-reported capability takes priority, with regex fallback covering 25+ model families.
 
-The selected intensity is passed through the full pipeline — frontend `model_kwargs` → server passthrough → harness `extra_body` → LiteLLM → provider API — with zero framework coupling.
+The selected intensity is passed through the full pipeline — frontend `model_kwargs` → server passthrough → harness `extra_body` → model transport → provider API — with zero framework coupling.
 
 **Thinking Headroom (automatic):** All major reasoning models (Claude 4.6+, DeepSeek R1, OpenAI o-series, Gemini 2.5+) count thinking tokens against the `max_tokens` budget. If `max_tokens` is too small, the thinking phase exhausts the budget before the response starts — causing truncation. Myrm automatically raises `max_tokens` to a safe floor based on the selected thinking intensity (8K for low, 16K for medium, 32K for high, 65K for xhigh/max). When no intensity is explicitly set, a conservative 16K default floor is applied since all thinking models default to thinking-on. This works alongside stream recovery as a dual-layer defense — proactive prevention plus reactive fallback. The adjustment is completely transparent and does not increase API costs (providers bill actual tokens used, not the `max_tokens` ceiling).
 
@@ -155,7 +155,7 @@ To help users understand multi-model specialization and token economics, Myrm pr
 
 Myrm natively integrates Vercel AI Gateway as a first-class provider preset:
 
-- **Zero Vendor-Prefix Hijacking**: Composite model IDs (e.g., `anthropic/claude-3-5-sonnet`) automatically receive an internal `openai/` protocol shield, guaranteeing communication via the OpenAI-compatible wire protocol and preventing SDK routing conflicts.
+- **Zero Vendor-Prefix Hijacking**: Composite model IDs (e.g., `anthropic/claude-3-5-sonnet`) automatically receive an internal `openai/` protocol shield, guaranteeing communication via the OpenAI-compatible wire protocol, so the vendor name inside the model ID is never taken for the provider route.
 - **Automatic Attribution Headers**: Requests sent to `ai-gateway.vercel.sh` automatically inject `HTTP-Referer: https://myrmagent.ai` and `X-Title: Myrm Agent` headers for transparent attribution in the Vercel dashboard.
 - **Dashboard Deep Links**: Quick access links directly to the official Vercel AI Gateway metrics page right from the provider card.
 

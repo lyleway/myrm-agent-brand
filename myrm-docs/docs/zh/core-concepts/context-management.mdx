@@ -526,7 +526,7 @@ Myrm 对后台辅助任务（如自动生成会话标题）的 Token 消耗进�
    - `compress_force_threshold` = N × 70%
    - `summarize_trigger_threshold` = N × 90%
    - 从 GPT-4o (128K) 切换到 Claude Sonnet (200K) → 所有阈值自动等比放大。
-5. **上下文窗口自动发现**：`enrich_model_context_window()` 从 LiteLLM registry 自动获取 500+ 模型的真实 `max_input_tokens`，无需手动配置 `context_length`。
+5. **上下文窗口自动发现**：`enrich_model_context_window()` 先读取自定义模型信息，再从内置模型目录获取真实 `max_input_tokens`，无需手动配置 `context_length`。
 6. **压缩模型自动选择**：`summarizer_llm` 默认使用 `lite_model`（更便宜、更快），不可用时自动回退到主模型。
 7. **熔断器保护**：摘要失败触发熔断器 + half-open 探针自动恢复——无级联错误。
 
@@ -541,7 +541,7 @@ Myrm 对后台辅助任务（如自动生成会话标题）的 Token 消耗进�
 |------|--------|------|
 | 配置变更生效 | 编辑 `config.yaml` → 下一条消息重建 agent | GUI Settings → DB → per-message fingerprint → 自动重建 |
 | 压缩参数 | 15+ 手动 YAML 参数（`threshold`、`target_ratio`、`protect_last_n` 等） | 零配置：按 `max_context_tokens` 等比自动计算 |
-| 上下文窗口 | 手动设置 `model.context_length` | 从 LiteLLM registry 自动获取（500+ 模型） |
+| 上下文窗口 | 手动设置 `model.context_length` | 从自定义模型信息或内置模型目录自动解析 |
 | 压缩模型 | 手动配置 `auxiliary.compression.model/provider` | 自动选择 `lite_model` + 主模型回退 |
 | 可视化 | CLI 文本进度条（60% info / 85% warning） | GUI 健康环 + 三卡片分析面板 + Fork 引导 |
 | 错误处理 | `hygiene_timeout_seconds` + 冷却期 | 熔断器 + half-open 自动恢复 |

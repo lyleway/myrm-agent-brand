@@ -740,7 +740,7 @@ One click in the message input area switches incognito on or off, and either way
 
 Passwords and TOTP seeds **never enter the LLM context**. You configure labeled credentials in **Settings → Credentials**; the agent only sees label names (e.g. `github-personal`) and calls `fill_credential` (browser and desktop use the same action). The Harness resolves the label in memory and injects at the DOM or OS input layer — plaintext never flows back into chat, tool args, or logs.
 
-Provider API keys (OpenAI, Anthropic, Gemini, etc.) are passed via LiteLLM's `api_key` parameter — **zero `os.environ` writes**. Combined with process-level sandbox isolation, this architecturally eliminates cross-user credential leakage. **279** credential security tests passed.
+Provider API keys (OpenAI, Anthropic, Gemini, etc.) are passed with each model call as its `api_key` — **zero `os.environ` writes**. Combined with process-level sandbox isolation, this architecturally eliminates cross-user credential leakage.
 
 | What you get | Technical basis | Plain-language benefit |
 |--------------|-----------------|------------------------|

@@ -5,7 +5,7 @@ description: 配置并在 100+ LLM 模型间切换。
 
 # 模型配置
 
-Myrm 通过 LiteLLM 统一访问 26+ 内置提供商的 100+ 模型，支持三种兼容协议（OpenAI-like、Gemini-like、Anthropic-like）无限扩展自定义提供商。每个内置提供商预填 API URL 并支持国内/国际区域一键切换，真正零配置即用。
+Myrm 通过内置模型传输层统一访问 28 家内置提供商的模型，支持三种兼容协议（OpenAI-like、Gemini-like、Anthropic-like）无限扩展自定义提供商。每个内置提供商预填 API URL 并支持国内/国际区域一键切换，真正零配置即用。
 
 ## 首次配置引导
 
@@ -73,7 +73,7 @@ Myrm 通过 LiteLLM 统一访问 26+ 内置提供商的 100+ 模型，支持三�
 
 **自动检测：** 推理强度按钮仅在当前模型支持推理时出现。非推理模型（如 GPT-4o-mini）不显示按钮，零干扰。检测采用双层机制：API 上报的能力优先，正则匹配覆盖 25+ 模型家族作为兜底。
 
-选中的强度通过完整管道传递 — 前端 `model_kwargs` → Server 透传 → Harness `extra_body` → LiteLLM → Provider API — 三层零耦合。
+选中的强度通过完整管道传递 — 前端 `model_kwargs` → Server 透传 → Harness `extra_body` → 模型传输层 → Provider API — 三层零耦合。
 
 **智能推理预算（自动生效）：** 所有主流推理模型（Claude 4.6+、DeepSeek R1、OpenAI o 系列、Gemini 2.5+）都将思考 Token 计入 `max_tokens` 预算。如果 `max_tokens` 设置过小，思考阶段会耗尽预算导致回复被截断。Myrm 根据选择的思考强度自动提升 `max_tokens` 到安全下限（低=8K、中=16K、高=32K、超高/最大=65K）。未显式设置时，默认应用 16K 保守下限（因为所有思考模型默认开启推理）。该机制与 stream recovery 形成双层防线 — 事前预防 + 事后恢复。调整完全透明，不增加 API 费用（供应商按实际使用 Token 计费，而非 `max_tokens` 上限）。
 
@@ -146,7 +146,7 @@ Myrm 通过与模型无关的统一提取层，自动保证用户可见答案的
 
 Myrm 将 Vercel AI Gateway 作为内置一等公民支持：
 
-- **零厂商前缀协议冲突**：聚合网关使用包含厂商名的高级模型 ID（如 `anthropic/claude-3-5-sonnet`）。Myrm 自动注入 `openai/` 协议包装层，确保底层以标准 OpenAI-compatible Wire Protocol 稳定通信，彻底杜绝 LiteLLM 厂商前缀误判问题。
+- **零厂商前缀协议冲突**：聚合网关使用包含厂商名的高级模型 ID（如 `anthropic/claude-3-5-sonnet`）。Myrm 自动注入 `openai/` 协议包装层，确保底层以标准 OpenAI-compatible Wire Protocol 稳定通信，模型 ID 中的厂商名不会被误当作提供商路由。
 - **归属可观测性头自动注入**：针对 `ai-gateway.vercel.sh` 请求，传输层底层自动携带 `HTTP-Referer: https://myrmagent.ai`、`X-Title: Myrm Agent` 与标识版本客户端，确保在 Vercel 控制台中精确归属 Myrm 业务流量。
 - **官方控制台深度直达**：在模型服务卡片中，提供一键直达 Vercel AI Gateway 支出仪表盘的深链，实时掌握调用量与预算消耗。
 

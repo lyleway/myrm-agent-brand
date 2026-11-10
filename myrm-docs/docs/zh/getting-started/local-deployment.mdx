@@ -125,7 +125,7 @@ Myrm 自动处理依赖安装，无需手动操作：
 - **Doctor 诊断** — 运行 `myrm doctor` 检查系统健康状态：Python 版本、核心依赖、浏览器可用性等。每项检查失败都附带修复建议。
 - **安全优先** — 仅预先批准的包可被自动安装。MCP 服务器在激活前会进行恶意软件（OSV）和提示注入扫描。
 
-**Agent 栈 SSOT：** `litellm` / `langchain` 仅在 harness 包 pin 一次，server 通过传递依赖消费，避免双 pin 升级漂移。
+**Agent 栈 SSOT：** `langchain` / `langchain-core` 仅在 harness 包 pin 一次，server 通过传递依赖消费，避免双 pin 升级漂移。
 
 ## 更新
 

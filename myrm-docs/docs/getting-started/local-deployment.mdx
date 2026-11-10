@@ -126,7 +126,7 @@ Myrm handles dependencies automatically so you never need to manually install pa
 - **Doctor diagnostics** — Run `myrm doctor` to check system health: Python version, core dependencies, browser availability, and more. Each failure includes a fix suggestion.
 - **Security by default** — Only pre-approved packages can be auto-installed. MCP servers are scanned for malware (OSV) and prompt injection before activation.
 
-**Agent stack SSOT:** `litellm` / `langchain` are pinned once in the harness package; the server consumes them transitively—no duplicate pins that drift out of sync during upgrades.
+**Agent stack SSOT:** `langchain` / `langchain-core` are pinned once in the harness package; the server consumes them transitively—no duplicate pins that drift out of sync during upgrades.
 
 ## Updating
 
