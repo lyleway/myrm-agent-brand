@@ -222,7 +222,7 @@ Skills are discoverable from multiple ecosystem sources — not locked to a sing
 Every skill passes through a security pipeline before activation:
 
 1. **Quarantine isolation** — installed in a sandboxed directory
-2. **AST analysis** — static code analysis for dangerous patterns (113 rules)
+2. **AST analysis** — structural analysis of Python code for dangerous calls (dynamic `eval`/`exec`, `shell=True`, unsafe deserialization) that string obfuscation cannot hide
 3. **LLM semantic audit** — AI reviews the skill's intent and behavior
 4. **Pattern scanning** — regex-based detection of known malicious patterns
 5. **Trust scoring** — initial trust level with time-based attenuation
