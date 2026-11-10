@@ -482,7 +482,7 @@ The importer handles:
 - **YAML frontmatter** — both inline arrays (`tags: [a, b]`) and YAML indented lists (`tags:\n  - a\n  - b`), including `aliases`, `created`, and `updated`.
 - **Image embeds** — `![[image.png]]` syntax is rewritten to standard Markdown and images are copied to the wiki assets directory.
 - **`.canvas` files** — empty boards or boards with no extractable text are skipped; boards with text nodes are converted to Markdown (text content and file/link labels per JSON Canvas 1.0).
-- **Encoding resilience** — files that fail UTF-8 decoding are reported but do not block the import.
+- **Encoding resilience** — notes saved as UTF-8, UTF-16 with a byte-order mark, or a common legacy encoding (GBK, Big5, Shift-JIS, EUC-JP, EUC-KR, Windows-1252) are read correctly. A note whose encoding cannot be identified reliably is skipped, counted among the skipped files, and does not block the import.
 - **Conflict-safe re-import** — if a raw file already exists with different content, it is **skipped by default**. A dialog lets you supersede with a reason (logged to `wiki/log.md`).
 
 After import completes, a toast notification shows the number of notes processed, tags extracted, and images migrated. The imported files enter the compilation queue and are automatically indexed.
