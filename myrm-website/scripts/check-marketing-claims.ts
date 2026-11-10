@@ -44,15 +44,29 @@ const COUNT_CLAIMS = [
     locales: { zh: [/(\d+)\s*(?:个)?渠道/], en: [/(\d+)\s*(?:IM )?channels/], ko: [/(\d+)\s*채널/] },
   },
   {
+    id: 'skillCategories',
+    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/backends/skills/scanning/patterns/__init__.py',
+    expect: 27,
+    literal: null,
+    countPattern: /^\s{4}\("[a-z_]+", [A-Z_]+_PATTERNS\),$/gm,
+    // 限定「威胁类别」语境，避免命中同页其它「N 类 / N categories」。
+    locales: {
+      zh: [/(\d+)\s*(?:种威胁类别|类威胁)/],
+      en: [/(\d+)[\s-]*categor(?:y|ies)\s*[,/]\s*\d+[\s-]*patterns?/i],
+      ko: [/(\d+)\s*개\s*위협\s*(?:카테고리|범주)/],
+    },
+  },
+  {
     id: 'skillPatterns',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/backends/skills/scanning/patterns.py',
-    expect: 113,
-    literal: '113 patterns',
+    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/backends/skills/scanning/patterns',
+    expect: 117,
+    literal: null,
+    countPattern: /ScanSeverity\.(CRITICAL|HIGH|MEDIUM|LOW)/g,
     locales: { zh: [/(\d+)\s*条模式/], en: [/(\d+)\s*patterns/], ko: [/(\d+)\s*개 패턴/] },
   },
   {
     id: 'skillHighRisk',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/backends/skills/scanning/patterns.py',
+    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/backends/skills/scanning/patterns',
     expect: 94,
     literal: null,
     countPattern: /ScanSeverity\.(CRITICAL|HIGH)/g,
@@ -176,8 +190,23 @@ const UNDELIVERED_WORDS = [
 const KO_ALLOWED_CJK = new Set(['雪', '球']);
 const CJK_RE = /[\u4e00-\u9fff]+/g;
 
-function readLocale(loc: string): Record<string, unknown> {
+/** 守卫只读取轮播磁贴的 stat，其余字段保持不透明。 */
+interface MarketingLocale {
+  marketing?: { highlightsCarousel?: { slides?: Record<string, { stat?: string }> } };
+}
+
+function readLocale(loc: string): MarketingLocale {
   return JSON.parse(readFileSync(join(WEBSITE_ROOT, 'locales', `${loc}.json`), 'utf8'));
+}
+
+/** 目录型锚点的正文 = 其中 .py 文件按名排序后的拼接，供 countPattern 对「一个包分多文件」的注册表做结构计数。 */
+function readAnchorText(path: string): string {
+  if (!statSync(path).isDirectory()) return readFileSync(path, 'utf8');
+  return readdirSync(path)
+    .filter((name) => name.endsWith('.py'))
+    .sort()
+    .map((name) => readFileSync(join(path, name), 'utf8'))
+    .join('\n');
 }
 
 function countMatches(text: string, pattern: RegExp): number {
@@ -187,7 +216,7 @@ function countMatches(text: string, pattern: RegExp): number {
 
 function main(): void {
   const errors: string[] = [];
-  const locales = { zh: readLocale('zh'), en: readLocale('en'), ko: readLocale('ko') } as Record<string, Record<string, unknown>>;
+  const locales: Record<string, MarketingLocale> = { zh: readLocale('zh'), en: readLocale('en'), ko: readLocale('ko') };
 
   for (const claim of COUNT_CLAIMS) {
     const anchorPath = join(REPO_ROOT, claim.anchor);
@@ -195,8 +224,7 @@ function main(): void {
       errors.push(`[${claim.id}] 锚点文件不存在: ${claim.anchor}`);
       continue;
     }
-    // 目录型锚点没有正文可读，跳过正文校验（由 dirCount 分支负责）
-    const anchorText = statSync(anchorPath).isDirectory() ? '' : readFileSync(anchorPath, 'utf8');
+    const anchorText = readAnchorText(anchorPath);
 
     // ① 锚点仍能复现期望值（注册表自身不能过期）
     if ('literal' in claim && claim.literal) {
@@ -215,7 +243,8 @@ function main(): void {
     }
     if ('dirCount' in claim && claim.dirCount) {
       const dir = join(REPO_ROOT, claim.anchor);
-      const entries = readdirSync(dir).filter((e) => !claim.dirCount.exclude.includes(e));
+      const excluded: readonly string[] = claim.dirCount.exclude;
+      const entries = readdirSync(dir).filter((e) => !excluded.includes(e));
       if (entries.length !== claim.expect) {
         errors.push(`[${claim.id}] 锚点目录计数 ${entries.length} ≠ 期望值 ${claim.expect}: ${claim.anchor}`);
         continue;
@@ -232,12 +261,12 @@ function main(): void {
     // ②a 轮播磁贴 stat 精确匹配（若有声明）
     if ('slide' in claim && claim.slide) {
       for (const [loc, data] of Object.entries(locales)) {
-        const slide = (data as any)?.marketing?.highlightsCarousel?.slides?.[claim.slide];
+        const slide: { stat?: string } | undefined = data.marketing?.highlightsCarousel?.slides?.[claim.slide];
         if (!slide) continue;
-        const stat = String(slide.stat ?? '');
+        const stat: string = String(slide.stat ?? '');
         // 部分语言的轮播磁贴是另写的（内容不同），只有形态匹配时才断言
         if ('slideOnlyIf' in claim && claim.slideOnlyIf && !new RegExp(claim.slideOnlyIf).test(stat)) continue;
-        const digits = stat.match(/\d+/);
+        const digits: RegExpMatchArray | null = stat.match(/\d+/);
         if (!digits) continue;
         if (Number(digits[0]) !== claim.expect) {
           errors.push(`[${claim.id}] ${loc} 轮播磁贴 ${claim.slide}.stat = ${stat}，与代码 SSOT ${claim.expect} 不一致`);
@@ -261,10 +290,10 @@ function main(): void {
 
   // ③ 轮播磁贴不得出现 100%
   for (const [loc, data] of Object.entries(locales)) {
-    const slides = (data as any)?.marketing?.highlightsCarousel?.slides ?? {};
-    for (const [key, slide] of Object.entries(slides as Record<string, { stat?: string }>)) {
+    const slides = data.marketing?.highlightsCarousel?.slides ?? {};
+    for (const [key, slide] of Object.entries(slides)) {
       for (const bad of FORBIDDEN_STATS) {
-        if (slide?.stat === bad) errors.push(`[stat] ${loc} 轮播磁贴 ${key} 的 stat 仍是 ${bad}，请改为机制表述`);
+        if (slide.stat === bad) errors.push(`[stat] ${loc} 轮播磁贴 ${key} 的 stat 仍是 ${bad}，请改为机制表述`);
       }
     }
   }

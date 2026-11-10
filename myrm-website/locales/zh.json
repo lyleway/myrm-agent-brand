@@ -695,7 +695,7 @@
           "feature": "统一工具网关 · 渐进暴露与三步痛点装配",
           "hermes": "硬切换 (易报错)",
           "openclaw": "无",
-          "myrmAgent": "四合一网关 + 双技能路径：discover_capability（已绑定库） vs skill_discovery（外部市场安装）+ 全局共享技能池（Cross-Agent HotSync，一次安装全员共享，双轨分发+卸载孤儿自动清理+安装溯源渠道感知）+ **MCP 与技能三级渐进暴露（Level 1 极简元数据 ➔ Level 2 按需 SKILL.md ➔ Level 3 参数文档，按层级加载参数文档，省下大量 Token 并根治 Tool Confusion）** + **痛点对齐 3 步极简装配向导（选职业痛点 ➔ 自动推荐核心技能组合 ➔ 1 秒实例化上岗）** + **Per-Agent 技能实例绑定**（工作/私人等多套凭据 — Chat 与 Settings 下拉选择，服务端拒绝无效实例）+ **三层信任衰减**（信任基线→26类113种威胁安全扫描→allowed_tools限制）+ 7种运行时权限（文件读/写/删、Shell、代码解释器、网络、环境变量）+ per-Agent per-MCP per-Tool 三级粒度控制 + 自动蓬忘策略（active→stale→archived）+ 弹性 BYOK · Chrome LIVE 市场 E2E 全绿"
+          "myrmAgent": "四合一网关 + 双技能路径：discover_capability（已绑定库） vs skill_discovery（外部市场安装）+ 全局共享技能池（Cross-Agent HotSync，一次安装全员共享，双轨分发+卸载孤儿自动清理+安装溯源渠道感知）+ **MCP 与技能三级渐进暴露（Level 1 极简元数据 ➔ Level 2 按需 SKILL.md ➔ Level 3 参数文档，按层级加载参数文档，省下大量 Token 并根治 Tool Confusion）** + **痛点对齐 3 步极简装配向导（选职业痛点 ➔ 自动推荐核心技能组合 ➔ 1 秒实例化上岗）** + **Per-Agent 技能实例绑定**（工作/私人等多套凭据 — Chat 与 Settings 下拉选择，服务端拒绝无效实例）+ **三层信任衰减**（信任基线→27类117种威胁安全扫描→allowed_tools限制）+ 7种运行时权限（文件读/写/删、Shell、代码解释器、网络、环境变量）+ per-Agent per-MCP per-Tool 三级粒度控制 + 自动蓬忘策略（active→stale→archived）+ 弹性 BYOK · Chrome LIVE 市场 E2E 全绿"
         },
         "computerUse": {
           "feature": "桌面操控 · SDC 语义优先与标准化 MCP Server 输出",
@@ -833,7 +833,7 @@
           "feature": "MCP+工具安全 · 三层纵深防御",
           "hermes": "仅 log",
           "openclaw": "env 过滤",
-          "myrmAgent": "三层安全(113规则覆盖26种威胁类别Regex + Python AST语法树结构分析 + LLM语义审计only-escalate策略) · **默认物理锁死 127.0.0.1 回环硬门禁 + HostAllowlist DNS Rebinding 防护**（彻底杜绝开源智能体默认 0.0.0.0 导致公网裸奔沦为 RCE 肉鸡的隐患，局域网共享强制高熵 Token 握手） · **受保护指令文件防投毒（Protected Instruction Shield）**（内核只读挂载 + Shell 管道重定向 AST 语法树全扫描，篡改 AGENTS.md/SOUL.md 一票否决并强弹 Monaco Diff 审批，杜绝跨会话持久后门） · **Google OSV.dev 全球漏洞库实时联动与 SHA-256 跨平台哈希锁**（技能导入前深度体检依赖与 CVE 漏洞，代码漂移或篡改即刻自动进入隔离区） · Streamable HTTP MCP 传输层 DNS-Rebinding 专用物理门禁（最外层拦截 Origin/Host RFC loopback 与白名单，彻底阻断 Chromium 0.0.0.0 路由绕过，零误杀原生 Cursor/Claude Code/SDK） · 子进程敏感凭据隔离与脚本操作数 TOCTOU 防护（CORE/ALL/NONE 三档环境变量白名单模式，彻底杜绝凭证泄漏与替身攻击） · Control UI 错误展示安全脱敏与异常出口门禁（前端 Toast/API 响应高熵 Token 与本地绝对路径自动掩码归一化，服务端序列化出口自动净化） · MCP配置扫描13种威胁类型（注入/伪装/窃取/供应链等）+ MCP Stdio 进程环境变量注入防御门禁（大小写归一化 + 50+ 危险变量运行期剥离与静态 CRITICAL 阻断） + Trust/Revoke信任机制+域名白名单 · GUI扫描确认+信任四级徽章(REJECT/UNTRUSTED/INSTALLED/TRUSTED) · 运行时隔离过滤+工具衰减 · 全工具链5层内容边界防御(内置工具+MCP+PTC全覆盖，第三方工具输出自动安全隔离) · **Bash AST 语法树解析与精准审批套件**（纯 Python 词法状态机（覆盖率受 CI 门禁约束），精准解耦前置环境变量与 Git 全局参数，四级能力分类，前端审批卡零只读误报黄色警示并防窄屏溢出） · **无人值守只读租约（Read-Only Lease）**（定时任务与外部不可信渠道触发的任务自动进入只读会话：脚本提交前 AST 校验每个子代理必须显式只读、父代理无写权限时子代理强制降级、未声明只读的 MCP 工具直接摘除、子代理记忆写入只落临时层不污染长期记忆；租约按运行独立发放并带 TTL 自动过期与优雅回收，多任务并行互不干扰——竞品仅在单次调用时才做策略判定，均无此提前生效的会话级只读状态）"
+          "myrmAgent": "三层安全(117规则覆盖27种威胁类别Regex + Python AST语法树结构分析 + LLM语义审计only-escalate策略) · **默认物理锁死 127.0.0.1 回环硬门禁 + HostAllowlist DNS Rebinding 防护**（彻底杜绝开源智能体默认 0.0.0.0 导致公网裸奔沦为 RCE 肉鸡的隐患，局域网共享强制高熵 Token 握手） · **受保护指令文件防投毒（Protected Instruction Shield）**（内核只读挂载 + Shell 管道重定向 AST 语法树全扫描，篡改 AGENTS.md/SOUL.md 一票否决并强弹 Monaco Diff 审批，杜绝跨会话持久后门） · **Google OSV.dev 全球漏洞库实时联动与 SHA-256 跨平台哈希锁**（技能导入前深度体检依赖与 CVE 漏洞，代码漂移或篡改即刻自动进入隔离区） · Streamable HTTP MCP 传输层 DNS-Rebinding 专用物理门禁（最外层拦截 Origin/Host RFC loopback 与白名单，彻底阻断 Chromium 0.0.0.0 路由绕过，零误杀原生 Cursor/Claude Code/SDK） · 子进程敏感凭据隔离与脚本操作数 TOCTOU 防护（CORE/ALL/NONE 三档环境变量白名单模式，彻底杜绝凭证泄漏与替身攻击） · Control UI 错误展示安全脱敏与异常出口门禁（前端 Toast/API 响应高熵 Token 与本地绝对路径自动掩码归一化，服务端序列化出口自动净化） · MCP配置扫描13种威胁类型（注入/伪装/窃取/供应链等）+ MCP Stdio 进程环境变量注入防御门禁（大小写归一化 + 50+ 危险变量运行期剥离与静态 CRITICAL 阻断） + Trust/Revoke信任机制+域名白名单 · GUI扫描确认+信任四级徽章(REJECT/UNTRUSTED/INSTALLED/TRUSTED) · 运行时隔离过滤+工具衰减 · 全工具链5层内容边界防御(内置工具+MCP+PTC全覆盖，第三方工具输出自动安全隔离) · **Bash AST 语法树解析与精准审批套件**（纯 Python 词法状态机（覆盖率受 CI 门禁约束），精准解耦前置环境变量与 Git 全局参数，四级能力分类，前端审批卡零只读误报黄色警示并防窄屏溢出） · **无人值守只读租约（Read-Only Lease）**（定时任务与外部不可信渠道触发的任务自动进入只读会话：脚本提交前 AST 校验每个子代理必须显式只读、父代理无写权限时子代理强制降级、未声明只读的 MCP 工具直接摘除、子代理记忆写入只落临时层不污染长期记忆；租约按运行独立发放并带 TTL 自动过期与优雅回收，多任务并行互不干扰——竞品仅在单次调用时才做策略判定，均无此提前生效的会话级只读状态）"
         },
         "approvalNoteToModel": {
           "feature": "批准时写的话真的会送到模型 · 批准与拒绝分属不同通道",
@@ -842,10 +842,10 @@
           "myrmAgent": "你在批准时写下「只发 staging，别碰 prod」，动作执行完之后这句话会真的送到模型。批准备注走 `guidance`，拒绝理由走 `feedback` 两条独立通道，因此计时器自动批准的「已自动批准」这类机器文案绝不会被当成你说的话。备注进入模型前会过风控并限制长度。"
         },
         "skillPermissionGate": {
-          "feature": "技能准入与权限门禁 · 安装前 26 类威胁 113 条模式体检 + 运行时敏感操作硬阻断",
+          "feature": "技能准入与权限门禁 · 安装前 27 类威胁 117 条模式体检 + 运行时敏感操作硬阻断",
           "hermes": "纯提示词建议式审批（approvals_suggest）· 无前置静态体检 · 依赖模型自觉",
           "openclaw": "开箱默认 bypass 裸奔 · 缺乏 0~100 量化评分门禁 · 仅逐次弹窗审批",
-          "myrmAgent": "**安装前 26 类威胁 · 113 条模式静态扫描（94 条 CRITICAL/HIGH 高危）与 AST 语法树穿透**（深度识别反弹 Shell、`eval`/动态混淆、环境变量嗅探与恶意 Prompt 注入，单文件 512KB 上限与 `\\x00` 空字节防崩溃守卫）· **0~100 确定性量化安全门禁**（<50 分自动硬阻断，Fail-Closed 严防 0 分/空值假值逃逸，管理员强制放行触发 `SKILL_SECURITY_OVERRIDE` 结构化合规审计日志，WebUI 动态绑定 `adoptWithRisk` 警告样式）· **装后敏感操作细粒度权限 Gate 硬拦截**（未授权直接拒，SSOT 单点解析杜绝漂移，授权一次自动执行，撤销秒级生效）· **Harness 覆盖率受 CI 门禁约束 + 真实 Chrome 9333 E2E 实测**"
+          "myrmAgent": "**安装前 27 类威胁 · 117 条模式静态扫描（94 条 CRITICAL/HIGH 高危）与 AST 语法树穿透**（深度识别反弹 Shell、`eval`/动态混淆、环境变量嗅探与恶意 Prompt 注入，单文件 512KB 上限与 `\\x00` 空字节防崩溃守卫）· **0~100 确定性量化安全门禁**（<50 分自动硬阻断，Fail-Closed 严防 0 分/空值假值逃逸，管理员强制放行触发 `SKILL_SECURITY_OVERRIDE` 结构化合规审计日志，WebUI 动态绑定 `adoptWithRisk` 警告样式）· **装后敏感操作细粒度权限 Gate 硬拦截**（未授权直接拒，SSOT 单点解析杜绝漂移，授权一次自动执行，撤销秒级生效）· **Harness 覆盖率受 CI 门禁约束 + 真实 Chrome 9333 E2E 实测**"
         },
         "credentialVault": {
           "feature": "凭证金库与无明文网关 · 密码不进对话，密钥绝不落盘",
