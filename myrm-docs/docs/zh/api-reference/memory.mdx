@@ -147,7 +147,7 @@ GET /api/v1/statistics/learning-timeline?days=30&limit=50&kind_filter=fact_memor
 
 `total_count` 为满足全部过滤条件的节点总数（每个来源最多取最新 500 条）。技能节点携带 `metadata.manageable`、`metadata.archived`、`metadata.pinned`。`cursor` 或 `kind_filter` 非法时返回 400。
 
-`is_user_protected` 表示用户已保护该记忆（已固定，或被锁定的程序性规则）；`source_chat_id` 是记忆被提取时所在的对话；程序性规则没有重要度评分，其 `importance` 仅为占位值。
+`is_user_protected` 表示用户已保护该记忆（已固定，或被锁定的程序性规则）；`source_chat_id` 是记忆被提取时所在的对话（由多个对话合成的记忆则是其中最近的一个）；程序性规则没有重要度评分，其 `importance` 仅为占位值。
 
 ### 更新时间线记忆规则
 

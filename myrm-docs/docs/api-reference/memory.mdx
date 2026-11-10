@@ -147,7 +147,7 @@ Response:
 
 `total_count` is the number of nodes matching all filters (each source contributes at most its 500 newest records). Skill nodes carry `metadata.manageable`, `metadata.archived` and `metadata.pinned`. An invalid `cursor` or `kind_filter` returns 400.
 
-`is_user_protected` is true when the user protects the memory (pinned, or a locked procedural rule). `source_chat_id` is the conversation a memory was extracted from. Procedural rules carry no importance score, so their `importance` is a placeholder.
+`is_user_protected` is true when the user protects the memory (pinned, or a locked procedural rule). `source_chat_id` is the conversation a memory was extracted from (the most recent of them for a memory built from several conversations). Procedural rules carry no importance score, so their `importance` is a placeholder.
 
 ### Update Timeline Memory Item
 

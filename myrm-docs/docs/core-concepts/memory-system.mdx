@@ -773,13 +773,13 @@ Traditional AI assistants start fresh every session — repeating the same mista
 
 ## Right to be Forgotten — Cascade Memory Deletion
 
-When you permanently delete a chat from the Trash, Myrm automatically removes **all memories derived from that conversation** — semantic facts, episodic events, procedural rules, and pending review items.
+When you permanently delete a chat from the Trash, Myrm automatically removes **all memories derived from that conversation** — semantic facts, episodic events, procedural rules, and pending review items. A memory Myrm built from several conversations (a consolidated fact, an insight, a corrected or merged memory) is removed **as a whole** when any one of those conversations is deleted; Myrm never tries to subtract one chat's share from it.
 
 **How it works:**
 
 1. Open **Trash** in the sidebar and select a chat for permanent deletion
 2. The confirmation dialog shows exactly how many memories will be affected
-3. On confirmation, all memories tagged with `source_chat_id` matching that chat are purged across all stores (Vector + Relational)
+3. On confirmation, every memory whose origin includes that chat is purged across all stores (Vector + Relational), whichever agent, channel or project scope wrote it
 
 **Why this matters:**
 
@@ -794,8 +794,12 @@ When you permanently delete a chat from the Trash, Myrm automatically removes **
 | Semantic | Vector (Qdrant) | Deleted by metadata filter |
 | Episodic | Vector (Qdrant) | Deleted by metadata filter |
 | Conversation | Vector (Qdrant) | Deleted by metadata filter |
-| Procedural (Rules) | Vector (Qdrant) | Deleted by metadata filter |
+| Merged / consolidated memories | Vector (Qdrant) | Deleted whole when any source chat is deleted |
+| Procedural (Rules) | Relational (SQLite) | Deleted when proposed from that chat |
 | Pending Records | Relational (SQLite) | Deleted by source_chat_id index |
+| Recurrence buffer | Vector (Qdrant) | Deleted by chat |
+
+**Not covered:** profile entries, rules you added by hand, memories the agent saves through a tool or MCP outside the live session, weekly behavior-pattern summaries (and the rules proposed from them), and anything created before chat origins were tracked carry no link to a chat, so deleting a chat does not remove them. A background synthesis that is still running when you delete a chat may also write its result afterwards.
 
 **Bulk operations:** "Empty Trash" cascades through every chat being removed, ensuring complete cleanup.
 
