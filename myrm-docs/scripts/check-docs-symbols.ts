@@ -1,15 +1,15 @@
 /**
  * [INPUT]
  * - myrm-docs/docs/**\/*.mdx（全部语言的文档页）
- * - myrm-agent / myrm-agent-harness 的源码与测试（标识符语料）
+ * - myrm-agent / myrm-agent-harness 的源码与测试（标识符语料）；指标名按 create_counter /
+ *   create_histogram / create_gauge 的 `myrm_` 前缀补全为运行时导出的名字
  *
  * [OUTPUT]
  * - CI 校验：文档里**我方代码符号**（指标名 / 工具名 / 测试名）必须真实存在于代码或测试中
  *
  * [POS]
- * 符号级守门人。背景：文档站的 statistics 页曾写着 `myrm_policy_denial_total` 这个
- * **并不存在**的 Prometheus 指标，还把 16 条告警规则说成 12 条——读者照着配告警就会落空。
- * 路径级体检（check-docs-links）抓不到这类问题，因为它检查的是链接不是符号。
+ * 符号级守门人：读者照着文档里的指标名配告警，这个名字必须是代码真实导出的名字。
+ * 路径级体检（check-docs-links）检查的是链接不是符号，抓不到这类问题。
  *
  * 判定范围刻意收窄到「一定属于我方」的符号形态：
  * - `myrm_*`（我方指标前缀）
@@ -48,6 +48,9 @@ function collect(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/** 指标创建函数在名字前统一加 `myrm_`，源码里只有不带前缀的字面量。 */
+const METRIC_CREATE_RE = /create_(?:counter|histogram|gauge)\(\s*["']([a-z0-9_]+)["']/g;
+
 function collectCode(dir: string, ids: Set<string>): void {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
@@ -57,6 +60,7 @@ function collectCode(dir: string, ids: Set<string>): void {
     } else if (/\.(py|ts|tsx)$/.test(entry)) {
       const text = readFileSync(full, 'utf8');
       for (const m of text.matchAll(/[A-Za-z_][A-Za-z0-9_]{4,}/g)) ids.add(m[0]);
+      for (const m of text.matchAll(METRIC_CREATE_RE)) ids.add(`myrm_${m[1]}`);
       ids.add(entry.replace(/\.[^.]+$/, ''));
     }
   }
