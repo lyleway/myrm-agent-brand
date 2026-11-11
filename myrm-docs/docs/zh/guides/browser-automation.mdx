@@ -166,7 +166,7 @@ Myrm 的 `scroll_to_bottom` 动作用**一次调用**完成：
    - **视频**：`<video>/<source>` 元素 + iframe 嵌入（YouTube、Vimeo、Dailymotion、Wistia）
    - **音频**：`<audio>/<source>` 元素
    - **Meta 图片**：OpenGraph 和 Twitter Card 图片标签
-3. 装饰性元素（图标、Logo、favicon、<50px 小图）自动过滤。
+3. 装饰性元素（图标、Logo、favicon、&lt;50px 小图）自动过滤。
 4. 跨 frame URL 去重确保输出干净无重复。
 
 ### 核心优势
@@ -474,7 +474,7 @@ Agent 使用如下 Schema：
 ### 工作原理
 
 1. Agent 请求页面文本提取（与平时相同的 `browser_extract` 工具）。
-2. 若 DOM 文本不足（<50 字符）**且**页面包含显著的视觉元素（大面积 Canvas/SVG），工具自动截图。
+2. 若 DOM 文本不足（&lt;50 字符）**且**页面包含显著的视觉元素（大面积 Canvas/SVG），工具自动截图。
 3. 视觉 LLM 分析截图，提取所有可见文本、数据、标签与数值。
 4. 结果返回给 Agent——接口不变，数据更丰富。
 

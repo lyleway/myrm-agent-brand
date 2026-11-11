@@ -440,7 +440,7 @@ When a page renders content via Canvas (charts, graphs) or complex SVG (infograp
 ### How it works
 
 1. Agent requests page text extraction (same `browser_extract` tool as always).
-2. If DOM text is insufficient (<50 chars) AND the page contains significant visual elements (large Canvas/SVG), the tool automatically takes a screenshot.
+2. If DOM text is insufficient (&lt;50 chars) AND the page contains significant visual elements (large Canvas/SVG), the tool automatically takes a screenshot.
 3. A Vision LLM analyzes the screenshot and extracts all visible text, data, labels, and values.
 4. The result is returned to the agent — identical interface, richer data.
 
@@ -478,7 +478,7 @@ Extract all images, videos, and audio URLs from any page with a single tool call
    - **Videos**: `<video>/<source>` elements + iframe embeds (YouTube, Vimeo, Dailymotion, Wistia)
    - **Audio**: `<audio>/<source>` elements
    - **Meta images**: OpenGraph and Twitter Card image tags
-3. Decorative elements (icons, logos, favicons, tiny images <50px) are automatically filtered out.
+3. Decorative elements (icons, logos, favicons, tiny images &lt;50px) are automatically filtered out.
 4. Cross-frame URL deduplication ensures clean, duplicate-free output.
 5. Results include dimensions, alt text, and poster URLs where available.
 

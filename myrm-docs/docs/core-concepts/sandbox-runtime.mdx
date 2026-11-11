@@ -84,7 +84,7 @@ Long-running agent workflows and multi-turn sessions require deterministic clean
 
 Agent runs start producing tokens in under 30ms from request receipt:
 
-- **Local/Desktop**: Workspace setup (mkdir + executor bind) takes <15ms — within LLM RTT measurement error
+- **Local/Desktop**: Workspace setup (mkdir + executor bind) takes &lt;15ms — within LLM RTT measurement error
 - **Cloud**: Pre-warmed sandbox pool ensures containers are ready before user requests arrive — zero cold-start delay
 - **Tool initialization**: Cached after first run (`_tools_initialized` flag) — subsequent messages skip entirely
 - **MCP connections**: Global singleton persistent connection pool — no reconnection overhead between messages
