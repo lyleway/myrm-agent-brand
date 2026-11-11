@@ -24,7 +24,8 @@ describe('check-mdx-syntax', () => {
     expect(await mdxParseError(source)).toBeNull();
   });
 
+  // Compiling every page is CPU-bound and slows with machine load, so it gets a budget far above Bun's 5 s default.
   test('every page of the docs site compiles', async () => {
     expect(await collectMdxErrors()).toEqual([]);
-  });
+  }, 120_000);
 });
