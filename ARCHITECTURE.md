@@ -19,7 +19,7 @@
 
 ## Cloudflare Pages（生产）
 
-**唯一部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 **`website-release.yml`**（tag preflight + Deploy Hook）与 **`pr-check.yml`**（PR 校验，不部署）。禁止 Vercel、`workflow_dispatch` 或其他 deploy workflow。
+**唯一部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 **`website-release.yml`**（tag preflight + Deploy Hook）与 **`brand-check.yml`**（PR、推送 `main`、每日定时的校验，不部署）。禁止 Vercel、`workflow_dispatch` 或其他 deploy workflow。
 
 ### Dashboard 配置（已生效）
 
@@ -52,7 +52,7 @@
 
 `myrm-website/next.config.ts` 使用 `output: 'export'`，`next build` 静态产物在 `myrm-website/out/`。
 
-`release-website.ts` 内置 `build`+`test` preflight。禁止 `wrangler pages deploy`、Vercel、GHA `workflow_dispatch`、本地/跨仓直接 POST Hook。
+`release-website.ts` 的本地 preflight 依次运行 `validate:claims`（锚点在 monorepo 的 `myrm-agent/` 里；CF Pages 构建与 `website-release.yml` 只检出本仓库，运行不了）、`build`、`test`；GHA `website-release.yml` 的 preflight 为 `build` + `test`。日常的 `validate:claims` 由 `brand-check.yml` 把公开仓库并列检出后运行。禁止 `wrangler pages deploy`、Vercel、GHA `workflow_dispatch`、本地/跨仓直接 POST Hook。
 
 ## 模块架构文档索引
 
@@ -60,6 +60,7 @@
 |------|------|
 | [`_ARCH.md`](_ARCH.md) | 仓级目录索引 |
 | [`.github/_ARCH.md`](.github/_ARCH.md) | GitHub Actions CI 根 |
+| [`.github/workflows/_ARCH.md`](.github/workflows/_ARCH.md) | PR 校验与 tag 发布 workflow |
 | [`myrm-website/_ARCH.md`](myrm-website/_ARCH.md) | Next.js 营销站模块 |
 | [`myrm-docs/_ARCH.md`](myrm-docs/_ARCH.md) | Mintlify 文档站 |
 | [`myrm-website/scripts/_ARCH.md`](myrm-website/scripts/_ARCH.md) | 构建/校验脚本 |
@@ -71,35 +72,39 @@
 | [`myrm-website/src/hooks/_ARCH.md`](myrm-website/src/hooks/_ARCH.md) | 客户端 hooks |
 | [`myrm-website/src/i18n/_ARCH.md`](myrm-website/src/i18n/_ARCH.md) | i18n 配置 |
 | [`myrm-website/src/components/marketing/landing/_ARCH.md`](myrm-website/src/components/marketing/landing/_ARCH.md) | Landing sections |
-| [`myrm-docs/scripts/_ARCH.md`](myrm-docs/scripts/_ARCH.md) | 文档导航维护脚本 |
+| [`myrm-docs/scripts/_ARCH.md`](myrm-docs/scripts/_ARCH.md) | 文档校验门禁与导航维护脚本 |
 | [`myrm-website/src/components/i18n/_ARCH.md`](myrm-website/src/components/i18n/_ARCH.md) | 客户端 locale 根 |
 | [`myrm-website/src/components/ui/_ARCH.md`](myrm-website/src/components/ui/_ARCH.md) | shadcn primitives |
 | [`myrm-website/src/components/marketing/landing/colony/_ARCH.md`](myrm-website/src/components/marketing/landing/colony/_ARCH.md) | Hero Canvas 蚁群场景 |
+| [`myrm-website/src/components/marketing/cloud/_ARCH.md`](myrm-website/src/components/marketing/cloud/_ARCH.md) | SaaS `/cloud` 页区块 |
 
 ## 模块依赖
 
 - 官网桌面下载元数据：`myrm-website/src/lib/desktop-release.ts` → GitHub Releases `Pursue-LLL/myrm-agent`；无 release 时 `/download` SaaS 优先、`CliInstallFallback` 诚实标注 localWebui 终端路径（非桌面 App），主 CTA 不暴露 GitHub Releases
 - 营销 ↔ 文档 slug 契约：`myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX + 文本禁止项 grep：legacy URL `myrm.ai`、`app.myrm.ai`、`github.com/myrm-ai`，以及已撤回的未实测数字宣称）
 - 分形文档门禁：`myrm-website/scripts/check-fractal-docs.ts`（`bun run test` / `validate:fractal-docs`）；`myrm-docs/scripts/check-fractal-docs.ts`（`cd myrm-docs && bun run validate:fractal-docs` / `bun run test`）
+- 架构文档引用门禁：`myrm-docs/scripts/check-doc-references.ts`（`validate:doc-refs`）——`ARCHITECTURE.md` / `README.md` / `CONTRIBUTING.md` / `*_SYSTEM.md` / 各 `_ARCH.md` 里引用的文件路径与 `bun run` 脚本名必须真实存在，每个 `_ARCH.md` 必须登记所在目录的全部条目
+- 文档 ↔ 代码事实门禁：`myrm-docs/scripts/check-docs-symbols.ts`（`validate:symbols`）——文档与官网文案里的指标名、工具名、`符号 in 路径` 锚点必须能在 `myrm-agent/` 代码里找到，需要 `myrm-agent/` 与 `myrm-agent-brand/` 并列的布局（本地 monorepo；`brand-check.yml` 把公开仓库浅克隆到检出目录旁）；`check-docs-links.ts`（`validate:links`）——站内链接必须可达，ja 页面指向未翻译页面时须回退英文页并标注「英語」；`check-ja-translation-residue.ts`（`validate:ja-translation`）——ja 页面不得混入韩文与中文专有虚词
 - `public/desktop-release.json`：构建链 `bake:release` 产物（CF Pages / 本地 build），静态 export 首屏用；**不入库**（见 `myrm-website/.gitignore`），本地 dev 可选 `bun run bake:release` 或依赖 live GitHub fetch
 
-## 文档 i18n（en + zh + ko）
+## 文档与官网 i18n
 
 | 项 | 约定 |
 |----|------|
-| Mintlify | `docs.json` → `navigation.languages[en, zh, ko]` |
-| URL | EN：`/getting-started/...`；ZH：`/zh/getting-started/...`；KO：`/ko/getting-started/...` |
-| 官网跳转 | `getDocsUrl(path, locale)`、`localizedDocsPath()`、`useDocsLocale` |
+| 语种范围 | 文档站（`myrm-docs`）：en + zh + ja，zh 与 en 页面一一对应，ja 是 en 的子集；官网（`myrm-website/locales`）：zh + en + ko 全量，ja 仅含下载页、`metadata`、`notFound`，缺键回退 en |
+| Mintlify | `docs.json` → `navigation.languages[en, zh, ja]` |
+| URL | EN：`/getting-started/...`；ZH：`/zh/getting-started/...`；JA：`/ja/getting-started/...` |
+| 官网跳转 | `getDocsUrl(path, locale)`、`localizedDocsPath()`、`useDocsLocale`；ko 用户跳转英文文档 |
 | App locale 接力 | `getAppUrl(path, locale)` → **主产品** `myrm-agent/myrm-agent-frontend` 的 `middleware.ts` 写 cookie → 登录后 `locale-personal-sync` 写 `personalSettings` |
 | 营销站首访 locale | 静态 export 无 middleware；`detectBrowserLocale.ts` 优先级 `?locale=` > localStorage > navigator；`LocaleRootProvider` 首 render 同步读取 |
-| 营销契约 | `MARKETING_DOC_PATHS` + `validate-docs-slugs` 三 locale（`bun run build` 门禁） |
-| zh/ko MDX 内链 | `/zh/...`、`/ko/...`（非 `/docs/...`） |
-| 脚本 | `myrm-docs/package.json`：`validate:fractal-docs` / `validate:mdx` / `test` / `apply-i18n` / `apply-ko` / `translate:ko` / `build-zh-nav`；`check-fractal-docs.ts`（分形 `_ARCH` + 导航页 + EN/zh/ko 分区）；`apply-i18n-docs-json.ts`（导航 + zh footer）、`apply-ko-docs-json.ts`（ko 导航块）、`docs-ko-bulk-translate.py`（EN→ko MDX） |
+| 营销契约 | `MARKETING_DOC_PATHS` + `validate-docs-slugs` 覆盖文档三语（en/zh/ja；`bun run build` 门禁） |
+| zh/ja MDX 内链 | `/zh/...`、`/ja/...`（非 `/docs/...`）；ja 页面指向尚未翻译的页面时链到英文页并标注「英語」 |
+| 脚本 | `myrm-docs/package.json`：`validate:fractal-docs` / `validate:private-refs` / `validate:mdx` / `validate:links` / `validate:ja-translation` / `validate:symbols` / `validate:doc-refs` / `test` / `build-zh-nav`；`check-fractal-docs.ts`（分形 `_ARCH` + 导航页 + EN/zh 分区对齐、ja 分区不越界）；`build-zh-navigation.ts`（从 EN 导航打印 zh 页面路径）。官网文案 ko：`myrm-website/scripts/i18n-ko-bulk-translate.py`（从 en 批量机翻 `locales/ko.json`） |
 
 ## 约束
 
 - 仓根不得再放置第二套 Next 应用（`package.json` / `src/` 等于废弃副本）。
 - 仓根 `.gitignore` 含 `.agent/`、`.myrm/`（本地联调 agent workspace 产物，勿提交）。
-- **营销站 CI/CD 仅 Cloudflare Pages**；GHA 仅 **`website-release.yml`**（tag 发布）+ **`pr-check.yml`**（PR lint/validate/test）；禁止 Vercel 与其他 deploy workflow；push `main` 不自动部署
+- **营销站 CI/CD 仅 Cloudflare Pages**；GHA 仅 **`website-release.yml`**（tag 发布）+ **`brand-check.yml`**（PR、推送 `main`、每日定时的 lint/validate/test）；禁止 Vercel 与其他 deploy workflow；push `main` 只触发校验、不自动部署
 - 勿对子目录执行 rsync 覆盖（会破坏 submodule `.git`）。
 - 对外域名统一 `myrmagent.ai` / `app.myrmagent.ai` / `docs.myrmagent.ai`；GitHub 统一 `Pursue-LLL/myrm-agent`。

@@ -49,9 +49,9 @@ For scientific research, architectural exploration, and multi-domain engineering
 
 ## Consumption loop
 
-Myrm connects the wiki to the Agent through **12 code-level paths** (no manual AGENTS.md like OpenWiki):
+Myrm connects the wiki to the Agent through code-level paths (no manual AGENTS.md like OpenWiki):
 
-- **Six tools auto-mounted** when Wiki is enabled on an agent profile (ingest / compile / query / maintain / apply).
+- **Three tools auto-mounted** when Wiki is enabled on an agent profile: `wiki_ingest_tool`, `wiki_query_tool` and `wiki_apply_tool`. Manual compile and vault maintenance run from Settings and the REST API.
 - **Evidence Card line anchors & conflict disclosure** — `wiki_query` injects line anchors (`[Evidence Card: source: path#Lxx-Lyy | status | confidence]`), enforcing source groundings, transparent two-sided conflict reporting (`disagree -> show both`), and honest refusal when facts are absent.
 - **Large upload hints** inject wiki_ingest → wiki_query instructions so PDFs are not pasted into the chat context.
 - **Save to Wiki** on any assistant message with provenance frontmatter.
@@ -60,7 +60,7 @@ Myrm connects the wiki to the Agent through **12 code-level paths** (no manual A
 
 ## Memory → Wiki auto-bridge
 
-When **Wiki is enabled** on an agent profile, four automatic ingress paths land in the same vault through **`publish_raw`** (Roadmap #16 — not separate toggles):
+When **Wiki is enabled** on an agent profile, three automatic ingress paths land in the same vault through **`publish_raw`**:
 
 | Source | When | What happens |
 |--------|------|----------------|
@@ -68,7 +68,7 @@ When **Wiki is enabled** on an agent profile, four automatic ingress paths land 
 | **Consolidation insights** | Memory consolidation callback | Structured insights bridged after dedup/subsumption |
 | **Session notes** | Post-compaction archive | Session notes archived after summary persist (not every note save) |
 
-**Security & gates:** Every path runs **#15 archive security** (credential block/redact) and **#14 raw gate** (no silent overwrite on stable paths). Agent-level **`enable_wiki`** is the master switch — no per-source Settings toggles.
+**Security & gates:** Every path runs the **archive security scan** (credentials are blocked or redacted) and the **raw gate** (no silent overwrite on stable paths). Agent-level **`enable_wiki`** is the master switch — there are no per-source Settings toggles.
 
 **Recall direction:** Wiki content is pulled into chat via **`knowledge_recall_tool(corpus=wiki|all)`** when both Wiki and Memory are enabled — not pushed into every turn like OpenClaw-style digest injection.
 

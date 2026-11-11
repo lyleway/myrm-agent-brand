@@ -18,7 +18,9 @@ Next.js 静态导出营销站（Cloudflare Pages → `myrmagent.ai`）。双页�
 | `src/components/download/` | 核心 | 桌面下载 UX | [_ARCH.md](src/components/download/_ARCH.md) |
 | `src/lib/` | 核心 | 外链、release、docs 契约 | [_ARCH.md](src/lib/_ARCH.md) |
 | `scripts/` | 辅助 | 构建/校验/发布 | [_ARCH.md](scripts/_ARCH.md) |
+| `locales/` | 核心 | 官网文案：zh / en / ko 全量；ja 仅含下载页、`metadata`、`notFound`（缺键回退 en） | [src/i18n/_ARCH.md](src/i18n/_ARCH.md) |
 | `public/` | 辅助 | 静态资源、`_redirects` | — |
+| `.env.example` | 配置 | `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_DOCS_URL` 默认值与 bake 用的 `GITHUB_TOKEN` 说明 | — |
 | `next.config.ts` | 配置 | `output: 'export'` → `out/` | — |
 | `wrangler.toml` | 配置 | Cloudflare Pages 项目名与 output 目录 | — |
 
@@ -50,3 +52,4 @@ Next.js 静态导出营销站（Cloudflare Pages → `myrmagent.ai`）。双页�
 | [src/components/marketing/landing/_ARCH.md](src/components/marketing/landing/_ARCH.md) | Landing sections |
 | [DUAL_PAGE_SYSTEM.md](DUAL_PAGE_SYSTEM.md) | 双营销页技术方案 |
 | [src/components/marketing/landing/colony/_ARCH.md](src/components/marketing/landing/colony/_ARCH.md) | Hero Canvas |
+| [src/components/marketing/cloud/_ARCH.md](src/components/marketing/cloud/_ARCH.md) | SaaS `/cloud` 页区块 |

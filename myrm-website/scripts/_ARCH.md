@@ -9,12 +9,12 @@
 | `cp-billing-contract.json` | 核心 | 独立仓 CI 云定价回退（对齐 CP catalog/plans） | — |
 | `cloud-pricing-contract.ts` | 核心 | cloud 定价文案（美元价、WU 额度）与 CP `catalog.py`/`plans.py` 数值对账（本地优先读 CP，否则读 contract） | ✅ |
 | `locale-files.ts` | 核心 | locale JSON 读取（`ROOT`/`LOCALES`/loaders）+ 点路径取值与键断言；locale 校验脚本共用 | ✅ |
-| `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en/ko）+ legacy URL / 已撤回宣称扫描；cloud 定价对账委托 `cloud-pricing-contract.ts` | ✅ |
+| `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en/ko 全量；ja 只校验其覆盖的命名空间）+ legacy URL / 已撤回宣称扫描；cloud 定价对账委托 `cloud-pricing-contract.ts` | ✅ |
 | `i18n-ko-bulk-translate.py` | 辅助 | 从 en SSOT 批量机翻 `locales/ko.json`（Google Translate + placeholder 保护；缓存 `locales/.ko-translate-cache.json`） | ✅ |
 | `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh/ja 三语）+ 文档文本禁止项扫描（legacy URL、已撤回宣称） | ✅ |
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |
 | `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook） | ✅ |
-| `check-marketing-claims.ts` | 核心 | 营销宣称守门：数量型宣称对照 monorepo 里的代码锚点（`myrm-agent/…`），轮播不得出现 100% 磁贴，官网不得含未交付能力词；锚点只在 monorepo 检出里存在，所以只在本地 preflight 运行，不进 `bun run build` | ✅ |
+| `check-marketing-claims.ts` | 核心 | 营销宣称守门：数量型宣称对照并列的 `myrm-agent/…` 代码锚点，轮播不得出现 100% 磁贴与归属拔高措辞，官网不得含未交付能力词，ko 页面不得残留中文；锚点不在本仓库里，所以在 `brand-check.yml`（并列检出公开仓库）与 `release:website` 的本地 preflight 运行，不进 `bun run build` | ✅ |
 | `check-fractal-docs.ts` | 核心 | 品牌仓 _ARCH 存在 + 核心文件 IOP 门禁 | ✅ |
 | `docs-contract.test.ts` | 辅助 | docs-contract locale 单测 | — |
 | `desktop-release.test.ts` | 辅助 | desktop-release 解析单测 | — |
@@ -28,7 +28,7 @@
 
 `bun run build` → `validate:locales` → `validate:docs-slugs` → `bake:release` → `next build`
 
-CF Pages / 本地 `bun run build` 按序执行 `validate:locales` → `validate:docs-slugs` → `bake:release` → `next build`。`validate:claims` 需要 monorepo 里的 `myrm-agent/` 锚点，单仓检出（CF Pages、GHA）里找不到，因此只在 `release:website` 的本地 preflight 里先于 build 运行。
+CF Pages / 本地 `bun run build` 按序执行 `validate:locales` → `validate:docs-slugs` → `bake:release` → `next build`。`validate:claims` 需要并列的 `myrm-agent/` 锚点，CF Pages 构建与 `website-release.yml` 的单仓检出里没有，因此不进 build：日常由 `brand-check.yml` 并列检出公开仓库后运行，发布前由 `release:website` 的本地 preflight 先于 build 运行。
 
 **部署仅两条路径**（见仓根 `ARCHITECTURE.md`）：
 

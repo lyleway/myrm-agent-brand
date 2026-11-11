@@ -14,4 +14,4 @@
 
 - `src/i18n/config.ts`（POS: locale 配置单一入口）
 - `src/i18n/detectBrowserLocale.ts`（POS: 首访浏览器语言检测 SSOT）
-- `locales/en.json`、`locales/zh.json`、`locales/ko.json`
+- `locales/en.json`、`locales/zh.json`、`locales/ko.json`、`locales/ja.json`（部分键，缺键 deep-merge 回退 en）

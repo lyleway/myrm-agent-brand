@@ -2,7 +2,7 @@
 
 ## 概述
 
-`myrm-website` 是 `myrm-agent-brand` 仓内的 Next.js 营销站（Cloudflare Pages → `myrmagent.ai`）。纯展示页；App CTA 经 `getAppUrl(path, appLocale)` 跳转 `app.myrmagent.ai`（`appLocale` 为 `zh|en|ko`）；文档经 `getDocsUrl()` 跳转 `docs.myrmagent.ai`（zh/ja 用户分别路由 `/zh/`、`/ja/` 文档，ko 用户回退英文）。双页技术方案见 [DUAL_PAGE_SYSTEM.md](../../../DUAL_PAGE_SYSTEM.md)；Landing sections 见 [landing/_ARCH.md](landing/_ARCH.md)。
+`myrm-website` 是 `myrm-agent-brand` 仓内的 Next.js 营销站（Cloudflare Pages → `myrmagent.ai`）。纯展示页；App CTA 经 `getAppUrl(path, appLocale)` 跳转 `app.myrmagent.ai`（`appLocale` 为 `Locale`：zh / en / ko / ja）；文档经 `getDocsUrl()` 跳转 `docs.myrmagent.ai`（zh/ja 用户分别路由 `/zh/`、`/ja/` 文档，ko 用户回退英文）。双页技术方案见 [DUAL_PAGE_SYSTEM.md](../../../DUAL_PAGE_SYSTEM.md)；Landing sections 见 [landing/_ARCH.md](landing/_ARCH.md)。
 
 **双页面架构：**
 
@@ -61,8 +61,8 @@
 | `MouseGlowLayer.tsx` | 辅助 | 全页鼠标光晕跟随层 | — |
 | `EasterEgg.tsx` | 辅助 | 隐藏彩蛋交互 | — |
 | `LegalPage.tsx` | 核心 | 法务页 section 排版 | ✅ |
-| `landing/HighlightsCarouselSection.tsx` | 核心 | 8 张亮点轮播（Embla 垂直 + 左栏导览）；IO 离屏停播 |
-| `landing/UseCasesSection.tsx` | 核心 | 四场景用例卡片 |
+| `landing/HighlightsCarouselSection.tsx` | 核心 | 亮点轮播（Embla 垂直 + 左栏导览；卡片集合由 `marketing-keys.ts` 的 `HIGHLIGHT_SLIDE_KEYS` 决定）；IO 离屏停播 |
+| `landing/UseCasesSection.tsx` | 核心 | 场景用例卡片（集合由 `marketing-keys.ts` 的 `USE_CASE_KEYS` 决定） |
 | `landing/IntegrationsSection.tsx` | 辅助 | LLM / 工具 chip 列表（locale ` · ` 短标签，≤48 字/chip） | ✅ |
 | `landing/FaqSection.tsx` | 核心 | OSS FAQ（`#faq`） | ✅ |
 | `landing/FinalCtaSection.tsx` | 核心 | 页尾 Final CTA + PathStrip | ✅ |
@@ -114,4 +114,4 @@ Hero → Advantages → How it works → UseCases → Pricing → Trust → FAQ 
 - 本地开发：`bun run dev:3002`
 - 双页设计：[DUAL_PAGE_SYSTEM.md](../../../DUAL_PAGE_SYSTEM.md)
 
-桌面下载模块见 [`download/_ARCH.md`](download/_ARCH.md)。
+桌面下载模块见 [`download/_ARCH.md`](../download/_ARCH.md)。

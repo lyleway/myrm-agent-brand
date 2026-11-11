@@ -96,28 +96,29 @@ Long-term memory only persists what is **true**, not what merely sounds plausibl
 2. **Confidence threshold** — memories below `min_confidence=0.8` are filtered before storage; implied/inferred statements rarely qualify
 3. **Confidence grading** — extraction assigns semantic confidence (0.9 explicit / 0.7 implied / 0.5 inferred), so later retrieval can weigh facts by how directly they were stated
 4. **Human confirmation** — new memories default to a pending state that requires your approval before they become active (HITL, `memory_require_confirmation=True`)
-5. **Claim states & evidence snapshots** — wiki claims progress through raw → compiled → contested → retracted, with evidence pointers and `content_sha256` snapshots and a verified/stale/missing freshness flag
+5. **Claim states & evidence snapshots** — every wiki claim carries a status (`supported`, `contested`, `unsupported` or `unknown`), with evidence pointers, `content_sha256` snapshots and a verified/stale/missing freshness flag
 6. **Claim graph** — evidence nodes linked by explicit relations (SUPPORTED_BY / CONTRADICTED_BY / SUPERSEDED_BY / CONSTRAINED_BY) so contradictions are visible, not silently overwritten
 7. **No silent injection** — learned (inferred) context is never auto-injected into the system prompt; only stable, confirmed preferences surface
 8. **Preference stability** — preferences must survive a CANDIDATE → PROVISIONAL → ACTIVE validation ladder before they influence future behavior
 9. **Retrieval down-weighting** — at recall time, stale (×0.6), missing-evidence (×0.75), contested (×0.7), and unsupported (×0.5) facts are automatically demoted in ranking so they don't mislead answers
 
-10. **Sandbox-Capable Agent L3 Write Gate** — Profiles with code execution, CLI, or sandbox mounts automatically activate write gating; tool eviction phases bypass background extraction to prevent temporary compile errors or debug traces from polluting global long-term memory, eliminating "old code overwriting new code" regressions.
+10. **Sandbox-Capable Agent L3 Write Gate** — Agents with shell tools, an external CLI or declared sandbox/coding capabilities skip the tool-eviction extraction callback, so temporary compile errors and debug traces in evicted tool results are not mined into long-term memory.
 11. **Semantic Invariants Contract & Negative Examples** — Bilingual native symmetric architecture with rigorous negative/positive demonstration pairs, preventing prompt-trimming-induced hallucinations and memory drift.
-12. **Historical Conversation Index Coverage Reporting** — Introduces the `ConversationIndexCoverage` contract: transparently informs the Agent of indexing status and backfill ratios when background asynchronous indexing is in progress; preserves 100% Prompt Cache efficiency with 0 token overhead under full index coverage.
+12. **Historical Conversation Index Coverage Reporting** — The `ConversationIndexCoverage` contract lets conversation search tell the Agent when its index is partial: the search result carries a notice with the indexed and total session counts and the number of pending sessions when coverage is below 95%, sessions are still pending or the index is degraded, and nothing is added when coverage is full.
 13. **Blind Spot Auto Knowledge Patch & HITL Loop** — Periodically harvests missed queries, user corrections, and negative signals, clustering blind spots into structured knowledge patch candidates with polymorphic card review and atomic ingestion into Wiki and L3 memory.
 14. **Cross-Task Confidence Tiers** — `EpisodicMemory` carries a `confidence_tier` (`strong`, `weak`, `shadow`) and a `relation_category` (`same_work_item`, `same_problem`, `reusable_sop`, `shadow_context`) that record how far a memory may be reused across tasks; `add_pitfall` accepts the tier when it records a pitfall.
 15. **Anti-Future Leakage Temporal Guard** — Hard-filters `created_at <= until.isoformat()` at the storage layer, strictly preventing future knowledge from leaking in historical replay, baseline benchmarking, and offline evaluation.
 16. **Subtask-Phase Tagging & Failed Attempt Records** — Episodic memories capture `analyze/locate/edit/verify` phase metadata (`subtask_phase`) and failed attempts (`is_failure_attempt=True`, `failure_reason`, `negative_lesson`), so a dead end is stored together with why it failed and what to avoid.
 17. **Multi-Source NL Memory Ingestion & Batch-Atomic Rollback** — Natively incorporates 16+ reverse-parser adapters (ChatGPT, Claude Code, Codex, Cursor, Windsurf, Trae, Hermes, OpenClaw, Gemini, Mem0, etc.); scrubs credentials from pasted text and synced external transcripts (`scrub_sensitive_data`) and maps unstructured memories to profile/semantic/procedural/episodic buckets with a 3-step Dry-Run preview wizard and batch-level atomic rollback.
-18. **Tri-Dimensional Orthogonal Cognitive Model & 5-Level Scope Isolation** — Architecturally separates `SOUL` (AgentPersona static persona), `MEMORY` (dynamic episodic/semantic experiences), and `USER` (UserProfile preferences) orthogonally. Enforces a 5-tier `MemoryScope` (`GLOBAL`, `AGENT`, `CHANNEL`, `CONVERSATION`, `TASK`) and `AgentMemoryPolicy` to prevent cross-agent persona bleed and unauthorized memory tampering while encapsulating untrusted dynamic content in `<untrusted_memory_content>` security boundaries.
+18. **Tri-Dimensional Orthogonal Cognitive Model & 6-Level Scope Isolation** — Architecturally separates `SOUL` (AgentPersona static persona), `MEMORY` (dynamic episodic/semantic experiences), and `USER` (UserProfile preferences) orthogonally. `AgentMemoryPolicy` sets which of six `MemoryScopeLevel` namespaces (`GLOBAL`, `CLIENT`, `AGENT`, `CHANNEL`, `CONVERSATION`, `TASK`) an agent reads (`read_scopes`), where its new memories land (`write_policy`) and whether background LLM extraction is allowed (`allow_l3_extraction`), so one agent's memories do not bleed into another's. Stored text is rendered through `defang_markup` inside the `<user_memory_context>` block, so a stored value can neither close that block nor open an instructions block.
 19. **5D Dynamic Preference Radar & Weighted Geometric Mean Retrieval** — Renders a 60fps real-time SVG polygon drawer on the frontend across 5 dimensions (recency, actionability, technical depth, conciseness, breadth) with frosted-glass sliders and gold Lock Invariance. The retrieval engine scores candidates via weighted geometric mean ($S = \prod s_i^{w_i'}$), preserving type priors ($w_i \le 0$ remains strictly zero) to prevent obsolete configurations from reviving. Supports natural language implicit adaptation when unlocked with full session isolation.
 20. **High-Entropy Exact Fact Deterministic Hard-Lock & Dual-Track Separation** — Detects high-entropy entities (UUIDs, Git Commit SHAs, IP:Ports, env keys) and applies immutable database-level locks (`_exact_fact_store.py`) with user locking (`is_user_locked`), isolating exact facts from behavioural histogram drift and bypassing fuzzy LLM overwrites.
 21. **Autonomous Tool Guidance Evolution & Targeted Injection** — Rules about a specific tool (a `ProceduralMemory` carrying a `tool_name`, which the extractor sets when a rule targets one tool) are refined by `synthesize_tool_guidance` — exploratory-probe cleanup, deduplication and pin prioritization — and injected for the tools each model call binds (at most 3 guidelines per tool, in a stable alphabetical order that protects the prompt cache). A WebUI panel lets users inspect, pin or delete them.
-22. **Local-First Markdown File-as-Memory Bi-Directional Sync & Anti-Tear Streaming State Machine** — Natively supports workspace `MEMORY.md` and `daily/*.md` local file memory architecture. Employs a single-pass streaming fence state machine (`LenientMarkdownParser`) that tracks ` ``` ` and ` ~~~ ` blocks, preventing `#` comments inside code blocks from fragmenting sections; enforces atomic writes via temporary files and `os.replace` to safeguard against corruption; powers change detection via nanosecond-precision `os.stat` probes combined with content hashing (&lt;0.05ms no-op latency, no full-scan polling); injects transparent `[source: MEMORY.md#Lstart-Lend]` line anchors for deterministic LLM source traceability.
+22. **Local-First Markdown File-as-Memory Bi-Directional Sync & Anti-Tear Streaming State Machine** — Natively supports workspace `MEMORY.md` and `daily/*.md` local file memory architecture. Employs a single-pass streaming fence state machine (`LenientMarkdownParser`) that tracks ` ``` ` and ` ~~~ ` blocks, preventing `#` comments inside code blocks from fragmenting sections; enforces atomic writes via temporary files and `os.replace` to safeguard against corruption; starts change detection with `os.stat` mtime and size probes, so an unchanged workspace is not re-read, and ingests only entries whose content hash is new; injects transparent `[source: MEMORY.md#Lstart-Lend]` line anchors for deterministic LLM source traceability.
 23. **Multi-Frequency Cognitive Clock & Active Evasion** — Keeps background memory work from hogging CPU and tokens or lagging the foreground. A four-tier clock (T0–T3) schedules it: T1 distills a session after a debounce, T2 runs the idle maintenance pipeline on an interval that shortens while memory health is below threshold (6 h healthy, 2 h unhealthy at the default balanced tier), and T3 runs weekly pattern discovery on a T2 tick that passed every gate. Each tick yields to the foreground: it is skipped while the user is typing or querying (`last_skip_reason="user_active"`, 120-second window), right after a wakeup (180-second smoothing), inside the optional quiet window, while sessions are active, or when budget and capacity admission fail, and transient skips are retried after 15 minutes. The command-center clock panel shows the next-run countdown and offers a manual trigger.
-24. **Three-Domain Memory Mesh & Progressive Abstraction (Three-Domain Memory Mesh)** — Partitions memories into User (preferences & habits), Assistant (persona & behavioural contracts), and Task (traps & execution lessons) domains. Every memory carries three levels of detail — L0 (concise anchor), L1 (structured overview), and L2 (full verbatim text): memory search returns the L1 overview by default and the agent drills down to the full text by ID on demand. Accompanied by a consumer-grade, jargon-free WebUI overview panel (`Multi-Domain Sync`) featuring drill-down traceability, safe scroll container guards against visual overflow, and one-click copy, plus a one-click Hermes/OpenViking migration channel.
-25. **MAGMA Triple-Subgraph Concurrent Multi-Collection Hydration** — When performing topological graph expansion, conventional agents query only episodic memory, causing conceptual and semantic entities in vector collections to be discarded or degraded. Myrm leverages `asyncio.gather` to concurrently hydrate entities from both `episodic_collection` and `semantic_collection` with collection-level fault isolation (`return_exceptions=True`), restoring strong `SemanticMemory` types via `doc_to_semantic` and enforcing primary ID + MD5 content deduplication with ~1.8ms latency.
+24. **Sparse Semantic Mutation Engine** — When a new fact merges with an old one, the text is not rewritten as a whole: a deterministic parser (`SemanticSlotParser`) splits it into slots (key-value pairs, list items, clauses, prose lines) and decides per slot to retain (`RETAIN`), overwrite (`OVERWRITE`), append (`APPEND`) or remove (`REMOVE`). Untouched slots stay as they were, and the text before the first changed slot is byte-for-byte identical. Only a directive word at the start of a key (`delete`, `remove`, `deprecated`, `删除`, `移除`, …) or a value that is exactly `deprecated`, `false`, `none`, … counts as a removal instruction, so an action verb inside a value (for example `user_cache: delete expired keys hourly`) is never mistaken for a deletion; the namespace colon in `std::vector` and the URL colon in `http://` are not treated as key-value separators, and clauses mixed with Chinese and English semicolons (`;` and `；`) still split correctly. The whole path is deterministic and makes no LLM call.
+25. **Three-Domain Memory Mesh & Progressive Abstraction (Three-Domain Memory Mesh)** — Partitions memories into User (preferences & habits), Assistant (persona & behavioural contracts), and Task (traps & execution lessons) domains. Every memory carries three levels of detail — L0 (concise anchor), L1 (structured overview), and L2 (full verbatim text): memory search returns the L1 overview by default and the agent drills down to the full text by ID on demand. Accompanied by a consumer-grade, jargon-free WebUI overview panel (`Multi-Domain Sync`) featuring drill-down traceability, safe scroll container guards against visual overflow, and one-click copy, plus a one-click Hermes/OpenViking migration channel.
+26. **MAGMA Triple-Subgraph Concurrent Multi-Collection Hydration** — When performing topological graph expansion, conventional agents query only episodic memory, causing conceptual and semantic entities in vector collections to be discarded or degraded. Myrm leverages `asyncio.gather` to concurrently hydrate entities from both `episodic_collection` and `semantic_collection` with collection-level fault isolation (`return_exceptions=True`), restoring strong `SemanticMemory` types via `doc_to_semantic` and enforcing primary ID + MD5 content deduplication.
 
 The result: your AI's long-term memory is a record of what actually happened, and its answers are grounded in verified facts — never in confident guesses.
 
@@ -239,10 +240,11 @@ Myrm embeds a **lifecycle strip** inside the **Memory Insight Panel** on each as
 
 | Phase | What you see |
 |-------|----------------|
+| **Write** | Whether the turn saved anything to memory |
+| **Extract** | Whether new candidate memories were extracted from the conversation, how many cards were stored (with duration); failures show the reason |
 | **Recall** | Whether relevant memories were retrieved this turn |
-| **Extract** | Whether new candidate memories were extracted from the conversation |
-| **Store** | How many were saved (with duration); failures show the reason |
-| **Retry** | One-click retry when extract fails (optimistic pending — no need to resend the message) |
+
+When extraction fails, a **Retry extraction** button re-runs it with one click (optimistic pending — no need to resend the message).
 
 **Engineering → user value**: live SSE updates plus historical trace hydration; `messageCreatedAtMs` filtering prevents stale events from polluting new messages. Competitors (OpenClaw, Hermes, CoPaw, etc.) offer no equivalent per-message visualization.
 
@@ -271,26 +273,26 @@ Unlike traditional vector-only search, Myrm combines 7 independent scoring signa
 
 How often a memory has been recalled does not affect its rank: every returned hit counts as used, so the count measures exposure rather than usefulness, and ranking by it would keep re-showing the same memories while new facts never surface. Usage records serve only forgetting and staleness defense (see below).
 
-## Int8 Per-Row Dynamic Vector Quantization (4x Memory Compression & Zero GC Dot Product)
+## Int8 Per-Row Dynamic Vector Quantization (About 4x Memory Compression & Zero-Copy Dot Product)
 
 In lightweight sandbox and desktop environments, resident high-dimensional vectors (such as 1024 or 1536 dims) cause physical memory consumption to rapidly balloon (50,000 float32 vectors consume nearly 200MB).
 
 Myrm provides a pure Python, zero-dependency **Int8 per-row dynamic quantization operator (`quantization.py`)** in the Harness layer:
 - **Per-Row Independent Dynamic Scaling**: Each embedding vector is first L2-normalized and then scaled per row using `scale = max(|v|) / 127`, taking full advantage of the entire int8 dynamic range ($\pm 127$) without global scale degradation;
-- **Zero-Copy In-Place Dot Product**: Cosine similarity between L2-normalized vectors mathematically equals `dot(a, b) * scaleA * scaleB`. Using `memoryview.cast("b")` for zero-allocation in-place buffer iteration, GC memory pressure is strictly eliminated;
-- **Exact 4x Physical Memory Compression**: Reduces vector memory footprint by 75% (e.g. 1024-dim vector takes 1024 bytes instead of 4096 bytes) with $< 0.005$ cosine error ($> 99.5\%$ fidelity), increasing single-node resident vector capacity from 50,000 to 200,000 items;
+- **Zero-Copy In-Place Dot Product**: Cosine similarity between L2-normalized vectors mathematically equals `dot(a, b) * scaleA * scaleB`. Using `memoryview.cast("b")` to iterate both buffers in place, without copying either vector;
+- **About 4x Physical Memory Compression**: Reduces vector memory footprint by roughly 75% (e.g. a 1024-dim vector takes 1024 bytes of int8 plus one scale instead of 4096 bytes of float32), with a cosine error below 0.005 against float32 (asserted in `test_quantization.py`);
 - **Transparent Backend Integration**: In `VectorStoreConfig(quantization_enabled=True)` mode, Qdrant collections are automatically configured with native `ScalarQuantization(type=INT8, always_ram=True)`.
 
 ## Deterministic CJK Bigram Tokenizer with Two-Tier Fallback (Fixing SQLite 0-Match Blindness)
 
-In standard SQLite environments, the official FTS5 `trigram` tokenizer mandates that all search terms contain $\ge 3$ characters. In East Asian languages (Chinese, Japanese, Korean), more than 85% of high-frequency keywords consist of two characters (such as "沙箱", "部署", "报错"), which consistently return **0 matches** under standard MATCH syntax. The default `unicode61` tokenizer does not segment CJK characters, treating full sentences as a single monolithic token, while compiling external C extensions like `jieba` or `simple.so` introduces dangerous dynamic linking crashes across diverse operating systems and ARM/x86 architectures.
+In standard SQLite environments, the official FTS5 `trigram` tokenizer mandates that all search terms contain $\ge 3$ characters. In East Asian languages (Chinese, Japanese, Korean), many high-frequency keywords consist of two characters (such as "沙箱", "部署", "报错"), which consistently return **0 matches** under standard MATCH syntax. The default `unicode61` tokenizer does not segment CJK characters, treating full sentences as a single monolithic token, while compiling external C extensions like `jieba` or `simple.so` introduces dangerous dynamic linking crashes across diverse operating systems and ARM/x86 architectures.
 
 Myrm includes a pure Python **Deterministic CJK Bigram + Unigram Tokenizer (`cjk_tokenizer.py`)**:
 - **Single-Pass Position-Preserving Tokenization**: Emits tokens in strict relative order, preventing spatial out-of-order false positives and enabling downstream FTS5 `NEAR` phrase searches. Chinese characters are split into unigrams and adjacent bigrams, while ASCII terms are preserved intact as lowercase words (e.g. `k8s-prod`);
 - **Two-Tier Query Fallback**:
-  - **Tier 1 (Strict)**: Prioritizes CJK bigrams and ASCII words for high-precision retrieval in $< 0.2\text{ms}$;
-  - **Tier 2 (Relaxed Fallback)**: If strict retrieval yields 0 hits, the query smoothly falls back within $0.1\text{ms}$ to unigram single-character matching, clearly marked with `relaxed: true` and `query_tokens` metadata to preserve transparency;
-- **Zero External Dependencies**: Powered purely by Python standard library utilities, providing 100% precision and recall for CJK search across all platforms out of the box.
+  - **Tier 1 (Strict)**: Prioritizes CJK bigrams and ASCII words for high-precision retrieval;
+  - **Tier 2 (Relaxed Fallback)**: If strict retrieval yields 0 hits, the query smoothly falls back to unigram single-character matching, clearly marked with `relaxed: true` and `query_tokens` metadata to preserve transparency;
+- **Zero External Dependencies**: Powered purely by Python standard library utilities, behaving identically on every platform out of the box.
 
 ## Deterministic 4-Tier RRF Fusion & White-Box Recall Debugger
 
@@ -313,7 +315,7 @@ Myrm invented the **No-Op Default (Strict Precision)** paradigm:
 - The underlying LLM extractor is heavily penalized for outputting trivialities.
 - It is instructed to default to returning an empty array `[]` representing No-Op.
 - Only critical business constraints (e.g., "I must use Python 3.14") and high-leverage knowledge cross the `0.6` importance threshold.
-- The result: **Absolute context purity**, ensuring AI decisions and long-tail constraint memories achieve a near 100% precision hit rate without token waste.
+- The result: transient chatter stays out of long-term memory, so recall is not diluted by trivia.
 
 ## Dynamic Age Warning (Hallucination Guard)
 
@@ -321,7 +323,7 @@ Retrieving outdated information (like a file path from a month ago) causes naive
 
 Myrm's memory retriever injects human-readable age labels (e.g., "today", "3 days ago", "2 months ago") and relevance scores into every loaded episodic/semantic memory. The age reflects the most recent modification — if a memory was updated yesterday, it shows "yesterday" regardless of creation date. Furthermore, if the system detects sensitive time-decaying assets (like code paths), it dynamically prepends a `[CRITICAL WARNING]` instructing the LLM: *"This path may be outdated. You MUST use Read/Grep tools to verify its existence before making code assumptions."* This effectively immunizes the Agent against RAG-induced code hallucinations.
 
-Additional enhancements: 6 result boosters (keyword overlap, temporal proximity, person name, quoted phrase, preference, pattern matching), MMR diversity reranking with source-session deduplication, correction-chain suppression (outdated corrected memories auto-demoted 90%), and adaptive dual-channel selection saving ~35% query cost.
+Additional enhancements: 6 result boosters (keyword overlap, temporal proximity, person name, quoted phrase, preference, pattern matching), MMR diversity reranking with source-session deduplication, correction-chain suppression (outdated corrected memories auto-demoted 90%), and adaptive dual-channel selection.
 
 ## Retrieval Configuration Engine
 
@@ -329,9 +331,9 @@ Under the hood, Myrm's retrieval system exposes **33 tunable parameters** throug
 
 - **3 Recall Modes** — HYBRID (context injection + memory tools), CONTEXT (injection only, ideal for API/headless), TOOLS (minimal token overhead)
 - **5 Independent Boost Systems** — keyword overlap, temporal proximity, person name matching, quoted phrase detection, preference strength — each with its own enable toggle and weight parameter
-- **Adaptive Dual-Channel Selection** — Automatically chooses between summary-only and dual-channel (summary + raw) retrieval based on query complexity, saving ~35% query cost without sacrificing recall quality
+- **Adaptive Dual-Channel Selection** — Automatically chooses between summary-only and dual-channel (summary + raw) retrieval based on query complexity
 - **Intent Recognition** — Automatically detects query intent (factual lookup vs preference recall vs temporal query) and adapts retrieval strategy accordingly
-- **5-Level Memory Scope Isolation** — Global → Agent → Channel → Conversation → Task, with configurable read/write policies per scope level
+- **6-Level Memory Scope Isolation** — Global → Client → Agent → Channel → Conversation → Task, with a configurable read set and write target per agent
 - **6 Memory Type Weights** — Independent relevance weights for Profile, Semantic, Episodic, Conversation, Procedural, and Claim memories
 - **Frontend Settings** — 4 toggles (enable/confirmation/auto-extraction/pre-compact) + 1 slider (token budget 800–2000) + 6 tab views — the optimal UX balance between power and simplicity
 
@@ -391,7 +393,7 @@ The result: your AI assistant understands context from all your tools, not just 
 
 ## Wiki Knowledge Base
 
-With the **Wiki** builtin tool group enabled on an agent profile, the Agent gets ingest / compile / query / maintain tools automatically. Write paths include file/URL ingest, Save to Wiki from chat, post-compaction session-note archive, and large-upload hints. All paths use one unified wiki directory; Settings shows vault health badges (`vault ready` / `legacy migrated`). Consumption paths include wiki_query hybrid search, settings overview queries, and the 3D knowledge graph. The Brain page provides a full GUI for browsing concepts, editing content, hybrid search, reviewing pending edits, and exploring the graph. Each user gets an isolated wiki directory.
+With the **Wiki** builtin tool group enabled on an agent profile, the Agent automatically gets the ingest, query and apply tools; manual compile and vault maintenance run from Settings and the REST API. Write paths include file/URL ingest, Save to Wiki from chat, post-compaction session-note archive, and large-upload hints. All paths use one unified wiki directory; Settings shows vault health badges (`vault ready` / `legacy migrated`). Consumption paths include wiki_query hybrid search, settings overview queries, and the 3D knowledge graph. The Brain page provides a full GUI for browsing concepts, editing content, hybrid search, reviewing pending edits, and exploring the graph. Each user gets an isolated wiki directory.
 
 Need a visual summary? Ask the agent to generate mindmaps, timelines, flowcharts, or any of the 13+ Mermaid chart types directly in chat — rendered live with theme-adaptive styling. Unlike template-locked systems (RAGFlow uses 7 fixed YAML templates), Myrm's agent generates any visualization on demand with zero pre-computation cost.
 
@@ -432,7 +434,7 @@ Long-running agents accumulate thousands of memories that inevitably fragment �
 |----------|----------|-----------|
 | **5D Forgetting** | Time/frequency/importance/relevance/composite retention scoring | Configurable half-life per category |
 | **LLM Staleness Review** | Per-fact TTL + LLM semantic validation for expired memories | Severity-sorted batch processing with KEEP cooldown |
-| **3-Layer Dedup** | Hash→Vector→LLM progressive deduplication | 0.18ms O(1) first pass, 98% embedding savings |
+| **3-Layer Dedup** | Hash→Vector→LLM progressive deduplication | O(1) hash first pass before any embedding call |
 | **Consolidation** | Cross-session merge/correct/update/archive/split | 5 operations with Rubric quality gate ≥0.7 |
 | **Subsumption** | Cognitive erasure of fully subsumed memories | Preserves unique preferences |
 | **Recurrence** | Topic-repeat detection triggers refinement | ≥4 recurrences auto-consolidate |
@@ -443,7 +445,7 @@ Long-running agents accumulate thousands of memories that inevitably fragment �
 
 ## Cross-Session Consolidation & Autonomous Maintenance
 
-Myrm's memory maintenance engine runs 10 specialized modules (4,128 lines of code) that keep memory organized without user intervention. The **Memory Guardian** scheduler orchestrates all maintenance autonomously with adaptive timing — healthy systems run every 6 hours, degraded systems escalate to every 2 hours with forced recovery. It automatically pauses during active user sessions, respects daily token budgets, performs SQLite hot backups after each cycle, writes audit events to the operation ledger with SSE push to the Command Center, and cleans up expired archives and stale conflicts.
+Myrm's memory maintenance engine runs specialized modules that keep memory organized without user intervention. The **Memory Guardian** scheduler orchestrates all maintenance autonomously with adaptive timing — healthy systems run every 6 hours, degraded systems escalate to every 2 hours with forced recovery. It automatically pauses during active user sessions, respects daily token budgets, performs SQLite hot backups after each cycle, writes audit events to the operation ledger with SSE push to the Command Center, and cleans up expired archives and stale conflicts.
 
 ### Consolidation (5 operations)
 
@@ -455,7 +457,7 @@ Myrm's memory maintenance engine runs 10 specialized modules (4,128 lines of cod
 
 ### Three-Layer Deduplication
 
-Hash matching (0.18ms, saves 98% embedding cost) → Vector similarity → LLM semantic judgment. Four outcomes: SKIP, UPDATE_REPLACE, UPDATE_MERGE, or KEEP_BOTH.
+Hash matching (O(1), no embedding call) → Vector similarity → LLM semantic judgment. Four outcomes: SKIP, UPDATE_REPLACE, UPDATE_MERGE, or KEEP_BOTH.
 
 Entity matching uses exact `=` comparison (not substring matching), so distinct entities like "Sam" and "Samsung" or "Apple" and "Pineapple" are never confused — a known issue in competitors that rely on rule-based NER with substring deduplication.
 
@@ -593,7 +595,7 @@ A comprehensive 40+ component interactive GUI replaces the traditional plain-tex
 - **Citation Source Tracing** — when the agent cites a memory in its response, the citation card shows a "View in original chat" link that navigates directly to the exact source message in the original conversation — closing the loop from "what was recalled" to "where it came from"
 - **Health Dashboard** — real-time monitoring of memory system health with quantified scores
 - **Preference Analytics** — PreferenceStabilityCard and TasteSummaryCard show how well the AI understands your preferences
-- **Injection Safety** — dual-layer protection: `sanitize()` strips structural framing tags (tool_call, ChatML, CDATA) and neutralizes Unicode spoofing attacks, then `escape_xml_item()` escapes XML entities (`&`/`<`/`>`) before injection into the prompt. Content is physically separated into trusted (user-configured) and untrusted (AI-extracted) layers with a Scope Boundary declaring agent instructions take precedence over memories. Automatic content scanning detects prompt injection attacks (CLEAN/WARN/REDACTED/BLOCKED)
+- **Injection Safety** — every write is scanned before it is stored (`scan_memory_content`): a high-confidence prompt injection is rejected with no approval path, credential leaks and password-like secrets are redacted, invisible Unicode is stripped, and instruction-shaped or low-score injection text is stored with a warning (verdicts BLOCKED / REDACTED / WARN / CLEAN). When memory is injected, stored text passes through `defang_markup`, so a stored value can neither close the `<user_memory_context>` block nor open an instructions block, and the block states that agent instructions take precedence over memory content
 - **Export/Import** — full memory export with dry-run preview before import (supports 18 import sources, including Claude Code, Claude, Cursor, Hermes, Codex, and **mem0** — upload a mem0 export JSON in Settings → Memory for auto-detect, translated source label, and mapping preview before confirm)
 - **New User Guide** — built-in MemoryGuide walks first-time users through the system
 - **Save to Memory Button** — one-click save any AI reply to long-term semantic memory directly from the chat action bar. 3-state feedback (idle → saving → saved), duplicate prevention, and 5-language i18n. No competitor offers this in-chat GUI shortcut
@@ -802,11 +804,11 @@ Myrm supports 7+ embedding providers out of the box. Configure in **Settings →
 Before any text is sent to an embedding model, Myrm **auto-detects the model's input window** and derives a **chunk budget matched to the model family** — so long documents and multi-language knowledge bases are never silently truncated by the provider.
 
 - **Automatic window detection** — a built-in model table (`BAAI/bge-m3`, `bge-large-zh`, `nomic-embed-text`, MiniLM/E5/GTE, OpenAI/Voyage/Jina, …) plus the provider's live `input_token_limit` when exposed; unknown models fall back to a conservative 512-token window.
-- **Two-track budgeting** — BPE-tokenizer models (OpenAI, Qwen, …) budget in o200k tokens; BERT/XLM wordpiece models (BGE/BCE/Nomic/MiniLM/E5/GTE/Jina/…) budget in **characters**, because they count one CJK char as one token while o200k undercounts CJK ~2×.
+- **Two-track budgeting** — BPE-tokenizer models (OpenAI, Qwen, …) budget in o200k tokens; BERT/XLM wordpiece models (BGE/BCE/Nomic/MiniLM/E5/GTE/Jina/…) budget in **characters**, because they count one CJK char as one token while o200k undercounts CJK.
 - **Wordpiece detection** — architecture markers (`bge`, `minilm`, `e5`, `gte`, `jina`, `bert`, `roberta`, …) route a model to the character-budget path; matching is deliberately broad so a false positive only wastes window, never truncates.
 - **Fail-loud instead of silent truncation** — if a text still exceeds the window after splitting, `EmbedInputTooLargeError` is raised **before** any embedding API call; the wiki ingest path validates every chunk before upsert. No more silent quality loss on retrieval.
 - **Multi-language coverage** — the conservative character estimate covers CJK punctuation (。！？), fullwidth forms, Japanese kana, and Korean syllables — not just Simplified Chinese ideographs.
-- **Fast character-level splitting** — O(n) line-boundary packing with Markdown header awareness (code-fence comments never trigger splits); ~0.19 ms vs ~184 ms for tiktoken on a 90 KB text.
+- **Fast character-level splitting** — O(n) line-boundary packing with Markdown header awareness (code-fence comments never trigger splits).
 
 For users this means: switching embedding models (API or local Ollama) needs zero chunk-size configuration, and Chinese/Japanese/Korean knowledge bases retrieve without the silent truncation blind spots common in generic RAG tooling.
 
@@ -829,7 +831,7 @@ Traditional AI memory frameworks (e.g., Mem0, Letta) periodically awaken an LLM 
 
 Myrm adopts a **pure-deterministic local algorithmic engine + independent transaction slices architecture**, completely decoupling quantitative metrics from subjective cognitive personas:
 
-### 1. Pure Local Math Operators (0 LLM Cost, &lt;5ms Latency)
+### 1. Pure Local Math Operators (0 LLM Cost)
 - **Decoupled Workday vs. Weekend Histograms**: Computes separate 24-hour active distributions for workdays (Mon-Fri) and weekends (Sat-Sun), auto-inferring high-confidence 4-hour peak windows (e.g., Workdays 10:00 - 14:00).
 - **Response Latency Percentiles (P50 / P90)**: Implements exact nearest-rank interpolation over strictly paired user-assistant turns, truncating idle gaps (>4 hours) to capture genuine focused communication velocity.
 - **Top-K Frequent Collaborators**: Aggregates interaction frequency from multi-channel metadata (Slack, Feishu, WebUI) without any LLM calls.
@@ -842,7 +844,7 @@ Background measurement and persistence tasks are sliced into independent units b
 
 ### 4. Memory Command Center (MCC) & Prompt Cache Immunity
 - **WebUI Visualization**: With Memory Labs enabled (experimental, off by default), the `/settings/memory` "Understand" section displays dual-track histograms, latency pills, collaborator badges, and sample readiness bars with light/dark theme support.
-- **Prompt Cache Protection**: High-frequency metrics remain strictly on the dashboard and are only committed to durable profile entries when sample thresholds ($N_{self} \ge 20$, $N_{latency} \ge 10$) are met, preventing System Prompt perturbations and preserving a 100% Prompt Prefix Cache hit rate.
+- **Prompt Cache Protection**: High-frequency metrics remain strictly on the dashboard and are only committed to durable profile entries when sample thresholds ($N_{self} \ge 20$, $N_{latency} \ge 10$) are met, so per-turn metric noise never perturbs the System Prompt.
 
 ## Knowledge Graph Induced Subgraph Pushdown & Anti-Pseudo-Cycle Traversal
 
@@ -853,7 +855,7 @@ Myrm provides **rigorous Induced Subgraph Pushdown and robust Causal Traversal**
 ### 1. Mathematical Induced Subgraph Pushdown
 - **The Problem**: Experimental graph features in traditional frameworks (e.g. Mem0/Letta) pull relationships using arbitrary `LIMIT` caps on global tables. As graph density grows, edges between visible viewport nodes get silently dropped, creating misleading "orphan islands" on force-directed canvases and zeroing out node degree metrics.
 - **Pushdown Solution**: The Memory Command Center route (`GET /api/v1/memory/command-center/graph`, always mounted) passes the exact viewport node IDs (`filtered_node_ids`) directly down to the storage engine.
-- **SQL Execution**: `sqlite_store.py` executes `WHERE source_id IN (...) AND target_id IN (...)` with parameterized bindings, short-circuiting on empty lists and guaranteeing 100% edge connectivity among active nodes.
+- **SQL Execution**: `sqlite_store.py` executes `WHERE source_id IN (...) AND target_id IN (...)` with parameterized bindings, short-circuiting on empty lists and returning every edge between the selected nodes.
 
 ### 2. Multi-Agent Namespace Pushdown
 - `list_nodes(namespace=...)` pushes agent isolation straight into SQLite expression indexes, enabling instant agent switching with zero full-table memory scans.

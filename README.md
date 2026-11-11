@@ -18,8 +18,23 @@ bun run dev:3002          # 本地营销站（端口 3002，与 App :3000 分离
 bun run build             # validate → bake release → next export
 bun run validate:locales  # i18n 键契约 + legacy URL / 已撤回宣称扫描
 bun run validate:docs-slugs  # 营销 slug ↔ Mintlify nav ↔ MDX orphan
-bun run test              # scripts 契约单测（docs/deploy/release/desktop-release/fractal-docs）
+bun run validate:claims   # 营销宣称 ↔ 代码事实（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
+bun run test              # scripts 契约单测（desktop-release / baked-manifest / deploy-paths / docs-contract / locale 检测 / release-website / fractal-docs）
 bun run validate:fractal-docs  # 分形 _ARCH + 核心 IOP 门禁
+```
+
+## 常用命令（`myrm-docs/`）
+
+```bash
+bun run dev                      # Mintlify 本地预览
+bun run validate:mdx             # 每个页面可被 MDX 解析（托管站只要有一页解析失败就整次不部署）
+bun run validate:private-refs    # 公开文档不含私有规划目录、内部素材文件名、规划条目编号
+bun run validate:links           # 站内链接可达；ja 页面指向未翻译页面时须回退英文并标注「英語」
+bun run validate:ja-translation  # ja 页面不得混入韩文与中文专有虚词
+bun run validate:doc-refs        # 架构文档里的文件路径、脚本名、目录登记与仓库一致
+bun run validate:symbols         # 文档引用的指标 / 工具 / 符号锚点存在于代码（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
+bun run validate:fractal-docs    # 分形 _ARCH + 导航页 + 分区门禁
+bun run test
 ```
 
 `bun run build` 前会自动执行 locale 与 docs slug 校验，并 `bake:release` 写入 `public/desktop-release.json`（GitHub Releases 元数据，用于静态 export 首屏；**不入库**，见 `myrm-website/.gitignore`）。
@@ -28,7 +43,7 @@ bun run validate:fractal-docs  # 分形 _ARCH + 核心 IOP 门禁
 
 ## 生产发布（Cloudflare Pages）
 
-**唯一 CI/CD 部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 `website-release.yml`（tag preflight + Deploy Hook）与 `pr-check.yml`（PR 校验，不部署）。禁止 Vercel、额外 deploy workflow 或 `vercel.json`。
+**唯一 CI/CD 部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 `website-release.yml`（tag preflight + Deploy Hook）与 `brand-check.yml`（PR、推送 `main`、每日定时的校验，不部署）。禁止 Vercel、额外 deploy workflow 或 `vercel.json`。
 
 ### 日常开发（push 不自动上线）
 
@@ -62,7 +77,7 @@ cd myrm-website
 bun run release:website -- website-v1.2.0
 ```
 
-脚本会：**preflight**（干净工作区 → sync `origin/main` → tag/HEAD 检查 → `build`+`test`）→ 创建/重推 tag → **由 GHA POST Deploy Hook**（本地不需要、也不应配置 `CF_PAGES_DEPLOY_HOOK`）。tag 已在 HEAD 时会先删远程 tag 再重推以重新触发 GHA。
+脚本会：**preflight**（干净工作区 → sync `origin/main` → tag/HEAD 检查 → `validate:claims` + `build` + `test`）→ 创建/重推 tag → **由 GHA POST Deploy Hook**（本地不需要、也不应配置 `CF_PAGES_DEPLOY_HOOK`）。tag 已在 HEAD 时会先删远程 tag 再重推以重新触发 GHA。
 
 若 tag 已指向其他 commit，脚本会中止；请使用新版本号（如 `website-v1.2.1`）。
 

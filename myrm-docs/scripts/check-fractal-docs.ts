@@ -2,10 +2,10 @@
  * [INPUT]
  * - myrm-docs/_ARCH.md, scripts/_ARCH.md (POS: Mintlify 模块分形文档)
  * - docs.json navigation page ids
- * - docs/** and docs/zh/** section directories
+ * - docs/**, docs/zh/** and docs/ja/** section directories
  *
  * [OUTPUT]
- * - 分形文档门禁：必检 _ARCH 存在、无 stub 占位符、导航页可解析、EN/zh 分区对齐
+ * - 分形文档门禁：必检 _ARCH 存在、无 stub 占位符、导航页可解析、EN/zh 分区对齐、ja 分区不越界
  *
  * [POS]
  * Mintlify 文档站轻量分形 CI 守门；导航 orphan 仍由 myrm-website validate-docs-slugs 负责。
@@ -30,6 +30,9 @@ const DOC_SECTIONS = [
   'contributing',
   'self-hosting',
 ] as const;
+
+/** docs/ 下的语言子目录：zh 与英文分区一一对应，ja 是英文分区的子集。 */
+const LOCALE_DIRS = ['zh', 'ja'] as const;
 
 const STUB_MARKERS = ['待补', '（见目录）'] as const;
 
@@ -68,7 +71,7 @@ function listTopLevelMdxSections(root: string): Set<string> {
   const sections = new Set<string>();
   for (const entry of readdirSync(root)) {
     const fullPath = join(root, entry);
-    if (!statSync(fullPath).isDirectory() || entry === 'zh') {
+    if (!statSync(fullPath).isDirectory() || (LOCALE_DIRS as readonly string[]).includes(entry)) {
       continue;
     }
     const hasMdx = readdirSync(fullPath).some((name) => name.endsWith('.mdx'));
@@ -142,13 +145,14 @@ export function collectFractalDocViolations(): string[] {
     );
   }
 
-  const zhRoot = join(DOCS_DIR, 'zh');
-  const zhSections = listTopLevelMdxSections(zhRoot);
-  const extraZh = [...zhSections].filter((section) => !expectedSections.has(section));
-  if (extraZh.length > 0) {
-    errors.push(
-      `undocumented ZH docs sections (update DOC_SECTIONS in check-fractal-docs.ts): ${extraZh.sort().join(', ')}`,
-    );
+  for (const locale of LOCALE_DIRS) {
+    const localeSections = listTopLevelMdxSections(join(DOCS_DIR, locale));
+    const extra = [...localeSections].filter((section) => !expectedSections.has(section));
+    if (extra.length > 0) {
+      errors.push(
+        `undocumented ${locale.toUpperCase()} docs sections (update DOC_SECTIONS in check-fractal-docs.ts): ${extra.sort().join(', ')}`,
+      );
+    }
   }
 
   return errors;
@@ -168,6 +172,6 @@ if (import.meta.main) {
     process.exit(1);
   }
   console.log(
-    `Fractal docs OK (${REQUIRED_ARCH_PATHS.length} arch paths, ${DOC_SECTIONS.length} trilingual sections)`,
+    `Fractal docs OK (${REQUIRED_ARCH_PATHS.length} arch paths, ${DOC_SECTIONS.length} doc sections across en/zh/ja)`,
   );
 }

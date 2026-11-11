@@ -165,7 +165,8 @@ function ensureMainSyncedWithOrigin(): void {
 
 function runReleasePreflight(): void {
   console.info('[release-website] Running claims + build + test preflight…');
-  // 宣称门禁的锚点在 monorepo 的 myrm-agent/ 里，只有本地 preflight 能满足，CF Pages 与 GHA 的单仓检出不能。
+  // 宣称门禁的锚点在 monorepo 的 myrm-agent/ 里；CF Pages 构建与 website-release.yml 的 preflight 只检出本仓库，
+  // 所以发布前由本地 preflight 先于 build 运行它（日常由 brand-check 并列检出公开仓库后运行）。
   runInWebsite('bun run validate:claims');
   runInWebsite('bun run build');
   runInWebsite('bun run test');
