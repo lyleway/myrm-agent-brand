@@ -222,7 +222,7 @@ Myrm 在浏览器标签、桌面端与 SaaS 之间保持设置一致——**刷�
 - 未选参考模型 → 跳过叠加（amber 警告，不做 silent fake MoA）
 - 预算压力 / unattended → 自动 skip
 - `ConsensusThinkingPanel` 通过 SSE `moa_ref_done` 渐进展示各顾问
-- Prompt Cache 安全 — 仅瞬态注入，不修改 SystemMessage
+- Prompt Cache 安全 — 每轮顾问建议只写一次并在整次运行内原位保留，不改写系统提示词与已有消息
 
 > **说明：** 独立 **Consensus** ActionMode 已移除；旧 API `action_mode=consensus` 返回 **400** — 请使用 `action_mode=agent` 并携带 `active_moa_preset_id`。
 

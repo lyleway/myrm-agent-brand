@@ -755,7 +755,7 @@
           "feature": "多模型顾问与自适应风控破局 · 会话级 opt-in，主 Agent 不变",
           "hermes": "MoA preset 作会话模型（CLI/TOML 切 provider · 参谋无截断易暴涨账单 · 缺乏深度脱敏 · 遇死循环机械重试直至崩溃）",
           "openclaw": "_no",
-          "myrmAgent": "**GUI 模型选择器四档 preset（标准/深度审查/快速/自适应风控触发 risk_triggered）+ Settings 顾问叠加** · **AdvisorRiskTriggerRouter 自适应风控破局**：连续 2 次工具失败或 LoopGuard 循环异常毫秒级唤醒异构高阶参谋，401/403 快速旁路，3 轮冷却 + 3 次会话硬限，尾部瞬态注入保全 >95% KV-Cache · **40+ 凭据模式深度脱敏过滤（leak_detector）** 彻底消除跨厂商敏感数据泄露 · **参谋输出 600 tokens 物理截断 + low 推理档位** 杜绝数倍账单暴涨 · **构建期根智能体专属特权物理剔除** 严禁子 Agent 弹窗骚扰且省掉这部分架构 Token · 未选 preset 不跑 ref（无 silent 计费）· 主模型不变 · **chat DB + PATCH 失败自动回滚** · **云 org-policy 覆盖 MoA ref 模型** · 无痕不持久化 · Hermes Wizard 自动导入 default preset refs · SSE ConsensusThinkingPanel · **Lane-A/B/C 全栈真机 E2E 满分全绿 PASS**"
+          "myrmAgent": "**GUI 模型选择器四档 preset（标准/深度审查/快速/自适应风控触发 risk_triggered）+ Settings 顾问叠加** · **AdvisorRiskTriggerRouter 自适应风控破局**：连续 2 次工具失败或 LoopGuard 循环异常毫秒级唤醒异构高阶参谋，401/403 快速旁路，3 轮冷却 + 3 次会话硬限，顾问建议写一次、整次运行内原位不动，不改写已缓存的前缀 · **40+ 凭据模式深度脱敏过滤（leak_detector）** 彻底消除跨厂商敏感数据泄露 · **参谋输出 600 tokens 物理截断 + low 推理档位** 杜绝数倍账单暴涨 · **构建期根智能体专属特权物理剔除** 严禁子 Agent 弹窗骚扰且省掉这部分架构 Token · 未选 preset 不跑 ref（无 silent 计费）· 主模型不变 · **chat DB + PATCH 失败自动回滚** · **云 org-policy 覆盖 MoA ref 模型** · 无痕不持久化 · Hermes Wizard 自动导入 default preset refs · SSE ConsensusThinkingPanel · **Lane-A/B/C 全栈真机 E2E 满分全绿 PASS**"
         },
         "fileEditSafety": {
           "feature": "文件系统智能 · 19 种原生操作、11 模块解析引擎、5 层自动观察者、6 层多代理文件保护",

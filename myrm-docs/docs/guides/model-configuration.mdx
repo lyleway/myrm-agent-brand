@@ -245,7 +245,7 @@ Lightweight reference models advise your **acting model before each tool-loop it
 - No reference models → overlay skipped (amber warning, no silent fake MoA)
 - Budget pressure / unattended runs → overlay auto-skipped
 - `ConsensusThinkingPanel` shows each advisor via SSE `moa_ref_done`
-- Prompt Cache safe — advisors inject transient context only (no SystemMessage mutation)
+- Prompt Cache safe — each round's advice is written once and stays in place for the rest of the run; the system prompt and earlier messages are never rewritten
 
 > **Note:** Standalone **Consensus** ActionMode was removed; legacy API `action_mode=consensus` returns **400** — use `action_mode=agent` with `active_moa_preset_id` instead.
 
