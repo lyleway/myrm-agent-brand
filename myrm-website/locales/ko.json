@@ -1109,7 +1109,7 @@
           "feature": "스킬 효과 귀속 · 로드 ≠ 사용 · 귀속 모호성 명시적 모델링",
           "hermes": "미러 전체 검색에서 '선택만 되고 실행되지 않음 / 귀속 모호' 같은 형태의 모델링 미발견(파일 단위 전수 조사는 아님)",
           "openclaw": "스킬 효과 귀속 대장이 미러에서 확인되지 않음",
-          "myrmAgent": "**세 상태가 곧 통계 기준입니다** — `backends/skills/types/types_usage.py:101`: \"Uses whose outcome was observable (**selections without tool calls and ambiguous runs are not**)\", `backends/skills/stats_collector.py:88`: \"observable (**the skill was only loaded, or several loaded skills made the owner ambiguous**)\" — **'로드했고 사용함' / '로드만 하고 실행 안 됨' / '여러 스킬이 겹쳐 귀속 모호'는 따로 세고 성공률에 섞지 않습니다**, 매 턴 스킬 사용 대장(`app/database/models/turn_capability_metric.py:32`의 `selected_skill_count`, `app/api/statistics/turn_capability.py:93`의 `avg_selected_skill_count`) → 모델 자기 설명 대신 '실제로 어떤 스킬이 일했나'를 물을 수 있음"
+          "myrmAgent": "**세 상태가 곧 통계 기준입니다** — `backends/skills/types/types_usage.py`의 `observed_count`: \"Uses whose outcome was observable (**selections without tool calls and ambiguous runs are not**)\", `backends/skills/stats_collector.py`의 `record_use`: \"observable (**the skill was only loaded, or several loaded skills made the owner ambiguous**)\" — **'로드했고 사용함' / '로드만 하고 실행 안 됨' / '여러 스킬이 겹쳐 귀속 모호'는 따로 세고 성공률에 섞지 않습니다**, 매 턴 스킬 사용 대장(`app/database/models/turn_capability_metric.py`의 `selected_skill_count`, `app/api/statistics/turn_capability.py`의 `avg_selected_skill_count`) → 모델 자기 설명 대신 '실제로 어떤 스킬이 일했나'를 물을 수 있음"
         },
         "officeFidelity": {
           "feature": "문서 편집 · 쓰고 나서 자동 점검, 잘못되면 되돌리기",
