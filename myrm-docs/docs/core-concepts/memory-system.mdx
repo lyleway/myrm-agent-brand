@@ -162,6 +162,7 @@ Myrm's **Working State** solves this with a dedicated `__working_state` Profile 
 - **Automatic extraction** — When a turn's `TaskDigest` is finalized, the extractor captures task progress into the working state (≤500 chars)
 - **Priority injection** — Working State injects at `priority=0` (highest) in the memory context, so the next regular session immediately knows where you left off
 - **7-day TTL** — Entries older than 7 days auto-expire, preventing stale context from polluting new tasks
+- **Leaves with its chat** — The state belongs to the chat whose task digest wrote it, so deleting that chat deletes it too; a state you write yourself in Settings belongs to no chat
 - **Discoverable UI** — A collapsible badge in the conversation header exposes the full state through a disclosure arrow; long URLs wrap instead of overflowing. Settings → Memory provides create/edit/clear controls and a character counter
 - **Privacy boundary** — The badge is neither read nor shown in incognito sessions or when memory is disabled. It carries no runtime subtasks or traps
 
@@ -796,11 +797,12 @@ When you permanently delete a chat from the Trash, Myrm automatically removes **
 | Conversation | Vector (Qdrant) | Deleted by metadata filter |
 | Merged / consolidated memories | Vector (Qdrant) | Deleted whole when any source chat is deleted |
 | Procedural (Rules) | Relational (SQLite) | Deleted when written from, or built from, that chat |
-| Pending Records | Relational (SQLite) | Deleted by chat-link index, including records built from several chats |
+| Pending Records | Relational (SQLite) | Deleted by chat-link index, including profile proposals and records built from several chats |
+| Working state (profile) | Relational (SQLite) | Deleted with the chat whose task digest wrote it, unless you replaced it in Settings |
 | Recurrence buffer | Vector (Qdrant) | Deleted by chat |
 | Knowledge-graph claims | Graph (SQLite) | Evidence compiled from the chat's task digests is deleted, together with every claim last worded from one of those digests |
 
-**Not covered:** profile entries and profile proposals awaiting review (including the working state that a task digest can write for later chats; it expires after 7 days and you can clear it in Settings), rules you added by hand, memories an MCP client saves, and anything created before chat origins were tracked carry no link to a chat, so deleting a chat does not remove them. A knowledge-graph claim worded from another chat's digest stays, and its evidence count still includes the deleted chat. A memory the agent saves with its own save tool inside a live chat does carry that chat.
+**Not covered:** profile facts you approved or typed in (your name, time zone and preferences belong to you, not to one chat; only the approval record of such a proposal goes with its chat), rules you added by hand, memories an MCP client saves, and anything created before chat origins were tracked carry no link to a chat, so deleting a chat does not remove them. A knowledge-graph claim worded from another chat's digest stays, and its evidence count still includes the deleted chat. A memory the agent saves with its own save tool inside a live chat does carry that chat.
 
 **Jobs still running when you delete a chat:** for 15 minutes after a deletion, Myrm refuses to save anything derived from that chat, so an extraction, consolidation or recurrence job that was still running cannot bring the purged memories back. This guard lives in the running server process: a save that passed the check at the very instant of the deletion is not stopped, and neither is a job in another server process.
 
