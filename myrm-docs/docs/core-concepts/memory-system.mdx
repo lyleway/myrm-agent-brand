@@ -32,7 +32,7 @@ Users interacting with agentic systems often conflate the distinct scopes of **a
 | **② Global Personalization** | Cross-project user persona, native language, communication style, and general guidelines | **Unconditional global injection**: directly injected as part of the System Prompt across all sessions | Global home directory: `~/.myrm/memory/MEMORY.md` (or user profile settings) | - **Never write repository-specific build commands or temporary tools here** to prevent pollution<br/>- Keep concise and universal (e.g., "prefer concise answers", "strict typing without Any") |
 | **③ Project Rules (Local MEMORY.md)** | Repository or workspace-exclusive architectural constraints, build instructions, and team traps | **Project/workspace exclusive**: loaded solely while operating within the workspace; overrides global preferences on conflict | Project root directory: `./MEMORY.md` or `.myrm/memory/MEMORY.md` | - Dedicated to repo dependencies, lint rules, and branch conventions<br/>- Integrates seamlessly with Git version control |
 
-:::tip Practical Key Takeaways (WorkBuddy Real-World Insights)
+:::tip Practical Key Takeaways
 1. **Automatic memory can be disabled anytime**: If you prefer purely manual control, disable automatic memory extraction in settings; delete inaccurate inferences in the GUI rather than wrestling with them;
 2. **Global personalization must stay lean**: Global instructions occupy first-turn prompt budget and affect every task—keep them universally applicable and never leak project details;
 3. **Physical separation of dual `MEMORY.md`**: Cross-project persona belongs in `~/.myrm/memory/MEMORY.md`, while single-repo engineering constraints belong in local `./MEMORY.md`.
@@ -709,16 +709,6 @@ Myrm periodically analyzes your accumulated memories to discover behavioral patt
 
 In the Growth Dashboard → "Evolution Digest" tab:
 
-## Learning & Evolution Timeline (Roadmap #54)
-
-Myrm provides a unified **Learning and Skill Evolution Timeline** in the Growth Dashboard (`/journey`), fusing fact memories, user preferences, episodic milestones, procedural rules, and skill evolution lifecycle events into a single chronological stream:
-
-- **Polymorphic Stream & Filtering**: Semantic color badges for different cognitive entities (Fact, Preference, Procedure, Event, Skill Evolution) with filter tabs (`all`, `memory`, `skill`, `user_rule`).
-- **Inline Memory Governance**: Directly edit memory rules, adjust importance sliders (0–10), and toggle **User Lock (`is_user_locked`)** to prevent autonomous agent sessions from overwriting human-validated rules.
-- **Skill Lifecycle Management**: Hot-archive obsolete or broken skills directly from the timeline with safety checks and one-click unarchive restore.
-- **Time-Space Dual Sync**: Clicking any timeline item smoothly navigates and focuses the node in the **Memory Knowledge Graph** (`MemoryKnowledgeGraph`), revealing its cognitive connections.
-- **Cursor Pagination**: Infinite scroll backed by cursor pagination (`before_timestamp`) for high performance and low memory consumption.
-
 - Card-based pattern list with expandable evidence summaries
 - Durability badges (purple = established, orange = declining, gray = emerging)
 - Confidence scores with color-coded indicators
@@ -731,7 +721,7 @@ Myrm provides a unified **Learning and Skill Evolution Timeline** in the Growth 
 
 Access from Growth Dashboard → Evolution Digest tab.
 
-## Learning & Evolution Timeline (Roadmap #54)
+## Learning & Evolution Timeline
 
 Myrm provides a unified **Learning and Skill Evolution Timeline** in the Growth Dashboard (`/journey`), fusing fact memories, user preferences, episodic milestones, procedural rules, and skill evolution lifecycle events into a single chronological stream:
 
@@ -881,7 +871,7 @@ In long-horizon, multi-turn stateful workflows (such as 50+ turn debugging sessi
 2. **Lack of Long-Horizon Memory ROI Evaluation**: Context windows fill with legacy memories, but only a fraction are genuinely referenced by the LLM, leaving value unquantified;
 3. **Parasitic Stale Memory Sprawl**: Obsolete configurations and dead-end notes unaccessed for months remain pinned, consuming high-cost context quota, degrading prompt cache efficiency, and slowing Time-to-First-Token (TTFT).
 
-Benchmarking cutting-edge memory economics literature (Omri et al. 2026), Myrm integrates the **Stateful Long-Horizon Memory Economics Profiler & 3-Phase Governance Dashboard (`StatefulLongHorizonMemoryEconomicsProfiler`)** across the Harness execution engine and Server tiers:
+Myrm integrates the **Stateful Long-Horizon Memory Economics Profiler & 3-Phase Governance Dashboard (`StatefulLongHorizonMemoryEconomicsProfiler`)** across the Harness execution engine and Server tiers:
 
 ### 1. Microsecond-Level 3-Phase Profiling
 - **Retrieval Phase**: Profiles concurrent multi-channel recall latencies and candidate counts across FTS5 sparse search, Qdrant dense vectors, and knowledge graph queries;
