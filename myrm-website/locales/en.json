@@ -995,7 +995,7 @@
           "feature": "Git & PR Delivery Chain · Push-to-PR automation",
           "hermes": "Manual steps",
           "openclaw": "Manual steps",
-          "myrmAgent": "Guided Git workflow: push / branch / create PR · webhook-driven PR events land back in chat for review · safe-commit fallback when credentials are missing"
+          "myrmAgent": "Guided Git workflow: push / branch / create PR · safe-commit fallback when credentials are missing"
         },
         "securePushCredential": {
           "feature": "Host-Scoped Push Credentials · No Token Leakage",
@@ -1020,12 +1020,6 @@
           "hermes": "Manual git config",
           "openclaw": "Manual git config",
           "myrmAgent": "Resolves user.name/user.email from the connected GitHub account (cached + 5s timeout + local fallback), so git commit never fails in a fresh sandbox"
-        },
-        "webhookSelfService": {
-          "feature": "PR Event Webhooks · Self-Service",
-          "hermes": "Manual setup",
-          "openclaw": "_no",
-          "myrmAgent": "One-click webhook URL in Settings → GitHub, copyable · secret-verified payloads (X-Hub-Signature-256) with same-secret reminder so PR events reliably land in chat"
         },
         "parallelE2eSignoff": {
           "feature": "Pre-release Parallel Quality Sign-off · Honest Green",

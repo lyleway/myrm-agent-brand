@@ -12,31 +12,36 @@ Endpoints for querying agent activity analytics, growth metrics, daily work jour
 Retrieve a consolidated view of all agent activity for a specific day.
 
 ```
-GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional
+GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional&timezone=optional
 ```
 
 ### Parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `date` | string | Yes | Date in `YYYY-MM-DD` format |
-| `agent_id` | string | No | Filter by specific agent ID |
+| `date` | string | Yes | Date in `YYYY-MM-DD` format, interpreted in the resolved timezone |
+| `agent_id` | string | No | Only list sessions of this agent; approvals, cron runs, kanban events and the tool-call count always cover all agents |
+| `timezone` | string | No | IANA timezone name such as `Asia/Shanghai`. Falls back to the `X-Timezone` request header, then to UTC |
+
+The timezone only decides where the day starts and ends. Timestamps in the response stay in UTC, and an unrecognized timezone name is treated as UTC. The timezone that was applied is returned in `data.timezone`.
 
 ### Response
 
 ```json
 {
+  "success": true,
   "code": 0,
   "data": {
     "date": "2026-05-31",
+    "timezone": "UTC",
     "overview": {
       "total_sessions": 5,
       "total_tokens": 42000,
-      "total_cost": 0.35,
-      "tool_call_count": 28,
-      "approval_count": 2,
-      "cron_run_count": 1,
-      "kanban_event_count": 3,
+      "total_cost_usd": 0.35,
+      "total_tool_calls": 28,
+      "total_approvals": 2,
+      "total_cron_runs": 1,
+      "total_kanban_events": 3,
       "sessions_by_source": {
         "web": 3,
         "telegram": 1,
@@ -45,12 +50,16 @@ GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional
     },
     "sessions": [
       {
-        "id": "abc-123",
+        "chat_id": "abc-123",
         "title": "Code review session",
+        "action_mode": "fast",
         "source": "web",
-        "started_at": "2026-05-31T09:15:00Z",
+        "agent_id": "builtin-general",
+        "started_at": "2026-05-31T09:15:00",
+        "message_count": 14,
         "total_tokens": 12000,
-        "total_cost": 0.10
+        "total_usd": 0.1,
+        "total_calls": 6
       }
     ],
     "approvals": [],
@@ -58,35 +67,45 @@ GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional
     "kanban_events": [],
     "timeline": [
       {
+        "time": "2026-05-31T09:15:00",
         "type": "session",
-        "time": "2026-05-31T09:15:00Z",
         "title": "Code review session",
-        "detail": { "source": "web", "tokens": 12000 }
+        "detail": { "chat_id": "abc-123", "action_mode": "fast", "tokens": 12000 }
       }
     ]
   }
 }
 ```
 
+The entries of the other arrays carry these fields:
+
+| Array | Fields |
+|-------|--------|
+| `approvals` | `id`, `action_type`, `status`, `severity`, `reason` (truncated to 200 characters), `created_at`, `resolved_at` |
+| `cron_runs` | `id`, `job_id`, `status`, `duration_ms`, `started_at`, `tokens`, `trigger_source` |
+| `kanban_events` | `id`, `task_id`, `kind`, `created_at` |
+
+`timeline` merges the four arrays in chronological order. Each entry has `time`, `type` (`session`, `approval`, `cron_run` or `kanban`), `title` and a `detail` object.
+
 ### Data Sources
 
-The journal aggregates data from 6 existing sources without any additional storage:
+The journal aggregates data from 6 existing sources without any additional storage. A session belongs to the day it was created.
 
 | Source | Data |
 |--------|------|
-| Chat | Session metadata (title, source, timestamps) |
-| Message | Token counts and cost per session |
+| Chat | Session metadata (title, source, agent, timestamps) and token, cost and call totals |
+| Message | Message count per session |
 | ApprovalRecord | Human approval events |
 | CronRunModel | Scheduled task executions |
 | KanbanTaskEventModel | Kanban board events |
-| EventLog | Tool call counts (file-based) |
+| EventLog | Tool call count (file-based) |
 
 ### Error Responses
 
 | Code | Description |
 |------|-------------|
 | 400 | Invalid date format (must be `YYYY-MM-DD`) |
-| 400 | Missing `date` parameter |
+| 422 | Missing `date` parameter |
 
 ## Daily Wrap (AI Summary)
 
@@ -106,13 +125,14 @@ GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD
 
 ```json
 {
+  "success": true,
   "code": 0,
   "data": {
     "date": "2026-06-27",
     "summary": "Productive day focused on code review and bug fixes. Completed 5 sessions across web and Telegram channels.",
     "keywords": ["code review", "bug fix", "telegram"],
     "suggestions": ["Continue the refactoring started in session #3", "Review pending approvals"],
-    "generated_at": "2026-06-27T23:05:00Z",
+    "generated_at": "2026-06-27T23:05:00",
     "cached": true
   }
 }
@@ -126,24 +146,25 @@ Force a fresh AI summary, bypassing the cache:
 POST /api/v1/statistics/daily-wrap/regenerate?date=YYYY-MM-DD
 ```
 
-Returns the same response structure as the GET endpoint with `cached: false`.
+Returns the same response structure as the GET endpoint without the `cached` field. When a summary is generated, it replaces the cached one for that date.
 
 ### Requirements
 
 - A **Lite Model** must be configured in Settings (used for low-cost summary generation)
 - If no activity exists for the date, returns `reason: "no_activity"` with `summary: null`
 - If no Lite Model is configured, returns `reason: "lite_model_not_configured"` with `summary: null`
+- Neither of these two responses is cached, so the next request tries again
 
 ### How It Works
 
-1. Aggregates data from the same 6 sources as Daily Journal (sessions, tokens, approvals, cron runs, kanban events, cost)
-2. Builds a structured prompt and sends it to the configured Lite Model
+1. Collects the day's sessions (with token and cost totals), approvals, cron runs and kanban events — the same records as Daily Journal except the tool-call count. The day is the UTC day: Daily Wrap has no `timezone` parameter
+2. Builds a structured prompt (counts, token and cost totals, up to 15 session titles and up to 5 entries each of approvals, cron runs and kanban events) and sends it to the configured Lite Model
 3. Parses the LLM response (supports JSON and plain-text fallback)
 4. Caches the result in a dedicated `daily_wrap_cache` SQLite table (one row per date)
 
 ## Per-Agent Usage Analytics
 
-Break down token consumption and cost by individual agent — see which agents consume the most resources, with 7-day trend sparklines.
+Break down token consumption and cost by individual agent — see which agents consume the most resources, with daily trend sparklines.
 
 ```
 GET /api/v1/statistics/usage/by-agent?days=7
@@ -153,13 +174,14 @@ GET /api/v1/statistics/usage/by-agent?days=7
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `days` | integer | No | Number of days for sparkline data (default: 7, max: 30) |
+| `days` | integer | No | Number of daily points in each agent's `sparkline` (default: 7, range: 1–90). Totals always cover all sessions of the agent |
 
 ### Response
 
 ```json
 {
   "success": true,
+  "code": 0,
   "data": {
     "agents": [
       {
@@ -170,12 +192,22 @@ GET /api/v1/statistics/usage/by-agent?days=7
         "totalUsd": 1.25,
         "totalCalls": 42,
         "sessions": 15,
-        "percentTokens": 65,
-        "percentUsd": 72,
+        "percentTokens": 65.1,
+        "percentUsd": 71.8,
         "sparkline": [
           { "date": "2026-06-03", "tokens": 18000, "usd": 0.18 },
           { "date": "2026-06-04", "tokens": 22000, "usd": 0.22 }
-        ]
+        ],
+        "attribution": {
+          "webUsd": 1.0,
+          "cronUsd": 0.1,
+          "channelUsd": 0.1,
+          "subagentsUsd": 0.05,
+          "webTokens": 100000,
+          "cronTokens": 10000,
+          "channelTokens": 10000,
+          "subagentsTokens": 5000
+        }
       }
     ],
     "total_agents": 3,
@@ -185,13 +217,16 @@ GET /api/v1/statistics/usage/by-agent?days=7
 }
 ```
 
+When no agent has any session yet, `agents` is empty and the `grand_total_*` fields are omitted.
+
 ### Key Features
 
 - Results sorted by total USD cost (highest first)
 - Percentage breakdown shows each agent's share of total consumption
-- Sparkline data enables 7-day SVG trend visualization in the UI
-- Automatically resolves agent names and avatars from the Agent registry
-- The `AgentUsageCard` component auto-hides when there is only 1 agent (no comparison value)
+- `attribution` splits an agent's usage by origin: sessions with sub-agents, scheduled tasks (`cron`), messaging channels, and everything else (`web`)
+- Sparkline data enables per-day SVG trend visualization in the UI
+- Automatically resolves agent names and avatars from the Agent registry (an unregistered agent keeps its ID as its name)
+- The WebUI's `AgentUsageCard` component shows this breakdown and stays hidden until an agent has recorded usage
 
 ## Session Execution Trace
 
@@ -205,6 +240,7 @@ GET /api/v1/statistics/session/{session_id}/trace
 
 ```json
 {
+  "success": true,
   "code": 0,
   "data": {
     "session_id": "sess-abc123",
@@ -217,22 +253,24 @@ GET /api/v1/statistics/session/{session_id}/trace
     "outcome": "success",
     "start_time": 1720000000.0,
     "end_time": 1720000030.0,
-    "duration_ms": 30000,
+    "duration_ms": 30000.0,
     "task_input": "Help me refactor this module",
     "output": "Done! I've refactored the module into 3 files.",
     "tool_calls": [
       {
-        "sequence": 1,
-        "tool_call_id": "call_3f9ab21c",
-        "message_id": "msg-88",
+        "sequence": 3,
         "tool_name": "read_file",
         "start_time": 1720000002.0,
         "end_time": 1720000003.5,
-        "duration_ms": 1500,
+        "duration_ms": 1500.0,
         "success": true,
         "error": null,
+        "tool_call_id": "call_3f9ab21c",
+        "message_id": "msg-88",
         "input_data": { "path": "/src/module.py" },
         "output_summary": "Read 200 lines",
+        "output_data": null,
+        "fault_side": null,
         "security_labels": [
           {
             "decision": "ALLOW",
@@ -245,75 +283,141 @@ GET /api/v1/statistics/session/{session_id}/trace
     ],
     "llm_calls": [
       {
-        "sequence": 1,
+        "sequence": 2,
         "start_time": 1720000001.0,
         "end_time": 1720000005.0,
         "model_name": "claude-sonnet-4-20250514",
         "prompt_preview": "[user] Help me refactor...",
         "message_count": 3,
-        "duration_ms": 4000,
-        "ttft_ms": 180,
+        "duration_ms": 4000.0,
+        "ttft_ms": 180.0,
         "prompt_tokens": 1200,
         "completion_tokens": 800,
-        "total_tokens": 2000
+        "total_tokens": 2000,
+        "cache_read_tokens": 900,
+        "attempt": 1,
+        "retry_count": 0
       }
     ],
     "errors": [],
     "human_feedback": [],
+    "anomalies": [],
+    "context_breakdown": {
+      "system_tokens": 712,
+      "chat_tokens": 476,
+      "tool_tokens": 0,
+      "file_tokens": 12,
+      "total_context_tokens": 1200,
+      "health_score": 100,
+      "diagnosis_status": "healthy",
+      "diagnosis_message": "Context distribution is well-balanced.",
+      "hotspots": []
+    },
+    "first_irrecoverable_index": null,
+    "first_irrecoverable_timestamp": null,
+    "total_events": 7,
+    "total_tokens": 2000,
+    "custom_states": {},
+    "custom_messages": [],
+    "prompt_tokens": 1200,
+    "completion_tokens": 800,
+    "cache_read_tokens": 900,
+    "cache_hit_ratio": 0.75,
+    "performance_summary": {
+      "llm_duration_ms": 4000.0,
+      "tool_duration_ms": 1500.0,
+      "total_prompt_tokens": 1200,
+      "total_completion_tokens": 800,
+      "total_cache_read_tokens": 900,
+      "prompt_cache_hit_ratio": 0.75,
+      "gantt_spans": [
+        {
+          "type": "llm",
+          "label": "claude-sonnet-4-20250514",
+          "start_time": 1720000001.0,
+          "end_time": 1720000005.0,
+          "duration_ms": 4000.0,
+          "ttft_ms": 180.0,
+          "cache_read_tokens": 900,
+          "status": "success",
+          "attempt": 1,
+          "retry_count": 0
+        },
+        {
+          "type": "tool",
+          "label": "read_file",
+          "start_time": 1720000002.0,
+          "end_time": 1720000003.5,
+          "duration_ms": 1500.0,
+          "status": "success",
+          "error": null
+        }
+      ]
+    },
     "memory_events": [
       {
         "id": "mem-1",
-        "phase": "extraction",
-        "status": "completed",
+        "kind": "extract",
+        "phase": "observe",
+        "status": "success",
         "timestamp": 1720000028.0,
-        "title": "Memory Extract",
+        "title": "preference",
         "summary": "Learned user prefers small focused modules",
         "target_kind": "memory",
         "target_id": "mem-target-1",
-        "influence_count": 2
+        "influence_count": 2,
+        "metadata": { "chat_id": "sess-abc123" }
       }
-    ],
-    "total_events": 12,
-    "total_tokens": 2000
+    ]
   }
 }
 ```
 
+`anomalies` lists heuristic signals (tool loops, prompt-token surges, provider retries). `context_breakdown` splits the prompt tokens into system, chat, tool and file context, with a health diagnosis and the most token-hungry tool calls in `hotspots`. A session that has a chat record but no event log returns an empty trace (`outcome: "unknown"`) that still carries its memory events.
+
+### Error Responses
+
+| Code | Description |
+|------|-------------|
+| 404 | The session has neither a chat record nor an event log |
+
 ### Key Features
 
 - **Zero-storage replay**: Traces are reconstructed on-demand from the append-only event log — no extra database or video files needed
-- **Seven event types**: tool_start, tool_end, llm_call, human_feedback, memory, error, message
+- **Event sources**: tool calls, LLM calls, errors, human approvals, custom states and messages come from the session's event log; `memory_events` come from the memory operation ledger (up to 48 events linked to the session)
 - **Tool-call instruction lineage**: every tool call is paired to its originating instruction via a unique `tool_call_id` — concurrent same-name tools never cross-wire, and real-LLM streaming `tasks_steps` events merge into the same lineage by id
-- **Step-level security labels**: `security_audit` decisions (allow / deny / risk-flagged, with reason and timestamp) are attached to the exact tool call via `tool_call_id`; an audit decision with no matching tool call logs a warning instead of being silently dropped
+- **Step-level security labels**: `security_audit` decisions (allow / deny / risk-flagged, with reason and timestamp) are attached to the exact tool call via `tool_call_id`; a decision with no matching tool call is left out of the trace
 - **Accurate success semantics**: normally completed steps report `success: true`; failed steps keep `error` and are painted red in replay, running steps amber
 - **Frontend Session Replay Player**: The WebUI provides a three-pane interactive player (Chat View / Mind View / Inspector) with scrubber, playback speed control, keyboard navigation, and jump-to-error — tool steps carry security-verdict badges (rose for DENY/tainted, amber for allowed-with-context)
 - **Dataset export**: Traces can be batch-exported to ShareGPT/Alpaca/OpenAI JSONL format for fine-tuning via the `dataset_export` pipeline
 
 ## Growth Statistics
 
-Growth dashboard metrics are available through the unified **Learning Journey** page (`/journey`, former `/growth` auto-redirects) and provide:
+Growth dashboard metrics are available through the unified **Learning Journey** page (`/journey`; `/growth` redirects to it) and provide:
 
-- Skill KPI summary (total, success rate, evolution count)
+- KPI cards for memories (with weekly change), skills (with evolution count), active days (with streak) and the memory health score
 - Smart savings summary (cost reduction through caching and routing)
-- 84-day activity heatmaps and multi-dimensional health radar charts
+- 84-day activity heatmap and multi-dimensional health radar chart
 - Weekly trend analysis and AI-powered daily wrap summaries
 - Evolution timeline with skill lifecycle events
-- **Knowledge Graph** — interactive Claim/Evidence 2D force-directed visualization with namespace filtering
-- **Skill Usage Efficiency Trends** — per-skill success rate, average duration, and call frequency over time (daily granularity)
+- **Knowledge Graph** — interactive 2D force-directed visualization of Claim/Evidence nodes with search, focus mode and fullscreen
+- **Skill Usage Efficiency Trends** — per-skill daily success rate and call count over time
 
 ## Harness Observability Metrics (Prometheus)
 
-The Myrm Engine exposes underlying Prometheus telemetry metrics for deep DevOps & SRE monitoring. These metrics run on the `/metrics` endpoint and incur zero operational overhead.
+The Myrm Engine exposes underlying Prometheus telemetry metrics for deep DevOps & SRE monitoring. Metrics are off by default; once enabled they are served on the `/metrics` endpoint.
 
 ### Advanced Agent Metrics
 
 - `myrm_time_to_first_action_seconds` (Histogram): Captures the precise Time-To-First-Action (TTFA), calculating the exact time from receiving a user's instruction until the agent invokes its first tool.
-- Policy denials: the decision logic exists (`is_policy_denial` in the harness security audit module), but **no dedicated Prometheus counter is exposed yet** — alert on the audit events instead of a metric that does not exist.
+- `myrm_policy_denial_total` (Counter): Counts security decisions that block, deny, redact or flag a leak. The `policy` label is the decision name and `action` is `block`, `deny`, `redact` or `leak`.
 - `myrm_tool_execution_total` & `myrm_tool_execution_failed_total` (Counters): Monitors execution results for all individual skills, providing real-time data for calculating the overall "Tool Effectiveness Ratio" on Grafana dashboards.
 
-### Production Alerting Rules (Cloud Deployment)
+### Production Alerting Rules
 
-For cloud-hosted deployments, Myrm ships with 16 production-grade Prometheus alerting rules (see `myrm-agent-server/deployments/prometheus/rules.yml`) covering sandbox health and reliability:
+The agent server ships 16 Prometheus alerting rules (see `myrm-agent-server/deployments/prometheus/rules.yml`) covering HTTP errors and latency, agent and tool execution, memory-brief telemetry, memory usage, inactivity and LLM provider outages.
+
+Cloud-hosted deployments add sandbox health and reliability alerts, shipped with the control plane:
 
 | Alert | Severity | Trigger |
 |-------|----------|---------|
@@ -324,23 +428,23 @@ For cloud-hosted deployments, Myrm ships with 16 production-grade Prometheus ale
 | ContainerOOMKills | Critical | Any OOM kill detected |
 | HotPoolExhausted | Critical | Hot pool = 0 for 5 min |
 
-Each alert includes a `runbook_url` linking to the Enterprise Runbook for remediation steps.
+Each sandbox alert includes a `runbook_url` linking to the Enterprise Runbook for remediation steps.
 
 ### Grafana Dashboard
 
-A ready-to-import Grafana dashboard (`grafana-dashboard-sandbox.json`) provides real-time visualization of container pool status, hit rates, health check success rates, creation latency, and hot pool availability. Import via Grafana UI or provisioning directory mount.
+Cloud-hosted deployments include a ready-to-import Grafana dashboard (`grafana-dashboard-sandbox.json`) that visualizes container pool status, hit rates, health check success rates, creation latency, and hot pool availability. Import via Grafana UI or provisioning directory mount.
 
 ### Sandbox startup reliability
 
-Cloud sandboxes use a **two-phase volume permission init** (one-shot root container + main agent-server) so per-user persistent volumes are writable under hardened readonly-rootfs specs. The control plane **waits until the container is running** before returning a sandbox ID, and deep health checks retry transient Docker API gaps — reducing “sandbox created but immediately gone” failures. On macOS dev hosts, hot-slot bind mounts fall back to cold allocation when passwordless sudo is unavailable (same code path as production honesty checks).
+Cloud sandboxes use a **two-phase volume permission init** (one-shot root container + main agent-server) so per-user persistent volumes are writable under hardened readonly-rootfs specs. The control plane **waits until the container is running** before returning a sandbox ID, and deep health checks retry transient Docker API gaps — reducing “sandbox created but immediately gone” failures. On macOS dev hosts, hot-slot bind mounts fall back to cold allocation when passwordless sudo is unavailable.
 
-### Smart Enable/Disable
+### Enabling Metrics
 
-Metrics collection is automatically enabled or disabled based on deployment mode — local and desktop deployments run with zero overhead, while cloud deployments expose the full `/metrics` endpoint for Prometheus scraping.
+Prometheus metrics are off in every deployment mode. Set `METRICS_ENABLED=true` to register the `/metrics` endpoint for Prometheus scraping.
 
 ## Agent Liveness SSOT
 
-A single aggregated endpoint that tells you whether your agent is busy, idle, or degraded — no need to poll multiple APIs.
+A single aggregated endpoint that tells you whether your agent is busy, idle, degraded, or draining — no need to poll multiple APIs.
 
 ```
 GET /api/v1/health/liveness
@@ -353,11 +457,11 @@ GET /api/v1/health/liveness
   "state": "busy",
   "agents": {
     "activeCount": 2,
+    "backgroundRunCount": 1,
     "maxConcurrent": 3,
     "availableSlots": 1,
     "sessions": [
       {
-        "sessionId": "abc-123",
         "chatId": "chat-456",
         "agentType": "general",
         "elapsedSeconds": 12.5
@@ -365,8 +469,8 @@ GET /api/v1/health/liveness
     ]
   },
   "channels": {
-    "wechat": { "status": "connected" },
-    "telegram": { "status": "connected" }
+    "wechat": { "status": "running" },
+    "telegram": { "status": "disabled" }
   },
   "memory": {
     "level": "NORMAL",
@@ -382,32 +486,38 @@ GET /api/v1/health/liveness
     },
     "otlp_endpoint_configured": true,
     "otlp_connected": true,
-    "redacted_diagnostics": []
+    "redacted_diagnostics": ["Gateway vitals and event loop scheduling are operating nominally."]
   },
+  "pendingOutboundCount": 0,
   "uptimeSeconds": 3600.5
 }
 ```
 
-`gatewayRuntime` is **zero-payload redacted** — no prompts, chat content, or user identifiers. The same vitals are exported as Prometheus gauges (`myrm_gateway_event_loop_lag_ms`, `myrm_gateway_process_rss_mb`, `myrm_gateway_active_asyncio_tasks`, `myrm_gateway_health_status_code`) on `/metrics` for Grafana alerting.
+Each entry of `agents.sessions` has `chatId`, `agentType`, `elapsedSeconds` and, when known, `agentId`. `backgroundRunCount` counts agent runs that do not pass through the session gateway: scheduled tasks, kanban tasks, IM channel messages, evaluations and running sub-agents. `channels` lists every registered channel with its status: `idle`, `running`, `degraded`, `error`, `stopped` or `disabled`. `pendingOutboundCount` is the number of channel deliveries persisted on disk and still waiting to be sent.
+
+`gatewayRuntime` is **zero-payload redacted** — no prompts, chat content, or user identifiers. When Prometheus metrics are enabled, the same vitals are exported as gauges (`myrm_gateway_event_loop_lag_ms`, `myrm_gateway_process_rss_mb`, `myrm_gateway_active_asyncio_tasks`, `myrm_gateway_health_status_code`) on `/metrics` for Grafana alerting.
 
 `otlp_connected` is measured, not assumed: it is `true` only while the latest OTLP export was accepted and no signal is failing. A collector that refuses the batches (for example a traces-only backend answering `404` to metrics) keeps it `false`, and `redacted_diagnostics` names the failing signal. An OTLP problem adds that diagnostics line but never changes `status`; the full per-signal picture is in Settings → Developer and `GET /api/v1/system/telemetry-posture`.
 
 ### State Logic
 
+The first matching row wins.
+
 | State | Condition |
 |-------|-----------|
-| `busy` | At least one agent session is actively running |
-| `degraded` | No active sessions, but a channel is disconnected or memory pressure is elevated |
-| `idle` | No active sessions, all channels healthy, memory normal |
+| `draining` | The gateway is shutting down: new turns are rejected while in-flight ones finish |
+| `busy` | At least one agent session is running, or a background agent run is active |
+| `degraded` | Nothing is running, but a channel is `degraded` or in `error`, memory pressure is `WARNING`, `CRITICAL` or `EMERGENCY`, or the gateway runtime is not `HEALTHY` |
+| `idle` | None of the above |
 
 ### Use Cases
 
-- **Frontend tray / pet indicator**: Poll this endpoint to show a tri-state icon (spinning = busy, green = idle, amber = degraded)
+- **Frontend tray / pet indicator**: Poll this endpoint to drive a status icon (the WebUI polls it every 3 seconds and shows `offline` when the instance cannot be reached)
 - **Cloud monitoring**: `curl /api/v1/health/liveness | jq .state` integrates with Prometheus/Grafana alerting
 - **Multi-pane workspace**: Show agent availability across browser tabs without opening settings
 
 ### Key Properties
 
-- **Pure read-only aggregation**: Zero I/O, zero database queries — all data comes from in-memory gateway state
-- **Sub-millisecond response time**: Suitable for frequent polling (every 2-5 seconds)
+- **Read-only aggregation**: No database queries — the response combines in-memory gateway, channel and memory-pressure state, a process vitals probe, and the count of outbound deliveries persisted on disk
+- **Light enough to poll**: the WebUI itself polls it every 3 seconds
 - **Works across all deployment modes**: Local WebUI, Tauri desktop, and cloud-hosted

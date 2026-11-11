@@ -13,7 +13,7 @@ Access your agent from any messaging platform — 26 channels with automatic for
 |----------|----------|-------|
 | Instant Messaging | Discord, Slack, Telegram, WhatsApp, Signal, Line, Matrix, Mattermost, IRC | 9 |
 | China Ecosystem | WeChat, WeCom, WeCom AIBot, DingTalk, Feishu, QQ, OneBot, WeChat Official | 8 |
-| Developer | GitHub (Webhook + PR Comment) | 1 |
+| Developer | GitHub (Issue / PR Comment) | 1 |
 | Enterprise | Microsoft Teams, Google Chat | 2 |
 | Voice | Discord Voice (with DAVE E2E encryption) | 1 |
 | Other | Email, SMS, iMessage, Webhook, Zalo | 5 |
@@ -52,7 +52,7 @@ For channels that require API credentials (DingTalk, Slack, Discord, WeCom, etc.
 
 ### Public Ingress Guidance
 
-Some channels receive messages by letting the platform **push** webhook callbacks to a public URL — LINE, Teams, WeChat Official, Zalo, SMS (Twilio) and GitHub all need a reachable public address. Others connect **outbound** — Feishu WebSocket, Telegram long-polling, Email IMAP, IRC/Matrix — and never need one.
+Some channels receive messages by letting the platform **push** webhook callbacks to a public URL — LINE, Teams, WeChat Official, Zalo and SMS (Twilio) all need a reachable public address. Others connect **outbound** — Feishu WebSocket, Telegram long-polling, Email IMAP, IRC/Matrix — and never need one.
 
 Myrm tells you which is which **before you configure**:
 
@@ -734,28 +734,14 @@ The key principle: **users always receive updates** — they may arrive slower d
 
 ## GitHub Channel & CI/CD Integration
 
-The **GitHub Channel** turns your agent into an automated code reviewer that listens for repository events and responds with PR comments.
-
-### Supported Events
-
-| Event | Trigger | Agent Action |
-|-------|---------|-------------|
-| `pull_request` | PR opened / updated | Automatic code review + comment |
-| `issues` | Issue created / updated | Triage, labeling, response |
-| `issue_comment` | New comment on Issue/PR | Contextual reply |
-| `push` | Commits pushed | Change analysis |
-| `pull_request_review` | Review submitted | Follow-up discussion |
+The **GitHub Channel** lets your agent post its replies as comments on GitHub issues and pull requests. It is outbound-only: nothing is received from GitHub, so it needs no public address.
 
 ### Setup
 
 1. Navigate to **Settings > Channels > GitHub**
 2. Enter your **Personal Access Token** (with `repo` scope for posting comments)
-3. Enter your **Webhook Secret** (for signature verification)
-4. Add the webhook URL (`https://your-server/channels/github/webhook`) to your GitHub repo settings
 
-### Security
-
-All incoming webhooks are verified using **X-Hub-Signature-256** (HMAC-SHA256). Invalid signatures are rejected with a 401 response.
+A message is addressed to `owner/repo#number` (for example `acme/api#42`), and the comment is posted on that issue or pull request.
 
 ### CI/CD Pipeline Integration
 

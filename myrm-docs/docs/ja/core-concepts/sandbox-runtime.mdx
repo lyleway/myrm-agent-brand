@@ -133,9 +133,8 @@ matplotlib が生成したチャートは自動的に取得され、会話の中
 
 - **ホスト限定 push 資格情報**: `GITHUB_TOKEN` が存在し push 先が HTTPS の `github.com` リモートであるとき、Myrm はインライン資格情報ヘルパーを注入します — ただしサンドボックスに既存資格情報がない場合のみ。このヘルパーは**ホスト限定**で、`github.com` / `www.github.com` にのみ応答し、token が第三者 Git サーバー（例: 自前の GitLab リモートや素の HTTPS URL）に渡ることはありません。token は環境変数参照で渡され、コマンドにインラインで埋め込まれることはありません。
 - **自動コミット identity**: サンドボックスに `git config user.name/user.email` のグローバル設定がなければ、Myrm は接続済み GitHub アカウントから解決します（`login@users.noreply.github.com`、`TMPDIR` キャッシュ + 5 秒タイムアウト + ローカルフォールバック）。`git commit` は一発で成功し、「Please tell me who you are」で止まることはありません。
-- **ワンクリック PR 納品**: **設定 > 連携 > GitHub** の GitHub 連携と組み合わせると、webhook URL にワンクリックコピー付き表示が出て、設定した Webhook Secret が GitHub 側と一致している必要があります（ペイロードは `X-Hub-Signature-256` で検証）。PR オープン / issue / push イベントは完全なコンテキスト付きでチャットに還流します。
 
-結果: Agent に「GitHub に push して PR を作って」と伝えるだけで、資格情報・identity・イベントがすべて揃っており、手動の Git 設定が一切不要です。
+結果: Agent に「GitHub に push して PR を作って」と伝えるだけで、資格情報と identity がすべて揃っており、手動の Git 設定が一切不要です。
 
 ## 休止と復帰
 

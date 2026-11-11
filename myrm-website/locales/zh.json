@@ -995,7 +995,7 @@
           "feature": "Git 与 PR 交付链路 · 推送即建 PR",
           "hermes": "手动步骤",
           "openclaw": "手动步骤",
-          "myrmAgent": "引导式 Git 工作流：push / 分支 / 创建 PR · Webhook 驱动的 PR 事件回流聊天审阅 · 凭据缺失时安全兜底提交"
+          "myrmAgent": "引导式 Git 工作流：push / 分支 / 创建 PR · 凭据缺失时安全兜底提交"
         },
         "securePushCredential": {
           "feature": "主机限定推送凭据 · Token 零泄露",
@@ -1020,12 +1020,6 @@
           "hermes": "手动 git config",
           "openclaw": "手动 git config",
           "myrmAgent": "从已连接的 GitHub 账号解析 user.name/email（缓存 + 5 秒超时 + 本地兜底），全新沙箱内 git commit 永不失败"
-        },
-        "webhookSelfService": {
-          "feature": "PR 事件 Webhook · 自助开通",
-          "hermes": "手动配置",
-          "openclaw": "_no",
-          "myrmAgent": "设置页一键获取 webhook URL · 可复制 · 密钥校验负载（X-Hub-Signature-256）+ 同步填写密钥提醒，PR 事件稳定回流聊天"
         },
         "parallelE2eSignoff": {
           "feature": "发布前并行质量签收 · 真机不造假绿",

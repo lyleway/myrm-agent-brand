@@ -172,7 +172,6 @@ export const COMPARE_ROW_KEYS = [
   'workspaceReviewDiff',
   'securePushCredential',
   'autoCommitIdentity',
-  'webhookSelfService',
   'reversibleFileChanges',
   'parallelE2eSignoff',
   'skillPermissionGate',
@@ -211,7 +210,6 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'workspaceReviewDiff',
     'securePushCredential',
     'autoCommitIdentity',
-    'webhookSelfService',
     'reversibleFileChanges',
   ],
   memory: [

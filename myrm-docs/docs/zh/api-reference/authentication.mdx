@@ -7,15 +7,17 @@ description: API 认证与密钥管理。
 
 ## API 密钥
 
-在 GUI **设置 > 集成 > 智能体 API** 中生成 API 密钥。每个密钥以 `sk-myrm-` 开头，明文仅在创建时展示一次。
+在 GUI **设置 > 智能体 API** 中生成 API 密钥。每个密钥以 `sk-myrm-` 开头，明文仅在创建时展示一次。
 
 ## 用法
 
-在 `Authorization` 头中携带密钥：
+智能体 API 密钥用于认证 `/v1` 下的 Agent API。在 `Authorization` 头中携带密钥：
 
 ```bash
 Authorization: Bearer sk-myrm-...
 ```
+
+缺失或未知的密钥返回 `401`，已撤销或已过期的密钥返回 `403`。`/api/v1` 下的 REST API 不接受智能体 API 密钥，各部署形态如何认证见下方「交互式 API 文档（Swagger UI）」中的表格。
 
 ## 密钥管理
 
@@ -38,6 +40,10 @@ curl http://localhost:8080/v1/chat/completions \
   -d '{"model": "default", "messages": [{"role": "user", "content": "你好"}], "stream": true}'
 ```
 
+<Note>
+来自其他机器的请求需先通过实例自身的准入校验，之后才会校验智能体 API 密钥。沙箱部署请把沙箱密钥放在 `X-Sandbox-Api-Key` 头，智能体 API 密钥仍放在 `Authorization: Bearer`。
+</Note>
+
 ### Agent API 与 LLM 代理分工
 
 - **Agent API（Myrm `/v1`）**：`model` 为 Agent ID 或 `"default"` → 完整 Agent 执行引擎。
@@ -51,7 +57,7 @@ curl http://localhost:8080/v1/chat/completions \
 |----------|---------|
 | **本地 / Tauri** | 无需 token — loopback 请求自动信任 |
 | **WebUI 远程** | 先登录，session cookie 自动携带 |
-| **沙箱 / API Key** | 点击 **Authorize**，输入 API Key，点击 **Apply** |
+| **沙箱** | 点击 **Authorize**，输入沙箱 API Key，点击 **Apply** |
 
 授权后，每次 **Try it out → Execute** 调用都会自动携带 `Authorization: Bearer <key>` 请求头。端点旁的锁图标会指示当前凭据状态。
 
@@ -59,4 +65,4 @@ ReDoc 文档也可在 `http://localhost:8080/redoc` 访问。
 
 ## 密钥轮换
 
-可在 API Keys 设置页随时撤销或删除密钥，被撤销的密钥立即拒绝访问。
+可在 **智能体 API** 设置页随时撤销或删除密钥，被撤销的密钥立即拒绝访问。

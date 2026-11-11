@@ -995,7 +995,7 @@
           "feature": "Git & PR 전달 체인 · 푸시 즉시 PR 생성",
           "hermes": "수동 단계",
           "openclaw": "수동 단계",
-          "myrmAgent": "안내형 Git 워크플로: push / 브랜치 / PR 생성 · Webhook 기반 PR 이벤트가 채팅으로 돌아와 검토 · 자격 증명 누락 시 안전한 폴백 커밋"
+          "myrmAgent": "안내형 Git 워크플로: push / 브랜치 / PR 생성 · 자격 증명 누락 시 안전한 폴백 커밋"
         },
         "securePushCredential": {
           "feature": "호스트 한정 푸시 자격 증명 · 토큰 제로 유출",
@@ -1020,12 +1020,6 @@
           "hermes": "수동 git config",
           "openclaw": "수동 git config",
           "myrmAgent": "연결된 GitHub 계정에서 user.name/email 자동 해석(캐시 + 5초 타임아웃 + 로컬 폴백) · 새 샌드박스에서도 git commit 실패 없음"
-        },
-        "webhookSelfService": {
-          "feature": "PR 이벤트 Webhook · 셀프 서비스",
-          "hermes": "수동 설정",
-          "openclaw": "_no",
-          "myrmAgent": "설정 → GitHub에서 원클릭 웹훅 URL · 복사 가능 · 서명 검증(X-Hub-Signature-256) + 같은 시크릿 입력 안내로 PR 이벤트가 채팅에 안정적으로 도착"
         },
         "parallelE2eSignoff": {
           "feature": "출시 전 병렬 품질 서명 · 진짜 Chrome 녹색",

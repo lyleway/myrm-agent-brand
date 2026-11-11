@@ -5,11 +5,11 @@ description: 配置 Webhook 实现事件驱动集成。
 
 # Webhooks
 
-通过 HTTP 触发 Agent 任务，或将 Agent 结果推送到外部服务。
+通过 HTTP 触发 Agent 任务，或将定时任务的结果推送到外部服务。
 
 ## 入站触发
 
-外部系统（Zapier、n8n、自定义脚本）可通过 HTTP 请求触发 Agent 任务。
+外部系统（Zapier、n8n、自定义脚本）可通过 HTTP 请求触发 Agent 任务。这些端点属于 REST API：来自其他机器的请求需先通过部署自身的准入校验（见[认证](/zh/api-reference/authentication)），再通过「安全」一节所述的触发器自身校验。
 
 ### Webhook 触发
 
@@ -19,6 +19,8 @@ curl -X POST https://your-myrm-host/api/v1/cron/trigger/webhook/my-path \
   -H "Content-Type: application/json" \
   -d '{"message": "处理这些数据"}'
 ```
+
+JSON 请求体会作为上下文传给任务运行（截断到 4,000 字符）。命中触发器时返回 `{"triggered": true}`。
 
 ### 事件触发
 
@@ -36,50 +38,65 @@ curl -X POST https://your-myrm-host/api/v1/cron/trigger/system-event \
   -d '{"source": "monitoring", "event_type": "alert", "payload": {"severity": "high"}}'
 ```
 
+事件触发与系统事件触发没有自己的密钥，返回 `{"triggered": N}`，N 为被启动的任务数。
+
 ## 出站 Webhook
 
-在 **设置 > 渠道** 中配置 Webhook Channel。Agent 结果会自动以结构化 JSON POST 请求推送到配置的 URL。
+定时任务可以把每次运行的结果推送到外部服务。在 **设置 > 定时任务** 中打开任务，把它的投递方式设为 **Webhook** 并填写目标 URL（`http://` 或 `https://`）。让 Agent 创建一个把结果发送到某个 Webhook URL 的定时任务，也会配置出同样的投递。
+
+创建 Webhook 投递时 Myrm 会生成签名密钥，编辑任务时密钥保持不变；投递设置里会连同 **签名验证指南** 一起展示它。每次投递是一个 JSON `POST`：
+
+```json
+{
+  "event": "cron.run.completed",
+  "job_id": "...",
+  "job_name": "...",
+  "status": "success",
+  "output": "...",
+  "error": null,
+  "model": "...",
+  "usage": null,
+  "executed_at": "2026-01-01T09:00:00+00:00",
+  "duration_ms": 1200
+}
+```
+
+`status` 为 `success` 或 `error`。`output` 截断到 5,000 字符，`error` 截断到 500 字符。请求头：
+
+| 请求头 | 值 |
+|--------|----|
+| `X-Webhook-Signature` | `sha256=<hex>`，以任务的 Webhook 密钥为密钥对原始请求体做 HMAC-SHA256 |
+| `X-Cron-Job-Id` | 产生该结果的任务 ID |
+| `User-Agent` | `MyrmCron/1.0` |
+
+状态码 400 及以上视为投递失败。网络错误和 `5xx` 最多重试两次（退避 2 秒、4 秒）；`4xx` 不重试。
 
 ## 安全
 
 ### 入站
 
-入站 Webhook 触发器需要 `x-webhook-secret` 请求头，必须与 Cron 任务中配置的密钥匹配。缺少有效密钥的请求会返回 401。
+Webhook 触发器需要 `x-webhook-secret` 请求头，必须与 Myrm 为该触发器生成的密钥一致。缺少该请求头返回 `401`；密钥错误或路径不存在返回 `404`（`No matching webhook trigger`）。事件触发与系统事件触发没有密钥，依靠 REST API 的访问控制。
 
 ### 出站
 
-所有出站 Webhook 请求均受多层安全防护：
+定时任务的 Webhook 投递与 [HTTP Hook](/zh/guides/function-hooks) 经过同一套防护：
 
-- **SSRF 防护**：每个出站 HTTP 请求都经过 `secure_request()` 处理，包含 DNS 固定和私网地址拦截。指向内网 IP（127.0.0.1、10.x、192.168.x 等）的 Webhook URL 会被自动拒绝。
-- **HMAC-SHA256 签名**：出站 Webhook 负载包含 `X-Webhook-Signature` 头（`sha256=...`），接收方可验证请求真实性。为每个 Webhook 配置独立密钥以获得最强验证。
-- **重定向验证**：出站请求的每一跳重定向都会进行 SSRF 检查——即使原始 URL 是公网地址，重定向到内网也会被拦截。
-- **Fire-and-Forget 非阻塞模式**：通知类 Hook（如 `SessionEnd`）可配置为 fire-and-forget 模式——HTTP 调用异步执行，不阻塞主流程，失败仅记录日志不中断会话。
-
-## GitHub 集成
-
-内置 GitHub Channel 提供原生 Webhook 集成，支持 PR 审查、Issue 管理和 Push 事件处理。
-
-1. 进入 **设置 > 集成 > GitHub**
-2. 输入 Personal Access Token (PAT)
-3. 配置 Webhook Secret
-4. GitHub 事件（PR 创建、Issue、Push）自动触发 Agent 响应，携带完整上下文
-
-HMAC-SHA256 签名验证确保只有来自 GitHub 的真实请求被处理。
-
-**自助获取 Webhook URL**：GitHub 设置卡片会直接展示 Webhook URL，并带有一键复制按钮。在你的 GitHub 仓库 **Settings → Webhooks** 添加该 URL 时，务必填写与上方**完全一致**的 Webhook Secret——否则 GitHub 的签名校验（`X-Hub-Signature-256`）会以 401 静默拒绝事件，PR 事件将永远无法到达。
+- **SSRF 防护**：每个请求都经过 `secure_request()` 处理，包含 DNS 固定和私网地址拦截。指向内网 IP（127.0.0.1、10.x、192.168.x 等）的 Webhook URL 会被自动拒绝。
+- **重定向验证**：逐跳跟随重定向并做同样的 SSRF 检查——即使原始 URL 是公网地址，重定向到内网也会被拦截。
+- **HMAC-SHA256 签名**：任务投递都带有 `X-Webhook-Signature` 头（`sha256=...`），接收方可据此验证请求真实性。HTTP Hook 在设置了 `secret` 时带有该头。
+- **Fire-and-Forget 非阻塞模式**（仅 HTTP Hook）：通知类 Hook（如 `SessionEnd`）可配置为 fire-and-forget 模式——HTTP 调用异步执行，不阻塞主流程，失败仅记录日志不中断会话。
 
 ## 通过 GUI 配置
 
-1. 进入 **设置 > 自动化**（定时任务）
-2. 创建新的定时任务
-3. 选择「Webhook」作为触发类型
-4. 配置 Webhook 路径和密钥
-5. 绑定 Agent 执行
+1. 进入 **设置 > 定时任务**，打开一个任务（或新建一个）
+2. 在 **Webhook 触发器** 区域点击 **添加 Webhook**，再点击 **保存触发器**
+3. Myrm 会生成端点路径和密钥，并在任务上展示 URL、密钥和 **cURL 示例**
+4. 在外部系统中调用该 URL，并把密钥放进 `x-webhook-secret` 请求头
 
 ## 自然语言配置
 
-也可以通过对话让 Agent 自动配置 Webhook 触发器：
+出站投递也可以通过对话配置：
 
-> "帮我创建一个 Webhook 触发器，当支付系统发来新订单时自动处理"
+> "每个工作日早上 9 点汇总夜间告警，并把结果发送到 https://hooks.example.com/myrm"
 
-Agent 会自动设置触发器、生成 Webhook URL 和密钥，并引导你完成外部系统的配置。
+Agent 会创建带有 Webhook 投递的定时任务，并生成它的签名密钥。入站 Webhook 触发器需在 GUI 中创建。

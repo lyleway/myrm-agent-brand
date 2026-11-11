@@ -7,15 +7,17 @@ description: API authentication and token management.
 
 ## API Keys
 
-Generate API keys from **Settings > Integration > Agent API** in the GUI. Each key is prefixed with `sk-myrm-` and the plaintext is only shown once at creation time.
+Generate API keys from **Settings > Agent API** in the GUI. Each key is prefixed with `sk-myrm-` and the plaintext is only shown once at creation time.
 
 ## Usage
 
-Include the key in the `Authorization` header:
+An Agent API key authenticates the Agent API under `/v1`. Include it in the `Authorization` header:
 
 ```bash
 Authorization: Bearer sk-myrm-...
 ```
+
+A missing or unknown key is rejected with `401`; a revoked or expired key with `403`. The REST API under `/api/v1` does not accept Agent API keys — the table under **Interactive API Docs (Swagger UI)** below shows how each deployment authenticates it.
 
 ## Key Management
 
@@ -38,6 +40,10 @@ curl http://localhost:8080/v1/chat/completions \
   -d '{"model": "default", "messages": [{"role": "user", "content": "Hello"}], "stream": true}'
 ```
 
+<Note>
+A request from another machine must first be admitted by the instance itself; only then is its Agent API key checked. On a sandbox deployment, send the sandbox key in `X-Sandbox-Api-Key` and keep the Agent API key in `Authorization: Bearer`.
+</Note>
+
 ### Agent API vs LLM proxy
 
 - **Agent API (Myrm `/v1`)**: `model` is an agent ID or `"default"` → full Agent execution engine.
@@ -51,7 +57,7 @@ Visit `http://localhost:8080/docs` to explore the full API in an interactive Swa
 |---|---|
 | **Local / Tauri** | No token needed — loopback requests are auto-trusted |
 | **WebUI Remote** | Log in first; the session cookie is sent automatically |
-| **Sandbox / API Key** | Click **Authorize**, enter your API key, then **Apply** |
+| **Sandbox** | Click **Authorize**, enter the sandbox API key, then **Apply** |
 
 After authorizing, every **Try it out → Execute** call includes the `Authorization: Bearer <key>` header automatically. Lock icons next to each endpoint indicate whether credentials are active.
 
@@ -59,4 +65,4 @@ ReDoc is also available at `http://localhost:8080/redoc`.
 
 ## Token Rotation
 
-Keys can be revoked or deleted at any time from the API Keys settings page. Revoked keys are immediately rejected.
+Keys can be revoked or deleted at any time from the **Agent API** settings page. Revoked keys are immediately rejected.

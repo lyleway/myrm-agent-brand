@@ -13,7 +13,7 @@ description: 将 Agent 连接到 26 消息平台，输出自动适配渠道。
 |----------|----------|-------|
 | 即时通讯 | Discord、Slack、Telegram、WhatsApp、Signal、Line、Matrix、Mattermost、IRC | 9 |
 | 中国生态 | 微信、企业微信、企微 AI Bot、钉钉、飞书、QQ、OneBot、微信公众号 | 8 |
-| 开发者 | GitHub（Webhook + PR 评论） | 1 |
+| 开发者 | GitHub（Issue / PR 评论） | 1 |
 | 企业 | Microsoft Teams、Google Chat | 2 |
 | 语音 | Discord Voice（含 DAVE E2E 加密） | 1 |
 | 其他 | Email、SMS、iMessage、Webhook、Zalo | 5 |
@@ -663,28 +663,14 @@ Agent 在 IM 渠道的每条回复底部自动附带**「在浏览器继续」**
 
 ## GitHub Channel 与 CI/CD 集成
 
-**GitHub Channel** 将 Agent 转化为自动化代码审查员，监听仓库事件并自动回复 PR 评论。
-
-### 支持的事件
-
-| 事件 | 触发条件 | Agent 行为 |
-|------|---------|-----------|
-| `pull_request` | PR 创建/更新 | 自动代码审查 + 评论 |
-| `issues` | Issue 创建/更新 | 分类、标记、回复 |
-| `issue_comment` | Issue/PR 新评论 | 上下文回复 |
-| `push` | 代码推送 | 变更分析 |
-| `pull_request_review` | 提交审查 | 跟进讨论 |
+**GitHub Channel** 让 Agent 把回复作为评论发布到 GitHub 的 Issue 和 Pull Request 上。它只出站：不接收 GitHub 的任何事件，因此无需公网地址。
 
 ### 设置步骤
 
 1. 进入 **设置 > 渠道 > GitHub**
 2. 填写 **Personal Access Token**（需 `repo` 权限用于发布评论）
-3. 填写 **Webhook Secret**（用于验证签名）
-4. 在 GitHub 仓库设置中添加 Webhook URL（`https://your-server/channels/github/webhook`）
 
-### 安全机制
-
-所有 Webhook 请求通过 **X-Hub-Signature-256**（HMAC-SHA256）验证。无效签名直接返回 401。
+消息的收件人格式为 `owner/repo#编号`（例如 `acme/api#42`），评论会发布到对应的 Issue 或 PR。
 
 ### CI/CD 流水线集成
 
