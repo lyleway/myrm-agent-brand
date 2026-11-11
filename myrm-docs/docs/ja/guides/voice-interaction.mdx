@@ -17,8 +17,6 @@ Agent の音声出力に **7 種類の TTS エンジン**: OpenAI、ElevenLabs�
 - **設定 > Voice** — チャネル返信・WebRTC・IM の音声バブル（7 種のエンジン + ストリーミング + スマート要約）
 - **Agent 設定の TTS** — 会話の中で「読み上げて」と言うと `tts_generate` ツールが **Audio アーティファクト** を出力（OpenAI / ElevenLabs + Gateway 課金）
 
-どちらの経路も本番検証済み: チャネル音声テスト 632+ 件と harness `llms/tts` の単体 23 件（カバレッジ 98%）。
-
 ### 音声認識（STT）
 
 **5 種類の STT エンジン**: ローカル Whisper（無料・プライバシー優先）、OpenAI Whisper、Groq、Deepgram、xAI Grok STT。Base URL を設定すれば、任意の OpenAI 互換 STT エンドポイントへ接続できます。

@@ -137,7 +137,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 **你写的备注会被读到。** 批准时写下「只发 staging，别碰 prod」「控制在 3 美元以内」「改用 REST API」这类约束，Agent 执行完动作后会**收到这句话作为你的指示**，下一步就会照着做。批准备注与拒绝理由在内部走**两条不同通道**，所以计时器自动批准时写下的「超时已自动批准」绝不会被当成你的话。
 
 <Note>
-**迁移收益**：Hermes 只在**拒绝**时接受自由文本（`/deny <原因>`），OpenClaw 的文档明确说明其 `--reason` 不持久化、也不会转发到其他审批面——所以在那里，**批准**时写的备注无处可去。Myrm 两个方向都带着你的原话，且批准备注在动作结果**之后**送达，Agent 能据此调整下一步，而不只是解释自己。已在真实浏览器（审批抽屉备注框）与真实 Agent 链路验证。
+**迁移收益**：Hermes 只在**拒绝**时接受自由文本（`/deny <原因>`），OpenClaw 的文档明确说明其 `--reason` 不持久化、也不会转发到其他审批面——所以在那里，**批准**时写的备注无处可去。Myrm 两个方向都带着你的原话，且批准备注在动作结果**之后**送达，Agent 能据此调整下一步，而不只是解释自己。
 </Note>
 
 **永久允许**提供四级粒度：
@@ -147,7 +147,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 - **模式级**（仅 Shell）：允许匹配推导 glob 的命令（如 `curl -sS *`）。复合 shell（`&&`、`|`、`;`）**永不保存**。所有模式规则在**设置 → 允许记录**中展示，可随时删除。
 
 <Note>
-**迁移收益**：部署脚本第一次选「始终允许（此命令模式）」后，后续同类命令自动放行，无需 YOLO。Claude Code / OpenClaw 多止于工具名白名单或 CLI 签名；Myrm 提供 GUI 管理、可撤销的模式规则，并有 Chrome LIVE E2E 签收（2026-07）。
+**迁移收益**：部署脚本第一次选「始终允许（此命令模式）」后，后续同类命令自动放行，无需 YOLO。Claude Code / OpenClaw 多止于工具名白名单或 CLI 签名；Myrm 提供 GUI 管理、可撤销的模式规则。
 </Note>
 
 批量审批支持 `/batch a,d,aa`（批准、拒绝、永久允许）及 WebUI 批量按钮。
@@ -381,7 +381,6 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 - **粒度分离**：沙箱代码执行（`code_interpreter`）与原生 shell（`shell_exec`）独立授权，互不越权。
 - **全程审计**：每次权限判定（授权/拒绝 + 目标）写入权限使用日志，可追溯。
 - **使用统计面板**：审计日志聚合为可视化统计——按权限类型聚合总次数 / 放行 / 拒绝次数、精确的拒绝原因、最近 10 条操作明细，支持 1/7/30/90 天窗口筛选；异常行为（如技能反复探测环境变量全被拒）一眼可见，而不是埋在原始日志里。
-- **验证**：技能边界 100% 单元覆盖 + 真实 DB 全链路集成验证（授权 → 门禁 → 执行 → 撤销 → 即时拒绝）。
 
 ### 可信来源与沙箱边界诚实披露门禁（Trusted Source & Honest Sandbox Disclosure）
 
@@ -478,7 +477,6 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 - **内网后缀阻断**：`.local`、`.svc`、`.cluster.local`、`.home.arpa` 等后缀默认拦截，防止 mDNS 和集群内网访问
 - **审计链**：拦截请求写入 `SSRF_BLOCKED` 安全决策，可在审计面板追溯
 - **Agent API 范围**：`/v1/chat/completions` 仅运行 Myrm 智能体（无 LLM 直通）。用户配置的 Provider apiUrl 在智能体内 LLM 调用路径仍执行 SSRF 检查，deploy 模式感知——本地模式允许 localhost/127.0.0.1 等 loopback（Ollama/vLLM），云/沙箱模式阻断私网和云元数据端点
-- **461+ 项专项测试**：覆盖核心守卫、Agent 安全、浏览器导航、DNS Pinning、媒体验证、深度爬取、SessionVault、权限引擎和 Provider URL 校验
 
 ### 恶意 URL 架构级免疫
 
@@ -545,10 +543,6 @@ AI 分类器（`TranscriptClassifier`）审查工具调用是否符合用户原�
 **审计追踪**：每次风险命中记录 `trace_id`、`session_id`、匹配规则、严重等级与命中的字符区间，满足合规审计要求。命中记录不保存匹配到的原文，审计日志本身不会成为泄密出口；启动时会清除命中记录里留存的匹配原文。
 
 **全栈事件闭环**：输入风险触发时，服务端发送 `risk_blocked` SSE 事件，事件按 id、名称和严重等级列出触发的规则；前端 `riskEvents` 处理器拦截后，以用户所选语言弹出 Toast，点名这些规则并指向「设置 → 安全策略 → 风控规则」—— 无静默丢弃。
-
-### 测试覆盖
-
-30000+ 项测试验证安全全链路，包括 PII/DLP/隐私路由(1136)、Shell 命令审批（Harness 1209 + Server 261）、语义 DOM 风险(75)、Shell 分类(379)、SQL 语句守卫(68, 覆盖率 99.1%)、安全引擎集成(163+74)、凭据扫描(35)、工具守卫(9)、权限引擎(119)、工具注册表与继承(67)、护栏中间件(15)、架构注册表(4)、服务端权限(18)、Agent 工具 API(12)、配置解析(36)、前端审批与消息(15)、风险治理(117)、Webhook 路由(2)、动态授权拦截(845)、MCP 对标验证(166) 等。
 
 ## Shell 命令安全
 
@@ -627,7 +621,7 @@ AI 分类器（`TranscriptClassifier`）审查工具调用是否符合用户原�
 - 纯规则引擎：不可被 prompt injection 操控（优于 LLM 方案）
 
 <Note>
-**前端 humanize SSOT（2026-08）** — 除 Harness 层 Shell 的 `humanize_command` 外，WebUI 模块 `lib/humanize/` 为 **进度步骤** 与 **三处审批出口**（Single / Polymorphic / ToolCall）生成 **同一套人话方言**。作用域提示（本地 vs 外部渠道）经 `resolveScopeNote` + `ApprovalScopeNoteLine` 六语展示；保存技能审批前提供结构化预览。定向验证：**49 vitest 通过，0 失败**（2026-08）。
+**前端 humanize SSOT** — 除 Harness 层 Shell 的 `humanize_command` 外，WebUI 模块 `lib/humanize/` 为 **进度步骤** 与 **三处审批出口**（Single / Polymorphic / ToolCall）生成 **同一套人话方言**。作用域提示（本地 vs 外部渠道）经 `resolveScopeNote` + `ApprovalScopeNoteLine` 六语展示；保存技能审批前提供结构化预览。
 </Note>
 
 ### Install Slopcheck（防包名幻觉 / Anti-Slopsquatting）
@@ -850,7 +844,6 @@ Hermes、LobsterAI、CoPaw、deer-flow、jiuwenclaw 均无工件或对话分享�
 - **插件架构**：每个检查器独立实现 `BaseChecker`，可独立扩展
 - **自动刷新**：保存智能体配置后自动更新审计结果
 - **框架级能力**：任何使用 harness 引擎的项目都可开箱即用
-- **测试覆盖**：37 项后端单元测试 + 15 项前端组件测试（共 52 项）
 
 ## 工作区规则安全
 
@@ -1211,12 +1204,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 - **全息对比（Myrm vs Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi / OpenCode）**：
   - **Hermes / OpenClaw / OpenCode**：无破坏性操作分级，依赖模型自我克制，YOLO 模式下一键删库；
   - **Codex CLI**：仅在终端交互时通过原则四弹窗询问，无工作区快照，一旦确认不可逆毁灭；
-  - **Myrm**：业界首个将 Bash AST 硬拦截、显式 CONFIRM 键入确认、零拷贝影子快照与 10 分钟 TTL 物理防穿透回滚深度融合的工业级方案；
-- **质量门禁与全链路实测背书**：
-  - Harness 单测与安全测试 **32/32 项全绿（2.85s）**，全量 244 项安全测试通过；
-  - Server 业务端点与集成测试 **5/5 项全绿**，全量 338 项测试通过；
-  - 前端 Approval 组件测试 **30/30 项全绿**，1840 模块零孤儿门禁 100% 通过；
-  - 真实 Chrome 浏览器下自动化端到端测试 `test_pending_approvals_chrome_e2e.py` **100% 满分通过（1 passed in 165.59s，零 Mock 真实闭环）**。
+  - **Myrm**：业界首个将 Bash AST 硬拦截、显式 CONFIRM 键入确认、零拷贝影子快照与 10 分钟 TTL 物理防穿透回滚深度融合的工业级方案。
 
 
 

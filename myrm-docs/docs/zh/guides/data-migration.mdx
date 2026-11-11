@@ -56,7 +56,7 @@ Myrm 提供完整的数据迁移系统，支持从多个平台导入 AI 助手�
 - **Wizard recheck** — 迁移结果页可重新检查 readiness 再「开始聊天」
 - **Queue anchor** — handoff 状态跨页面保留至首聊消费
 
-**验证（2026-07-29）**：Chrome E2E **sequential 3-leg 签收 3/3 PASS**（mcp_warning · provider_critical · diagnostic_critical，8 路并行 wave 下未停其他 pytest）· 65+ 单元/集成测试 · 竞品多为导入后 silent fail 或无 GUI 引导。
+竞品多为导入后 silent fail 或无 GUI 引导。
 
 Hermes 迁移后，Readiness 还可能提示 **voice** 或 **MoA 顾问叠加** 配置引导（Hermes 用过但 Myrm 智能体未开启 overlay 时）——各链对应设置页，不阻断聊天。
 
@@ -94,8 +94,6 @@ Hermes 迁移后，Readiness 还可能提示 **voice** 或 **MoA 顾问叠加** 
 - 空消息、非法 JSON、非 dict content 等异常行均安全跳过
 - Pi 无 MCP 配置（技术栈差异），不影响迁移完整性
 
-**验证（2026-08-03）：** `test_pi_migration.py` **25/25 PASS**（覆盖发现/加载/会话解析/技能/凭证/边界保护共 6 类 25 场景）
-
 ## Hermes MoA 参考模型导入（向导 Confirm）
 
 Hermes `config.yaml` 含 `moa` 块时，迁移向导 confirm 可将参考模型写入目标智能体 **`engine_params.moa_overlay`**：
@@ -110,8 +108,6 @@ Hermes `config.yaml` 含 `moa` 块时，迁移向导 confirm 可将参考模型�
 - 仅导入 **default** preset 的 ref 集（多个 preset **不同** ref 池 → 请建多个智能体 Profile）
 - **不**迁移 Hermes **aggregator** 模型 — Myrm 主模型吸收顾问输出（设计如此）
 - 须先在 Myrm 配置 provider；不可解析的 ref 会跳过并写日志
-
-**验证（2026-08-03）：** **`test_hermes_moa_migrator.py` 19/19** + import confirm 集成 — 属 **30/30** MoA server pytest 套件。
 
 ## 跨平台会话与上下文高保真零摩擦迁移（Claude Code / Codex / Cursor）
 
@@ -129,11 +125,6 @@ Hermes `config.yaml` 含 `moa` 块时，迁移向导 confirm 可将参考模型�
 - 历史会话以结构化转录形式导入，归属指定 Agent Profile 并进入持久化数据库；
 - 超长单行输出触发字符级保护性截断，确保模型在极端巨型日志下永不爆窗；
 - 导入历史不重新执行已完成的外部工具副作用（如真实向远程发请求），确保历史安全只读。
-
-**机器测试实证（2026-09-28）：**
-- **Harness 框架单测覆盖率**：**99%**（`tests/runtime/context/test_transcripts_parser.py` 8/8 通过，覆盖率 99%）；
-- **Server 迁移测试**：`tests/services/migration/` 全套 **232/232 PASS**（覆盖 session_lane、payload_split、loader 与 e2e）；
-- **真实浏览器 Chrome MCP E2E**：`tests/e2e/test_competitor_session_migration_chrome_e2e.py` **1/1 PASS**（17.14s，无 Mock，全链路通过真实 WebUI 上传与 Review 弹窗渲染校验）。
 
 ## 回滚
 

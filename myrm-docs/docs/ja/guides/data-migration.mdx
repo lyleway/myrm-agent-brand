@@ -56,7 +56,7 @@ Myrmは他プラットフォームのAIアシスタントデータ（メモリ�
 - **ウィザード再検査** — 移行結果ステップで「チャット開始」前にレディネス再実行可
 - **キューアンカー** — 引継ぎ状態は初チャット消費までナビゲーションをまたいで保持
 
-**検証済み（2026-07-29）：** Chrome E2E **逐次3-legサインオフ 3/3 PASS**（`mcp_warning`・`provider_critical`・`diagnostic_critical`）並列wave下（≤8 leases、他pytest停止なし）・65+ unit/integrationテスト・競合はたいてい黙って失敗かCLIのみで取込後UXなし。
+競合はたいてい黙って失敗かCLIのみで取込後UXなし。
 
 Hermes移行後の追加レディネス検査で、Hermes側で**voice**や**MoA advisor overlay**を使っていた場合にMyrm Agentプロファイル未設定のセットアップヒントが出ることがあります—— chat をブロックせず該当設定頁へリンクします。
 
@@ -94,8 +94,6 @@ Hermes CLI `claw migrate`・OpenClaw・Pi・deer-flow・LobsterAI・CoPaw・jiuw
 - 空メッセージ・不正JSON・非dictコンテンツブロックは安全 skip
 - PiにMCP設定なし（技術スタック差異）——移行完全性に影響なし
 
-**検証済み（2026-08-03）：** `test_pi_migration.py` **25/25 PASS**（検出/読込/セッション解析/スキル/認証情報/辺縁——6区分25シナリオ）
-
 ## Hermes MoA参照取込（ウィザード確定）
 
 Hermes `config.yaml`に`moa`ブロック＋参照モデルがある場合、移行ウィザード確定時に宛先Agentの**`engine_params.moa_overlay`**へ書込可：
@@ -110,8 +108,6 @@ Hermes `config.yaml`に`moa`ブロック＋参照モデルがある場合、移�
 - **既定**Hermesプリセットの参照セットのみ取込（参照プールが**異なる**複数プリセット→Agentプロファイル複数作成）
 - Hermes**aggregator**モデルは**移行しない**——Myrmプライマリがadvisor出力を吸収（設計）
 - 参照解決にはMyrm側のプロバイダキー設定が先決。解決不可参照はログ付き skip
-
-**検証済み（2026-08-03）：** **`test_hermes_moa_migrator.py` 19/19**＋取込アーカイブ内確定統合パス——**30/30** MoAサーバーpytestスイートの一部。
 
 ## ロールバック
 

@@ -96,7 +96,7 @@ When errors occur, the system provides structured, actionable feedback:
 | `ToolError` | Tool execution failed | Try alternative tool |
 | `ModelError` | Model capability gap | Suggest switching to a stronger model |
 
-Each error includes a structured context with `error_hint`, `error_category` (28 canonical categories via `ToolErrorCategory` StrEnum, fully i18n-translated in 4 languages), and suggested `RecoveryAction` — displayed as clickable buttons in the GUI. A cross-layer sync test suite (46 tests) ensures the harness enum and frontend i18n keys never drift.
+Each error includes a structured context with `error_hint`, `error_category` (28 canonical categories via `ToolErrorCategory` StrEnum, fully i18n-translated in 4 languages), and suggested `RecoveryAction` — displayed as clickable buttons in the GUI. A cross-layer sync test suite ensures the harness enum and frontend i18n keys never drift.
 
 ### Interactive Recovery Buttons
 
@@ -161,15 +161,13 @@ Attribution surfaces in three places in the product:
 
 One failure mode competitors cannot even name: after context compaction, was your constraint **dropped by the summarizer** or **ignored by the model**? Myrm's `dropped_manifest` records every constraint snippet that compaction discarded, so the GUI can answer the difference — the only post-compaction attribution in the industry.
 
-**Verified**: harness `fault_side` 100% coverage + trace builder 98% + broadcaster 99%; frontend fault-side badge rendering suite (66 vitest); server fault-side consumption integration (11 tests).
-
 ## Shell Session Self-Healing
 
 Myrm runs commands in a **long-lived interactive bash session** (not a fresh one-shot process per call) so `cd`, `export`, and environment state persist across commands. Long-lived sessions introduce two failure classes that one-shot designs never face — Myrm solves both deterministically:
 
 ### Byte-Exact Environment Injection
 
-Env values are injected into bash using **ANSI-C quoting (`$'…'`)**, so a value containing `$`, backticks, double quotes, newlines, tabs, or carriage returns is preserved **byte-for-byte** — never re-expanded and never able to break the initialization batch. A naive `\"` escaping of a value with an odd number of `"` would prematurely close the double-quote context and leave bash stuck on the PS2 continuation prompt, timing out **every subsequent command**. Verified by 20-parameter round-trip tests that run real `bash -c` subprocesses (quote parity, backslash, `$HOME`, backticks, newline/tab/CR, Unicode, `%`, `!`, empty value).
+Env values are injected into bash using **ANSI-C quoting (`$'…'`)**, so a value containing `$`, backticks, double quotes, newlines, tabs, or carriage returns is preserved **byte-for-byte** — never re-expanded and never able to break the initialization batch. A naive `\"` escaping of a value with an odd number of `"` would prematurely close the double-quote context and leave bash stuck on the PS2 continuation prompt, timing out **every subsequent command**.
 
 ### Wedge Self-Healing
 
@@ -187,7 +185,7 @@ A blocking or stdin-swallowing command (`cat`, `ssh`, `python -c "input()"`, `ta
 - **Block-level RC capture + `EXIT` trap**: even `set -e` errexit crashes emit a complete marker pair and the real exit code
 - **Real-time PII scrubbing**: host paths and credential tokens are masked identically on both the `execute` and SSE stream paths
 
-**Verified**: 110 persistent-session/shell-flavor tests + 32 PII/models/exit tests passing (Aug 2026). Competitors using one-shot processes (Hermes `env.execute`, jiuwenclaw sandbox daemon) never face the quoting or wedging problem because they carry no state — but they also lose `cd`/`export` state on every call and cannot self-recover mid-task.
+Competitors using one-shot processes (Hermes `env.execute`, jiuwenclaw sandbox daemon) never face the quoting or wedging problem because they carry no state — but they also lose `cd`/`export` state on every call and cannot self-recover mid-task.
 
 ### Background Jobs That Leave Processes Behind
 
@@ -199,8 +197,6 @@ A background job can finish while something it started — a dev server, a file 
 - **After a restart**: a job the ledger still shows as running is stopped at startup only when the server that registered it is confirmed gone and the leader still matches the recorded start time and group leadership; any doubt leaves it running
 
 Tracking is by process group, so a process that moves itself into a new session or group is outside it, and what a finished job left running is remembered in memory only, so after a crash the next start does not list it. Without a POSIX process table (Windows) no list is shown and a stop ends the leader's process tree.
-
-**Verified**: 989 bash-tool and process-lifecycle tests passing with real child processes, the Background Tasks Chrome E2E, which includes the stop flow in light and dark themes (9 passed), and a live-model run through the chat composer (1 passed) (Nov 2026).
 
 ## Loop Detection
 
@@ -284,8 +280,6 @@ Weak models often **ignore tool feedback**: after a tool returns a clear, unreco
 | **God-Mode ops injection** | Ops can write `.myrm_terminal_errors.json` to force a global block (network / read-only sandbox / full stop) — no code change, no restart, survives resets and restarts | No competitor offers an ops-level circuit-break entry |
 | **Recoverable errors untouched** | 429/5xx, empty results and page-level failures are deliberately **not** classified as terminal, so legitimate retries are never blocked | — |
 
-**Verified**: terminal-guard unit suite (20), family-classification branch coverage (12), registry two-channel semantics (9), full-chain middleware integration (7), server E2E deterministic rewrite (8 consecutive passes), Chrome E2E real-session pass, and full regression **4116 passed, 2 skipped** (Aug 2026).
-
 ## File Checkpoint
 
 Before any destructive file operation, `AutoSnapshotInterceptor` automatically takes a snapshot:
@@ -365,8 +359,6 @@ Myrm provides defense-in-depth against cascading failures at every level of the 
 
 Unlike traditional microservice dependency chains, LLM agents don't have explicit tool DAGs — the LLM decides the call sequence at runtime. Myrm addresses cascading errors at the right abstraction level: infrastructure-level circuit breaking, behavioral pattern detection, and hierarchical cancellation — rather than attempting to model non-existent tool dependencies.
 
-**Verified**: automated tests cover each of these cascading error protection modules (LoopGuard, E-Stop, ToolCallBroadcaster, SubagentExecutor, CircuitBreaker, ToolGuards).
-
 ## Retry Storm & Budget Protection
 
 Myrm actively prevents runaway retry loops and protects your API budget:
@@ -378,8 +370,6 @@ Myrm actively prevents runaway retry loops and protects your API budget:
 | **Iteration Budget** | Dynamic tool-call budget derived from recursion limit | 70% warn → 90% critical → 100% ToolStuckException |
 
 This is **active truncation** (immediately stop execution), not passive monitoring (just log and alert). When a retry storm is detected, the agent is forced to stop and provide its best answer with whatever results it has — protecting both cloud compute costs and local API key balance.
-
-**Verified**: automated tests cover each of these retry protection modules (LoopGuard, BudgetGuard, MultidimensionalBudgetGuard, BudgetBoundaryMiddleware).
 
 ## Budget Protection
 
@@ -393,8 +383,6 @@ Myrm provides comprehensive budget control across all deployment modes:
 - **BudgetPolicySection**: Full UI for configuring budget policies with finalization reserve
 - **DailyChart**: 30-day usage trend with cache hit rate overlay
 
-**Verified**: 181 tests passed across all budget protection modules (harness framework: 102 passed, server business layer: 79 passed).
-
 ## Data Lifecycle Management
 
 Myrm automatically manages data retention across all storage engines — no manual cleanup needed:
@@ -405,8 +393,6 @@ Myrm automatically manages data retention across all storage engines — no manu
 - **Scheduler Health API**: Real-time green/yellow/red status monitoring for all background schedulers
 - **Hot Backups**: Automatic SQLite hot backup after every maintenance cycle
 
-**Verified**: 413 tests passed across all data lifecycle modules (server lifecycle: 265 passed, harness lifecycle: 90 passed, cron + memory: 58 passed).
-
 ## Skill Evolution — Self-Improving Agent
 
 Myrm's agents learn from failures and evolve their skills autonomously:
@@ -415,8 +401,6 @@ Myrm's agents learn from failures and evolve their skills autonomously:
 - **Review Lifecycle**: Safe changes auto-apply; risky ones become reviewable growth cases with approve/reject workflow
 - **Duplicate Skill Defense**: The reviewer sees the full skill catalog and patches an existing skill instead of drafting a near-identical one; the curator can merge what slips through (opt-in, always previewed first)
 - **Experience Ledger**: Every evolution event (14 types) is permanently recorded for audit and analytics
-
-**Verified**: 489 tests passed across all skill evolution modules (server: 107 passed, harness framework: 382 passed).
 
 ## What Users Experience
 
@@ -427,7 +411,7 @@ All recovery happens transparently:
 - **Rate limited?** — Key rotation or backoff, then retry
 - **API key expired?** — One-click button to update it, right in the error card
 - **Agent loops?** — Detected early, before wasting budget
-- **Response truncated?** — Text truncation: seamless keep+continue with progressive output boost (2x/3x/4x, capped at 65536 and at the model's own output limit); Tool-call truncation: the cut-off call is never executed — it is discarded and retried once with a larger output budget, and reported if the retry fails; malformed but complete JSON arguments are repaired locally. Output-cap auto-recovery across 5 provider formats (Anthropic, OpenRouter, LM Studio, vLLM, DashScope). SSE status notification in 5 languages. **388 output-cap + 294 truncation/recovery tests verified (Jul 2026)**
+- **Response truncated?** — Text truncation: seamless keep+continue with progressive output boost (2x/3x/4x, capped at 65536 and at the model's own output limit); Tool-call truncation: the cut-off call is never executed — it is discarded and retried once with a larger output budget, and reported if the retry fails; malformed but complete JSON arguments are repaired locally. Output-cap auto-recovery across 5 provider formats (Anthropic, OpenRouter, LM Studio, vLLM, DashScope). SSE status notification in 5 languages.
 - **Upgrade interrupted?** — Pre-migration snapshot restores your data automatically
 - **Child agent crashes?** — Error auto-compacted, parent receives a clean summary, reasoning stays unpolluted
 - **Tool call fails?** — Silent retry with heartbeat timer; you see "running... 15s" instead of an error
@@ -436,7 +420,7 @@ All recovery happens transparently:
 - **Environment broken?** — Doctor Dashboard runs 9 parallel diagnostic probes (Python version, dependencies, LLM connectivity, network, workspace storage, database, browser, hooks, desktop control) and shows health status at a glance with one-click repair actions. Unlike CLI-only competitors that require terminal access, the GUI health cards display real-time status with actionable fix buttons
 - **SSE disconnects mid-task?** — Goal progress panel auto-clears stale indicators on reconnect, re-syncs from server, and preserves completed steps. No ghost spinners, no misleading "in progress" after the agent has stopped
 - **Cancel a running task?** — End-to-end cancellation propagates through the entire execution chain within 0.5s (CancellationMonitor polling interval). Background jobs killed, subagents cascade-cancelled, resources cleaned up, token registry unregistered
-- **Disconnect during long task?** — Closing the tab or losing the connection never cancels a turn started from the web or desktop app: it keeps running on the server and the answer is waiting in the chat when you return. A turn that runs for 30 seconds or more also sends a notification when it finishes or fails while you are away. If a direct-stream API client disconnects, a regular turn gets a 3-minute grace period before it is cancelled. Background processes (npm install, webpack watch, test suites) are managed by a process-level singleton registry completely decoupled from the SSE stream — refreshing the page or reconnecting never kills live daemon sessions. SSE reconnection uses Last-Event-ID with a 5MB sliding window buffer for lossless event replay — no duplicates, gaps or reordering. Stream concurrency is hardened so a slow consumer (weak-network mobile) can never stall other clients: yield points sit outside the shared condition lock, so several devices can watch the same live session without blocking each other. **108 tests verified across 4 batches (registry, streaming, reconnect) + 15 stream-buffer concurrency cases (slow-consumer isolation, heartbeat, multi-subscriber fan-out)**
+- **Disconnect during long task?** — Closing the tab or losing the connection never cancels a turn started from the web or desktop app: it keeps running on the server and the answer is waiting in the chat when you return. A turn that runs for 30 seconds or more also sends a notification when it finishes or fails while you are away. If a direct-stream API client disconnects, a regular turn gets a 3-minute grace period before it is cancelled. Background processes (npm install, webpack watch, test suites) are managed by a process-level singleton registry completely decoupled from the SSE stream — refreshing the page or reconnecting never kills live daemon sessions. SSE reconnection uses Last-Event-ID with a 5MB sliding window buffer for lossless event replay — no duplicates, gaps or reordering. Stream concurrency is hardened so a slow consumer (weak-network mobile) can never stall other clients: yield points sit outside the shared condition lock, so several devices can watch the same live session without blocking each other.
 - **Server restarts mid-goal?** — Orphaned goals auto-pause with a clear reason and a notification — resume them with one click from the chat
 - **Process crash during normal conversation?** — InterruptedTurnMarker writes a durable write-ahead record before every ordinary conversation turn. On restart, eligible markers are scanned and automatically dispatched for background continuation with chat history reload, message persistence, crash-loop breaker (max 2 attempts), 15-minute freshness window, and user notification on success or failure. User-controllable via `autoContinueInterruptedTurns` setting (default: enabled)
 - **Emergency halt needed?** — E-Stop API (`/freeze`) cancels ALL active agent streams globally in one call — the panic button for production incidents

@@ -16,7 +16,7 @@ When the Agent needs to change multiple regions in one file (rename imports, upd
 - **All-or-nothing verify** — if `verify_command` fails (e.g. syntax check), **every** edit in the batch rolls back
 - **UI** — the progress panel shows a merged diff with `--- edit 1 ---`, `--- edit 2 ---` sections
 
-This avoids the classic multi-call failure mode where edit 3 fails but edits 1–2 already corrupted your file. Verified by Chrome LIVE WebUI E2E (real LLM + real workspace write).
+This avoids the classic multi-call failure mode where edit 3 fails but edits 1–2 already corrupted your file.
 
 ## How It Works
 
@@ -154,8 +154,6 @@ Turn undo is not tied to the in-memory session. Snapshots are persisted to disk 
 - **Request-level message identity** — file snapshots are bound to the same request `message_id` used across the conversation, so the assistant message and its snapshot stay linked after reload (competitor rewinds are typically session-memory-scoped and break once the page closes).
 - **Stable workspace binding** — each chat resolves and pins its own workspace root, so snapshots from container-abstract paths (`/workspace/...`) map back to the real files regardless of how the sandbox was launched.
 - **Cloud sandbox parity** — the same snapshot store and revert service run inside the sandbox, giving identical undo behavior in Local, Tauri, and cloud deployments.
-
-Verified by live Chrome E2E: a real LLM agent turn modifies files → page reload → message-level file revert still restores the exact pre-turn content.
 
 ### Empty write rejection & failure banner
 

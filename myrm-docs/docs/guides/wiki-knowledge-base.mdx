@@ -72,8 +72,6 @@ When **Wiki is enabled** on an agent profile, four automatic ingress paths land 
 
 **Recall direction:** Wiki content is pulled into chat via **`knowledge_recall_tool(corpus=wiki|all)`** when both Wiki and Memory are enabled — not pushed into every turn like OpenClaw-style digest injection.
 
-**Tests:** 37 targeted pytest (Harness 18 + Server 19, Jul 2026).
-
 ## Session-level knowledge base mounting and federated hybrid search (KnowledgePickerPopover)
 
 In addition to statically configuring an agent's dedicated knowledge base in Settings, Myrm allows users to **dynamically mount and federate multiple private knowledge bases per conversation**:
@@ -111,8 +109,6 @@ When **both Wiki and Memory** are enabled, Myrm keeps long-form knowledge out of
 
 **vs Hermes:** flat MEMORY.md with a **2,200-character cap** — no compiled wiki vault or unified `corpus=all` search.
 
-**Tests:** 25 targeted pytest (Harness wiki boundary module, Jul 2026).
-
 ## Embedding model change → Rebuild Vector Index
 
 When you switch the **embedding model** or chunking policy in **Settings → Models**, existing wiki vectors can become stale. Myrm provides a one-click **Rebuild Vector Index** in **Settings → Wiki → Overview**:
@@ -126,8 +122,6 @@ When you switch the **embedding model** or chunking policy in **Settings → Mod
 **Fail-loud embed window:** If a chunk still exceeds the model window after force-split, compile **pauses** with an embed-window violation (not silent drop). The reindex API returns structured **`errors[]`**; the Settings panel lists failures so you can fix oversized pages.
 
 **vs competitors:** OpenClaw / Hermes / deer-flow / LobsterAI / CoPaw / jiuwenclaw have **no** Settings GUI to rebuild the full wiki vector index after changing embeddings. OpenViking-style stacks may split embed input, but lack Myrm’s **Brain Console compile pause + reindex button** loop.
-
-**Tests:** 34 targeted pytest (Harness 28 + Server 6, Aug 2026).
 
 ## Karpathy cognitive map trio (index / log / hot) + SCHEMA
 
@@ -264,8 +258,6 @@ Live updates require the Settings Wiki page to stay open (EventSource subscripti
 **Honest boundary:** Gmail labels and Drive folder IDs are typed manually — there is no label dropdown or Drive Picker. Create a matching label in Gmail (default preset uses `ReadLater`). If Google is connected but Drive read scope is missing, the card shows a **reconnect hint** (`google_drive_authorized: false`). **OneDrive is not supported** (no Microsoft OAuth infra). Misconfiguration is surfaced on sync, not silently ignored.
 </Note>
 
-**Tests (2026-07-30):** gdrive 3 + gmail/rss/status/oauth 12 + state/config/defaults/blueprint/hygiene/second_brain 15 + gmail_html 2 = **32 pytest passed** (mock Gmail/Drive API; no Chrome MCP this round).
-
 ## Tencent ima knowledge bases (Settings Overview)
 
 The **Tencent ima knowledge bases** card (**Settings → Wiki → Overview**, directly below External sources) imports the knowledge bases and notes you keep in ima into `wiki/raw/` and keeps them current. It is read-only: Myrm never writes anything back to ima.
@@ -289,8 +281,6 @@ The **Tencent ima knowledge bases** card (**Settings → Wiki → Overview**, di
 **Honest boundary:** nothing is ever deleted from your Wiki because it disappeared in ima. Those items appear under **Gone from ima**, and a file renamed or moved in ima can be imported again as a new document, so you may see two copies. A document you delete from the imported raw files is not imported again. Notes need a key that is allowed to read notes, and only notes you wrote are imported. Web pages are opened live, so pages that need a login or a verification step land under **Needs attention**. Automatic sync is a scheduled task: if your plan has no scheduled-task capacity left, the card asks you to free one up. If ima rejects the key, the card asks you to reconnect. Not yet verified against a real ima account.
 </Note>
 
-**Tests (2026-10-27):** ima source + API routes + scheduler contract = **265 pytest passed, 1 skipped** (mock ima API; the skipped test is a read-only live check that runs only with your own ima key; no Chrome MCP this round).
-
 ## Evolution synthesis at compile (CCSP)
 
 When you **Compile Wiki**, Step 2.5 runs a **Compile-Time Contradiction Synthesis Pass** after normal article generation:
@@ -308,8 +298,6 @@ When you **Compile Wiki**, Step 2.5 runs a **Compile-Time Contradiction Synthesi
 **Honest differentiation vs OpenClaw:** OpenClaw writes `reports/contradictions.md` and expects CLI follow-up. Myrm keeps the same intelligence in **Settings Pending + GUI filters + bidirectional Timeline links** — better for Article 8-style "decide which definition wins" workflows.
 
 **Honest boundary:** Cross-concept only (same-batch name merges are skipped). This is Wiki compile synthesis, not the separate Memory **ConflictCard** notification path.
-
-**Tests (2026-07-29):** Harness 8 (`test_contradiction_synthesis`) + 12 (`test_linter_extended`) + Server 2 (stats/pending API) = **22 passed**. Browser MCP E2E not run this round.
 
 ## Manage concepts in the tree
 
@@ -389,8 +377,6 @@ After import or bulk ingest, Myrm scans `wiki/raw/` for duplicate evidence using
 **Compile hard gate:** If an **exact** or **normalized** group is still open, compile returns **409** — resolve duplicates before LLM compile runs.
 
 **Automation:** Post-import scan runs automatically; optional Cron blueprint `wiki_dedup` for scheduled hygiene.
-
-**Tests:** 67 targeted pytest (Harness corpus_dedup 27 + Server dedup_runner/API 40) + Chrome E2E (seed fixture → Duplicate Review tab → exact group panel).
 
 **Honest boundary:** No near-tier LSH at scale; dismiss is permanent (no undo); no Agent-facing dedup tool on Turn1.
 
@@ -500,8 +486,6 @@ The **Obsidian Vault** card on **Settings → Wiki → Overview** complements im
 
 After unzip: **Obsidian → Open folder as vault** → Graph view shows nodes colored by page type.
 
-**Tests (Jul 2026):** 14 targeted pytest (cross-platform launch + reveal + export).
-
 <Note>
 **vs Project mount:** To keep editing on **your own disk** with Obsidian/Typora, use **Settings → Projects → Mount sync folder**. #22 is for **Myrm-hosted compiled vaults** — one-click open or snapshot export.
 </Note>
@@ -519,8 +503,6 @@ When **version control** is enabled on a wiki vault (Local/Tauri defaults it on 
 | **Auto-commit** | Compile, import, apply, approve, delete, and other vault mutations (13 SSOT hook sites) | Auditable history without manual `git init` |
 | **Overview hint** | Settings → Wiki → Overview | Shows latest snapshot commit hash when git is active |
 | **Standard git tooling** | Any git client or Obsidian Git plugin | `git log` / `git blame` work on the same files Myrm compiles |
-
-**Tests (Jul 2026):** 5 targeted pytest for vault git (`test_wiki_vault_git_mutation` 2 + Harness `test_vault_git` 3).
 
 <Note>
 **Honest limits:** No in-Settings commit list UI — use `git log` or Obsidian Git for deep history. Download Obsidian pack ZIP does **not** include `.git`. Cloud deployments do not promise vault git. When Myrm saves its own snapshots it does not run any external program that the vault's git settings name (hooks and the like), so a vault folder you received from elsewhere cannot run code through them. As a result, hooks you keep in `.git/hooks` do not run during Myrm snapshots; your own git and Obsidian Git are unaffected. If the vault's git settings use a conditional include (`includeIf`), Myrm skips its own snapshots. It also skips them when the vault's `.git` is not the vault's own repository (a symlink, a file that names another repository, a separate git directory) or its settings send git to another folder, instead of writing into another repository. A vault that is a linked worktree of another repository is snapshotted on its own branch.

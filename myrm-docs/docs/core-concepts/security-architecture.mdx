@@ -173,7 +173,7 @@ Every approval surfaces the same four actions across all channels:
 **The note you write is read.** When you approve with a note — "only staging, not prod", "keep it under $3", "use the REST API instead" — the agent runs the action and then **receives your note as your instruction**, so the next step follows it. An approval note and a rejection reason travel on separate channels internally, which is why a timer's own "auto-approved after timeout" line is never mistaken for something you typed. Notes are risk-screened and length-bounded before they reach the model.
 
 <Note>
-**Migration benefit:** Hermes accepts free text on deny only (`/deny <reason>`) and OpenClaw documents that its `--reason` is not persisted or forwarded to other approval surfaces, so a note on an *approval* has nowhere to go there. In Myrm both directions carry your own words, and the approval note is delivered **after** the action result so the agent can adapt what it does next rather than only explaining itself. Verified in a real browser (drawer note box) and through the production agent loop.
+**Migration benefit:** Hermes accepts free text on deny only (`/deny <reason>`) and OpenClaw documents that its `--reason` is not persisted or forwarded to other approval surfaces, so a note on an *approval* has nowhere to go there. In Myrm both directions carry your own words, and the approval note is delivered **after** the action result so the agent can adapt what it does next rather than only explaining itself.
 </Note>
 
 **Allow Always** offers four granularity levels:
@@ -183,7 +183,7 @@ Every approval surfaces the same four actions across all channels:
 - **Pattern** (shell only): Allow commands matching a derived glob (e.g. `curl -sS *`). Compound shell (`&&`, `|`, `;`) is **never** saved. All pattern rows appear in **Settings → Allowlist** and can be deleted anytime.
 
 <Note>
-**Migration benefit:** Approve a recurring deploy script once with "Allow always (this pattern)" — later runs auto-approve without YOLO. Claude Code and OpenClaw typically stop at tool-name allowlists or CLI-only signing; Myrm gives you GUI-managed, revocable pattern rules with Chrome LIVE E2E proof (Jul 2026).
+**Migration benefit:** Approve a recurring deploy script once with "Allow always (this pattern)" — later runs auto-approve without YOLO. Claude Code and OpenClaw typically stop at tool-name allowlists or CLI-only signing; Myrm gives you GUI-managed, revocable pattern rules.
 </Note>
 
 Batch operations are supported via `/batch a,d,aa` (approve, deny, always) and UI bulk buttons.
@@ -432,7 +432,6 @@ After a skill passes installation, sensitive runtime operations remain gated by 
 - **Granular separation**: sandboxed code execution (`code_interpreter`) and native shell (`shell_exec`) are authorized independently and cannot overstep each other.
 - **Full audit trail**: every permission decision (allow/deny + target) is written to the permission usage log.
 - **Usage analytics dashboard**: the audit log is aggregated into a visual dashboard — per-permission total/allowed/denied counts, exact denial reasons, and the latest 10 operations, filterable over 1/7/30/90-day windows. Abnormal behavior (e.g., a skill probing env vars repeatedly and getting denied each time) is visible at a glance, not buried in a raw log.
-- **Verification**: 100% unit coverage of the skill boundary + real-DB end-to-end integration (grant → gate → execute → revoke → instant deny).
 
 ### Trusted Source & Honest Sandbox Disclosure
 
@@ -516,7 +515,6 @@ DNS Pinning prevents agents from being tricked into accessing internal networks 
 - **Internal hostname suffix blocking**: `.local`, `.svc`, `.cluster.local`, `.home.arpa` suffixes are blocked to prevent mDNS and cluster-internal service access
 - **Audit trail**: Blocked requests emit `SSRF_BLOCKED` security decisions for SIEM and frontend audit views
 - **Agent API scope**: `/v1/chat/completions` runs Myrm agents only (no raw LLM passthrough). User-configured Provider apiUrl SSRF checks remain on in-agent LLM calls — deploy-mode-aware: local mode allows loopback hosts (Ollama/vLLM), cloud/sandbox mode blocks private networks and cloud metadata endpoints
-- **461+ dedicated SSRF tests**: Coverage across core guards, agent security, browser navigation, DNS pinning, media validation, web fetch, SessionVault, permission engine, and provider URL validation
 
 ### Malicious URL Architectural Immunity
 
@@ -635,10 +633,6 @@ A complete bidirectional risk detection and governance framework with built-in r
 
 **Full-Stack Event Loop**: When input risk is detected, the server emits a `risk_blocked` SSE event. The event lists the triggered rules by id, name, and severity. The frontend `riskEvents` handler intercepts it and shows a Toast in the user's language that names those rules and points to **Settings → Security Policy → Risk Rules** — no silent failures.
 
-### Test Coverage
-
-30,000+ tests verify the full security pipeline, including PII/DLP/privacy routing (1136), shell command approval (harness 1209 + server 261), semantic DOM risk (75), shell classification (379), SQL statement guard (68, 99.1% coverage), security engine integration (163+74), credential scanning (35), tool guards (9), permission engine (119), tool registry & inheritance (67), guardrail middleware (15), architecture registry (4), server permissions (18), agent builtin tools API (12), profile resolver (36), frontend approval & message (15), risk governance (117), webhook routes (2), dynamic authorization guardrails (845), MCP Elicit benchmark (166), and many more.
-
 ## Shell Command Security
 
 Commands are analyzed through a 5-layer quote-aware pipeline before execution:
@@ -682,7 +676,7 @@ Every command that triggers approval displays a human-readable bilingual explana
 - Entirely rule-based: cannot be manipulated via prompt injection unlike LLM-based alternatives
 
 <Note>
-**Frontend humanize SSOT (2026-08)** — Beyond harness `humanize_command` for shell, the WebUI module `lib/humanize/` generates the **same plain-language dialect** for ProgressSteps titles and all three approval surfaces (Single / Polymorphic / ToolCall). Scope hints (`local` vs `external` channel) use `resolveScopeNote` + `ApprovalScopeNoteLine` in six locales. Save-skill approvals show a structured preview before you approve. Validated: **49 focused vitest, 0 failures** (Aug 2026).
+**Frontend humanize SSOT** — Beyond harness `humanize_command` for shell, the WebUI module `lib/humanize/` generates the **same plain-language dialect** for ProgressSteps titles and all three approval surfaces (Single / Polymorphic / ToolCall). Scope hints (`local` vs `external` channel) use `resolveScopeNote` + `ApprovalScopeNoteLine` in six locales. Save-skill approvals show a structured preview before you approve.
 </Note>
 
 ### Install Slopcheck (Anti-Slopsquatting)
@@ -769,9 +763,6 @@ For enterprise environments requiring centralized secret management without expo
    - Resolvers strip all interactive prompts, desktop notifications, and GUI popups, enforcing deterministic non-blocking execution in headless backend and CI/CD environments.
 5. **Command-Scoped Delivery**:
    - A resolved secret reaches a sandbox command only through that command's environment and is removed when the command ends; the shell itself starts with no credentials. Commands of one conversation share that shell, so this limits what is delivered; it does not contain a command that deliberately tampers with the shell (for example by installing a trap).
-6. **Rigorous Verification**:
-   - **92.1% statement coverage** across `core/security/external_secrets/` from its 10 harness unit tests, all passing (measured with `pytest --cov`, 2026-10-28).
-   - **100% Chrome real-browser E2E verification** (`test_external_secrets_settings_chrome_e2e.py` executed in exclusive isolation, 1 passed in 248.02s).
 
 ### Leak Detection
 
@@ -966,7 +957,6 @@ Each dimension shows issue count or "Pass" status. Dimensions with issues can be
 - **Plugin architecture**: Each checker implements `BaseChecker` and can be extended independently
 - **Auto-refresh**: Results update automatically when you save Agent configuration changes
 - **Framework-level**: Available to any project using the harness engine, not just the product UI
-- **Test coverage**: 37 backend unit tests + 15 frontend component tests (52 total)
 
 ## Workspace Rules Security
 
@@ -1361,12 +1351,7 @@ When autonomous LLM agents generate high-blast-radius or irreversibly destructiv
 - **Full Spectrum Comparison (Myrm vs. Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi / OpenCode)**:
   - **Hermes / OpenClaw / OpenCode**: Lack destructive classification; prompts can wipe repositories unsupervised in auto/YOLO mode;
   - **Codex CLI**: Offers simple terminal prompt prompts with zero workspace snapshotting or undo mechanisms;
-  - **Myrm**: The industry's first holistic defense suite combining Bash AST hard stops, mandatory CONFIRM typing, zero-copy snapshots, and 10-minute TTL anti-penetration rollback;
-- **Quality Gates & Test Coverage**:
-  - Harness unit and security suite: **32/32 tests passed (2.85s)** with 244 total security tests green;
-  - Server endpoints and integration suite: **5/5 tests passed**, with 338 server tests green;
-  - Frontend Approval components: **30/30 tests passed** with 1,840 modules and 0 orphans;
-  - Real Chrome CDP browser E2E test `test_pending_approvals_chrome_e2e.py`: **100% pass (1 passed in 165.59s, zero mock)**.
+  - **Myrm**: The industry's first holistic defense suite combining Bash AST hard stops, mandatory CONFIRM typing, zero-copy snapshots, and 10-minute TTL anti-penetration rollback.
 
 ---
 

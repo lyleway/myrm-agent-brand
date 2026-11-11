@@ -46,7 +46,6 @@ Multiple agents sharing the same project can race on files, memory, and task sta
 - **Fair queueing with visible feedback** — a queued turn emits a `waiting_for_turn` progress step in real time ("Waiting for other agents in the project to finish..."), so you always know why a turn is paused.
 - **Cancellable waiting** — the lock acquire loop polls the cancel token in short slices, so clicking Stop interrupts the wait within ~1 second instead of staying blocked behind another agent.
 - **Leak-proof release** — a `lock_acquired` flag guarantees the lock is released only by the request that truly holds it (cancelled waiters never steal the holder's lock), and reserved gateway sessions are cleaned up so a cancelled turn never leaves the workspace permanently busy.
-- **Deterministic verification** — a seed endpoint holds a real lock and E2E tests verify the waiting step appears, cancels cleanly, and re-sends re-queue correctly, backed by 29 backend + 13 frontend tests and real-Chrome E2E.
 
 ### 7. Background Sub-agents Survive the Parent Turn (Fire-and-Deliver)
 
@@ -74,8 +73,6 @@ Tool prompts for LLMs should guide action without noise. Myrm's sub-agent tool s
 - **Strict Parameter Schemas across 5 Modes** — Explicitly enforce required parameters for `single`, `batch`, `parallel`, `council`, and `alternatives` modes, preventing parameter misalignments on lightweight open models.
 - **Precise Waiting vs Inspection Guidance (`wait` vs `list`)** — Clear instructions direct LLMs to use `subagent_control_tool(action='wait')` for synchronous background completion (preventing wasteful token-burning poll loops) and `action='list'` for global status inspection.
 - **Enforced P2P Communication Boundaries** — Clarified that `send_teammate_message_tool` is strictly active only when executing within a sub-agent with a populated `<active_teammates>` roster.
-
-Backed by **943 harness core unit tests**, **32 API/Server integration tests**, **79 frontend component tests**, and **Chrome E2E real browser verification**.
 
 ### 10. Agent Responsibility Governance: More Assistants, Zero Mess
 

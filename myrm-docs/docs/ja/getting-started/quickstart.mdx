@@ -21,12 +21,13 @@ description: 2分以内にMyrmを動かす。
   <Step title="リポジトリをクローン">
     ```bash
     git clone https://github.com/Pursue-LLL/myrm-agent.git
-    cd myrm
+    cd myrm-agent/myrm-agent-server
     ```
   </Step>
   <Step title="サービスを起動">
     ```bash
-    docker compose up -d
+    cp .env.example .env
+    docker compose --profile app up -d
     ```
   </Step>
   <Step title="UIにアクセス">

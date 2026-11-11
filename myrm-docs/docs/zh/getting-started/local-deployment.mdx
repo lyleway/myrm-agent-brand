@@ -113,7 +113,7 @@ Harness 核心仅 **24 项运行时依赖**，另有 **11 组可选 Extras**（�
 pip install 'myrm-agent-harness[fastapi,web,compiled-core]==0.1.0'
 ```
 
-缺少 Extra 时会在调用点给出明确安装提示，而非对话中途静默崩溃。架构测试锁定核心依赖列表，防止 silent 膨胀——**327** 项 harness 架构测试已验证（2026-07）。
+缺少 Extra 时会在调用点给出明确安装提示，而非对话中途静默崩溃。架构测试锁定核心依赖列表，防止 silent 膨胀。
 
 ## 依赖自动管理
 

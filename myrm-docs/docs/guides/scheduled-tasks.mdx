@@ -46,8 +46,6 @@ By default, cron management is **discoverable** — it does not occupy your Turn
 
 Enable or disable in **Agent config → Built-in tools → Scheduled tasks (Cron)**. On cloud/sandbox plans without cron entitlement, the toggle is disabled with an upgrade link — the same rule applies to GUI, REST API, and Agent paths.
 
-Both discover (default) and eager modes are covered by automated tests and real-model WebUI end-to-end verification.
-
 ### Via GUI
 
 Navigate to **Settings > Scheduled Tasks** and click **Create** to use the visual configuration dialog with schedule picker, model selector, and delivery options. Choose from **14 blueprint templates** (morning briefing, weekly review, wiki morning delta, read-it-later ingestion, etc.) for one-click setup — the same templates the Agent uses via API. The `GET /cron/blueprints` API returns localized **title**, **description**, and **prompt_template** for **en, zh, ja, de, and ko**; the catalog loads exclusively from this API (retry on failure). Slot labels use frontend locale keys.
@@ -291,8 +289,6 @@ Inbound messages from connected channels (Feishu, Telegram, Slack, etc.) can fir
 In cloud deployments, the Control Plane ingress endpoint only enqueues messages. Event dispatch happens in the sandbox router — preventing duplicate triggers that would occur if both layers dispatched. Messages forwarded by the Control Plane carry an identity it has already resolved, so the sender check lets them through.
 :::
 
-**Tested scenarios:** normal dispatch, command skip, approval skip, reaction skip, duplicate message dedup, sender admission — automated tests verify the full path.
-
 ### Remote Node Events (Mobile / IoT Automation)
 
 External systems can report structured events to your Agent via HTTP — no always-on connection, no SDK required:
@@ -373,8 +369,6 @@ Beyond per-job failure alerts, Myrm monitors whether the **scheduler engine itse
 | **Last run on each card** | Every CronJobCard | Relative time + error/skipped coloring so a "still active" job cannot hide silence |
 
 When creating a custom job, the **Custom** tab shows a **live schedule preview** in plain language (same SSOT as blueprint fill and job cards).
-
-**Test verification (2026-08-17):** 58 vitest + 6 API + 1 Chrome E2E (single-session anti-mux, ~15s body).
 
 ## Blueprint Templates (One-Click Setup)
 

@@ -304,8 +304,6 @@ Telegram 渠道支持原生 Rich Message 渲染，配备三层智能降级：
 
 **诚实边界**：IM `/status` 仍显示 `project:uuid`（非友好名）。GUI 无路径选择器——GUI 用户绑 Project，路径绑定走 IM。
 
-**测试**：9 项 server pytest（sync、topic_config 校验、解绑清空、effective_workspace 链）；FE label helper 3 vitest。
-
 **vs OpenClaw**：OpenClaw 在 Agent 配置级绑定 `workspaceDir`，一个 Agent 一个目录。Myrm 在 Topic 粒度绑定，同一 Agent 可服务指向不同 vault 的不同 Telegram 话题。
 
 ### Obsidian Vault 写入保真
@@ -316,8 +314,6 @@ Telegram 渠道支持原生 Rich Message 渲染，配备三层智能降级：
 2. **vault 笔记不跑 prettier** — FormatObserver 跳过 `.obsidian/` 下 `.md`，避免自动格式化剥离元数据。
 
 **诚实边界**：仅整块 frontmatter 丢失时补回（非 field 级 merge）。双链完整性靠 `obsidian-notes` skill 提示，暂无 vault 全库 backlink 扫描。
-
-**测试**：44 pytest（2026-07-28）：harness guard + server parser + service 集成 + format observer。
 
 ### 线程自动跟进
 
@@ -388,8 +384,6 @@ Agent 可主动向配置渠道推送 — 无需轮询。
 | 失败可见 | sync 投递失败进入 DLQ 并触发 WebUI toast（presync dedupe，重启后 dedupe 不持久） |
 | 实现层 | 业务层 `outbound_notify/`（非 harness 内核），与 ChannelGateway 同层 |
 
-> **测试覆盖（2026-09-03）**：notify 专项累计 **171+ 项全链路测试（含只读安全物理阻断、沙箱存在性校验、DLQ/告警链、子 Agent 隔离、附件 path 沙箱）与 Chrome E2E** 全绿。
-
 ### 场景示例
 
 - 凌晨 3 点定时任务完成 → 摘要 + 报告 PDF 发 Telegram
@@ -447,7 +441,6 @@ Agent 可主动向配置渠道推送 — 无需轮询。
 
 - **审批请求**跳转到 `/{chat_id}?approval={id}`；WebUI 打开全局 ApprovalDrawer 并剥离 query，保持 URL 干净
 - **Service Worker 路由**校验同源路径；若聊天 Tab 已打开，在 query 变化时调用 `navigate()` 而非仅 focus——新审批不会漏开抽屉（OpenClaw 的 SW 只比 pathname，存在此缺陷）
-- **Chrome MCP E2E 已验证** — 热 Tab 与冷启动深链双路径（2026-07）
 
 ## 后台任务自动回复
 
@@ -577,8 +570,6 @@ Agent 绑定遵循**三级解析**层级：
 
 **会话策略：** 三种模式控制转移后的会话行为 — `persistent`（永不重置）、`daily`（在配置的时刻重置）、`idle`（空闲超时后重置）。Agent 身份（`agent_id`）在转移过程中完整保留，同一个 Agent 的人格、工具和记忆在新渠道上无缝延续。
 
-**测试覆盖：** 17 项单元测试 + 7 项 API 集成测试 = 24 项测试覆盖所有边界场景（冲突解决、同渠道拒绝、未配对、Agent 保留、策略模式等）。
-
 ### 自动「在浏览器继续」按钮
 
 Agent 在 IM 渠道的每条回复底部自动附带**「在浏览器继续」**按钮。点击即可一键跳转到 WebUI 完整会话页面，查看工具调用步骤、代码差异和文件操作历史。
@@ -587,8 +578,6 @@ Agent 在 IM 渠道的每条回复底部自动附带**「在浏览器继续」**
 - **后台任务通知** — `/btw` 后台任务完成后的 IM 通知也包含跳转按钮
 - **优雅降级** — 不支持按钮的渠道（如微信）自动降级为文本链接；无公网 URL 时静默省略，不阻塞回复
 - **WebUI 过滤** — Web 渠道的消息不会显示冗余的自跳转按钮
-
-**测试覆盖：** 22 项测试（11 单元 + 8 集成 + 3 回归），覆盖 URL 构建、DB UUID 解析、渠道过滤、错误处理和优雅降级。
 
 ## IM 撤销、重试与文件还原
 

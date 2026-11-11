@@ -149,10 +149,6 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 **诚实边界：** Gmail 标签与 Drive 文件夹 ID 均需**手动输入**，无标签下拉或 Drive Picker。请在 Gmail 中创建同名标签（预设默认 `ReadLater`）。若已连接 Google 但缺少 Drive 只读 scope，卡片会显示**重连提示**（`google_drive_authorized: false`）。**不支持 OneDrive**（无 Microsoft OAuth 基建）。配错会在同步结果中显示，不会静默忽略。
 </Note>
 
-**测试（2026-07-30）：** gdrive 3 + gmail/rss/status/oauth 12 + state/config/defaults/blueprint/hygiene/second_brain 15 + gmail_html 2 = **32 pytest 通过**（mock Gmail/Drive API；本轮未跑 Chrome MCP）。
-
-**回归测试（2026-07-29 复测）：** Harness 6 raw_gate + 48 persistence/raw security + 21 apply/canonical + Server 9 wiki_apply/import raw_gate + 40 obsidian_adapter pytest（分批 ~18s）。本轮未跑浏览器 MCP E2E。
-
 ## 腾讯 ima 知识库（Settings 概览）
 
 **腾讯 ima 知识库** 卡片（**设置 → 知识库 → 概览**，位于外部来源下方）可把你在 ima 里的知识库和笔记导入 `wiki/raw/` 并保持更新。它是只读的：Myrm 绝不会向 ima 写入任何内容。
@@ -176,8 +172,6 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 **诚实边界：** 不会因为内容在 ima 中消失就删除你 Wiki 里的任何内容。这些项会出现在 **ima 中已不存在** 里；在 ima 中改名或移动的文件可能作为新文档再次导入，因此你可能看到两份。你从已导入的原始文件中删除的文档不会再次导入。笔记需要有读取笔记权限的密钥，且只导入你自己写的笔记。网页是实时打开的，需要登录或验证的页面会进入 **需要关注**。自动同步是一个定时任务：如果你的套餐已没有可用的定时任务额度，卡片会提示你先腾出一个。ima 拒绝密钥时，卡片会提示重新连接。尚未在真实的 ima 账号上验证。
 </Note>
 
-**测试（2026-10-27）：** ima 来源 + API 路由 + 调度契约 = **265 pytest 通过、1 跳过**（mock ima API；跳过的是只读真机检查，仅在你提供自己的 ima 密钥时运行；本轮未跑 Chrome MCP）。
-
 ## 编译期演变合成（CCSP）
 
 **编译 Wiki** 时，Step 2.5 会在常规文章生成之后运行 **编译期矛盾合成（CCSP）**：
@@ -195,8 +189,6 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 **相对 OpenClaw 的差异化：** OpenClaw 写 `reports/contradictions.md` 并依赖 CLI 跟进。Myrm 把同等 intelligence 放在 **Settings 待审队列 + GUI 筛选 + 双向 Timeline** — 更贴合 Article 8「请你决定哪条定义优先」。
 
 **诚实边界：** 仅 cross-concept（同 batch 同名 merge 跳过）。这是 Wiki 编译合成，与 Memory **ConflictCard** 通知是不同链路。
-
-**测试（2026-07-29）：** Harness 8 + 12 + Server 2 = **22 passed**。本轮未跑浏览器 MCP E2E。
 
 ## 在树中管理词条
 
@@ -221,7 +213,6 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 - **永久 Canonical ID 固化与别名继承**：重命名或移动概念笔记时，`_inject_rename_metadata` 自动固化不变的 `canonical_id`，并将旧 slug 自动沉淀为 Frontmatter 中的 `aliases` 与 `supersedes` 历史链。无论是使用旧 slug 还是别名搜索，系统都能精准解析至当前最新实体。
 - **全库双链与 Markdown 链接原子无损重写**：`refactor` 引擎自动精准扫描全库，无损更新双链 `[[slug|别名]]`（保持原展示别名不变），并智能解析标准 Markdown 链接的 `#anchor` 锚点进行安全拆装重写，杜绝 404 死链。
 - **增量 DAG 依赖图与 FTS 索引刷新**：概念移动后仅增量刷新相关概念与 `wiki_edges` 拓扑，无需耗时重建全库索引。
-- **真实浏览器 E2E 持久化验证**：在页面多次刷新与深链跳转下，引用的凭证与 `依据` 按钮在前端 DOM 与全局 store 中 100% 稳定挂载。
 
 
 ## 受控写入面（`POST /wiki/apply`）
@@ -287,8 +278,6 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 
 **自动化：** 导入后自动扫描；可选 Cron blueprint `wiki_dedup` 做定期 hygiene。
 
-**测试：** 67 项定向 pytest（Harness corpus_dedup 27 + Server dedup_runner/API 40）+ Chrome E2E（seed fixture → Duplicate Review Tab → exact 组面板）。
-
 **诚实边界：** near 层不做大规模 LSH；dismiss 不可撤销；Turn1 无 Agent 侧去重工具。
 
 **对比竞品：** Hermes llm-wiki / OpenClaw / deer-flow / LobsterAI / CoPaw / jiuwenclaw — 均无 raw 层三级去重 + GUI 审阅 + 编译闸门闭环；Obsidian 插件仅本地重复检测，不与 Agent vault 编译集成。
@@ -322,8 +311,6 @@ Wiki 不是「写完就忘」的死水。Myrm 用 **12 条代码级路径** 把�
 
 **召回方向：** Wiki 内容通过 **`knowledge_recall_tool(corpus=wiki|all)`** 按需 pull 进对话（Wiki+Memory 双开时）— 非 OpenClaw 式每轮 push digest。
 
-**测试：** 37 项定向 pytest（Harness 18 + Server 19，2026-07）。
-
 ## 换 embedding → 一键重建向量索引
 
 在 **设置 → 模型** 更换 **embedding 模型**或分块策略后，旧向量可能失效。请在 **设置 → Wiki → 概览** 使用 **重建向量索引**：
@@ -338,8 +325,6 @@ Wiki 不是「写完就忘」的死水。Myrm 用 **12 条代码级路径** 把�
 
 **对比竞品：** OpenClaw / Hermes / deer-flow / LobsterAI / CoPaw / jiuwenclaw **均无** Settings GUI 换 embedding 后全库 wiki 向量重建。
 
-**测试：** 34 项定向 pytest（2026-08）。
-
 ## Wiki 与 Memory 写入边界
 
 智能体**同时启用 Wiki 与 Memory** 时，Myrm 防止长文污染紧凑记忆：
@@ -351,8 +336,6 @@ Wiki 不是「写完就忘」的死水。Myrm 用 **12 条代码级路径** 把�
 | **存入 Wiki** / **外部来源** | 产品化长文路径 | 邮件/Drive/RSS/聊天 → vault raw → 可选编译 |
 
 **对比 Hermes：** 扁平 MEMORY.md **2200 字符上限** — 无编译型 Wiki 与 `corpus=all` 统一检索。
-
-**测试：** 25 项定向 pytest（Harness wiki boundary 模块，2026-07）。
 
 ## Karpathy 认知地图三件套（index / log / hot）+ SCHEMA
 
@@ -429,7 +412,7 @@ Settings **概览** 自动展示三件套就绪状态；无需 CLI。
 
 ### 待审队列治理
 
-待审编辑面板按「首批 50 + 按需加载更多」分页（REST `limit≤200/offset` 有界分页），堆积再多草稿也**条条可达、可审、可拒**；服务端断言任意两页不重叠、分页必达每一条。当你在翻页浏览时另一端（另一台设备、定时任务）审批或写入了草稿，面板检测到统计漂移会**自动回页 1 重同步**，杜绝跨页平移导致的漏读与重读；页 1 的统计变化则原位刷新首屏。统计徽章（待审/已通过/已拒绝/合成中）实时镜像服务端权威计数。整套链路通过**真实大模型全链路浏览器 E2E** 验证：真实会话中模型调用 wiki 写入工具 → 暂存待审 → 面板渲染 → 人工拒绝 → 统计同步，全程零 mock。
+待审编辑面板按「首批 50 + 按需加载更多」分页（REST `limit≤200/offset` 有界分页），堆积再多草稿也**条条可达、可审、可拒**；服务端断言任意两页不重叠、分页必达每一条。当你在翻页浏览时另一端（另一台设备、定时任务）审批或写入了草稿，面板检测到统计漂移会**自动回页 1 重同步**，杜绝跨页平移导致的漏读与重读；页 1 的统计变化则原位刷新首屏。统计徽章（待审/已通过/已拒绝/合成中）实时镜像服务端权威计数。
 
 ### 溯源闭环
 
@@ -507,8 +490,6 @@ Settings → Wiki → Overview 的 **Obsidian Vault** 卡片提供反向打开�
 
 解压后：**Obsidian → 打开文件夹作为库** → 打开 Graph 视图即可看到按页面类型着色的节点。
 
-**回归测试（2026-07-29）：** 14 项定向 pytest（跨平台启动 + reveal + 导出）。
-
 <Note>
 **与 Project 挂载的分工：** 若你在 **自有磁盘** 用 Obsidian/Typora 双向编辑，请用 **设置 → 项目 → 挂载同步目录**。#22 针对 **Myrm 托管的编译库** 一键打开或快照导出。
 </Note>
@@ -526,8 +507,6 @@ Settings → Wiki → Overview 的 **Obsidian Vault** 卡片提供反向打开�
 | **自动 commit** | 编译、导入、apply、审批、删除等 vault 变更（13 处 SSOT hook） | 无需手工 `git init` 即可审计历史 |
 | **Overview 提示** | 设置 → Wiki → Overview | git 激活时显示最近快照 commit |
 | **标准 git 工具链** | 任意 git 客户端或 Obsidian Git 插件 | 对 Myrm 编译的同一份文件做 `git log` / `git blame` |
-
-**回归测试（2026-07-29）：** 5 项 #23 定向 pytest（`test_wiki_vault_git_mutation` 2 + Harness `test_vault_git` 3）。
 
 <Note>
 **诚实边界：** Settings 无提交列表 UI — 深度历史请用 `git log` 或 Obsidian Git。下载 Obsidian 包 ZIP **不含** `.git`。Cloud 不承诺 vault git。Myrm 自己保存快照时，不会运行 vault 的 git 设置里指定的任何外部程序（钩子等），所以从别处拿来的 vault 文件夹无法借此执行代码；因此你放在 `.git/hooks` 里的钩子不会在 Myrm 的快照中运行（你自己使用 git 与 Obsidian Git 不受影响）。git 设置里使用了条件包含（`includeIf`）的 vault，Myrm 会跳过自己的快照；vault 的 `.git` 不是 vault 自己的仓库（软链接、指向另一个仓库的文件、独立 git 目录），或设置把 git 指向别的文件夹时，也会跳过，而不是写入别的仓库；vault 本身是另一个仓库的 linked worktree 时，快照会记在它自己的分支上。

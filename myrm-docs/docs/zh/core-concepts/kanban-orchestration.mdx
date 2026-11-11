@@ -34,9 +34,7 @@ Myrm 提供可视化看板跟踪复杂多步任务，以及强大的子 Agent �
 - **可通知**：`REVIEW_REQUESTED` 经 `BACKGROUND_TASK_DONE` 路由到源会话
 - **可追溯**：reject reason + review history 出现在 worker 上下文中
 
-竞品（Hermes / OpenClaw / deer-flow / LobsterAI / CoPaw / jiuwenclaw）均无任务级人工审批门。Kanban 生命周期现为 **9 态 + 23 种事件**。
-
-**验证（2026-08-09）**：harness `test_in_review.py` 11/11 + server `test_in_review_api.py` 14/14 = 25 tests, 0 failures。
+竞品（Hermes / OpenClaw / deer-flow / LobsterAI / CoPaw / jiuwenclaw）均无任务级人工审批门。Kanban 生命周期现为 **9 态 + 27 种事件**。
 
 ### 待审可见与直达
 
@@ -46,8 +44,6 @@ Myrm 提供可视化看板跟踪复杂多步任务，以及强大的子 Agent �
 - **一点直达**——点击 Web Push / IM 待审通知，直接落到对应看板的 **In Review** 列；全局 Pending 卡片点击同样直达。即使任务属于当前筛选项目之外，深链也能自动定位目标板。
 - **状态过滤**——任意看板可一键只看 in-review 任务。
 - **抽屉内审批**——approve 完成并自动推进依赖；reject 回写 reason 返回 Ready，计数实时回落。
-
-**验证（2026-08-11）**：Chrome E2E 完整驱动真实流程（seed → 抽屉 approve/reject → 全局 KPI +1/-1 → KPI 点击直达 in_review 列 → 状态过滤）——1 passed in 153s。
 
 ### 关键特性
 
@@ -94,8 +90,6 @@ Myrm 提供可视化看板跟踪复杂多步任务，以及强大的子 Agent �
 
 模型选择是真正的 BYOK 能力而非订阅门禁：本地用户与自托管用户可自由选择任意已启用 provider 的模型；企业组织可额外在控制平面层强制模型白名单，二者天然互补。
 
-**已验证**：harness `test_model_override` 9 + server `test_model_override_api` 7 + `test_decompose_orchestrator` 5 + task-runner 参数化 3 + 前端 Kanban Vitest 111，全部通过。
-
 ### 验收契约机器化（机器可核验）
 
 LLM 细化 Triage 任务（Specify / Decompose）时，它写下的验收标准不只是文档——会被自动解析为结构化 `completion_criteria` 契约并存入任务元数据：
@@ -107,8 +101,6 @@ LLM 细化 Triage 任务（Specify / Decompose）时，它写下的验收标准�
 - **首尾采样防截断盲区**——超长 Agent 结果裁剪时同时保留头部与尾部，语义裁判不会因截断丢失尾部关键证据（测试通过行、文件确认输出）。
 
 **为什么重要**：竞品（OpenClaw / Hermes）的 plan 模板虽有 `acceptance_criteria` 字段，但执行后**无人核验**——完成全靠自报。Myrm 的契约由独立双层裁判（零成本 Shell 检查 + LLM 语义判定）强制执行，不达标自动重试——你收到的任务一定是**被验证过的成品**，而非半成品声明。
-
-**已验证（2026-08-16）**：`criteria_parser.py` section 感知解析 17 tests + `test_kanban_verifier` 43 tests（parser + verifier 100% 覆盖率）+ `test_kanban_criteria_integration` 真实 DB 全格式往返。
 
 ### 角色化 Kanban LLM 工具
 
@@ -149,8 +141,6 @@ Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任�
 | 一键跳过滤看板 | ❌ | ❌ | ✅ source_chat 深链 |
 | 大板 list 防 token 爆炸 | ⚠️ 视配置 | N/A | ✅ 自动 scope + 50/200 limit |
 
-**验证（2026-07-21）**：Chrome E2E #4（seed fixture → 成功卡 → 深链看板）+ Vitest TOOL_END 单元测试 + live agent-stream e2e 2/2。
-
 ### 自治认领（Worker 自动抢单）
 
 常见 Agent Team 教程描述：**Lead 逐个手动分配**、Worker **每 5 秒轮询**、文件任务板 + 易竞态的 claim。Myrm 提供生产级替代：
@@ -164,8 +154,6 @@ Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任�
 | 同目录并发写冲突 | **每任务 Git Worktree** — 同仓库多 Agent 并行改码不覆盖 |
 
 **迁移要点：** 保留「Lead 规划、Worker 执行」心智，但**不必再当调度员**；看板用共享状态协调，而非点对点命令。
-
-**验证（2026-07-10）**：429 项 harness（96% 覆盖）+ 20 项 server 绑定 + live agent-stream e2e + Chrome 看板/聊天 UI 全绿。
 
 **PTC 与 native 分工：** 单次搜网/检索用 **native** `web_search_tool` / `grep_tool`；仅当同一段 Python 需多次 RPC 并只回一行摘要时用 **PTC**（`bash_code_execute_tool`）。bash 说明已不再以 web 搜为例，避免误路由（与 Hermes「disabled 工具不出现在 schema」同理）。
 
@@ -387,5 +375,3 @@ Myrm 提供专属的实时仪表盘，从单一面板监控和控制所有子代
 5. 心跳实时监控
 
 描述复杂任务给任意 Agent，它会自动分解并按合适模式委派。
-
-**实测验证**：Kanban harness **429 项**（含 list limit/truncated）+ sub_agents **780 项**专项测试 100% 通过，叠加 server Kanban 集成 **10 项** + live agent-stream e2e **1 项** + 前端 **110 项**共计 1800+ 项。9 态生命周期 + 23 种事件（StrEnum 类型安全，含 IN_REVIEW 人工审批门）。事件驱动调度毫秒级响应 vs 竞品 60 秒轮询。（2026-07-10 实测；IN_REVIEW 补充 2026-08-09 实测 25 项）

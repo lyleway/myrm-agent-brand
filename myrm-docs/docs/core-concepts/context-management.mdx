@@ -5,7 +5,7 @@ description: 13-step context pipeline with reversible compression, intent-guided
 
 # Context Management
 
-Myrm's context management system ensures agents can sustain 200+ turn conversations without information loss, while keeping costs low through intelligent compression and cache optimization. Validated by 1,400+ automated tests covering the full pipeline.
+Myrm's context management system ensures agents can sustain 200+ turn conversations without information loss, while keeping costs low through intelligent compression and cache optimization.
 
 ## Architecture Overview
 
@@ -193,8 +193,6 @@ Myrm's `ReadDedupGuard` works **before** the read:
 - **Per-executor isolation** — Dedup state is isolated per sandbox executor and cleared when a sub-agent task completes (no memory leak, no state contamination).
 - **Env kill-switch** — `MYRM_READ_DEDUP_ENABLED` (default on) for emergencies.
 
-**Verification (2026-08-18)**: `read_dedup.py` unit coverage **100%**; 10 real full-chain integration tests passed (real `LocalExecutor`, real write/edit tools, zero mocking) covering the full lifecycle — MISS → STUB → BLOCKED → write invalidation → mtime change → view-range specificity → post-compaction reset → per-executor isolation.
-
 ### Cache Preheat & Idle KeepAlive (Zero Cold-Start)
 
 Myrm automatically pre-warms the Anthropic/Qwen server-side prefix cache at three key moments:
@@ -224,7 +222,7 @@ Long conversations inevitably require compaction — but compressing messages mu
 | **L2: Integrity Guard** | Post-compaction validation removes orphan tool messages and trims partially-matched AI messages | After compression completes |
 | **L3: Dangling-Call Repair** | Pre-LLM middleware inserts synthetic error results for interrupted/timed-out tool calls (covers 3 call sources) | Before every LLM invocation |
 
-This eliminates the `Tool message must follow tool_calls` API rejection that plagues competing frameworks after session truncation. Verified by 239 dedicated tests.
+This eliminates the `Tool message must follow tool_calls` API rejection that plagues competing frameworks after session truncation.
 
 ### Session-Affinity Routing (OpenAI)
 
@@ -461,8 +459,6 @@ All three ceilings apply **consistently across every read path** — full read, 
 
 **Zero-config, works out of the box**: defaults align with industry best practice — no configuration needed to stop hostile files from blowing up the context window or the token bill.
 
-**Verification (2026-08-18)**: 13 integration tests passed on the real full chain (real `LocalExecutor`, zero mocking of the critical read path, covering all/preview/stream/vault/line-range/directory/batch/BOM); `file_read/truncation.py` unit coverage **100%**; file_ops full regression **637 passed** with zero regressions. The tests also surfaced and fixed two pre-existing bugs: double-slicing that dropped lines in range reads, and truncated filenames in directory listings.
-
 ## Real-Time Recovery Progress Feedback
 
 When emergency context recovery occurs (overflow, model failure), users never experience a silent "freeze." Myrm streams fine-grained diagnostic progress to the frontend in real time:
@@ -528,8 +524,6 @@ The progress bar uses **upsert logic** — heartbeat updates overwrite the same 
 | Upsert logic | Single progress bar, updated in place | Text messages stack | N/A |
 | Default state | Always ON | OFF (`silent-by-design`) | N/A |
 
-**1,616 tests verified** (SummarizeProcessor 49 + Middlewares 890 + Streaming 668 + Server Compact 9) covering timeout guard, lifecycle events, and UI integration paths.
-
 ## Zero-Config Compression & Model Hot-Switch
 
 Switching models or adjusting context parameters takes effect on the next message — no restart, no `/reset`, no YAML editing.
@@ -563,8 +557,6 @@ Switching models or adjusting context parameters takes effect on the next messag
 | Compression model | Manual `auxiliary.compression.model/provider` | Auto-selects `lite_model` with main-model fallback |
 | Visibility | CLI text progress bar (60% info / 85% warning) | GUI Health Ring + 3-card analytics panel + fork guidance |
 | Error handling | `hygiene_timeout_seconds` + cooldown | Circuit breaker with half-open auto-recovery |
-
-**409 hot-reload tests verified** (execution_cache 21 + context_management 312 + config/hot-reload 17 + frontend 59).
 
 ## Model-Switch Preflight (Compression Warning)
 

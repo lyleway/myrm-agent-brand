@@ -82,24 +82,4 @@ The sprite state machine combines SSE workflow events with GUI blocked-on-user s
 
 All state is managed via Zustand with localStorage persistence. Companion preferences sync to the server via the `/companion/config` API.
 
-## Verified Quality
-
-The companion system is backed by **291 tests all passed** (2026-08-02 verified):
-
-- **Backend pytest: 57/57 passed** — pet_store (7) + companion API (10) + feature gate (23) + companion config (17)
-- **Frontend vitest: 234/234 passed** — companion service (28: petInstall/petSpritesheet/formatLabel/doctorI18n/slashCommand/companionTheme) + components (147: Gallery/Sprite/Icons/snack/generator/manifest/assets) + sprite (65: Engine/StateMachine/stateMapping/surfaceBridge/statusBubble/blockedOnUser/awayCompletion)
-
-Key coverage:
-- PetStateMachine: **100%** line coverage
-- CompanionSprite: **91.83%** line coverage
-- petSurfaceBridge: **100%** line coverage
-- companionGenerator: **99.13%** line coverage
-- Atlas quality pre-check: Codex/Legacy/non-standard/invalid all validated
-- GUI Doctor: 6-item diagnostic chain with bilingual i18n
-
-**#12 Companion ↔ Theme Profile SSOT** (2026-08-02):
-
-- Gate script `scripts/dev/e2e-companion-theme-ssot-gate.sh`: **15/15 vitest** (companionTheme incl. inline style mutation + marketing-paths + ThemeProfileProvider pet-overlay)
-- Chrome MCP smoke: `/settings/preferences` theme swatches + Companion settings「follow workspace theme」read-only link
-- Optional: `COMPANION_THEME_SSOT_CHROME=1` runs pytest chrome_e2e against live stack
-- Honest boundary: Canvas sprite pixels are not theme-tinted (accent UI only)
+The companion's accent UI follows the workspace theme; Canvas sprite pixels are not theme-tinted.

@@ -375,14 +375,14 @@ Beyond agent-level scoping, Myrm supports **per-session skill selection** — ch
 
 **vs competitors:** LobsterAI offers `active_skill_ids` with a similar UI. OpenClaw has config-level `skillFilter` (no GUI). CoPaw supports runtime filtering (no GUI). Hermes, DeerFlow, and jiuwenclaw have no session-level skill scoping at all.
 
-## Verified Skill Capsules & Anti-Hollow Gate (2026-08)
+## Verified Skill Capsules & Anti-Hollow Gate
 
 To address the major industry pathology where LLMs generate vacuous assertions (`assert True` / `echo 1`) to bypass evaluation gates (proven in 84% of cases by HKUST research):
 - **AST Static Hollow Test Detection (`HollowTestDetector`)**: Static AST analysis intercepts trivial boolean assertions, empty `pass` blocks, and unsafe dynamic execution before sandbox launch;
 - **Sandbox Execution & VerificationProof**: Real command execution captures exit codes and outputs, producing tamper-evident proofs with blast radius metrics;
 - **WebUI Trust & Audit Panel**: Growth Center cards display clear `Verified` or `Hollow Blocked` badges with expandable proof inspection.
 
-## MAP-Elites Gene Bank & Quality-Diversity Archive (2026-08)
+## MAP-Elites Gene Bank & Quality-Diversity Archive
 
 To resolve the evolutionary collapse problem where models over-fit to conservative Prompt tweaks and neglect deep Tool code evolution:
 - **Orthogonal 2D MAP-Elites Grid**: Partitions candidate patches across `EvolutionLayer` (PROMPT, TOOL_CODE, RUNTIME_CONFIG, KNOWLEDGE_RULE) and `FailurePathology` (PARAM_ERROR, TIMEOUT_RETRY, ENV_MISSING, etc.);
@@ -455,7 +455,7 @@ Myrm's Skill Growth dashboard supports two view modes, switchable with a single 
 
 In Simple mode, each card includes a "View changes" link that expands the diff on demand — no performance penalty until you actually need it. Your preference is persisted in localStorage across sessions.
 
-### Growth Center data plane (2026-07)
+### Growth Center data plane
 
 Settings → Skills → **Pending Evolutions** uses a three-layer read path so large diffs never slow the list:
 
@@ -467,9 +467,7 @@ Settings → Skills → **Pending Evolutions** uses a three-layer read path so l
 | **Filter badges** | Same stats source | Badge counts match the full corpus, not just loaded rows |
 | **Scope hint** | Cases API `total` field | Shows “latest N of M” when M > loaded page |
 
-Verified by **10+ pytest + Chrome MCP E2E** on real `:3000` UI: seed → API asserts → stat cards → filter → refresh → lazy diff.
-
-**Source labels (2026-08):** Each card shows where the proposal came from in plain language — **Manual Evolution**, **Memory Extraction**, or **Background Review** — so you never confuse a memory-derived draft with a background review. Technical growth-type badges stay hidden from the product UI.
+**Source labels:** Each card shows where the proposal came from in plain language — **Manual Evolution**, **Memory Extraction**, or **Background Review** — so you never confuse a memory-derived draft with a background review. Technical growth-type badges stay hidden from the product UI.
 
 No competitor offers a GUI-based skill review dashboard. OpenClaw uses CLI commands (`openclaw skills workshop apply <id>`). Other competitors either have no skill evolution system or rely entirely on CLI/text-based approval.
 

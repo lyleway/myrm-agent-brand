@@ -362,8 +362,6 @@ Before each Agent run, the system syncs the topic binding into the chat SSOT (`p
 
 **Honest limits:** IM `/status` still shows `project:uuid` (not a friendly name). There is no GUI path picker — GUI users bind Projects; path binding is IM-first.
 
-**Test coverage:** 9 server pytest cases (sync, topic_config validation, unbind clear, effective_workspace chain). Frontend label helper: 3 vitest cases.
-
 **vs OpenClaw:** OpenClaw binds `workspaceDir` at the Agent config level — one workspace per Agent. Myrm binds at Topic granularity, so the same Agent can serve different Telegram threads pointing at different vaults.
 
 ### Obsidian Vault Write Fidelity
@@ -374,8 +372,6 @@ When a topic is bound to an Obsidian vault, Agent edits go to your **real vault 
 2. **No prettier on vault notes** — FormatObserver skips `.md` files under a `.obsidian/` vault root so automated formatting cannot strip metadata.
 
 **Honest limits:** Block-level reinject only (not field-by-field merge). Wikilink integrity relies on the `obsidian-notes` skill — no vault-wide backlink scan yet.
-
-**Tests:** 44 pytest cases (Jul 2026): harness guard + server parser + service integration + format observer.
 
 ### Thread Follow-Up
 
@@ -446,8 +442,6 @@ Your agent can proactively push notifications to configured channels — no manu
 | Failure visibility | Sync delivery failures enter DLQ and trigger a WebUI toast (presync dedupe; not persisted across restarts) |
 | Layer | Server `outbound_notify/` (business layer, not harness kernel), co-located with ChannelGateway |
 
-> **Test coverage (2026-09-03)**: **171+ automated tests (including readonly mode guard, sandbox file validation, DLQ/toast chain, sub-agent isolation, attachment path sandbox) & live Chrome E2E** passing.
-
 ### Example Scenarios
 
 - Scheduled task completes at 3 AM → agent sends summary + report PDF to your Telegram
@@ -505,7 +499,6 @@ Tapping a push notification opens the exact chat and **approval drawer** — not
 
 - **Approval requests** navigate to `/{chat_id}?approval={id}`; the WebUI opens the global ApprovalDrawer and strips the query param for a clean URL
 - **Service Worker routing** sanitizes same-origin paths and, when your chat tab is already open, calls `navigate()` instead of focus-only — so a new approval on an open tab still opens the drawer (OpenClaw's SW only compares pathname and misses this)
-- **Chrome MCP E2E verified** — hot tab + cold start deeplink paths (2026-07)
 
 ## Background Task Auto-Reply
 
@@ -635,8 +628,6 @@ Transfer a conversation from one platform to another without losing context.
 
 **Session policies:** Three modes control how sessions behave after transfer — `persistent` (never resets), `daily` (resets at a configured hour), or `idle` (resets after inactivity). Agent identity (`agent_id`) is preserved across transfers, so the same Agent personality, tools, and memory continue on the new channel.
 
-**Test coverage:** 17 unit tests + 7 API integration tests = 24 tests covering all edge cases (conflict resolution, same-channel rejection, inactive pairing, agent preservation, policy modes).
-
 ### Automatic "Continue in Browser" Button
 
 Every IM reply from the Agent includes a **"Continue in browser"** button at the bottom. Tapping it opens the full Web UI conversation page — complete with tool call steps, code diffs, and file history — in one click.
@@ -645,8 +636,6 @@ Every IM reply from the Agent includes a **"Continue in browser"** button at the
 - **Background task notifications** — When a `/btw` background task finishes, the IM notification also includes the button
 - **Graceful degradation** — Channels that don't support interactive buttons (e.g., WeChat) automatically fall back to a text link; if no public URL is available, the button is silently omitted without blocking the reply
 - **WebUI filtering** — Messages already in the Web UI do not show the button (no redundant self-links)
-
-**Test coverage:** 22 tests (11 unit + 8 integration + 3 regression) covering URL construction, DB UUID resolution, channel filtering, error handling, and graceful degradation.
 
 ## Session Continuity & Context Preservation
 

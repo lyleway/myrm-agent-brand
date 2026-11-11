@@ -193,7 +193,7 @@ Myrm 在浏览器标签、桌面端与 SaaS 之间保持设置一致——**刷�
 
 当**主模型不支持视觉**时，在 **设置 → 模型** 中配置 **Vision Fallback**。Myrm 会自动将图片转为文字描述再交给主模型，聊天区显示实时进度，同会话重复图片会缓存以避免重复调用。
 
-**GUI 能力（2026-07-31）：**
+**GUI 能力：**
 - **测试视觉链路** — 探测完整有序 provider 链，展示实际应答模型或失败步骤。
 - **使用此模型** — 文本主模型时，从已启用 Provider 一键写入首个视觉模型。
 - **聊天 attach 警告** — 缺视觉能力时 toast + **前往设置**，深链默认模型 Tab。
@@ -227,8 +227,6 @@ Myrm 在浏览器标签、桌面端与 SaaS 之间保持设置一致——**刷�
 > **说明：** 没有独立的 **Consensus** ActionMode；`action_mode=consensus` 返回 **400** — 请使用 `action_mode=agent` 并携带 `active_moa_preset_id`。
 
 **Hermes 迁移：** 向导 confirm 时，default `moa.presets` 参考模型写入目标智能体 overlay（`hermes_moa_migrator`）。见 [数据迁移 — Hermes MoA 参考模型导入](/docs/zh/guides/data-migration#hermes-moa-参考模型导入向导-confirm)。
-
-**验证（2026-08-03，189 轮复测）：** MoA picker **54 项定向单测**（11 FE vitest + 43 server pytest，0 失败）— 含 PATCH 回滚、org-policy MoA ref、consensus 400 拒绝、`active_moa_preset_id` 序列化。
 
 ## 成本可视化
 

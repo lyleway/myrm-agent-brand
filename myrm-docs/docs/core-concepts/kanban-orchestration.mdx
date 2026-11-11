@@ -34,9 +34,7 @@ For tasks created with `require_approval=true`, the dispatcher parks a successfu
 - **Notified**: `REVIEW_REQUESTED` routes to the source chat via `BACKGROUND_TASK_DONE`
 - **Traceable**: rejected reason + review history appear in the worker's context
 
-No competitor (Hermes, OpenClaw, Codex, DeepSeek-Harness, Pi, OpenCode) offers a task-level human approval gate integrated into an active visual DAG execution board. Kanban lifecycle spans **9 states + 23 events**.
-
-**Verified (2026-09-17)**: Chrome E2E drives the complete end-to-end lifecycle (`test_pending_approvals_chrome_e2e.py`): seed `IN_REVIEW` task → Fleet KPI real-time counter increment (+1) → one-tap deep link to `/settings/kanban?status=in_review` → concurrent candidate board auto-selection & status chip activation → task drawer real UI approve/reject stream execution → instant KPI counter rollback (-1) — **1 passed in 642.88s (100% green sign-off)**.
+No competitor (Hermes, OpenClaw, Codex, DeepSeek-Harness, Pi, OpenCode) offers a task-level human approval gate integrated into an active visual DAG execution board. Kanban lifecycle spans **9 states + 27 events**.
 
 ### Key Features
 
@@ -89,8 +87,6 @@ Each task can carry its own `model_override` — a per-task model selection that
 
 Model selection is a genuine BYOK capability, not a subscription gate: local users and self-hosters freely choose any enabled provider's model, while enterprise orgs can additionally enforce a model allowlist at the control-plane layer.
 
-**Verified**: harness `test_model_override` 9 + server `test_model_override_api` 7 + `test_decompose_orchestrator` 5 + task-runner parameterized 3 + frontend Kanban Vitest 111, all green.
-
 ### Acceptance Contract Automation (Machine-Verifiable)
 
 When the LLM refines a triage task (via Specify or Decompose), the acceptance criteria it writes become more than documentation — they are automatically parsed into a structured `completion_criteria` contract stored on the task metadata:
@@ -102,8 +98,6 @@ When the LLM refines a triage task (via Specify or Decompose), the acceptance cr
 - **Head-and-tail sampling** — long agent results are trimmed keeping both head and tail for the semantic judge, so tail evidence (test-pass lines, file-confirmation output) is never lost to truncation.
 
 **Why it matters:** competitors (OpenClaw, Hermes) have `acceptance_criteria` fields in their plan templates but nothing verifies them after execution — completion is self-reported. Myrm's contracts are enforced by an independent two-layer judge (zero-cost shell checks + LLM semantic verdict) with automatic retry on failure, so the task you receive is a verified deliverable, not a half-finished claim.
-
-**Verified (2026-08-16)**: `criteria_parser.py` section-aware parsing 17 tests + `test_kanban_verifier` 43 tests (100% coverage of parser + verifier) + `test_kanban_criteria_integration` real-DB round-trips for all supported formats.
 
 ### Role-Based Kanban LLM Tools
 
@@ -140,8 +134,6 @@ With Kanban enabled in Chat, a successful `kanban_add_task` renders **`KanbanTas
 | One-click filtered board jump | ❌ | ❌ | ✅ source_chat deep link |
 | Large-board list token guard | ⚠️ config-dependent | N/A | ✅ auto scope + 50/200 limit |
 
-**Verified (2026-07-21)**: Chrome E2E #4 (seed fixture → success card → deep link) + Vitest TOOL_END unit test + live agent-stream e2e 2/2.
-
 ### Autonomous Dispatch (Self-Claim Workers)
 
 Popular Agent Team tutorials describe a **Lead manually assigning** every task, workers **polling every 5 seconds**, and file-based task boards with race-prone claims. Myrm ships a production-grade alternative:
@@ -155,8 +147,6 @@ Popular Agent Team tutorials describe a **Lead manually assigning** every task, 
 | Shared folder write conflicts | **Per-task Git worktree** — parallel agents on the same repo without overwriting each other |
 
 **Migration takeaway:** If you used a tutorial-style Agent Team, keep the mental model “Lead plans, workers execute”—but stop being the dispatcher. The board coordinates through shared state, not point-to-point commands.
-
-**Verified (2026-07-10)**: 429 harness tests (96% coverage) + 20 server binding tests + live agent-stream e2e + Chrome board/chat UI E2E — all green.
 
 **PTC vs native tools:** Use **native** `web_search_tool` / `grep_tool` for one-off calls. Use **PTC** (Python in `bash_code_execute_tool`) only when the same script must RPC many tools and return one summary — bash instructions no longer use web search as the PTC example (aligns with Hermes: omit disabled tools from schema to prevent misuse).
 
@@ -428,8 +418,6 @@ Myrm provides a dedicated real-time dashboard for monitoring and controlling all
 
 For sub-agent orchestration, simply describe a complex task to any agent — it will automatically decompose and delegate using the appropriate pattern.
 
-**Verified**: Kanban harness **429** dedicated tests (incl. list limit/truncated), sub_agents **780**, plus server Kanban binding integration **10** + live agent-stream e2e **1** + frontend **110** totaling 1800+. 9-state lifecycle with 23 event types (StrEnum type-safe, incl. IN_REVIEW human approval gate). Event-driven dispatch confirmed ms-level response vs competitor 60s polling. All tests 100% pass (2026-07-10; IN_REVIEW verified 2026-08-09, 25 tests).
-
 ## External Agent Delegation
 
 Beyond internal sub-agents, Myrm can delegate tasks to **any external AI agent** — Claude Code, Codex CLI, Gemini CLI, or any custom CLI/ACP/SDK-compatible agent.
@@ -451,5 +439,3 @@ Simply use `invoke_acp_agent_tool` in any conversation:
 - **agent_name**: The configured backend (e.g., `claude-code`, `codex`, `gemini`)
 - **task**: Complete task description with all necessary context
 - **mode**: `persistent` (reuse session) or `oneshot` (fresh each time)
-
-**Verified**: 377 delegation/runtime tests passed (Jul 2026) — harness ACP 332 + server external agents 28 + server migration 17.

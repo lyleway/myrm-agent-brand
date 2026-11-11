@@ -218,8 +218,6 @@ Block sensitive or unwanted domains **before the browser opens a connection** �
 
 **Browser Doctor:** **Settings → System** runs a full browser check-up — engines, memory, disk, proxy and the extension relay are all probed for real (8 checks) and graded with concrete fix suggestions, so you can fix browser issues without reading logs. Orphan Chromium/driver processes are detected machine-wide and cleaned up in one click behind a confirm gate.
 
-**Verified:** Live model E2E + Chrome WebUI both show `Navigation blocked: domain … is on the URL blocklist` when an agent tries a blocked URL.
-
 ## Semantic DOM Safety — Session-Layer HITL
 
 Destructive browser actions (Delete, Pay, Submit, account changes) and **mutating JavaScript** (`element.click()`, `form.submit()`, `innerHTML=`) trigger a **Human-in-the-Loop approval card** before execution — regardless of which tool initiated the action.
@@ -366,10 +364,6 @@ No competing product offers the same combination of interactive visual monitorin
 - **Skyvern**: Uses CDP `Page.startScreencast()` to stream continuous JPEG frames — provides a "video" experience but it is **view-only** (no element interaction, no BBox data, no Inspector mode). Also requires WebSocket long connections and continuous CPU/bandwidth consumption.
 - **Myrm (SandboxAgentLivePeekPanel)**: Specifically engineered for AI Agent discrete execution: event-driven 300ms-throttled SSE streaming (cutting bandwidth by 90% to ~120KB/s lossless resolution) + interactive ARIA/DOM `ElementOverlay` + direct handle injection into the instruction prompt (`InspectorInstructionInput`) + strict multi-chat isolation (`ChatWindowSatellites` + `useClosePanelOnChatSwitch` deterministic teardown) + Desktop Micro Peek hover thumbnail preview.
 - **Other Mainstream Competitors (Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi)**: Hermes, Codex, and DeepSeek-Harness are headless CLI blackboxes dumping static images or text; OpenClaw lacks in-chat split-screen live streaming; Pi lacks a sandbox GUI — none offer real-time streaming viewports or element-level human-agent co-piloting.
-
-### Test Coverage
-
-609 tests verified (Snapshot 17 + Session 320 + Tools 89 + BBox/Recording/Takeover 56 + ARIA/Snapshot 42 + Wait/Dialog/Pool 64 + Server WebUI 21) — all passing.
 
 ## Schema-Driven Structured Extraction
 
@@ -668,7 +662,7 @@ For scenarios beyond CAPTCHAs — 2FA prompts, payment gateways, proprietary for
 4. **Managed path** (sandbox / VNC): the VNC panel opens with the reason displayed — complete the action there, then click **Done**
 5. Agent captures the new page state and continues
 
-Both paths share the same structured resume contract (`{action:'completed'|'skipped'}`) and are validated by Chrome MCP E2E (READ ×3 + LIVE ×1, Jul 2026).
+Both paths share the same structured resume contract (`{action:'completed'|'skipped'}`).
 
 ### Terminal Challenge Hard-Halt
 
@@ -1034,7 +1028,7 @@ When browser integration tests time out or crash, orphaned Chrome/Patchright chi
 | **Dev/CI only** | `tests/support/browser_process_cleanup.py` (Harness + Server copies) | `atexit` / pytest `sessionfinish` process-tree kill — **not shipped in the wheel** |
 | **Runtime** | `GlobalBrowserPool` health checks, `doctor.py`, pool/singleton orphan sweep | Production browser hygiene for agents |
 
-Hermes-agent mixes similar kill logic into production `browser_tool.py`; Myrm keeps pytest-only cleanup out of the agent runtime. Verified **2026-07-01**: 14 pytest items per repo (12 unit + 2 conftest wiring), 100% line coverage on the cleanup module.
+Hermes-agent mixes similar kill logic into production `browser_tool.py`; Myrm keeps pytest-only cleanup out of the agent runtime.
 
 ## Browser Session & Security Management
 
@@ -1098,8 +1092,6 @@ The panel shows the captured step list live — pause, resume, delete a mistake,
 3. **Vision LLM Verification** — Calls vision model to confirm action success when significant changes occur
 
 Most actions are confirmed at Layer 1 alone — no manual toggle needed.
-
-**Verified 2026-07-14**: 388 browser tests passed across 8 batches, 0 failures.
 
 ## Web Vitals Insight — Know How Fast Pages Really Load
 

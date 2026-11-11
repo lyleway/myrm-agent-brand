@@ -369,7 +369,7 @@ Myrm 技能成长看板支持两种视图模式，一键切换：
 
 简洁模式下，每张卡片保留「查看变更」链接，按需展开 diff——不展开则零性能开销。偏好设置通过 localStorage 持久化。
 
-### Growth Center 数据面（2026-07）
+### Growth Center 数据面
 
 设置 → 技能 → **待审核进化** 面板采用三层读路径，避免大 payload 拖慢页面：
 
@@ -381,18 +381,16 @@ Myrm 技能成长看板支持两种视图模式，一键切换：
 | **Filter 徽章** | 与 stats 同源，非「只数当前页」 | 点「待审核」徽章数字 = 顶栏待审核数 |
 | **Scope 提示** | cases API 返回 `total` | 超过 100 条时显示「展示最新 100 / 共 N 条」 |
 
-已通过 **10+ pytest + Chrome MCP E2E**（真实 :3000 UI）验证：seed → API 断言 → 统计卡 → 筛选 → 刷新 → lazy diff。
+**来源标签：** 每张卡片用通俗语言标注来源——**手动优化** / **记忆提取** / **后台复盘**——记忆提取的草稿不会与后台复盘混淆；技术 growthType 徽章对产品 UI 隐藏。
 
-**来源标签（2026-08）：** 每张卡片用通俗语言标注来源——**手动优化** / **记忆提取** / **后台复盘**——记忆提取不再误标为后台复盘；技术 growthType 徽章对产品 UI 隐藏。
-
-### Verified Capsule 胶囊发布硬门与 AST 防刷分（2026-08）
+### Verified Capsule 胶囊发布硬门与 AST 防刷分
 
 针对学术界披露的「LLM 投机生成 `assert True` / `echo 1` 空洞测试规避检验（84% 作弊率）」痛点，Myrm 引入 **Verified Capsule 胶囊硬门**：
 - **AST 级静态代码防刷分 (`HollowTestDetector`)**：在沙箱运行前对测试脚本进行 AST 语法树静态剖析，毫秒级拦截裸布尔断言、平凡恒等式、空 pass 及动态 `eval/exec`，彻底杜绝虚假测试；
 - **沙箱物理执行与 VerificationProof**：真实执行测试并生成防伪凭证，记录变更影响爆炸半径（Blast Radius）；
 - **WebUI 审计面板**：Growth Center 卡片醒目展示绿色 Verified 盾牌或红色 Hollow Blocked 告警，展开即可查看完整的执行证据。
 
-### MAP-Elites 基因库与质量-多样性进化归档（2026-08）
+### MAP-Elites 基因库与质量-多样性进化归档
 
 为根治大模型在长期自进化中的「单目标进化坍塌（Evolution Collapse）」（即模型倾向于只做微小保守的 Prompt 提示词修补，而放弃深层次 Tool 代码或规则演进），Myrm 构建了 **MAP-Elites Gene Bank 多维表型特征格归档**：
 - **双维正交解耦网格**：将修复变体按维度 1 **进化层级** (`PROMPT` / `TOOL_CODE` / `RUNTIME_CONFIG` / `KNOWLEDGE_RULE`) 与维度 2 **故障病理** (`PARAM_ERROR` / `TIMEOUT_RETRY` / `ENV_MISSING` / `SEMANTIC_MISUSE` 等) 离散分格；

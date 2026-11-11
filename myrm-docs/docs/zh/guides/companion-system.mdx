@@ -79,24 +79,4 @@ description: 游戏化 AI 伴侣：15 物种、情感感知、社区精灵图画
 
 所有状态通过 Zustand + localStorage 管理。伴侣配置通过 `/companion/config` API 同步到服务端。
 
-## 质量验证
-
-伴侣全模块 **291 项测试全部通过**（2026-08-02 实测）：
-
-- **后端 pytest：57/57 通过** — pet_store（7）+ companion API（10）+ feature gate（23）+ companion config（17）
-- **前端 vitest：234/234 通过** — companion service（28：petInstall/petSpritesheet/formatLabel/doctorI18n/slashCommand/companionTheme）+ 组件（147：Gallery/Sprite/Icons/snack/generator/manifest/assets）+ sprite（65：Engine/StateMachine/stateMapping/surfaceBridge/statusBubble/blockedOnUser/awayCompletion）
-
-关键覆盖率：
-- PetStateMachine：**100%** 行覆盖率
-- CompanionSprite：**91.83%** 行覆盖率
-- petSurfaceBridge：**100%** 行覆盖率
-- companionGenerator：**99.13%** 行覆盖率
-- Atlas 画质预检：Codex/Legacy/非标准/无效均已验证
-- GUI Doctor：6 项诊断链 + 中英双语 i18n
-
-**#12 伴侣 ↔ Theme Profile SSOT**（2026-08-02）：
-
-- Gate 脚本 `scripts/dev/e2e-companion-theme-ssot-gate.sh`：**15/15 vitest**（companionTheme 含 inline style mutation + marketing-paths + ThemeProfileProvider pet-overlay）
-- Chrome MCP smoke：`/settings/preferences` 主题预设可点选 + 伴侣设置「跟随工作区主题」只读引导
-- 可选：`COMPANION_THEME_SSOT_CHROME=1` 对 live 栈跑 pytest chrome_e2e
-- 诚实边界：Canvas 精灵像素不随主题 tint（仅强调色 UI）
+伴侣的强调色 UI 跟随工作区主题；Canvas 精灵像素不随主题着色。

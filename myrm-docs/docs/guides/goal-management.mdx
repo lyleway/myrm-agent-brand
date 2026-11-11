@@ -203,8 +203,6 @@ This means long-running goals keep formal tone (e.g., Korean **합니다体** vi
 
 Implementation entry point: `goals/unattended/trigger.py` (`trigger_goal_stream` / `_resolve_goal_stream_agent_context`).
 
-**Verified (Aug 2026):** Goal Chrome E2E (`test_goal_focus_chrome_e2e.py`) passed **2/2** live runs (~3 min pytest body each) via real WebUI + MCP mux + MiniMax-M3 — confirms Goal mode stream, `wait_turn_done`, and persisted goal status on a private SHPOIB backend.
-
 ## Adaptive Convergence & Loop-on-Pause
 
 Goals can automatically detect when the agent has finished its work and handle continuous execution without human intervention.

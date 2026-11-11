@@ -352,8 +352,6 @@ streaming は**ちらつきなしドラフトプレビュー**（`sendRichMessag
 
 **正直制限：** IM `/status`は依然`project:uuid`表示（フレンドリ名でない）。GUIパス選択器なし——GUIユーザーはプロジェクト束縛、パス束縛はIM優先。
 
-**試験範囲：** サーバーpytest 9件（同期・topic_config検証・解除クリア・effective_workspace鎖）。フロントエンド標記ヘルパー：vitest 3件。
-
 **vs OpenClaw：** OpenClawはAgent設定層で`workspaceDir`束縛——Agentごと1 workspace。Myrmはトピック粒度束縛なので、同一Agentが異なるTelegramスレッドに異なるvaultを向けられます。
 
 ### Obsidian Vault書込忠実度
@@ -364,8 +362,6 @@ streaming は**ちらつきなしドラフトプレビュー**（`sendRichMessag
 2. **vaultノートにprettierなし** — FormatObserverが`.obsidian/` vault根下`.md`を skip。自動整形のメタデータ剥離なし
 
 **正直制限：** ブロック単位再注入のみ（欄単位マージでない）。Wikilink完全性は`obsidian-notes`スキル依存——vault全域backlink走査は未。
-
-**試験：** pytest 44件（Jul 2026）：harnessガード＋サーバーパーサ＋サービス統合＋format observer。
 
 ### スレッド追従
 
@@ -436,8 +432,6 @@ streaming は**ちらつきなしドラフトプレビュー**（`sendRichMessag
 | 失敗可視 | 同期配送失敗はDLQ入り＋WebUIトースト発火（presync重複排除。再起動またぎ非永続） |
 | 層 | サーバー`outbound_notify/`（業務層、harness kernelでない）。ChannelGatewayと同居 |
 
-> **試験範囲（2026-09-03）**：**自動試験171+（読取専用モードガード・sandboxファイル検証・DLQ/トースト鎖・サブエージェント隔離・添付パス sandbox 含む）＆ライブChrome E2E** passing。
-
 ### 例シナリオ
 
 - 午前3時予約タスク完了→エージェントが概要＋報告PDFをTelegramへ
@@ -495,7 +489,6 @@ push通知タップで正確 chat と**承認ドロワー**を開く——ホー
 
 - **承認要求**は`/{chat_id}?approval={id}`へ。WebUIが全体承認ドロワーを開き、クリーンURL用にクエリ除去
 - **Service Worker振分**は同一起源パスを消毒。 chat タブ既開時はfocusのみでなく`navigate()`呼出——開タブの新規承認もドロワーが開く（OpenClawのSWはpathname比較のみで取逃し）
-- **Chrome MCP E2E検証済み** — hot tab＋コールドスタート深リンク経路（2026-07）
 
 ## バックグラウンドタスク自動返信
 
@@ -625,8 +618,6 @@ Telegramで目標開始、アプリを閉じ、数時間後に構造化結果—
 
 **セッションポリシー：** 転送後動作の三式——`persistent`（不 reset）、`daily`（設定時刻 reset）、`idle`（不活性 reset）。エージェント身元（`agent_id`）は転送をまたいで保持。同一Agent人格・ツール・メモリが新チャネルで継続。
 
-**試験範囲：** unit 17＋API統合7＝24試験。全辺縁（競合解決・同チャネル拒否・非活性ペアリング・エージェント保持・ポリシー式）。
-
 ### 自動「ブラウザで続ける」ボタン
 
 エージェントの全IM返答の底に**「ブラウザで続ける」**ボタン自動付き。タップでWeb UI会話頁を全開——ツール呼出手順・コード差分・ファイル履歴付きワンクリック。
@@ -635,8 +626,6 @@ Telegramで目標開始、アプリを閉じ、数時間後に構造化結果—
 - **バックグラウンドタスク通知** — `/btw`完了のIM通知にも同ボタン付き
 - **優雅劣化** — 対話ボタン非対応チャネル（例WeChat）は自動で文面リンクにフォールバック。公開URLなし時は返答を block せず黙って省略
 - **WebUI濾過** — Web UI内メッセージにボタンなし（冗長自己リンクなし）
-
-**試験範囲：** 22試験（unit 11＋統合8＋回帰3）。URL構築・DB UUID解決・チャネル濾過・異常処理・優雅劣化。
 
 ## セッション継続と文脈保持
 

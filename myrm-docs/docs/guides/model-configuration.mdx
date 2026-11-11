@@ -216,7 +216,7 @@ If you prefer a relay/forwarding service (e.g., one-api, new-api), simply set ea
 
 When your **main model does not support vision**, set a **Vision Fallback** model in Settings → Models. Myrm automatically converts attached images into text descriptions before sending them to the main model — with live progress in chat and session-level caching for duplicate images.
 
-**GUI tools (2026-07-31):**
+**GUI tools:**
 - **Test vision chain** — probes the full ordered provider chain and shows which model answered (or which step failed).
 - **Use this model** — when your main model is text-only, one-click recommend from enabled vision-capable providers.
 - **Chat attach warning** — if vision is missing, a toast with **Go to Settings** deep-links to the Default Models tab.
@@ -251,8 +251,6 @@ Lightweight reference models advise your **acting model before each tool-loop it
 
 **Hermes migration:** On wizard confirm, default `moa.presets` reference models are written to the target Agent overlay (`hermes_moa_migrator`). See [Data Migration — Hermes MoA Reference Import](/docs/guides/data-migration#hermes-moa-reference-import-wizard-confirm).
 
-**Verified (2026-08-03, rerun 189):** MoA picker **54 targeted unit tests** (11 FE vitest + 43 server pytest, 0 failures) — PATCH rollback, org-policy MoA refs, consensus 400 reject, `active_moa_preset_id` serialization.
-
 Complete token economics visualization pipeline from backend to frontend:
 
 | Level | Capability | Key Components |
@@ -269,8 +267,6 @@ Complete token economics visualization pipeline from backend to frontend:
 
 | Metric | Value |
 |--------|-------|
-| Budget & quota tests | **374 passed** (Jul 2026) |
-| Token economics tests | **355 passed** |
 | Token types tracked | **7** (prompt/completion/cached/reasoning/audio_in/audio_out/image) |
 | Frontend visualization components | **18+** |
 | Backend statistics API endpoints | **12** |

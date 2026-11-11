@@ -252,8 +252,6 @@ browser_interact(action="type", x=350, y=200, text="Q3 营收",
 
 **Browser Doctor：** **Settings → 系统** 一键完成浏览器全面体检 — 引擎、内存、磁盘、代理、扩展桥接共 8 项真实探测并分级评分，每项失败都附具体修复指引，无需看日志。崩溃残留的 Chromium/Driver 孤儿进程可在全机范围内检测，并在确认安全门后一键清理。
 
-**已验收：** Live 模型 E2E + Chrome WebUI 均可见 `Navigation blocked: domain … is on the URL blocklist`。
-
 ## 语义 DOM 安全 — Session 层 HITL
 
 删除、支付、提交、改账号等**高危 DOM 操作**，以及 **会改页面的 JavaScript**（如 `element.click()`、`form.submit()`、`innerHTML=`），在执行前都会弹出**人机共驾审批卡**——无论由哪个工具发起。
@@ -400,10 +398,6 @@ Agent 使用 `verify_goal="购物车数量显示为 2"`。点击后，系统自�
 - **Skyvern**：采用 CDP `Page.startScreencast()` 连续推送 JPEG 帧——提供"视频流"体验，但**只能看不能交互**（无元素数据、无 BBox、无 Inspector 模式）。且需要 WebSocket 长连接和持续 CPU/带宽消耗。
 - **我方方案（SandboxAgentLivePeekPanel）**：专为 AI Agent 离散操作设计——事件驱动 300ms 智能消抖节流推流（带宽较纯 VNC 骤降 90%，仅 ~120KB/s 无损画质）+ 可交互 ARIA/DOM `ElementOverlay` 叠加 + 句柄注入自然语言纠偏（`InspectorInstructionInput`）+ 多会话强隔离（`ChatWindowSatellites` + `useClosePanelOnChatSwitch` 切换瞬间确定性清理）+ 桌面 Micro Peek 悬停微缩透视。
 - **其他主流竞品（Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi）**：Hermes、Codex、DeepSeek-Harness 仅为无头黑盒 CLI 或落盘静态图片；OpenClaw 缺乏内嵌分屏与流式节流；Pi 缺乏沙箱 GUI——均无法提供任何实时流式视口或人机元素级指控。
-
-### 测试覆盖
-
-609 项测试全通过（Snapshot 17 + Session 320 + Tools 89 + BBox/Recording/Takeover 56 + ARIA/Snapshot 42 + Wait/Dialog/Pool 64 + Server WebUI 21）。
 
 ## Schema 驱动结构化提取
 
@@ -672,7 +666,7 @@ Agent 在浏览网页时遇到验证码或需要人工介入的场景，系统�
 4. **Managed 路径**（沙箱 / VNC）：VNC 面板弹出并展示原因——在面板内完成操作后点击 **完成**
 5. Agent 捕获新页面状态并继续
 
-两条路径共用同一结构化 resume 契约（`{action:'completed'|'skipped'}`），已通过 Chrome MCP E2E 验证（READ ×3 + LIVE ×1，2026-07）。
+两条路径共用同一结构化 resume 契约（`{action:'completed'|'skipped'}`）。
 
 ### 终端挑战硬停机
 
@@ -1026,7 +1020,7 @@ Side Panel 与 Extension Bridge 共用同一个扩展，一次安装同时获得
 | **仅 Dev/CI** | `tests/support/browser_process_cleanup.py`（Harness + Server 各一份镜像） | pytest `sessionfinish` / `atexit` 进程树清扫 — **不打进 wheel** |
 | **运行时** | `GlobalBrowserPool` 健康检测、`doctor.py`、pool/singleton 孤儿清扫 | Agent 生产环境浏览器卫生 |
 
-Hermes-agent 将类似逻辑混在生产 `browser_tool.py`；Myrm 把 pytest 专用清理移出 Agent 运行时。**2026-07-01 验证**：每仓库 **14 项 pytest**（12 单元 + 2 conftest 接线），cleanup 模块 **100% 行覆盖**。
+Hermes-agent 将类似逻辑混在生产 `browser_tool.py`；Myrm 把 pytest 专用清理移出 Agent 运行时。
 
 ## 浏览器会话与安全管理
 
@@ -1089,8 +1083,6 @@ Myrm 将浏览器管理关注点分离到最合适的位置，而非塞入单一
 3. **Vision LLM 验证** — 发生显著变化时自动调用视觉模型确认操作成功
 
 只有在页面确实发生了变化时才会触发更高级别的验证，大多数操作仅需第 1 层即可确认——无需手动关闭。
-
-**2026-07-14 验证**：388 项浏览器测试分 8 批运行全通过，0 失败。
 
 ## 三轨操作决策树与富文本探针写入（Browser Automation SOP）
 

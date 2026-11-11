@@ -5,7 +5,7 @@ description: 13 步渐进降载流水线，意图引导裁剪、四层动态阈�
 
 # 上下文管理
 
-Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过智能压缩与缓存优化控制成本。全链路经 1,400+ 个自动化测试验证。
+Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过智能压缩与缓存优化控制成本。
 
 ## 架构概览
 
@@ -180,8 +180,6 @@ Myrm 的 `ReadDedupGuard` 在**读取前**工作：
 - **按 executor 隔离** — 每个沙箱独立维护 dedup 状态，子任务完成后自动清理，无内存泄漏、无状态串扰。
 - **env kill-switch** — `MYRM_READ_DEDUP_ENABLED`（默认开启）一键关闭，紧急兜底。
 
-**验证（2026-08-18）**：`read_dedup.py` 单元覆盖 **100%**；10 个真实全链路集成测试通过（真实 `LocalExecutor` + 真实 write/edit 工具，零 mock），覆盖 MISS→STUB→BLOCKED→写失效→mtime 变化→view_range 特异性→压缩重置→executor 隔离全生命周期。
-
 ### 缓存预热与空闲保活（零冷启动）
 
 Myrm 在三个关键时刻自动预热 Anthropic/Qwen 服务端前缀缓存：
@@ -211,7 +209,7 @@ Myrm 在三个关键时刻自动预热 Anthropic/Qwen 服务端前缀缓存：
 | **L2: 完整性校验** | 压缩后验证移除孤立工具消息并裁剪部分匹配的 AI 消息 | 压缩完成后 |
 | **L3: 悬空调用修复** | 前 LLM 中间件为中断/超时的工具调用插入合成错误结果（覆盖 3 种调用来源） | 每次 LLM 调用前 |
 
-彻底消除竞品在会话截断后频繁出现的 `Tool message must follow tool_calls` API 拒绝错误。239 项专项测试验证。
+彻底消除竞品在会话截断后频繁出现的 `Tool message must follow tool_calls` API 拒绝错误。
 
 ### 会话级路由亲和（OpenAI）
 
@@ -448,8 +446,6 @@ Myrm 通过**架构级 correct-by-construction 保证**而非运行时检测来�
 
 **零配置开箱即用**：默认值对齐业界最佳实践，无需任何配置即可拦截 hostile 文件，防止读文件撑爆上下文与 Token 账单。
 
-**验证（2026-08-18）**：三上限真实全链路集成测试 **13 passed**（真实 `LocalExecutor`，零 mock 关键读路径，覆盖 all/preview/stream/vault/行号范围/目录/批量/BOM）；`file_read/truncation.py` 单测 **100%** 覆盖；file_ops 全量回归 **637 passed** 零回归。测试还逼出并修复了两个既有 bug：行号范围读取的双重切片丢行、目录列表文件名被截断。
-
 ### 后台任务的极致降噪与 Token 优化
 
 Myrm 对后台辅助任务（如自动生成会话标题）的 Token 消耗进行了极致优化：
@@ -510,8 +506,6 @@ Myrm 对后台辅助任务（如自动生成会话标题）的 Token 消耗进�
 | Upsert 逻辑 | 单进度条原地更新 | 文本消息堆叠 | N/A |
 | 默认状态 | 始终开启 | 关闭（`silent-by-design`） | N/A |
 
-**1,616 项测试验证**（SummarizeProcessor 49 + Middlewares 890 + Streaming 668 + Server Compact 9），覆盖超时守卫、生命周期事件、UI 集成全路径。
-
 ## 零配置压缩参数与模型热切换
 
 切换模型或调整上下文参数，下一条消息即时生效——无需重启、无需 `/reset`、无需编辑 YAML。
@@ -545,8 +539,6 @@ Myrm 对后台辅助任务（如自动生成会话标题）的 Token 消耗进�
 | 压缩模型 | 手动配置 `auxiliary.compression.model/provider` | 自动选择 `lite_model` + 主模型回退 |
 | 可视化 | CLI 文本进度条（60% info / 85% warning） | GUI 健康环 + 三卡片分析面板 + Fork 引导 |
 | 错误处理 | `hygiene_timeout_seconds` + 冷却期 | 熔断器 + half-open 自动恢复 |
-
-**409 项热更新测试验证**（execution_cache 21 + context_management 312 + config/hot-reload 17 + 前端 59）。
 
 ### Progress-Aware 双超时保护
 

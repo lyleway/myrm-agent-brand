@@ -175,10 +175,6 @@ Every Memory A/B run lands in the **Run History** table (timestamp, dataset, bot
 
 Memory A/B runs use **temporary, isolated memory storage** that is discarded after the run — your real memory data is never touched or polluted.
 
-### Test coverage
-
-Full-link Chrome E2E coverage (real browser, real backend): card entry + confirmation dialog, seeded dual-arm report + history rendering, and a real run start + abort — 3 E2E tests, plus 12 frontend unit tests.
-
 ## Eval workspace lifecycle: isolated sandboxes that self-clean
 
 Every eval case runs in a **physically isolated workspace** (`.myrm/eval_workspaces/{case_id}`), so concurrent cases never race on the same files and an agent can only touch its own sandbox. The lifecycle is fully automatic:

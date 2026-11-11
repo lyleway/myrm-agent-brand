@@ -315,7 +315,6 @@ Long-lived connections are the bedrock of multi-hour agent tasks. Myrm validates
 
 - **Zero leak on failure paths** — every exit path (connect failure, reconnect failure, clean shutdown) releases the transport HTTP client, so memory stays flat across hours of work
 - **Self-heal regression** — a crashed server is rebuilt in place and keeps serving, with the same resource safety on fresh connections
-- **Full-suite verification** — 720 MCP tests passing, 94.3% coverage
 
 Migrations never worry that something works in a demo but fails in production.
 

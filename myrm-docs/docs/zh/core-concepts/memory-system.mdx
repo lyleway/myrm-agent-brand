@@ -73,7 +73,7 @@ if top_score >= high_threshold and not self._hard_facet_conflict(memory, top_can
 :::tip 实证
 真实 embedded Qdrant 向量库 + 真实 embedding 端点 + 真实大模型抽取 + 真实召回的端到端验证：
 写入被撤回的 Redis 决策后检索「我们项目的缓存层用什么方案」，首条命中 Memcached。
-关键路径零 Mock，回归规模 2923 passed。
+关键路径零 Mock。
 :::
 
 ## 事实可信度（推断永不冒充事实）
@@ -119,7 +119,6 @@ if top_score >= high_threshold and not self._hard_facet_conflict(memory, top_can
 - **对话内生命周期时间线** — 最后一条助手消息展示 memory lifecycle 条带、明确错误态与 **重试提取** 按钮（多语言）
 - **SQLite 持久重试队列** — 失败任务入队并指数退避；后台 worker 跨重启继续重试
 - **Trace 水合韧性** — Web UI 最多 4 次重拉 session trace，后端慢恢复后时间线仍可见
-- **Chrome E2E 验证** — 全 WebUI 流程：seed → attach 聊天 → 时间线 + Retry 控件
 
 竞品多为单行报错或要求重跑对话；Myrm 让失败**可见**，并在后台**自动重试**。
 
@@ -186,8 +185,6 @@ Myrm 首创引入 **ReTree（树状自纠错工作记忆与回溯剪枝引擎）
 5. **Prompt Cache 友好装配（Bounded Slice）**：
    - 严格按时间戳正序装配工作记忆切片，前缀固化以最大化命中 LLM KV Cache；物理剔除失效节点，并在受限预算下保障至少 40% 的研报正文配额。
 
-**验证指标（2026-09）**：110 项全量集成测试全绿，核心模块覆盖率高达 **95.56%**；实测真实大模型在线仲裁（10.42s，置信度 0.95），研报彻底消除自相矛盾与幻觉。
-
 ## 画像注入 + 统一记忆搜索（Prefix Cache 友好）
 
 跨会话续聊：L1 **stable** 画像自动注入；**learned** 偏好通过 `memory_search_tool` 检索（非 Turn1 middleware），最大化 Prompt Cache 命中率。
@@ -210,8 +207,6 @@ Hermes 将语义记忆与会话搜索拆成独立工具；CoPaw 默认 auto-inje
 - **两阶段按需因果深挖**：首轮召回仅输出高密度 700 字符命中与深挖 Tip，首轮上下文极致轻简；大模型需要查阅完整流程时，按需调用 `memory_search_tool(corpus="sessions", expand_conversation_id=..., expand_message_id=..., expand_window=...)` 展开多达 4000 字符的高保真多轮上下文，展开后自动阻断递归死循环。
 - **单一 corpus ACL** + **GUI opt-in sessions** + **无痕全关** + **依据 N** 引用 UI。OpenClaw 有类似 corpus 模型；我们额外提供 GUI 隐私控制与统一引用。
 
-**验证（2026-09）**：两阶段展开单元测试（12项）、真实 SQLite FTS5 与多轮窗口抽取（21项）、Agent 门面大模型端到端调用（4项）共 37 项测试全绿，且无僵尸进程残留。
-
 ## 持久 BM25 稀疏索引（关键词永不静默失忆）
 
 混合检索已是行业共识，但竞品 BM25 通道普遍死于三种方式：每次查询在内存全量重算词频；500~5000 条静默截断上限（溢出部分悄无声息被丢弃）；分词器不切中文。Myrm 把关键词通道做成一等公民的持久索引：
@@ -222,7 +217,7 @@ Hermes 将语义记忆与会话搜索拆成独立工具；CoPaw 默认 auto-inje
 - **fail-open 降级** — 通道故障降级为 `degraded` 并透出 trace，绝不阻断向量主检索链路。
 - **jieba CJK 全链路分词** — 中文二字词（人名、代号）在写入与检索两侧都精准切分。
 
-**竞品对比（诚实表述，2026-10）**：600 条记忆语料（越过典型 500 条截断上限）下，截断式通道命中 **0 条**，Myrm 持久稀疏索引命中 **50 条**——记了多少，就能搜到多少。中文跨会话召回经真实 Chrome + 真实模型（`MiniMax-M3.1-Flash-Preview`）端到端实证：chat A 写入「我家的猫叫雪球，今年三岁，最爱吃冻干鸡肉零食」后，零上下文的 chat B 问「我家猫叫什么名字？」即从记忆精准答出（`1 passed`，122.57s）。英文关键词召回（`Kestrel-77` 代号 + `uv` 包管理器）同法实证（161.65s）。稀疏索引与稀疏通道单元覆盖率：**双 100%**（172/44 语句，零 miss）。
+**竞品对比（诚实表述，2026-10）**：600 条记忆语料（越过典型 500 条截断上限）下，截断式通道命中 **0 条**，Myrm 持久稀疏索引命中 **50 条**——记了多少，就能搜到多少。
 
 ## 品牌风格记忆板（Brand Studio）
 
@@ -250,12 +245,6 @@ Myrm 补齐了这条可解释链路：
 - **不破坏 Prompt Cache**：诊断发生在模型输出后（`message_end`/persist），不改前缀提示词
 - **云模式不再静默污染遥测**：共享去重严格 fail-closed，拒绝不安全入库并记录拒绝原因，便于快速定位故障
 
-最近一次定向验证（2026-07-19）：
-
-- Server 记忆遥测回归：**28 passed**
-- Control-plane ingest + 鉴权 + 指标回归：**55 passed**
-- Frontend 记忆解释与链路回归：**14 passed**
-
 ## 消息级记忆生命周期（Turn Timeline）
 
 长对话里用户常问：「你刚才有没有记住我说的话？」大多数产品只能回答「有记忆功能」，无法指向**具体哪一条回复**做了什么。
@@ -270,8 +259,6 @@ Myrm 在每条 Assistant 消息的 **Memory Insight Panel** 内嵌 **lifecycle �
 | **Retry** | extract 失败时出现，一键重试（乐观 pending，无需重发消息） |
 
 **技术收益 → 用户收益**：SSE 实时更新 + 历史 trace 回填；`messageCreatedAtMs` 过滤避免旧事件污染新消息。竞品（OpenClaw、Hermes、CoPaw 等）无等效 per-message 可视化。
-
-**验证（2026-08-06）**：前端 vitest 42 + server API 10 + Chrome E2E 1 = **52 passed**（E2E log `myrm-test-62128`）。
 
 ## AMO 操作 — 全覆盖
 
@@ -468,7 +455,7 @@ Mem0 2026 基准将「记忆陈旧」列为最难开放问题——高频但过�
 | **模式发现** | 挖掘跨周期行为洞察 | 每周分析+可执行建议 |
 | **偏好稳定** | 类别感知的证据生命周期管理 | 6个类别×独立半衰期 |
 
-**效果**：记忆索引始终纯净、极速、永不过载 — 无需手动清理。经 446 项自动化测试验证覆盖所有策略。
+**效果**：记忆索引始终纯净、极速、永不过载 — 无需手动清理。
 
 ## 跨会话巩固与自主维护
 
@@ -608,7 +595,7 @@ Myrm 在提示词层面自动注入 **Scope Boundary 声明**，明确告知 LLM
 
 ## 记忆 GUI 管理
 
-完整的 40+ 组件交互式 GUI 取代传统的纯文本文件方式（如 MEMORY.md）。竞品 Hermes Agent 的 Web Dashboard 中零记忆管理组件。经 2,120+ 项专项测试验证（后端 2,060 + 前端 GUI 62）。记忆系统每个方面都可通过丰富的可视化界面管理：
+完整的 40+ 组件交互式 GUI 取代传统的纯文本文件方式（如 MEMORY.md）。竞品 Hermes Agent 的 Web Dashboard 中零记忆管理组件。记忆系统每个方面都可通过丰富的可视化界面管理：
 
 - **6 标签分类** — pending/all/context/shared/recall/trash 视图一键切换
 - **富化记忆卡片** — 每条记忆展示类型图标、时间戳、内容预览和操作按钮（编辑/删除/审批）
@@ -972,8 +959,8 @@ Myrm 在底层 Harness 认知引擎与 WebUI 侧边抽屉（`MemoryDetailSheet`�
 
 ### 4. 用户物理硬锁定防篡改（`is_user_locked`）
 - 用户可在记忆卡片或抽屉中一键置顶锁定关键偏好（`is_user_locked=True`）；
-- 锁定后，底层合并与演化引擎对其施加**确定性旁路（Bypass）保护**，彻底切断大模型反思误修改与恶意提示词注入（Prompt Injection）毒化；
-- 全链路通过真实 Chrome E2E 自动化端到端测试（`test_memory_evolution_chrome_e2e.py` PASS），兼顾审计透明度与零数据篡改风险。
+- 锁定后，底层合并与演化引擎对其施加**确定性旁路（Bypass）保护**，彻底切断大模型反思误修改与恶意提示词注入（Prompt Injection）毒化。
+
 ## 零配置可用：稠密 + BM25 双驱与优雅降级
 
 很多产品把「语义记忆」绑死在 embedding 服务上：没有 Key、额度用尽或离线部署时，记忆写入会失败或静默丢失。Myrm 默认是**双驱**的：
@@ -984,8 +971,3 @@ Myrm 在底层 Harness 认知引擎与 WebUI 侧边抽屉（`MemoryDetailSheet`�
 | 未配置 / 暂不可用 | BM25 稀疏镜像单写（写入不失败） | BM25 关键词 fan-out（含 CJK） | 记忆列表照常可见；记忆设置页提示当前为「关键词记忆模式」，配置嵌入模型后可启用语义检索 |
 
 之后配置好 embedding，迁移任务会把镜像中的记忆重建为向量，无需重新录入。
-
-:::tip 验证范围
-- 无 embedding 的降级链路由 `test_sparse_only_degradation.py`（16 项）覆盖；
-- 真实 Chrome E2E 覆盖跨会话关键词召回、隐式纠正审批与 A/B 真实运行。
-:::

@@ -85,7 +85,7 @@ if top_score >= high_threshold and not self._hard_facet_conflict(memory, top_can
 :::tip Verified
 End to end against a real embedded Qdrant store, a real embedding endpoint, a real model and real recall: after the
 withdrawn Redis decision is stored, searching "which cache does the project use" returns Memcached first.
-No mocks on the critical path; 2923 tests green.
+No mocks on the critical path.
 :::
 
 ## Fact Trust (inferences never masquerade as facts)
@@ -131,7 +131,6 @@ When memory **extraction** fails (rate limits, transient DB locks, network blips
 - **Lifecycle timeline in chat** — the last assistant message shows a memory lifecycle strip with explicit error state and a **Retry extraction** button (localized)
 - **Persistent SQLite retry queue** — failed extract jobs are enqueued with exponential backoff; a background worker drains the queue across restarts
 - **Trace hydrate resilience** — the Web UI re-fetches session trace up to 4 times so the timeline appears even after slow backend recovery
-- **Chrome E2E verified** — full WebUI flow: seed fixture → attach chat → timeline + retry control (not API-only shortcuts)
 
 Competitors typically surface a one-line error or require you to re-run the conversation; Myrm keeps the failure visible **and** retries automatically in the background.
 
@@ -192,8 +191,6 @@ Hermes splits semantic memory and session search into separate tools; CoPaw auto
 - **Two-Stage On-Demand Causal Expansion**: Initial retrieval returns high-density 700-char snippets with deep dive tips for minimal token overhead; when detailed context is required, the model invokes `memory_search_tool(corpus="sessions", expand_conversation_id=..., expand_message_id=..., expand_window=...)` to pull up to 4000 characters of full multi-turn context with automatic anti-recursion protection.
 - **Single corpus ACL** + **GUI opt-in sessions** + **Incognito fully disables memory** + **Evidence N** citation UI. OpenClaw uses a similar corpus model; we add GUI privacy controls and unified citations.
 
-**Verified (Sep 2026)**: Two-stage expansion unit suite (12 passed), real SQLite FTS5 window recall (21 passed), and agent facade LLM integration (4 passed) — 37 tests 100% green with zero lingering zombie processes.
-
 - **Pluggable storage backends without touching source** — Myrm ships a zero-config local stack (SQLite + embedded Qdrant) and accepts any conforming backend via `VectorStoreConfig(mode=REMOTE, url, api_key)` routed through a single factory entry point. The memory layer is assembled against 8 role-separated Protocols (vector / relational / graph / conversation-search / embedding / cache / lifecycle hooks), so an upper-layer tool contract stays constant while the physical store swaps — the same principle JDBC drivers popularized, but enforced at assembly time with typed Protocols instead of a runtime reflection registry. Competitors' runtime driver-registry proposals (Hermes-style "advanced providers bolted on") add an env-var selection layer Myrm deliberately avoids: production callers inject configuration explicitly, keeping behavior auditable and type-safe.
 
 ## Persistent BM25 Sparse Index (keywords never silently forgotten)
@@ -206,7 +203,7 @@ Hybrid retrieval is industry consensus, but competitor BM25 channels typically d
 - **Fail-open degradation** — channel failures degrade to `degraded` with a trace and never block the dense retrieval path.
 - **Full jieba CJK tokenization** — two-character Chinese words (names, codenames) tokenize on both write and search.
 
-**How we compare (honest, Oct 2026)**: on a 600-memory corpus (past a typical 500-entry ceiling), a capped channel matched **0 hits** while Myrm's persistent sparse index matched **50** — you search everything you stored. Cross-session CJK recall verified end to end on real Chrome + real model (`MiniMax-M3.1-Flash-Preview`): after writing "my cat is called Xueqiu, three years old, loves freeze-dried chicken snacks" in chat A, a fresh context-free chat B asking "what's my cat's name?" returns the exact facts from memory (`1 passed`, 122.57s). English keyword recall (`Kestrel-77` codename + `uv` package manager) verified the same way (161.65s). Unit coverage for the sparse index and sparse channel: **100%** both (172/44 statements, zero misses).
+**How we compare (honest, Oct 2026)**: on a 600-memory corpus (past a typical 500-entry ceiling), a capped channel matched **0 hits** while Myrm's persistent sparse index matched **50** — you search everything you stored.
 
 ## Brand Style Memory Board (Brand Studio)
 
@@ -216,8 +213,6 @@ Myrm is the only agent product that turns **brand identity** into an editable GU
 - **Stored as `brand_*` profile memories** — the same profile memory channel the agent already reads, injected via the stable "Global User Profile" layer (priority 1) on the first frame of every session, without breaking the prompt cache.
 - **Destructive-clear guard** — clearing the form is destructive (saving after clearing deletes the configured fields), so it requires a `ConfirmDialog` (destructive) second confirmation; the clear button is disabled when the form is empty.
 - **Competitor gap** — openclaw / hermes / deer-flow / LobsterAI / CoPaw / jiuwenclaw and WorkBuddy source all show **0 matches** for brand memory; competitors stop at design docs without an open-source implementation. Myrm reuses the existing injection path with no over-engineered dashboard or preview engine.
-
-**Verified (2026-07-20)**: 38 factory unit tests (99.6% cov), 8 API memory/session e2e, 4 Chrome citation e2e, 7 frontend vitest — model mimo-v2.5-pro via `.env.test`.
 
 ## Memory Diagnostic Explainability Loop
 
@@ -236,12 +231,6 @@ Why this matters in real use:
 - **No prompt-cache regression**: diagnostics are emitted after model output (`message_end`/persist paths), not by mutating prompt prefixes
 - **No silent telemetry corruption (cloud mode)**: strict shared dedup fail-closed rejects unsafe ingest paths and records reject reasons for fast incident triage
 
-Latest targeted verification (2026-07-19):
-
-- Server memory telemetry regression: **28 passed**
-- Control-plane ingest + auth + metrics regression: **55 passed**
-- Frontend memory explanation and flow regression: **14 passed**
-
 ## Per-Message Memory Lifecycle (Turn Timeline)
 
 In long chats, users often ask: “Did you actually remember what I said?” Most products only answer “we have memory” — they cannot point to **which assistant reply** did what.
@@ -256,8 +245,6 @@ Myrm embeds a **lifecycle strip** inside the **Memory Insight Panel** on each as
 | **Retry** | One-click retry when extract fails (optimistic pending — no need to resend the message) |
 
 **Engineering → user value**: live SSE updates plus historical trace hydration; `messageCreatedAtMs` filtering prevents stale events from polluting new messages. Competitors (OpenClaw, Hermes, CoPaw, etc.) offer no equivalent per-message visualization.
-
-**Verified (2026-08-06)**: frontend vitest 42 + server API 10 + Chrome E2E 1 = **52 passed** (E2E log `myrm-test-62128`).
 
 ## AMO Operations — Full Coverage
 
@@ -454,7 +441,7 @@ Long-running agents accumulate thousands of memories that inevitably fragment �
 | **Pattern Discovery** | Surfaces cross-cycle behavioral insights | Weekly analysis with actionable suggestions |
 | **Preference Stability** | Category-aware evidence lifecycle management | 6 categories × independent half-lives |
 
-**Result**: Memory index stays pure, fast, and always relevant — no manual cleanup needed. Verified with 446 automated tests covering all strategies.
+**Result**: Memory index stays pure, fast, and always relevant — no manual cleanup needed.
 
 ## Cross-Session Consolidation & Autonomous Maintenance
 
@@ -594,7 +581,7 @@ Myrm automatically injects a **Scope Boundary declaration** at the prompt level,
 
 ## Memory GUI Management
 
-A comprehensive 40+ component interactive GUI replaces the traditional plain-text file approach (like MEMORY.md). Every aspect of the memory system is manageable through rich visual interfaces — while competitors like Hermes Agent have zero memory management UI in their dashboard. Verified with 2,120+ dedicated tests (2,060 backend + 62 frontend GUI):
+A comprehensive 40+ component interactive GUI replaces the traditional plain-text file approach (like MEMORY.md). Every aspect of the memory system is manageable through rich visual interfaces — while competitors like Hermes Agent have zero memory management UI in their dashboard.
 
 - **6-Tab Classification** — pending, all, context, shared, recall, and trash views for instant navigation
 - **Rich Memory Cards** — each memory displays its type icon, timestamp, content preview, and action buttons (edit/delete/approve)
@@ -947,8 +934,7 @@ The detail drawer renders an intuitive before-and-after comparison table (Before
 
 ### 4. Physical User Lock Invariance (`is_user_locked`)
 - Critical preferences can be locked in place with a single click (`is_user_locked=True`);
-- Once locked, the consolidation and evolution engine deterministically bypasses modification, completely safeguarding against reflection drift and prompt injection poisoning;
-- Fully verified via automated browser testing (**Chrome E2E PASS**), providing enterprise-grade auditability without compromising user preferences.
+- Once locked, the consolidation and evolution engine deterministically bypasses modification, completely safeguarding against reflection drift and prompt injection poisoning.
 
 ## Tool Guidance Ledger
 

@@ -56,7 +56,7 @@ After a successful import, Myrm **live-resolves** readiness before your first me
 - **Wizard recheck** — Migration Result step can re-run readiness before "Start chat"
 - **Queue anchor** — handoff state survives navigation until first chat consumes it
 
-**Verified (2026-07-29):** Chrome E2E **sequential 3-leg signoff 3/3 PASS** (`mcp_warning` · `provider_critical` · `diagnostic_critical`) under parallel wave (≤8 leases, no stopping other pytest) · 65+ unit/integration tests · competitors typically silent-fail or CLI-only with no post-import UX.
+Competitors typically silent-fail or are CLI-only with no post-import UX.
 
 Additional readiness checks after Hermes migration may surface **voice** or **MoA advisor overlay** setup hints when those capabilities were used in Hermes but are not configured in your Myrm Agent profile — each links to the relevant Settings page without blocking chat.
 
@@ -94,8 +94,6 @@ When migrating from **Pi**, the wizard auto-scans `~/.pi/agent/` and provides fi
 - Empty messages, invalid JSON, non-dict content blocks are safely skipped
 - Pi has no MCP configuration (tech stack difference) — does not affect migration completeness
 
-**Verified (2026-08-03):** `test_pi_migration.py` **25/25 PASS** (covering discovery / loading / session parsing / skills / credentials / edge cases — 6 categories, 25 scenarios)
-
 ## Hermes MoA Reference Import (Wizard Confirm)
 
 When your Hermes `config.yaml` includes a `moa` block with reference models, the migration wizard can write them into the target Agent's **`engine_params.moa_overlay`** on confirm:
@@ -110,8 +108,6 @@ When your Hermes `config.yaml` includes a `moa` block with reference models, the
 - Only the **default** Hermes preset's reference set is imported (multiple presets with **different** ref pools → create multiple Agent Profiles)
 - Hermes **aggregator** model is **not** migrated — Myrm primary model absorbs advisor output (by design)
 - Provider keys must be configured in Myrm before refs resolve; unresolvable refs are skipped with logging
-
-**Verified (2026-08-03):** **`test_hermes_moa_migrator.py` 19/19** + confirm integration path in import archive — part of **30/30** MoA server pytest suite.
 
 ## Zero-Friction Cross-Platform Session Migration (Claude Code / Codex / Cursor)
 
@@ -129,11 +125,6 @@ When migrating from **Claude Code**, **OpenAI Codex CLI**, or **Cursor** to Myrm
 - Transcripts are ingested into structured canonical turns bound to the target Agent Profile and persisted in SQLite;
 - Single ultra-long lines trigger character-level safe truncation to guarantee context protection;
 - Side effects of past tool calls are not re-executed against real external environments.
-
-**Machine Verification Evidence (2026-09-28):**
-- **Harness Framework Unit Tests**: **99%** coverage (`tests/runtime/context/test_transcripts_parser.py` 8/8 passed);
-- **Server Migration Suite**: Full suite **232/232 PASS** (`tests/services/migration/`);
-- **Real Browser Chrome MCP E2E**: `tests/e2e/test_competitor_session_migration_chrome_e2e.py` **1/1 PASS** (17.14s, zero mock, verified via real WebUI DOM upload and review modal).
 
 ## Rollback
 
