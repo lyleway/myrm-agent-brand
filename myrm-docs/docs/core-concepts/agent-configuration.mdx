@@ -52,7 +52,7 @@ Agent-level MCP selection is not just a prompt hint:
 - **Build-time selection**: the Agent profile stores `mcp_ids` (server allowlist) and `mcp_tool_selections` (per-server tool allowlist). The UI exposes a per-server tool selector.
 - **Runtime enforcement**: every PTC MCP call passes through `ipc_proxy._check_scope_gate`, which resolves the policy by `agent_id` and rejects tools outside the allowlist. Changing the chat/session id does not bypass the policy.
 - **Skill rollback**: skill versions and batch snapshots live in the server DB (`write_orchestrator` + `skill_optimization` + `mutation_batch_service`), with real UI rollback. The harness does not keep a second JSONL history.
-- **Honest cache boundary**: Myrm does not claim a cross-session MCP schema disk cache. Routing uses the live server catalog; the old write-only cache was removed.
+- **Honest cache boundary**: Myrm does not claim a cross-session MCP schema disk cache. Routing uses the live server catalog.
 
 This is the combination Myrm focuses on: **agent-scoped MCP runtime enforcement + server-side skill version SSOT**. Individual competitors may have one of these pieces; the combination is the differentiator. See the [Competitor Comparison](/getting-started/competitor-comparison) for the honest matrix.
 
@@ -291,7 +291,7 @@ When an agent has too many skills loaded, the LLM may invoke irrelevant ones —
 ### Built-in Tools SSOT (Jul 2026)
 
 - **18 canonical IDs** — **16 UI-togglable** IDs plus **agent baseline** `file_ops` / `code_execute` (always Turn1 eager, no panel toggle).
-- **28 preset agent matrices** — the initializer syncs every spec on startup; the gallery and settings list show the built-ins currently exposed in the product (retired ones stay hidden).
+- **28 preset agent matrices** — the initializer syncs every spec on startup; the gallery and settings list show only the built-ins exposed in the product (hidden ones are not listed).
 - **Single write path** — `persist_enabled_builtin_tools` validates before DB writes; legacy IDs return 422 instead of silent failure.
 - **Default profile** — UI defaults to `web_search` + `memory` + **`structured_clarify`** (structured multi-question forms); file/shell capabilities are always on via agent baseline. Form payload uses **`requires_confirmation: bool`** (replacing competitor-style 5-type enums); when `true`, WebUI renders an amber risk-confirmation emphasis.
 - **User switch ON → Turn1 direct use** — default or manually enabled builtins (including **cron** when opted in, **structured_clarify**, computer_use, x_search, invoke_acp_agent_tool) and bound-skill tools appear in the first-turn LLM schema without calling `discover_capability` first. **Cron default is OFF (discoverable)** — only users who enable it pay ~1,160 tok eager schema; OpenClaw/Hermes always mount cron in Turn1 with no per-agent opt-out. **`structured_clarify` OFF → zero `ask_question_tool` schema** — unlike competitors that bake clarification into permanent prompts. Harness **`ClarificationGuardMiddleware`** enforces at most one `ask_question_tool` per turn and blocks parallel tools.

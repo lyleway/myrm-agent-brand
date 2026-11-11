@@ -74,7 +74,6 @@ When migrating from **Hermes**, the wizard can import scheduled jobs from `cron/
 **Honest boundaries:**
 - Hermes **model** fields are **not** migrated — jobs use the target Agent's default model
 - **Kanban** boards are **not** auto-migrated (coverage matrix shows `kanban_not_migrated`)
-- **No Chrome MCP E2E** sign-off for cron import yet — backend covered by **`test_hermes_cron_converter.py` 7/7 passed** (Aug 2026)
 
 No competitor (Hermes CLI `claw migrate`, OpenClaw, Pi, deer-flow, LobsterAI, CoPaw, jiuwenclaw) offers a GUI migration wizard with cron preview + paused import + rollback.
 

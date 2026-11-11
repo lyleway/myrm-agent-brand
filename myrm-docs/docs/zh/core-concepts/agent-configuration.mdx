@@ -52,7 +52,7 @@ Agent 级 MCP 选择不是提示词建议，而是可执行边界：
 - **构建期选择**：Agent 配置保存 `mcp_ids`（服务器白名单）与 `mcp_tool_selections`（按服务器的工具白名单）；界面提供按服务器选择工具的入口。
 - **运行时强制**：每次 PTC MCP 调用都会经过 `ipc_proxy._check_scope_gate`，按 `agent_id` 查策略并拒绝白名单外的工具。换聊天/会话 ID 不能绕过。
 - **技能回滚**：技能版本与批次快照存放在 server DB（`write_orchestrator` + `skill_optimization` + `mutation_batch_service`），前端有真实回滚入口；harness 不再保留第二套 JSONL history。
-- **诚实的缓存边界**：不宣称跨会话 MCP Schema 磁盘缓存；路由使用当前服务器目录，旧的只写不读缓存已删除。
+- **诚实的缓存边界**：不宣称跨会话 MCP Schema 磁盘缓存；路由使用当前服务器目录。
 
 Myrm 强调的是组合能力：**Agent 级 MCP 运行时门禁 + server 侧技能版本 SSOT**。竞品可能具备其中一项，但组合不同。完整对比见[竞品对比](/zh/getting-started/competitor-comparison)。
 
@@ -291,7 +291,7 @@ GUI 配置编辑器提供 5 个独立面板（技能 / MCP / 内置工具 / 子�
 ### Built-in Tools SSOT（2026-07）
 
 - **18 canonical IDs**：`web_search`、`memory`、**`structured_clarify`** 等 **16 项**在 UI 可切换；`file_ops`、`code_execute` 为 **Agent 基线**（服务端强制 Turn1 eager，面板不展示开关）。
-- **28 预置 Agent 工具矩阵**：服务启动时 initializer 幂等同步全部规格；Agent 画廊与设置页展示产品当前开放的 built-in（已下线的保持隐藏）。
+- **28 预置 Agent 工具矩阵**：服务启动时 initializer 幂等同步全部规格；Agent 画廊与设置页仅展示产品开放的 built-in（隐藏的不列出）。
 - **写路径单入口**：`persist_enabled_builtin_tools` 校验后再落库；legacy ID 返回 422，避免 silent 失效。
 - **默认 profile**：UI 默认开启 `web_search` + `memory` + **`structured_clarify`（结构化多题澄清表单）**；**文件/代码执行能力始终可用**（Agent 基线，无需用户勾选）。表单 payload 使用 **`requires_confirmation: bool`**（替代竞品常见的 5 类枚举）；`true` 时 WebUI 以琥珀色强调风险确认。
 - **用户开关 ON → Turn1 直接可用**：默认或手动开启的内置工具（含 **cron（需手动开启）**、**structured_clarify**、computer_use、x_search、invoke_acp_agent_tool 等）、已绑定 skill 对应工具，首轮即出现在 LLM schema，无需先调 `discover_capability`。**Cron 默认关闭（可发现加载）**——仅开启的用户承担约 1,160 tok eager schema；OpenClaw/Hermes 无 per-agent 开关，Turn1 始终挂载 cron。**`structured_clarify` 关闭时不暴露 `ask_question_tool` schema**——竞品多把澄清写死在常驻 Prompt 里。Harness **`ClarificationGuardMiddleware`** 保证每轮至多一次 `ask_question_tool`，且与并行工具互斥。

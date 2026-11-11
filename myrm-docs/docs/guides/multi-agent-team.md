@@ -68,9 +68,9 @@ In addition to orchestrating internal Myrm agents, the main agent can delegate t
 
 ### 9. Ultra-Clean Subagent Tool Prompts & Prompt Cache Protection
 
-Tool prompts for LLMs should guide action without noise. Myrm refactored its sub-agent tool suite schemas to ensure absolute clarity and prompt cache optimality:
+Tool prompts for LLMs should guide action without noise. Myrm's sub-agent tool suite schemas are built for absolute clarity and prompt cache optimality:
 
-- **Elimination of Internal Implementation Noise** — Stripped away in-memory TTLs, cache pointers, and non-actionable code comments, freeing up precious context space.
+- **Elimination of Internal Implementation Noise** — The schemas carry no in-memory TTLs, cache pointers, or non-actionable code comments, which frees up precious context space.
 - **Strict Parameter Schemas across 5 Modes** — Explicitly enforce required parameters for `single`, `batch`, `parallel`, `council`, and `alternatives` modes, preventing parameter misalignments on lightweight open models.
 - **Precise Waiting vs Inspection Guidance (`wait` vs `list`)** — Clear instructions direct LLMs to use `subagent_control_tool(action='wait')` for synchronous background completion (preventing wasteful token-burning poll loops) and `action='list'` for global status inspection.
 - **Enforced P2P Communication Boundaries** — Clarified that `send_teammate_message_tool` is strictly active only when executing within a sub-agent with a populated `<active_teammates>` roster.

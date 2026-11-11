@@ -500,7 +500,7 @@ The **Obsidian Vault** card on **Settings → Wiki → Overview** complements im
 
 After unzip: **Obsidian → Open folder as vault** → Graph view shows nodes colored by page type.
 
-**Tests (Jul 2026):** 14 targeted pytest (cross-platform launch + reveal + export — no Chrome MCP E2E).
+**Tests (Jul 2026):** 14 targeted pytest (cross-platform launch + reveal + export).
 
 <Note>
 **vs Project mount:** To keep editing on **your own disk** with Obsidian/Typora, use **Settings → Projects → Mount sync folder**. #22 is for **Myrm-hosted compiled vaults** — one-click open or snapshot export.
@@ -520,7 +520,7 @@ When **version control** is enabled on a wiki vault (Local/Tauri defaults it on 
 | **Overview hint** | Settings → Wiki → Overview | Shows latest snapshot commit hash when git is active |
 | **Standard git tooling** | Any git client or Obsidian Git plugin | `git log` / `git blame` work on the same files Myrm compiles |
 
-**Tests (Jul 2026):** 5 targeted pytest for vault git (`test_wiki_vault_git_mutation` 2 + Harness `test_vault_git` 3 — no Chrome MCP E2E).
+**Tests (Jul 2026):** 5 targeted pytest for vault git (`test_wiki_vault_git_mutation` 2 + Harness `test_vault_git` 3).
 
 <Note>
 **Honest limits:** No in-Settings commit list UI — use `git log` or Obsidian Git for deep history. Download Obsidian pack ZIP does **not** include `.git`. Cloud deployments do not promise vault git. When Myrm saves its own snapshots it does not run any external program that the vault's git settings name (hooks and the like), so a vault folder you received from elsewhere cannot run code through them. As a result, hooks you keep in `.git/hooks` do not run during Myrm snapshots; your own git and Obsidian Git are unaffected. If the vault's git settings use a conditional include (`includeIf`), Myrm skips its own snapshots. It also skips them when the vault's `.git` is not the vault's own repository (a symlink, a file that names another repository, a separate git directory) or its settings send git to another folder, instead of writing into another repository. A vault that is a linked worktree of another repository is snapshotted on its own branch.
