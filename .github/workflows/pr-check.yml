@@ -65,11 +65,17 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
       - name: Validate fractal docs
         run: bun run validate:fractal-docs
 
       - name: Validate no private references
         run: bun run validate:private-refs
+
+      - name: Validate MDX syntax
+        run: bun run validate:mdx
 
       - name: Run docs script tests
         run: bun run test

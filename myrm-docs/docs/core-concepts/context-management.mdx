@@ -324,7 +324,7 @@ When sub-agents execute tasks (e.g., running test suites, researching codebases)
 | **Tier 1** | `truncate_result` | Hard limit by `max_result_tokens` (last line of defense) |
 | **Tier 2** | `_auto_vault_or_truncate` | Outputs exceeding 8,000 chars are stored in ArtifactVault; parent receives a compact summary (head + tail), a `vault://` pointer, and an explicit **`file_read_tool(paths=["vault://…"])` recovery hint** |
 | **Tier 3** | `AgentHandoverState` | Structured handover (completed tasks, pending todos, risks, relevant files) is extracted and separated from the raw result |
-| **Tier 4** | **Branch-Scoped Merge** | During parent compaction, `branch_scoped_compaction.py` deterministically collects child `ArtifactTracker` physical file records and Handover states in <0.2ms with zero extra LLM cost |
+| **Tier 4** | **Branch-Scoped Merge** | During parent compaction, `branch_scoped_compaction.py` deterministically collects child `ArtifactTracker` physical file records and Handover states in &lt;0.2ms with zero extra LLM cost |
 
 Additionally, sub-agents **inherit the full context pipeline** via `enable_context_compression`, so their internal execution already benefits from the same compression, pruning, and summarization layers — preventing bloated results from forming in the first place.
 
@@ -510,7 +510,7 @@ When compression takes longer than 3 seconds, users see a real-time progress bar
 
 | Phase | What the user sees | When |
 |-------|-------------------|------|
-| (hidden) | Nothing — fast compression completes silently | <3s |
+| (hidden) | Nothing — fast compression completes silently | &lt;3s |
 | `active` | "Compressing context (4.2s)" with elapsed counter | After 3s debounce |
 | `timeout` | "Compression timed out, using fallback" (warning color) | Inactivity/ceiling exceeded |
 | `circuit_open` | "Compression unavailable, using fallback" (warning color) | Circuit breaker tripped |

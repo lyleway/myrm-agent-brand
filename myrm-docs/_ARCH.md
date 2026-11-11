@@ -8,7 +8,8 @@ Mintlify 文档站源码；导航与主题由 `docs.json` 定义。对外域名 
 
 | 文件 | 地位 | 职责 | I/O/P |
 |------|------|------|-------|
-| `package.json` | 配置 | Mintlify dev 与导航维护脚本入口 | — |
+| `package.json` | 配置 | Mintlify dev、导航维护与校验脚本入口；开发依赖仅服务 MDX 语法门禁 | — |
+| `bun.lock` | 配置 | MDX 语法门禁依赖的锁定版本（CI 用 `bun install --frozen-lockfile`） | — |
 | `docs.json` | 核心 | 站点配置、侧栏、主题色；`navigation.languages[en,zh,ja]` | — |
 | `docs/**/*.mdx` | 核心 | 英文文档正文 | — |
 | `docs/zh/**/*.mdx` | 核心 | 中文文档（URL 前缀 `/zh/`） | — |
@@ -23,3 +24,4 @@ Mintlify 文档站源码；导航与主题由 `docs.json` 定义。对外域名 
 - GitHub：`Pursue-LLL/myrm-agent`（与 desktop-release、development-setup 一致）
 - orphan MDX 检测 + legacy URL / 已撤回宣称 grep + zh 关键页英文句门禁：`myrm-website/scripts/validate-docs-slugs.ts`（禁止 `myrm.ai`、`app.myrm.ai`、`github.com/myrm-ai` 与已撤回的未实测数字；`competitor-comparison` zh 零容忍）
 - 分形 `_ARCH` 门禁：`scripts/check-fractal-docs.ts`（`bun run validate:fractal-docs`）
+- MDX 语法门禁：`scripts/check-mdx-syntax.ts`（`bun run validate:mdx`）；任何页面解析失败，托管站整次推送都不部署
