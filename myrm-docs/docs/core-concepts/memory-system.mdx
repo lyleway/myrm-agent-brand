@@ -106,22 +106,22 @@ Long-term memory only persists what is **true**, not what merely sounds plausibl
 11. **Semantic Invariants Contract & Negative Examples** — Bilingual native symmetric architecture with rigorous negative/positive demonstration pairs, preventing prompt-trimming-induced hallucinations and memory drift.
 12. **Historical Conversation Index Coverage Reporting** — Introduces the `ConversationIndexCoverage` contract: transparently informs the Agent of indexing status and backfill ratios when background asynchronous indexing is in progress; preserves 100% Prompt Cache efficiency with 0 token overhead under full index coverage.
 13. **Blind Spot Auto Knowledge Patch & HITL Loop** — Periodically harvests missed queries, user corrections, and negative signals, clustering blind spots into structured knowledge patch candidates with polymorphic card review and atomic ingestion into Wiki and L3 memory.
-14. **Cross-Task Confidence Tiering & Action Execution Guard** — Natively supports `strong`, `weak`, and `shadow` tiers in `EpisodicMemory` and `EpisodicRelation`. Attaches `[BACKGROUND CONTEXT - Reference only, do not execute as automated SOP]` in dynamic prompt context to prevent LLMs from confusing historical background references with execution SOPs, eliminating 1,350+ logic rework loops.
+14. **Cross-Task Confidence Tiers** — `EpisodicMemory` carries a `confidence_tier` (`strong`, `weak`, `shadow`) and a `relation_category` (`same_work_item`, `same_problem`, `reusable_sop`, `shadow_context`) that record how far a memory may be reused across tasks; `add_pitfall` accepts the tier when it records a pitfall.
 15. **Anti-Future Leakage Temporal Guard** — Hard-filters `created_at <= until.isoformat()` at the storage layer, strictly preventing future knowledge from leaking in historical replay, baseline benchmarking, and offline evaluation.
-16. **Subtask-Phase Tagging & Failed Attempt Trap Guard** — Explicitly captures `analyze/locate/edit/verify` phase metadata and failed attempts (`is_failure_attempt=True`, `failure_reason`, `negative_lesson`), prioritizing `Failed Attempts & Negative Traps` at priority=3 in dynamic context to warn models against repeating dead ends.
-17. **Multi-Source NL Memory Ingestion & Batch-Atomic Rollback** — Natively incorporates 16+ reverse-parser adapters (ChatGPT, Claude Code, Codex, Cursor, Windsurf, Trae, Hermes, OpenClaw, Gemini, Mem0, etc.); sanitizes credentials via `SecretScrubber` and maps unstructured memories to profile/semantic/procedural/episodic buckets with a 3-step Dry-Run preview wizard and batch-level atomic rollback.
+16. **Subtask-Phase Tagging & Failed Attempt Records** — Episodic memories capture `analyze/locate/edit/verify` phase metadata (`subtask_phase`) and failed attempts (`is_failure_attempt=True`, `failure_reason`, `negative_lesson`), so a dead end is stored together with why it failed and what to avoid.
+17. **Multi-Source NL Memory Ingestion & Batch-Atomic Rollback** — Natively incorporates 16+ reverse-parser adapters (ChatGPT, Claude Code, Codex, Cursor, Windsurf, Trae, Hermes, OpenClaw, Gemini, Mem0, etc.); scrubs credentials from pasted text and synced external transcripts (`scrub_sensitive_data`) and maps unstructured memories to profile/semantic/procedural/episodic buckets with a 3-step Dry-Run preview wizard and batch-level atomic rollback.
 18. **Tri-Dimensional Orthogonal Cognitive Model & 5-Level Scope Isolation** — Architecturally separates `SOUL` (AgentPersona static persona), `MEMORY` (dynamic episodic/semantic experiences), and `USER` (UserProfile preferences) orthogonally. Enforces a 5-tier `MemoryScope` (`GLOBAL`, `AGENT`, `CHANNEL`, `CONVERSATION`, `TASK`) and `AgentMemoryPolicy` to prevent cross-agent persona bleed and unauthorized memory tampering while encapsulating untrusted dynamic content in `<untrusted_memory_content>` security boundaries.
 19. **5D Dynamic Preference Radar & Weighted Geometric Mean Retrieval** — Renders a 60fps real-time SVG polygon drawer on the frontend across 5 dimensions (recency, actionability, technical depth, conciseness, breadth) with frosted-glass sliders and gold Lock Invariance. The retrieval engine scores candidates via weighted geometric mean ($S = \prod s_i^{w_i'}$), preserving type priors ($w_i \le 0$ remains strictly zero) to prevent obsolete configurations from reviving. Supports natural language implicit adaptation when unlocked with full session isolation.
 20. **High-Entropy Exact Fact Deterministic Hard-Lock & Dual-Track Separation** — Detects high-entropy entities (UUIDs, Git Commit SHAs, IP:Ports, env keys) and applies immutable database-level locks (`_exact_fact_store.py`) with user locking (`is_user_locked`), isolating exact facts from behavioural histogram drift and bypassing fuzzy LLM overwrites.
-21. **Autonomous Tool Guidance Evolution & Targeted Injection** — Dynamically distills procedural lessons (`ProceduralMemory`) from tool runtime errors and self-healing loops via `ToolGuidanceSynthesizer`, applying prompt probe cleanup, deduplication, and pin prioritization. Dynamically injects concise avoidance rules only when executing corresponding tools (saving 95% prompt overhead) paired with a full-lifecycle WebUI management console.
-22. **Local-First Markdown File-as-Memory Bi-Directional Sync & Anti-Tear Streaming State Machine** — Natively supports workspace `MEMORY.md` and `daily/*.md` local file memory architecture. Employs a single-pass streaming fence state machine (`LenientMarkdownParser`) that tracks ` ``` ` and ` ~~~ ` blocks, preventing `#` comments inside code blocks from fragmenting sections; enforces atomic writes via temporary files and `os.replace` to safeguard against corruption; powers change detection via nanosecond-precision `os.stat` probes combined with content hashing (&lt;0.05ms no-op latency, 300x faster than full-scan polling); injects transparent `[source: MEMORY.md#Lstart-Lend]` line anchors for deterministic LLM source traceability.
-23. **Nested Learning Multi-Cadence Cognitive Clock & Active Evasion Engine** — Solves background maintenance CPU/token hogging and foreground lag. Decouples memory consolidation into a pure, unopinionated 4-tier cadence bus (`CadenceEventBus`): Fast (60s workflow reactivity), Medium (15m episodic consolidation), Slow (6h semantic abstraction), and Epoch (24h cross-session forgetting & concept synthesis). Features an intelligent **Active Evasion** system: whenever the user is actively typing or querying in the foreground, background synthesis cycles yield immediately with a gentle 15-minute short-backoff retry (`last_skip_reason="user_active"`), eliminating UI stutter and LLM concurrency contention. Combines continuous idle exponential backoff (saving up to 85% redundant background tokens) with a transparent WebUI Act Governance panel offering real-time countdowns and manual one-click trigger controls.
+21. **Autonomous Tool Guidance Evolution & Targeted Injection** — Dynamically distills procedural lessons (`ProceduralMemory`) from tool runtime errors and self-healing loops via `synthesize_tool_guidance`, applying exploratory-probe cleanup, deduplication, and pin prioritization. Dynamically injects concise avoidance rules only when executing corresponding tools (at most 3 guidelines per tool, in a stable alphabetical order that protects the prompt cache), paired with a full-lifecycle WebUI management console.
+22. **Local-First Markdown File-as-Memory Bi-Directional Sync & Anti-Tear Streaming State Machine** — Natively supports workspace `MEMORY.md` and `daily/*.md` local file memory architecture. Employs a single-pass streaming fence state machine (`LenientMarkdownParser`) that tracks ` ``` ` and ` ~~~ ` blocks, preventing `#` comments inside code blocks from fragmenting sections; enforces atomic writes via temporary files and `os.replace` to safeguard against corruption; powers change detection via nanosecond-precision `os.stat` probes combined with content hashing (&lt;0.05ms no-op latency, no full-scan polling); injects transparent `[source: MEMORY.md#Lstart-Lend]` line anchors for deterministic LLM source traceability.
+23. **Multi-Frequency Cognitive Clock & Active Evasion** — Keeps background memory work from hogging CPU and tokens or lagging the foreground. A four-tier clock (T0–T3) schedules it: T1 distills a session after a debounce, T2 runs the idle maintenance pipeline on an interval that shortens while memory health is below threshold (6 h healthy, 2 h unhealthy at the default balanced tier), and T3 runs weekly pattern discovery on a T2 tick that passed every gate. Each tick yields to the foreground: it is skipped while the user is typing or querying (`last_skip_reason="user_active"`, 120-second window), right after a wakeup (180-second smoothing), inside the optional quiet window, while sessions are active, or when budget and capacity admission fail, and transient skips are retried after 15 minutes. The command-center clock panel shows the next-run countdown and offers a manual trigger.
 24. **Three-Domain Memory Mesh & Progressive Abstraction (Three-Domain Memory Mesh)** — Partitions memories into User (preferences & habits), Assistant (persona & behavioural contracts), and Task (traps & execution lessons) domains. Every memory carries three levels of detail — L0 (concise anchor), L1 (structured overview), and L2 (full verbatim text): memory search returns the L1 overview by default and the agent drills down to the full text by ID on demand. Accompanied by a consumer-grade, jargon-free WebUI overview panel (`Multi-Domain Sync`) featuring drill-down traceability, safe scroll container guards against visual overflow, and one-click copy, plus a one-click Hermes/OpenViking migration channel.
 25. **MAGMA Triple-Subgraph Concurrent Multi-Collection Hydration** — When performing topological graph expansion, conventional agents query only episodic memory, causing conceptual and semantic entities in vector collections to be discarded or degraded. Myrm leverages `asyncio.gather` to concurrently hydrate entities from both `episodic_collection` and `semantic_collection` with collection-level fault isolation (`return_exceptions=True`), restoring strong `SemanticMemory` types via `doc_to_semantic` and enforcing primary ID + MD5 content deduplication with ~1.8ms latency.
 
 The result: your AI's long-term memory is a record of what actually happened, and its answers are grounded in verified facts — never in confident guesses.
 
-27. **Query-Side Temporal Hard-Filter** — Time markers like "what we discussed last week", "the thing you mentioned last month", or "last spring" (Chinese numerals included: thirty days ago / three months) are auto-derived into a time window by a pure-local regex at the retrieval entry (measured 2.9µs, zero LLM cost), then enforced as since/until hard filters at the storage layer across every retrieval channel — BM25/FTS5, vector, and the two-pass session lane. A three-month-old memory on the same topic never even enters the candidate pool, so answers only cite content inside the window — no more "asked about last week, answered from three months ago" crosstalk. Explicit time ranges take priority over auto-derivation, pure-future windows (asking about "this winter" in autumn) fall back to wider rules, and "March-前" style phrasing is never misread as "three months ago".
+27. **Query-Side Temporal Hard-Filter** — Time markers like "what we discussed last week", "the thing you mentioned last month", or "last spring" (Chinese numerals included: thirty days ago / three months) are auto-derived into a time window by a pure-local regex at the retrieval entry (microsecond-level local cost, zero LLM cost), then enforced as since/until hard filters at the storage layer across every retrieval channel — BM25/FTS5, vector, and the two-pass session lane. A three-month-old memory on the same topic never even enters the candidate pool, so answers only cite content inside the window — no more "asked about last week, answered from three months ago" crosstalk. Explicit time ranges take priority over auto-derivation, pure-future windows (asking about "this winter" in autumn) fall back to wider rules, and "March-前" style phrasing is never misread as "three months ago".
 28. **Cross-Engine Rerank Gate** — After fusion ranking, the top candidates go through cross-engine semantic rerank (Top-N, batched), sinking entries that are lexically similar but semantically irrelevant and surfacing the ones that actually answer the question — ask for "the selection conclusion" and the "install log" no longer steals the top slot. All four degraded paths — timeout, exception, count mismatch, no reranker configured — fail open and keep the original order, so retrieval still works when rerank breaks. Fusion RRF scores and knowledge-graph scores are unified into a single relevance ordering; turn on **Reranking** in **Settings → Default Model → Retrieval Enhancement** and it applies to chat (except Fast Search) and message channels.
 
 ## Extract Retry Queue (Cognify failures never silently lost)
@@ -138,7 +138,7 @@ Competitors typically surface a one-line error or require you to re-run the conv
 
 When a conversation ends, the **Cognitive Deriver** runs in the background with zero impact on response latency:
 
-1. Analyzes the last 10 messages using LLM-powered dialectic reasoning
+1. Analyzes the conversation using LLM-powered dialectic reasoning
 2. Extracts implicit preferences across unlimited dimensions (communication style, cognitive depth, proactivity, coding paradigm, etc.)
 3. Applies a 0.8 confidence threshold — only high-certainty insights are stored
 4. Resolves conflicts via change_kind semantics (support/contradict/supersede/constrain)
@@ -212,7 +212,7 @@ Myrm is the only agent product that turns **brand identity** into an editable GU
 - **Structured brand form** — Settings → Knowledge → Brand Style: name, tagline, primary/secondary/accent colors, font, tone, and taboos, with a native color picker, live preview card, empty-state guidance, and hex field validation.
 - **Stored as `brand_*` profile memories** — the same profile memory channel the agent already reads, injected via the stable "Global User Profile" layer (priority 1) on the first frame of every session, without breaking the prompt cache.
 - **Destructive-clear guard** — clearing the form is destructive (saving after clearing deletes the configured fields), so it requires a `ConfirmDialog` (destructive) second confirmation; the clear button is disabled when the form is empty.
-- **Competitor gap** — openclaw / hermes / deer-flow / LobsterAI / CoPaw / jiuwenclaw and WorkBuddy source all show **0 matches** for brand memory; competitors stop at design docs without an open-source implementation. Myrm reuses the existing injection path with no over-engineered dashboard or preview engine.
+- **Lean by design** — brand memory reuses the injection path that profile memories already take, so there is no separate dashboard or heavyweight preview engine to maintain.
 
 ## Memory Diagnostic Explainability Loop
 
@@ -221,7 +221,7 @@ Myrm closes that gap with a user-visible diagnostic loop:
 
 1. **Stream phase** emits per-turn memory status during response generation
 2. **Persist phase** writes the same normalized status to stored message metadata
-3. **Control-plane telemetry** aggregates stream/persist status and raises alerts on drift or abnormal drop signals
+3. **Optional status telemetry** uploads stream/persist status in batches through a bounded queue when a control-plane endpoint is configured; without one it stays off
 4. **Frontend explanation UI** shows `preflight` vs `runtime_fallback` source, including mobile-friendly non-hover copy
 
 Why this matters in real use:
@@ -355,21 +355,19 @@ This contrasts with pipeline-based approaches (e.g., MindMemOS's `AgenticLoop`) 
 
 The RSG is shared infrastructure (`toolkits/retriever/sufficiency/`) already used by web search tools and available to memory search through configuration. Default: off (opt-in for users who want maximum recall on complex queries).
 
-### Cross-Task Confidence Tiering, Action Execution Guard & Anti-Future Leakage Shield
+### Cross-Task Confidence Tiers & Anti-Future Leakage Shield
 
-In production engineering and complex multi-turn workflows, long-term memory systems often suffer from "logic rework caused by executing weak-context instructions" and "temporal leakage during offline benchmarking". Myrm establishes a 3-layer deterministic safety net:
+Long-term memory can mislead when cross-task background is mistaken for instructions, and offline benchmarks can leak memories from the future. Myrm records the reuse boundary on every episodic memory and enforces a hard temporal upper bound at retrieval:
 
 1. **Strong / Weak / Shadow Confidence Tiers**:
-   - Explicitly tags episodic memories and graph relations with confidence tiers. Strong memories drive autonomous actions, while weak or shadow cross-task references are marked as read-only background and prioritized for dynamic budget shedding when token limits are reached.
-2. **Action Execution Guard**:
-   - In dynamic context injection, all `weak` and `shadow` memories are automatically wrapped with `[BACKGROUND CONTEXT - Reference only, do not execute as automated SOP]`, preventing LLMs from misinterpreting historical background as active workflows and eliminating thousands of potential logic reworks.
-3. **Anti-Future Leakage Temporal Guard**:
+   - Episodic memories carry a `confidence_tier` (`strong`, `weak`, `shadow`) and a `relation_category` (`same_work_item`, `same_problem`, `reusable_sop`, `shadow_context`) that describe how far a memory may be reused across tasks; `add_pitfall` accepts the tier when it records a pitfall.
+2. **Anti-Future Leakage Temporal Guard**:
    - Retrieval endpoints natively support `created_at <= until.isoformat()` upper-bound truncation, strictly blocking future memories from contaminating past timelines during offline benchmarking and trajectory replay.
-4. **Software Engineering 4-Phase Tags & Negative Trap Interception (Failed Attempts)**:
-   - Natively tracks `analyze / locate / edit / verify` subtask phases and structured failure reasons. Injects failed attempts at highest priority (priority=3) into dynamic context to ensure the agent never repeats identical dead-ends.
-5. **Git Adaptive Incremental Sync & Pitfall Memory**:
+3. **Software Engineering 4-Phase Tags & Failed Attempts**:
+   - Episodic memories can carry a `subtask_phase` (`analyze / locate / edit / verify`) and, for failed attempts, a structured `failure_reason` and `negative_lesson`, so a dead end is stored together with why it failed and what to avoid.
+4. **Git Adaptive Incremental Sync & Pitfall Memory**:
    - Features `RepoSyncDecision` and `evaluate_repo_sync_policy` operators to dynamically assess uncommitted changes, branch drift, and baseline commits, deciding exactly when repository memory needs synchronization.
-   - Provides `create_pitfall_memory` and `add_pitfall` primitives to lock hard-learned lessons into durable, high-priority episodic memory.
+   - Provides the `add_pitfall` primitive to lock hard-learned lessons into durable episodic memory.
 
 ## Knowledge Graph
 
@@ -595,14 +593,14 @@ A comprehensive 40+ component interactive GUI replaces the traditional plain-tex
 - **Citation Source Tracing** — when the agent cites a memory in its response, the citation card shows a "View in original chat" link that navigates directly to the exact source message in the original conversation — closing the loop from "what was recalled" to "where it came from"
 - **Health Dashboard** — real-time monitoring of memory system health with quantified scores
 - **Preference Analytics** — PreferenceStabilityCard and TasteSummaryCard show how well the AI understands your preferences
-- **Injection Safety** — dual-layer protection: `sanitize()` strips structural framing tags (tool_call, ChatML, CDATA) and neutralizes Unicode spoofing attacks, then `_escape_xml_item()` escapes XML entities (`&`/`<`/`>`) before injection into the prompt. Content is physically separated into trusted (user-configured) and untrusted (AI-extracted) layers with a Scope Boundary declaring agent instructions take precedence over memories. Automatic content scanning detects prompt injection attacks (CLEAN/WARN/REDACTED/BLOCKED)
-- **Export/Import** — full memory export with dry-run preview before import (supports 18 ready sources, including Claude Code, Claude, Cursor, Hermes, Codex, and **mem0** — upload a mem0 export JSON in Settings → Memory for auto-detect, translated source label, and mapping preview before confirm; only MemWeaver is not ready yet)
+- **Injection Safety** — dual-layer protection: `sanitize()` strips structural framing tags (tool_call, ChatML, CDATA) and neutralizes Unicode spoofing attacks, then `escape_xml_item()` escapes XML entities (`&`/`<`/`>`) before injection into the prompt. Content is physically separated into trusted (user-configured) and untrusted (AI-extracted) layers with a Scope Boundary declaring agent instructions take precedence over memories. Automatic content scanning detects prompt injection attacks (CLEAN/WARN/REDACTED/BLOCKED)
+- **Export/Import** — full memory export with dry-run preview before import (supports 18 import sources, including Claude Code, Claude, Cursor, Hermes, Codex, and **mem0** — upload a mem0 export JSON in Settings → Memory for auto-detect, translated source label, and mapping preview before confirm)
 - **New User Guide** — built-in MemoryGuide walks first-time users through the system
 - **Save to Memory Button** — one-click save any AI reply to long-term semantic memory directly from the chat action bar. 3-state feedback (idle → saving → saved), duplicate prevention, and 5-language i18n. No competitor offers this in-chat GUI shortcut
 
 ## Memory Health
 
-The diagnostic system monitors memory quality with quantified health scores and provides actionable repair recommendations. Includes memory import/export for 18 ready sources, archive management, and recall benchmarking with IR metrics (NDCG, MRR, precision).
+The diagnostic system monitors memory quality with quantified health scores and provides actionable repair recommendations. Includes memory import/export for 18 sources, archive management, and recall benchmarking with IR metrics (NDCG, MRR, precision).
 
 **Memory Doctor (write-read conformance benchmark; part of Memory Labs, off by default)** — one click runs a real consistency check: the agent actually writes and re-reads 20 scenarios across 10 memory categories, then scores recall quality (recall@5 / NDCG@5 / MRR) and retrieval latency (P50/P95/P99). Every run is archived in an audit ledger and rendered as a historical trend panel:
 
@@ -725,11 +723,11 @@ Access from Growth Dashboard → Evolution Digest tab.
 
 Myrm provides a unified **Learning and Skill Evolution Timeline** in the Growth Dashboard (`/journey`), fusing fact memories, user preferences, episodic milestones, procedural rules, and skill evolution lifecycle events into a single chronological stream:
 
-- **Polymorphic Stream & Filtering**: Semantic color badges for different cognitive entities (Fact, Preference, Procedure, Event, Skill Evolution) with filter tabs (`all`, `memory`, `skill`, `user_rule`).
-- **Inline Memory Governance**: Directly edit memory rules, adjust importance sliders (0–10), and toggle **User Lock (`is_user_locked`)** to prevent autonomous agent sessions from overwriting human-validated rules.
+- **Polymorphic Stream & Filtering**: Semantic color badges for the six node kinds (fact, preference, procedure, event, skill evolution, skill draft), with one filter tab per kind plus `all`.
+- **Inline Memory Governance**: Edit a memory inline and adjust its importance (1–10 slider). The server protects every edited memory (procedural rules are locked, semantic and episodic memories are pinned), so autonomous sessions cannot overwrite it, and protected memories show a lock badge.
 - **Skill Lifecycle Management**: Hot-archive obsolete or broken skills directly from the timeline with safety checks and one-click unarchive restore.
 - **Time-Space Dual Sync**: Clicking any timeline item smoothly navigates and focuses the node in the **Memory Knowledge Graph** (`MemoryKnowledgeGraph`), revealing its cognitive connections.
-- **Cursor Pagination**: Infinite scroll backed by cursor pagination (`before_timestamp`) for high performance and low memory consumption.
+- **Cursor Pagination**: Infinite scroll backed by an opaque cursor (`cursor` / `next_cursor`) for high performance and low memory consumption.
 
 ## Auto-Learning from Mistakes
 
@@ -867,64 +865,54 @@ Myrm provides **rigorous Induced Subgraph Pushdown and robust Causal Traversal**
 ## Stateful Long-Horizon Memory Economics Profiler & 3-Phase Overhead Governance Dashboard
 
 In long-horizon, multi-turn stateful workflows (such as 50+ turn debugging sessions, complex engineering implementations, or autonomous research pipelines), traditional Agent memory frameworks frequently suffer from "black-box economic sprawl":
-1. **Three-Phase Black-Box Latency & Token Bloat**: Overall conversation latency spikes, yet developers cannot distinguish whether bottlenecks originate from Retrieval, Assembly, or Context Injection;
+1. **Three-Phase Black-Box Latency & Token Bloat**: Overall conversation latency spikes, yet developers cannot distinguish whether bottlenecks originate from Construction, Retrieval, or Context Injection;
 2. **Lack of Long-Horizon Memory ROI Evaluation**: Context windows fill with legacy memories, but only a fraction are genuinely referenced by the LLM, leaving value unquantified;
 3. **Parasitic Stale Memory Sprawl**: Obsolete configurations and dead-end notes unaccessed for months remain pinned, consuming high-cost context quota, degrading prompt cache efficiency, and slowing Time-to-First-Token (TTFT).
 
-Myrm integrates the **Stateful Long-Horizon Memory Economics Profiler & 3-Phase Governance Dashboard (`StatefulLongHorizonMemoryEconomicsProfiler`)** across the Harness execution engine and Server tiers:
+Myrm integrates a **Memory Economics Profiler & 3-Phase Governance Dashboard** across the Harness (`MemoryPhaseLatency`, `MemoryEconomicsSnapshot`) and Server (`MemoryEconomicsService`) tiers:
 
-### 1. Microsecond-Level 3-Phase Profiling
-- **Retrieval Phase**: Profiles concurrent multi-channel recall latencies and candidate counts across FTS5 sparse search, Qdrant dense vectors, and knowledge graph queries;
-- **Assembly Phase**: Measures cross-source deduplication, deterministic RRF fusion, surplus-spillover budget redistribution, and prompt template serialization overhead;
-- **Injection Phase**: Tracks the exact token expenditure, character footprint, and relative payload percentage loaded into the system prompt.
+### 1. 3-Phase Profiling
+- **Construction Phase**: background memory construction time attributed to the turn;
+- **Retrieval Phase**: time spent recalling memories for the turn;
+- **Injection Phase**: overhead of loading the memory block into the prompt, together with the number of injected memory tokens.
 
-### 2. Dynamic Long-Horizon Memory ROI Assessment
-The engine computes the empirical return on investment across multi-turn trajectories:
-$$\text{ROI} = \frac{\text{Decision-Referenced Memory Tokens}}{\text{Total Injected Memory Tokens}}$$
+Phase timings come from each turn's recorded memory telemetry (`retrieval_ms`, `construction_ms`, `injection_overhead_ms`); a turn without a record is shown with nominal default timings.
 
-Visualized across four dynamic health tiers:
-- **Optimal ($\text{ROI} \ge 0.70$)**: Highly condensed memory footprint where nearly all injected tokens directly inform model choices;
-- **Healthy ($0.40 \le \text{ROI} < 0.70$)**: Balanced context budget with predominant utility;
-- **Suboptimal ($0.15 \le \text{ROI} < 0.40$)**: Excessive redundant recall, recommending rule tightening;
-- **Parasitic ($\text{ROI} < 0.15$)**: Context heavily diluted by dormant cold data, triggering parasitic alarms.
+### 2. Memory ROI Grade
+ROI is the share of injected memory tokens that the answer actually cited:
+$$\text{ROI} = \frac{\text{Cited Memory Tokens}}{\text{Injected Memory Tokens}} \times 100\%$$
 
-### 3. Parasitic Stale Memory Detection & Governance Loop
-- **Automated Heuristic Scanning**: Identifies items pinned high in context but unreferenced across consecutive turns with aged access timestamps;
-- **Dual Remediations**: Supports one-click **Downgrade** to unpin from default injection, or **Batch Archive** to relocate out of active context into cold storage.
+Four grades:
+- **Optimal ($\text{ROI} \ge 50\%$)**: nearly all injected memory feeds the answer;
+- **Healthy ($25\% \le \text{ROI} < 50\%$)**: balanced context budget with predominant utility;
+- **Diluted ($10\% \le \text{ROI} < 25\%$)**: a large share of the recalled memory goes unused;
+- **Critical ($\text{ROI} < 10\%$)**: context is dominated by memory the answer never cites.
 
-### 4. Memory Command Center 50-Turn Stateful Trajectory Dashboard
+### 3. Dormant Memory Detection & Governance
+- **Detection**: a memory counts as dormant (parasitic) when it was injected in at least 3 turns and cited in none; pinned memories, archived memories and profile, identity and core-fact types are exempt;
+- **Remediation**: archive one memory, archive every candidate at once (with a second confirmation), or pin a memory to keep it. Candidates are ranked by estimated wasted tokens, and the dashboard shows the estimated saving.
+
+### 4. Memory Command Center Dashboard
 - **Availability**: part of Memory Labs (experimental, off by default);
-- **4 KPI Metric Capsules**: Displays total injected turns, average context burden ratio, 3-phase average latency (P50/P90), and current long-horizon ROI rating;
-- **50-Turn Trajectory Graph**:
-  - **Stacked Latency Bars**: Dissects retrieval, assembly, and injection time slices per turn;
-  - **Dual-Axis Utilization Curves**: Tracks memory load ratio evolution across the conversation horizon;
-- **Theme-Adaptive & Real-Time**: Seamlessly adapts to light and dark themes with instantaneous recalculation and cache refresh controls.
+- **4 KPI cards**: three-phase latency breakdown, prompt-prefix cache preservation, effective ROI, and the estimated saving from dormant memories;
+- **Turn trajectory**: the most recent 50 turns, each with injected and cited tokens, retrieval time, cached tokens, ROI, and whether the prompt prefix stayed aligned;
+- **Recommendations**: rule-based hints (low cache preservation, dormant memories, low ROI) and a refresh button that re-runs the analysis.
 
 ## White-Box Memory Evolution Timeline & Merge Audit Sheet
 
-Traditional agent memory frameworks (e.g., Hermes, OpenClaw, Codex) rely on black-box in-place overwrites or naive vector appends. This leads to untracked memory mutations, silent preference erasure by reflection models, irreversible loss of historical context, and high vulnerability to prompt injection.
+Many agent memory frameworks overwrite records in place or append near-duplicates, so a memory can change without leaving a trace. Myrm keeps an audit trail on every record and shows it in the WebUI `MemoryDetailSheet`:
 
-Myrm introduces an end-to-end **White-Box Evolution Timeline & Merge Audit Sheet** natively across the Harness cognitive engine and the WebUI `MemoryDetailSheet`:
+### 1. Merge History
+- Each memory records `merge_count` and a `merge_history` log whenever deduplication merges new evidence into it or replaces its content; an entry reads `MM-DD HH:MM|MERGE|summary` or `MM-DD HH:MM|REPLACE|summary`;
+- The detail sheet renders the log as an evolution timeline with a merge-count badge and an action label per entry, so users can see what changed and when.
 
-### 1. 4-Stage Lifecycle State Machine
-The core engine strictly tracks state transitions for every memory record:
-- **`CREATED` (Initial Ingestion)**: Captures observation evidence, confidence rating, and source turn context;
-- **`STRENGTHENED` (Consensus Boost)**: Increments corroboration count and activation weight when subsequent turns repeatedly validate the preference;
-- **`EXTENDED` (Boundary Expansion)**: Broadens semantic constraints without perturbing prefix stability;
-- **`SUPERSEDED` (Explicit Correction)**: Rather than destructive hard deletion, deprecated records are preserved in historical archives with bidirectional causality pointers.
+### 2. Correction Trace
+- A corrected memory keeps `correction_of`, the id of the record it rectifies, and the sheet shows it as a "corrects" entry;
+- A source-chat button opens the originating conversation and highlights the source message.
 
-### 2. Single-Turn Merge Audit Sheet
-The detail drawer renders an intuitive before-and-after comparison table (Before vs After):
-- **Field-Level Semantic Diff**: Highlights changes across type, confidence, scope, and canonical content;
-- **Elimination of Silent Overwrites**: Auditors and end users can inspect model reflections per turn, preventing inadvertent deletion of critical preferences.
-
-### 3. Bidirectional Correction Trace
-- Strongly typed pointers maintain both `correction_of` (which previous record this memory rectifies) and `superseded_by` (which newer memory replaces this record);
-- Users can jump to historical ancestor records and conversation origins in one click.
-
-### 4. Physical User Lock Invariance (`is_user_locked`)
-- Critical preferences can be locked in place with a single click (`is_user_locked=True`);
-- Once locked, the consolidation and evolution engine deterministically bypasses modification, completely safeguarding against reflection drift and prompt injection poisoning.
+### 3. User Protection Invariance
+- Procedural rules can be locked or released from the memory card menu (`is_user_locked`), and a timeline edit protects the edited memory the same way (rules are locked, semantic and episodic memories are pinned); all of these count as user-protected (`is_user_protected`, which also covers exact facts);
+- Deduplication updates, merging, consolidation, subsumption and forgetting skip protected memories, and manager update and correction calls refuse them unless `allow_protected` is set.
 
 ## Tool Guidance Ledger
 
