@@ -1,5 +1,7 @@
-name: Brand PR Check
+name: Brand Check
 
+# main moves by direct pushes as well as by pull requests, so both trigger the gates.
+# The nightly run re-checks the brand copy against the newest public code, which changes without any brand commit.
 on:
   pull_request:
     branches:
@@ -9,6 +11,16 @@ on:
       - 'myrm-docs/**'
       - '.github/**'
       - '*.md'
+  push:
+    branches:
+      - main
+    paths:
+      - 'myrm-website/**'
+      - 'myrm-docs/**'
+      - '.github/**'
+      - '*.md'
+  schedule:
+    - cron: '23 2 * * *'
 
 permissions:
   contents: read
@@ -16,10 +28,15 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+concurrency:
+  group: brand-check-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   website-check:
     name: Website lint, validate, and test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: myrm-website
@@ -27,6 +44,11 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      # The claims gate reads the code anchors from a myrm-agent/ directory next to this checkout.
+      - name: Check out the public code the copy cites
+        working-directory: ${{ github.workspace }}
+        run: git clone --quiet --depth 1 https://github.com/Pursue-LLL/myrm-agent.git ../myrm-agent
 
       - name: Install Bun
         uses: oven-sh/setup-bun@v1
@@ -45,6 +67,9 @@ jobs:
       - name: Validate docs slugs
         run: bun run validate:docs-slugs
 
+      - name: Validate marketing claims
+        run: bun run validate:claims
+
       - name: Run script tests
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -53,6 +78,7 @@ jobs:
   docs-check:
     name: Docs fractal gate
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: myrm-docs
@@ -60,6 +86,11 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      # The symbol gate reads the code the docs cite from a myrm-agent/ directory next to this checkout.
+      - name: Check out the public code the docs cite
+        working-directory: ${{ github.workspace }}
+        run: git clone --quiet --depth 1 https://github.com/Pursue-LLL/myrm-agent.git ../myrm-agent
 
       - name: Install Bun
         uses: oven-sh/setup-bun@v1
@@ -86,6 +117,9 @@ jobs:
 
       - name: Validate ja translation residue
         run: bun run validate:ja-translation
+
+      - name: Validate code symbols and anchors
+        run: bun run validate:symbols
 
       - name: Run docs script tests
         run: bun run test

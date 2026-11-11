@@ -2,7 +2,7 @@
 
 ## 架构概述
 
-闭源 `myrm-agent-brand` 仓库 GitHub Actions CI 根。营销站变更经 PR 门禁；生产发布仅 `website-v*` tag → Deploy Hook。
+闭源 `myrm-agent-brand` 仓库 GitHub Actions CI 根。营销站与文档站的变更经 `brand-check.yml` 校验（PR、推送 `main`、每日定时）；生产发布仅 `website-v*` tag → Deploy Hook。
 
 ## 子目录
 
@@ -14,7 +14,7 @@
 
 | 文件 | 触发 | 职责 |
 |------|------|------|
-| `pr-check.yml` | PR → `main`（`myrm-website/**`、`myrm-docs/**`、`.github/**`、根目录 `*.md`） | `lint` + `validate:locales` + `validate:docs-slugs` + `test`；docs 侧 `validate:fractal-docs` + `validate:private-refs` + `validate:mdx` + `validate:doc-refs` + `validate:links` + `validate:ja-translation` + `test` |
+| `brand-check.yml` | PR → `main` 与推送 `main`（`myrm-website/**`、`myrm-docs/**`、`.github/**`、根目录 `*.md`）；每日定时 | website 侧 `lint` + `validate:locales` + `validate:docs-slugs` + `validate:claims` + `test`；docs 侧 `validate:fractal-docs` + `validate:private-refs` + `validate:mdx` + `validate:doc-refs` + `validate:links` + `validate:ja-translation` + `validate:symbols` + `test`；只校验、不部署 |
 | `website-release.yml` | `website-v*` tag push | preflight → assert `origin/main == tag` → POST `CF_PAGES_DEPLOY_HOOK` → smoke |
 
 详情见 [workflows/_ARCH.md](workflows/_ARCH.md)。
@@ -23,3 +23,4 @@
 
 - [myrm-website/scripts/_ARCH.md](../myrm-website/scripts/_ARCH.md) — 构建/校验/分形门禁脚本
 - [ARCHITECTURE.md](../ARCHITECTURE.md) — Cloudflare Pages 发布 SSOT
+- 公开仓库 `Pursue-LLL/myrm-agent` — `brand-check.yml` 把它浅克隆到检出目录旁，`validate:claims` 与 `validate:symbols` 据此对照代码锚点

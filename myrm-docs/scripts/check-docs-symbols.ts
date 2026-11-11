@@ -24,7 +24,7 @@
  * 路径可以是后缀（`app/x/y.py`、`y.py`），也可以用 `...` 省略中间目录；配置文件（mcp.json 等）不是代码文件，
  * 不构成锚点；列表、解释性的相邻不是锚点。
  *
- * 需要 monorepo 布局（myrm-agent/ 与 myrm-agent-brand/ 并列）；单仓检出里没有代码，因此只在本地运行。
+ * 需要 myrm-agent/ 与 myrm-agent-brand/ 并列的布局：本地 monorepo 天然满足，brand-check 把公开仓库浅克隆到检出目录旁。
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -186,7 +186,7 @@ export function collectSymbolViolations(): SymbolReport {
 
 function main(): void {
   if (!existsSync(join(REPO_ROOT, 'myrm-agent'))) {
-    console.error('[error] 未找到 myrm-agent/：本校验需要 monorepo 布局（myrm-agent/ 与 myrm-agent-brand/ 并列）');
+    console.error('[error] 未找到 myrm-agent/：本校验需要 myrm-agent/ 与 myrm-agent-brand/ 并列的布局');
     process.exit(2);
   }
   const report = collectSymbolViolations();

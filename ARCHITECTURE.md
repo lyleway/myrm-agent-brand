@@ -19,7 +19,7 @@
 
 ## Cloudflare Pages（生产）
 
-**唯一部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 **`website-release.yml`**（tag preflight + Deploy Hook）与 **`pr-check.yml`**（PR 校验，不部署）。禁止 Vercel、`workflow_dispatch` 或其他 deploy workflow。
+**唯一部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 **`website-release.yml`**（tag preflight + Deploy Hook）与 **`brand-check.yml`**（PR、推送 `main`、每日定时的校验，不部署）。禁止 Vercel、`workflow_dispatch` 或其他 deploy workflow。
 
 ### Dashboard 配置（已生效）
 
@@ -52,7 +52,7 @@
 
 `myrm-website/next.config.ts` 使用 `output: 'export'`，`next build` 静态产物在 `myrm-website/out/`。
 
-`release-website.ts` 的本地 preflight 依次运行 `validate:claims`（锚点在 monorepo 的 `myrm-agent/` 里，单仓检出无法运行）、`build`、`test`；GHA `website-release.yml` 的 preflight 为 `build` + `test`。禁止 `wrangler pages deploy`、Vercel、GHA `workflow_dispatch`、本地/跨仓直接 POST Hook。
+`release-website.ts` 的本地 preflight 依次运行 `validate:claims`（锚点在 monorepo 的 `myrm-agent/` 里；CF Pages 构建与 `website-release.yml` 只检出本仓库，运行不了）、`build`、`test`；GHA `website-release.yml` 的 preflight 为 `build` + `test`。日常的 `validate:claims` 由 `brand-check.yml` 把公开仓库并列检出后运行。禁止 `wrangler pages deploy`、Vercel、GHA `workflow_dispatch`、本地/跨仓直接 POST Hook。
 
 ## 模块架构文档索引
 
@@ -84,7 +84,7 @@
 - 营销 ↔ 文档 slug 契约：`myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX + 文本禁止项 grep：legacy URL `myrm.ai`、`app.myrm.ai`、`github.com/myrm-ai`，以及已撤回的未实测数字宣称）
 - 分形文档门禁：`myrm-website/scripts/check-fractal-docs.ts`（`bun run test` / `validate:fractal-docs`）；`myrm-docs/scripts/check-fractal-docs.ts`（`cd myrm-docs && bun run validate:fractal-docs` / `bun run test`）
 - 架构文档引用门禁：`myrm-docs/scripts/check-doc-references.ts`（`validate:doc-refs`）——`ARCHITECTURE.md` / `README.md` / `CONTRIBUTING.md` / `*_SYSTEM.md` / 各 `_ARCH.md` 里引用的文件路径与 `bun run` 脚本名必须真实存在，每个 `_ARCH.md` 必须登记所在目录的全部条目
-- 文档 ↔ 代码事实门禁：`myrm-docs/scripts/check-docs-symbols.ts`（`validate:symbols`）——文档与官网文案里的指标名、工具名、`符号 in 路径` 锚点必须能在 `myrm-agent/` 代码里找到，需要 monorepo 里的 `myrm-agent/` 兄弟目录，因此只在本地运行；`check-docs-links.ts`（`validate:links`）——站内链接必须可达，ja 页面指向未翻译页面时须回退英文页并标注「英語」；`check-ja-translation-residue.ts`（`validate:ja-translation`）——ja 页面不得混入韩文与中文专有虚词
+- 文档 ↔ 代码事实门禁：`myrm-docs/scripts/check-docs-symbols.ts`（`validate:symbols`）——文档与官网文案里的指标名、工具名、`符号 in 路径` 锚点必须能在 `myrm-agent/` 代码里找到，需要 `myrm-agent/` 与 `myrm-agent-brand/` 并列的布局（本地 monorepo；`brand-check.yml` 把公开仓库浅克隆到检出目录旁）；`check-docs-links.ts`（`validate:links`）——站内链接必须可达，ja 页面指向未翻译页面时须回退英文页并标注「英語」；`check-ja-translation-residue.ts`（`validate:ja-translation`）——ja 页面不得混入韩文与中文专有虚词
 - `public/desktop-release.json`：构建链 `bake:release` 产物（CF Pages / 本地 build），静态 export 首屏用；**不入库**（见 `myrm-website/.gitignore`），本地 dev 可选 `bun run bake:release` 或依赖 live GitHub fetch
 
 ## 文档与官网 i18n
@@ -105,6 +105,6 @@
 
 - 仓根不得再放置第二套 Next 应用（`package.json` / `src/` 等于废弃副本）。
 - 仓根 `.gitignore` 含 `.agent/`、`.myrm/`（本地联调 agent workspace 产物，勿提交）。
-- **营销站 CI/CD 仅 Cloudflare Pages**；GHA 仅 **`website-release.yml`**（tag 发布）+ **`pr-check.yml`**（PR lint/validate/test）；禁止 Vercel 与其他 deploy workflow；push `main` 不自动部署
+- **营销站 CI/CD 仅 Cloudflare Pages**；GHA 仅 **`website-release.yml`**（tag 发布）+ **`brand-check.yml`**（PR、推送 `main`、每日定时的 lint/validate/test）；禁止 Vercel 与其他 deploy workflow；push `main` 只触发校验、不自动部署
 - 勿对子目录执行 rsync 覆盖（会破坏 submodule `.git`）。
 - 对外域名统一 `myrmagent.ai` / `app.myrmagent.ai` / `docs.myrmagent.ai`；GitHub 统一 `Pursue-LLL/myrm-agent`。

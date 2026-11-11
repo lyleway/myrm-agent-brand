@@ -18,7 +18,7 @@ bun run dev:3002          # 本地营销站（端口 3002，与 App :3000 分离
 bun run build             # validate → bake release → next export
 bun run validate:locales  # i18n 键契约 + legacy URL / 已撤回宣称扫描
 bun run validate:docs-slugs  # 营销 slug ↔ Mintlify nav ↔ MDX orphan
-bun run validate:claims   # 营销宣称 ↔ 代码事实（需 monorepo 里的 myrm-agent/ 兄弟目录，仅本地）
+bun run validate:claims   # 营销宣称 ↔ 代码事实（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
 bun run test              # scripts 契约单测（desktop-release / baked-manifest / deploy-paths / docs-contract / locale 检测 / release-website / fractal-docs）
 bun run validate:fractal-docs  # 分形 _ARCH + 核心 IOP 门禁
 ```
@@ -32,7 +32,7 @@ bun run validate:private-refs    # 公开文档不含私有规划目录、内部
 bun run validate:links           # 站内链接可达；ja 页面指向未翻译页面时须回退英文并标注「英語」
 bun run validate:ja-translation  # ja 页面不得混入韩文与中文专有虚词
 bun run validate:doc-refs        # 架构文档里的文件路径、脚本名、目录登记与仓库一致
-bun run validate:symbols         # 文档引用的指标 / 工具 / 符号锚点存在于代码（需 monorepo 里的 myrm-agent/ 兄弟目录，仅本地）
+bun run validate:symbols         # 文档引用的指标 / 工具 / 符号锚点存在于代码（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
 bun run validate:fractal-docs    # 分形 _ARCH + 导航页 + 分区门禁
 bun run test
 ```
@@ -43,7 +43,7 @@ bun run test
 
 ## 生产发布（Cloudflare Pages）
 
-**唯一 CI/CD 部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 `website-release.yml`（tag preflight + Deploy Hook）与 `pr-check.yml`（PR 校验，不部署）。禁止 Vercel、额外 deploy workflow 或 `vercel.json`。
+**唯一 CI/CD 部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 `website-release.yml`（tag preflight + Deploy Hook）与 `brand-check.yml`（PR、推送 `main`、每日定时的校验，不部署）。禁止 Vercel、额外 deploy workflow 或 `vercel.json`。
 
 ### 日常开发（push 不自动上线）
 

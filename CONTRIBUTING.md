@@ -21,7 +21,7 @@ bun run validate:locales
 bun run validate:docs-slugs
 bun run test
 bun run validate:fractal-docs  # also covered by test; explicit for doc-only PRs
-bun run validate:claims        # marketing claims vs product code; needs myrm-agent/ checked out next to this repo (local only)
+bun run validate:claims        # marketing claims vs product code; needs myrm-agent/ checked out next to this repo (CI does that for you)
 ```
 
 4. For docs-only changes in `myrm-docs/`, run:
@@ -35,12 +35,12 @@ bun run validate:mdx  # the docs host skips the whole push if one page fails to 
 bun run validate:links
 bun run validate:ja-translation
 bun run validate:doc-refs
-bun run validate:symbols  # needs myrm-agent/ checked out next to this repo (local only)
+bun run validate:symbols  # needs myrm-agent/ checked out next to this repo (CI does that for you)
 bun run test
 mint dev
 ```
 
-Pull requests that touch `myrm-website/`, `myrm-docs/`, `.github/`, or the root Markdown files run `.github/workflows/pr-check.yml`.
+Pull requests and pushes to `main` that touch `myrm-website/`, `myrm-docs/`, `.github/`, or the root Markdown files run `.github/workflows/brand-check.yml`, and so does a nightly schedule that re-checks the copy against the newest public code. The workflow checks out the public `myrm-agent` repo next to this one so the claims and symbol gates run as well.
 
 ## Conventions
 

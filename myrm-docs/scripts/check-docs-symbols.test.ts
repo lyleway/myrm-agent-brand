@@ -115,7 +115,7 @@ describe('verifyAnchor', () => {
   });
 });
 
-// 官网文案与文档页的真实锚点只能在 monorepo 布局下对照代码；单仓检出里整体跳过。
+// 官网文案与文档页的真实锚点只能在 myrm-agent/ 与本仓库并列时对照代码；没有并列的 myrm-agent/ 时整体跳过。
 const monorepo = existsSync(join(import.meta.dir, '..', '..', '..', 'myrm-agent'));
 
 describe.skipIf(!monorepo)('docs and website copy against the product code', () => {

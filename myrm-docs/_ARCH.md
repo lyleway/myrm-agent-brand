@@ -27,4 +27,4 @@ Mintlify 文档站源码；导航与主题由 `docs.json` 定义。对外域名 
 - MDX 语法门禁：`scripts/check-mdx-syntax.ts`（`bun run validate:mdx`）；任何页面解析失败，托管站整次推送都不部署
 - 私有引用门禁：`scripts/check-private-references.ts`（`bun run validate:private-refs`）
 - 站内链接与 ja 译文门禁：`scripts/check-docs-links.ts`（`validate:links`）、`scripts/check-ja-translation-residue.ts`（`validate:ja-translation`）
-- 架构文档引用门禁：`scripts/check-doc-references.ts`（`validate:doc-refs`）；文档 ↔ 代码符号锚点门禁：`scripts/check-docs-symbols.ts`（`validate:symbols`，需 monorepo 布局，仅本地）
+- 架构文档引用门禁：`scripts/check-doc-references.ts`（`validate:doc-refs`）；文档 ↔ 代码符号锚点门禁：`scripts/check-docs-symbols.ts`（`validate:symbols`，需 `myrm-agent/` 与本仓库并列；`brand-check.yml` 自动并列检出公开仓库）

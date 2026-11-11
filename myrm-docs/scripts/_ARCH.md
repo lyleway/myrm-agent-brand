@@ -2,7 +2,7 @@
 
 ## 架构概述
 
-Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 PR 的 docs-check（`.github/workflows/pr-check.yml`）与本地运行；`check-docs-symbols.ts` 需要 monorepo 布局，只在本地运行；导航维护脚本仅在导航结构批量变更时运行。
+Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 `brand-check.yml` 的 docs-check（PR、推送 `main`、每日定时）与本地运行；`check-docs-symbols.ts` 需要 `myrm-agent/` 与本仓库并列的布局，docs-check 会先把公开仓库浅克隆到检出目录旁；导航维护脚本仅在导航结构批量变更时运行。
 
 ## 文件清单
 
@@ -18,7 +18,7 @@ Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 PR 的 
 | `check-mdx-syntax.test.ts` | 测试 | 裸 `<5ms` / `<=600` / `<http://…>` 被拒并带位置；转义写法通过；全站页面可解析 | — |
 | `check-docs-links.ts` | 核心 | 站内链接门禁：任意语言页面的站内链接必须落到真实页面；ja 页面指向未翻译页面时须回退英文页并标注「英語」（PR 里的 docs-check 运行） | ✅ |
 | `check-ja-translation-residue.ts` | 核心 | 日译质检：ja 页面里的韩文与中文专有虚词是硬错误，中日共用词只作警告（PR 里的 docs-check 运行） | ✅ |
-| `check-docs-symbols.ts` | 核心 | 符号门禁：文档与官网文案里的指标名 / 工具名 / 测试名、以及「符号 + 代码文件」锚点，必须在 monorepo 里的 `myrm-agent/` 代码中存在（仅本地运行） | ✅ |
+| `check-docs-symbols.ts` | 核心 | 符号门禁：文档与官网文案里的指标名 / 工具名 / 测试名、以及「符号 + 代码文件」锚点，必须在并列的 `myrm-agent/` 代码中存在 | ✅ |
 | `check-docs-symbols.test.ts` | 测试 | 锚点提取、路径后缀解析、符号整词匹配单测；monorepo 布局下对真实文案做全量核对 | — |
 | `build-zh-navigation.ts` | 辅助 | 从 EN 导航生成 zh 页面路径列表 | — |
 
@@ -33,7 +33,7 @@ bun run validate:mdx             # 需先 bun install
 bun run validate:links
 bun run validate:ja-translation
 bun run validate:doc-refs
-bun run validate:symbols         # 需要 monorepo 布局：myrm-agent/ 与 myrm-agent-brand/ 并列
+bun run validate:symbols         # 需要 myrm-agent/ 与 myrm-agent-brand/ 并列的布局
 bun run test
 bun run build-zh-nav             # 新增 EN 页面后同步 zh 路径
 ```
@@ -54,4 +54,4 @@ bun run build-zh-nav             # 新增 EN 页面后同步 zh 路径
 - `docs.json`（POS: Mintlify 站点配置与导航 SSOT）
 - `myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX、legacy URL 与已撤回宣称门禁）
 - `myrm-website/package.json`（`check-doc-references.ts` 用其 scripts 核对文档里的脚本名）与 `myrm-website/locales/*.json`（`check-docs-symbols.ts` 读取官网文案）
-- `myrm-agent/` 的 server / frontend / harness 源码（仅 `check-docs-symbols.ts`，monorepo 布局）
+- `myrm-agent/` 的 server / frontend / harness 源码（仅 `check-docs-symbols.ts`；本地 monorepo 或 docs-check 的浅克隆）
