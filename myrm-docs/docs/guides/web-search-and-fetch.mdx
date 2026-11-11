@@ -244,7 +244,7 @@ Before text enters the Agent context:
 
 1. **DOM pruning** — removes nav, ads, footer, sidebar
 2. **HTML → Markdown** — structured, LLM-friendly
-3. **Smart truncation** — `max_chars` with `was_truncated` flag
+3. **Full-content delivery** — pages share one character budget and long pages are cut head and tail; the complete text is saved so the omitted parts can be read back by line range, and a page whose source hit the fetch size limit is named at the end of the result
 4. **Binary routing** — PDFs parsed separately (no garbled HTML)
 5. **YouTube fast-path** — auto-detects YouTube URLs, extracts timestamped subtitles directly via API; falls back to HTML fetcher if transcript unavailable
 6. **Bilibili fast-path** — auto-detects Bilibili video URLs, extracts timestamped subtitles via public API (view + player); supports AI-generated subtitles with SessionVault cookies; falls back to browser crawl if unavailable

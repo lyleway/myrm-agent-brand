@@ -244,7 +244,7 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 
 1. **DOM 剪枝** — 去导航、广告、页脚、侧栏
 2. **HTML → Markdown** — 结构化、LLM 友好
-3. **智能截断** — `max_chars` + `was_truncated` 标志
+3. **全文交付** — 多页共享一份字符预算，长页头尾截断；完整文本落盘，被省略的部分可按行区间读回；来源在抓取上限处被截断的页面，会在结果末尾点名
 4. **二进制路由** — PDF 单独解析（无乱码 HTML）
 5. **YouTube 字幕快路径** — 自动识别 YouTube 链接，直接提取带时间戳的字幕；不可用时自动 fallback 到 HTML 抓取
 6. **B站字幕快路径** — 自动识别 Bilibili 视频链接，通过公开 API（view + player）提取带时间戳的字幕；支持 SessionVault Cookie 获取 AI 生成字幕；不可用时 fallback 到浏览器抓取
