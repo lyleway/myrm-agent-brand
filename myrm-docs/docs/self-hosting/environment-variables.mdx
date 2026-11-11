@@ -49,6 +49,7 @@ every provider keeps its own key, and Myrm stores it encrypted in the local data
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `MYRM_LOG_FORMAT` | `text` | Log format: `text` or `json` (for ELK/Loki ingestion) |
+| `METRICS_ENABLED` | `false` | `true` serves Prometheus metrics on the `/metrics` endpoint; off in every deployment mode by default |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | (empty) | Standard OpenTelemetry Collector endpoint (e.g. `http://localhost:4318` or `http://localhost:4317`) |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | OTLP transport protocol: `http/protobuf` or `grpc`; when unset, an endpoint on port `4317` selects `grpc` |
 | `OTEL_EXPORTER_OTLP_HEADERS` | (empty) | Auth headers as `key=value,key2=value2` (e.g. `Authorization=Bearer%20<token>`); never shown in the UI |

@@ -5,11 +5,11 @@ description: Configure webhooks for event-driven integrations.
 
 # Webhooks
 
-Trigger Agent tasks from external systems via HTTP, or push Agent results to external services.
+Trigger Agent tasks from external systems via HTTP, or push scheduled-task results to external services.
 
 ## Inbound Triggers
 
-External systems (Zapier, n8n, custom scripts) can trigger Agent tasks by sending HTTP requests to the Cron trigger endpoints.
+External systems (Zapier, n8n, custom scripts) can trigger Agent tasks by sending HTTP requests to the Cron trigger endpoints. They are part of the REST API: a request from another machine must first pass your deployment's access control (see [Authentication](/api-reference/authentication)), then the trigger's own check described under Security.
 
 ### Webhook Trigger
 
@@ -19,6 +19,8 @@ curl -X POST https://your-myrm-host/api/v1/cron/trigger/webhook/my-path \
   -H "Content-Type: application/json" \
   -d '{"message": "Process this data"}'
 ```
+
+The JSON body is passed to the task run as context (truncated to 4,000 characters). A matching trigger responds with `{"triggered": true}`.
 
 ### Event Trigger
 
@@ -36,50 +38,65 @@ curl -X POST https://your-myrm-host/api/v1/cron/trigger/system-event \
   -d '{"source": "monitoring", "event_type": "alert", "payload": {"severity": "high"}}'
 ```
 
+Event and system-event triggers have no secret of their own. They respond with `{"triggered": N}`, the number of tasks started.
+
 ## Outbound Webhooks
 
-Configure outbound webhooks in **Settings > Channels** using the Webhook Channel. Agent results are automatically pushed as structured JSON POST requests to your configured URL.
+A scheduled task can push each run's result to an external service. Open the task in **Settings > Scheduled Tasks** and set its delivery to **Webhook** with the target URL (`http://` or `https://`). Asking the Agent to schedule a task that sends its result to a webhook URL sets up the same delivery.
+
+When the webhook delivery is created, Myrm generates a signing secret. It stays the same when you edit the task, and the delivery settings show it together with a **Signature Verification Guide**. Each delivery is a JSON `POST`:
+
+```json
+{
+  "event": "cron.run.completed",
+  "job_id": "...",
+  "job_name": "...",
+  "status": "success",
+  "output": "...",
+  "error": null,
+  "model": "...",
+  "usage": null,
+  "executed_at": "2026-01-01T09:00:00+00:00",
+  "duration_ms": 1200
+}
+```
+
+`status` is `success` or `error`. `output` is truncated to 5,000 characters and `error` to 500. Request headers:
+
+| Header | Value |
+|--------|-------|
+| `X-Webhook-Signature` | `sha256=<hex>`, the HMAC-SHA256 of the raw body keyed by the task's webhook secret |
+| `X-Cron-Job-Id` | ID of the task that produced the result |
+| `User-Agent` | `MyrmCron/1.0` |
+
+A response with status 400 or above is a failed delivery. Network errors and `5xx` responses are retried up to twice (2 s, then 4 s backoff); `4xx` responses are not retried.
 
 ## Security
 
 ### Inbound
 
-Inbound webhook triggers require an `x-webhook-secret` header that must match the secret configured in the Cron job. Requests without a valid secret are rejected with 401.
+The webhook trigger requires an `x-webhook-secret` header that matches the secret Myrm generated for that trigger. A request without the header is rejected with `401`; a wrong secret or an unknown path returns `404` (`No matching webhook trigger`). Event and system-event triggers have no secret and rely on the access control of the REST API.
 
 ### Outbound
 
-All outbound webhook requests are protected by multiple security layers:
+Scheduled-task webhook deliveries and [HTTP hooks](/guides/function-hooks) go through the same safeguards:
 
-- **SSRF Protection**: Every outbound HTTP request passes through `secure_request()` with DNS pinning and private network blocking. Webhook URLs pointing to internal IPs (127.0.0.1, 10.x, 192.168.x, etc.) are automatically rejected.
-- **HMAC-SHA256 Signatures**: Outbound webhook payloads include an `X-Webhook-Signature` header (`sha256=...`) for receivers to verify request authenticity. Configure a secret per webhook for strongest verification.
-- **Redirect Validation**: Outbound requests follow redirects with per-hop SSRF validation — a redirect to an internal address is blocked even if the original URL is public.
-- **Fire-and-Forget Mode**: Notification-type hooks (e.g., `SessionEnd`) can be configured as fire-and-forget — the HTTP call runs asynchronously without blocking the main agent flow, and failures are logged without interrupting the session.
-
-## GitHub Integration
-
-The built-in GitHub Channel provides native webhook integration for PR reviews, issue management, and push event handling.
-
-1. Navigate to **Settings > Integrations > GitHub**
-2. Enter your Personal Access Token (PAT)
-3. Configure the Webhook Secret
-4. GitHub events (PR opened, issues, push) automatically trigger Agent responses with full context
-
-HMAC-SHA256 signature verification ensures only authentic GitHub payloads are processed.
-
-**Self-service webhook URL**: The webhook URL is displayed directly in the GitHub settings card with a one-click copy button. When you add it in your GitHub repository under **Settings → Webhooks**, make sure to enter the **same Webhook Secret** you configured above — otherwise GitHub's signature verification (`X-Hub-Signature-256`) will silently reject events with a 401 and PR events will never arrive.
+- **SSRF Protection**: Every request passes through `secure_request()` with DNS pinning and private network blocking. Webhook URLs pointing to internal IPs (127.0.0.1, 10.x, 192.168.x, etc.) are automatically rejected.
+- **Redirect Validation**: Redirects are followed hop by hop with the same SSRF check — a redirect to an internal address is blocked even if the original URL is public.
+- **HMAC-SHA256 Signatures**: Every task delivery carries an `X-Webhook-Signature` header (`sha256=...`) for receivers to verify request authenticity. An HTTP hook carries it when a `secret` is set.
+- **Fire-and-Forget Mode** (HTTP hooks only): Notification-type hooks (e.g., `SessionEnd`) can be configured as fire-and-forget — the HTTP call runs asynchronously without blocking the main agent flow, and failures are logged without interrupting the session.
 
 ## Setup via GUI
 
-1. Navigate to **Settings > Automation** (Cron)
-2. Create a new scheduled task
-3. Select "Webhook" as the trigger type
-4. Configure the webhook path and secret
-5. Bind an Agent to execute when triggered
+1. Navigate to **Settings > Scheduled Tasks** and open a task (or create one)
+2. In the **Webhook Triggers** section, click **Add Webhook**, then **Save Triggers**
+3. Myrm generates the endpoint path and the secret, and shows the URL, the secret and a **cURL Example** on the task
+4. Call the URL from your external system with the secret in the `x-webhook-secret` header
 
 ## Natural Language Setup
 
-You can also configure webhook triggers via conversation:
+Outbound delivery can also be set up through conversation:
 
-> "Help me create a webhook trigger that processes incoming data from our payment system"
+> "Every weekday at 9am, summarize the overnight alerts and send the result to https://hooks.example.com/myrm"
 
-The Agent will automatically set up the trigger, generate the webhook URL and secret, and guide you through the external system configuration.
+The Agent creates the scheduled task with a webhook delivery to that URL and generates its signing secret. Inbound webhook triggers are created in the GUI.

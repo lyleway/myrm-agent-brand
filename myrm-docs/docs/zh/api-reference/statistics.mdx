@@ -9,34 +9,39 @@ description: 分析、成长指标、日活动日志与 AI 每日战报端点。
 
 ## 日报（Daily Journal）
 
-获取指定日所有 Agent 活动的 consolidated 视图。
+获取指定日所有 Agent 活动的汇总视图。
 
 ```
-GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional
+GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional&timezone=optional
 ```
 
 ### 参数
 
 | 参数 | 类型 | 必填 | 说明 |
 |-----------|------|----------|-------------|
-| `date` | string | 是 | `YYYY-MM-DD` 格式日期 |
-| `agent_id` | string | 否 | 按 Agent ID 过滤 |
+| `date` | string | 是 | `YYYY-MM-DD` 格式日期，按解析出的时区计算 |
+| `agent_id` | string | 否 | 只列出该 Agent 的会话；审批、定时任务、看板事件与工具调用次数始终覆盖所有 Agent |
+| `timezone` | string | 否 | IANA 时区名，如 `Asia/Shanghai`。缺省时依次回退到 `X-Timezone` 请求头、UTC |
+
+时区只决定一天从何时开始、何时结束。响应中的时间戳仍为 UTC，无法识别的时区名按 UTC 处理。实际采用的时区在 `data.timezone` 中返回。
 
 ### 响应
 
 ```json
 {
+  "success": true,
   "code": 0,
   "data": {
     "date": "2026-05-31",
+    "timezone": "UTC",
     "overview": {
       "total_sessions": 5,
       "total_tokens": 42000,
-      "total_cost": 0.35,
-      "tool_call_count": 28,
-      "approval_count": 2,
-      "cron_run_count": 1,
-      "kanban_event_count": 3,
+      "total_cost_usd": 0.35,
+      "total_tool_calls": 28,
+      "total_approvals": 2,
+      "total_cron_runs": 1,
+      "total_kanban_events": 3,
       "sessions_by_source": {
         "web": 3,
         "telegram": 1,
@@ -45,12 +50,16 @@ GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional
     },
     "sessions": [
       {
-        "id": "abc-123",
+        "chat_id": "abc-123",
         "title": "Code review session",
+        "action_mode": "fast",
         "source": "web",
-        "started_at": "2026-05-31T09:15:00Z",
+        "agent_id": "builtin-general",
+        "started_at": "2026-05-31T09:15:00",
+        "message_count": 14,
         "total_tokens": 12000,
-        "total_cost": 0.10
+        "total_usd": 0.1,
+        "total_calls": 6
       }
     ],
     "approvals": [],
@@ -58,24 +67,34 @@ GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional
     "kanban_events": [],
     "timeline": [
       {
+        "time": "2026-05-31T09:15:00",
         "type": "session",
-        "time": "2026-05-31T09:15:00Z",
         "title": "Code review session",
-        "detail": { "source": "web", "tokens": 12000 }
+        "detail": { "chat_id": "abc-123", "action_mode": "fast", "tokens": 12000 }
       }
     ]
   }
 }
 ```
 
+其余数组的条目字段如下：
+
+| 数组 | 字段 |
+|-------|--------|
+| `approvals` | `id`、`action_type`、`status`、`severity`、`reason`（截断为 200 个字符）、`created_at`、`resolved_at` |
+| `cron_runs` | `id`、`job_id`、`status`、`duration_ms`、`started_at`、`tokens`、`trigger_source` |
+| `kanban_events` | `id`、`task_id`、`kind`、`created_at` |
+
+`timeline` 按时间顺序合并上述四个数组。每个条目包含 `time`、`type`（`session`、`approval`、`cron_run` 或 `kanban`）、`title` 与 `detail` 对象。
+
 ### 数据来源
 
-日报聚合 6 个现有来源，无额外存储：
+日报聚合 6 个现有来源，无额外存储。会话归属于其创建当天。
 
 | 来源 | 数据 |
 |--------|------|
-| Chat | 会话元数据（标题、来源、时间戳） |
-| Message | 每会话 Token 与成本 |
+| Chat | 会话元数据（标题、来源、Agent、时间戳）与 Token、成本、调用次数合计 |
+| Message | 每会话消息数 |
 | ApprovalRecord | 人工审批事件 |
 | CronRunModel | 定时任务执行 |
 | KanbanTaskEventModel | 看板事件 |
@@ -86,7 +105,7 @@ GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional
 | 代码 | 说明 |
 |------|-------------|
 | 400 | 日期格式无效（须 `YYYY-MM-DD`） |
-| 400 | 缺少 `date` 参数 |
+| 422 | 缺少 `date` 参数 |
 
 ## 每日战报（Daily Wrap / AI 摘要）
 
@@ -106,13 +125,14 @@ GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD
 
 ```json
 {
+  "success": true,
   "code": 0,
   "data": {
     "date": "2026-06-27",
     "summary": "高效的一天，聚焦代码审查和 Bug 修复。跨 Web 和 Telegram 渠道完成 5 个会话。",
     "keywords": ["代码审查", "Bug 修复", "Telegram"],
     "suggestions": ["继续会话 #3 中开始的重构", "处理待审批事项"],
-    "generated_at": "2026-06-27T23:05:00Z",
+    "generated_at": "2026-06-27T23:05:00",
     "cached": true
   }
 }
@@ -126,24 +146,25 @@ GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD
 POST /api/v1/statistics/daily-wrap/regenerate?date=YYYY-MM-DD
 ```
 
-返回与 GET 相同结构，`cached: false`。
+返回与 GET 相同的响应结构，但不含 `cached` 字段。生成成功后会替换该日期已缓存的摘要。
 
 ### 前置条件
 
 - 必须在设置中配置 **轻量模型（Lite Model）**（用于低成本摘要生成）
 - 当天无活动时返回 `reason: "no_activity"` 且 `summary: null`
 - 未配置轻量模型时返回 `reason: "lite_model_not_configured"` 且 `summary: null`
+- 这两种响应都不会被缓存，下次请求会重新尝试
 
 ### 工作原理
 
-1. 聚合与 Daily Journal 相同的 6 源数据（会话、Token、审批、定时任务、看板事件、成本）
-2. 构建结构化 Prompt 并发送给配置的轻量模型
+1. 汇总当天的会话（含 Token 与成本合计）、审批、定时任务和看板事件——与日报相同的记录，但不含工具调用次数。日期按 UTC 日计算：每日战报没有 `timezone` 参数
+2. 构建结构化 Prompt（数量、Token 与成本合计、最多 15 条会话标题，以及审批、定时任务、看板事件各最多 5 条），发送给配置的轻量模型
 3. 解析 LLM 响应（支持 JSON 和纯文本回退）
 4. 将结果缓存到 `daily_wrap_cache` SQLite 表（每日一行）
 
 ## Per-Agent 用量分析
 
-按智能体维度拆解 Token 消耗与成本 —— 直观看到哪个 Agent 消耗最多，附带 7 天趋势 Sparkline。
+按智能体维度拆解 Token 消耗与成本 —— 直观看到哪个 Agent 消耗最多，附带按天的趋势 Sparkline。
 
 ```
 GET /api/v1/statistics/usage/by-agent?days=7
@@ -153,13 +174,14 @@ GET /api/v1/statistics/usage/by-agent?days=7
 
 | 参数 | 类型 | 必填 | 说明 |
 |-----------|------|----------|-------------|
-| `days` | integer | 否 | Sparkline 天数（默认 7，最大 30） |
+| `days` | integer | 否 | 每个 Agent 的 `sparkline` 中按天的数据点数（默认 7，范围 1–90）。总量始终覆盖该 Agent 的全部会话 |
 
 ### 响应
 
 ```json
 {
   "success": true,
+  "code": 0,
   "data": {
     "agents": [
       {
@@ -170,12 +192,22 @@ GET /api/v1/statistics/usage/by-agent?days=7
         "totalUsd": 1.25,
         "totalCalls": 42,
         "sessions": 15,
-        "percentTokens": 65,
-        "percentUsd": 72,
+        "percentTokens": 65.1,
+        "percentUsd": 71.8,
         "sparkline": [
           { "date": "2026-06-03", "tokens": 18000, "usd": 0.18 },
           { "date": "2026-06-04", "tokens": 22000, "usd": 0.22 }
-        ]
+        ],
+        "attribution": {
+          "webUsd": 1.0,
+          "cronUsd": 0.1,
+          "channelUsd": 0.1,
+          "subagentsUsd": 0.05,
+          "webTokens": 100000,
+          "cronTokens": 10000,
+          "channelTokens": 10000,
+          "subagentsTokens": 5000
+        }
       }
     ],
     "total_agents": 3,
@@ -185,13 +217,16 @@ GET /api/v1/statistics/usage/by-agent?days=7
 }
 ```
 
+当没有任何 Agent 产生过会话时，`agents` 为空，且不返回 `grand_total_*` 字段。
+
 ### 核心特性
 
 - 结果按总 USD 降序排列（最高消耗在前）
 - 百分比拆解显示每个 Agent 占总消耗的份额
-- Sparkline 数据支持前端 7 天 SVG 趋势可视化
-- 自动关联 Agent 注册表中的名称和头像
-- 当仅有 1 个 Agent 时 `AgentUsageCard` 组件自动隐藏（无对比价值）
+- `attribution` 按来源拆分 Agent 的用量：含子 Agent 的会话、定时任务（`cron`）、消息渠道，以及其余全部（`web`）
+- Sparkline 数据支持前端按天的 SVG 趋势可视化
+- 自动关联 Agent 注册表中的名称和头像（未注册的 Agent 以其 ID 作为名称）
+- WebUI 的 `AgentUsageCard` 组件展示该拆解，在没有任何 Agent 产生用量前保持隐藏
 
 ## 会话执行追踪（Session Execution Trace）
 
@@ -205,6 +240,7 @@ GET /api/v1/statistics/session/{session_id}/trace
 
 ```json
 {
+  "success": true,
   "code": 0,
   "data": {
     "session_id": "sess-abc123",
@@ -217,22 +253,24 @@ GET /api/v1/statistics/session/{session_id}/trace
     "outcome": "success",
     "start_time": 1720000000.0,
     "end_time": 1720000030.0,
-    "duration_ms": 30000,
+    "duration_ms": 30000.0,
     "task_input": "帮我重构这个模块",
     "output": "完成！我已将该模块拆分为 3 个文件。",
     "tool_calls": [
       {
-        "sequence": 1,
-        "tool_call_id": "call_3f9ab21c",
-        "message_id": "msg-88",
+        "sequence": 3,
         "tool_name": "read_file",
         "start_time": 1720000002.0,
         "end_time": 1720000003.5,
-        "duration_ms": 1500,
+        "duration_ms": 1500.0,
         "success": true,
         "error": null,
+        "tool_call_id": "call_3f9ab21c",
+        "message_id": "msg-88",
         "input_data": { "path": "/src/module.py" },
         "output_summary": "读取 200 行",
+        "output_data": null,
+        "fault_side": null,
         "security_labels": [
           {
             "decision": "ALLOW",
@@ -245,75 +283,141 @@ GET /api/v1/statistics/session/{session_id}/trace
     ],
     "llm_calls": [
       {
-        "sequence": 1,
+        "sequence": 2,
         "start_time": 1720000001.0,
         "end_time": 1720000005.0,
         "model_name": "claude-sonnet-4-20250514",
         "prompt_preview": "[user] 帮我重构...",
         "message_count": 3,
-        "duration_ms": 4000,
-        "ttft_ms": 180,
+        "duration_ms": 4000.0,
+        "ttft_ms": 180.0,
         "prompt_tokens": 1200,
         "completion_tokens": 800,
-        "total_tokens": 2000
+        "total_tokens": 2000,
+        "cache_read_tokens": 900,
+        "attempt": 1,
+        "retry_count": 0
       }
     ],
     "errors": [],
     "human_feedback": [],
+    "anomalies": [],
+    "context_breakdown": {
+      "system_tokens": 712,
+      "chat_tokens": 476,
+      "tool_tokens": 0,
+      "file_tokens": 12,
+      "total_context_tokens": 1200,
+      "health_score": 100,
+      "diagnosis_status": "healthy",
+      "diagnosis_message": "Context distribution is well-balanced.",
+      "hotspots": []
+    },
+    "first_irrecoverable_index": null,
+    "first_irrecoverable_timestamp": null,
+    "total_events": 7,
+    "total_tokens": 2000,
+    "custom_states": {},
+    "custom_messages": [],
+    "prompt_tokens": 1200,
+    "completion_tokens": 800,
+    "cache_read_tokens": 900,
+    "cache_hit_ratio": 0.75,
+    "performance_summary": {
+      "llm_duration_ms": 4000.0,
+      "tool_duration_ms": 1500.0,
+      "total_prompt_tokens": 1200,
+      "total_completion_tokens": 800,
+      "total_cache_read_tokens": 900,
+      "prompt_cache_hit_ratio": 0.75,
+      "gantt_spans": [
+        {
+          "type": "llm",
+          "label": "claude-sonnet-4-20250514",
+          "start_time": 1720000001.0,
+          "end_time": 1720000005.0,
+          "duration_ms": 4000.0,
+          "ttft_ms": 180.0,
+          "cache_read_tokens": 900,
+          "status": "success",
+          "attempt": 1,
+          "retry_count": 0
+        },
+        {
+          "type": "tool",
+          "label": "read_file",
+          "start_time": 1720000002.0,
+          "end_time": 1720000003.5,
+          "duration_ms": 1500.0,
+          "status": "success",
+          "error": null
+        }
+      ]
+    },
     "memory_events": [
       {
         "id": "mem-1",
-        "phase": "extraction",
-        "status": "completed",
+        "kind": "extract",
+        "phase": "observe",
+        "status": "success",
         "timestamp": 1720000028.0,
-        "title": "工作记忆提取",
+        "title": "preference",
         "summary": "学到用户偏好小而专注的模块",
         "target_kind": "memory",
         "target_id": "mem-target-1",
-        "influence_count": 2
+        "influence_count": 2,
+        "metadata": { "chat_id": "sess-abc123" }
       }
-    ],
-    "total_events": 12,
-    "total_tokens": 2000
+    ]
   }
 }
 ```
 
+`anomalies` 列出启发式信号（工具循环、提示词 Token 激增、模型提供方重试）。`context_breakdown` 把提示词 Token 拆分为系统、对话、工具与文件上下文，并给出健康诊断，`hotspots` 列出最耗 Token 的工具调用。有会话记录但没有事件日志的会话会返回一份空追踪（`outcome: "unknown"`），仍附带其记忆事件。
+
+### 错误响应
+
+| 代码 | 说明 |
+|------|-------------|
+| 404 | 该会话既没有会话记录也没有事件日志 |
+
 ### 核心特性
 
 - **零存储回放**：追踪从追加式事件日志按需重建 —— 无需额外数据库或视频文件
-- **七种事件类型**：tool_start, tool_end, llm_call, human_feedback, memory, error, message
+- **事件来源**：工具调用、LLM 调用、错误、人工审批、自定义状态与消息来自会话的事件日志；`memory_events` 来自记忆操作账本（最多 48 条与该会话关联的事件）
 - **工具调用指令血缘**：每次工具调用通过唯一 `tool_call_id` 关联回触发它的指令 —— 并发同名工具绝不串线，真实 LLM 流式 `tasks_steps` 事件按 id 合并进同一血缘
-- **步骤级安全标签**：`security_audit` 决策（放行 / 拦截 / 风险标记，含原因与时间戳）通过 `tool_call_id` 精确附加到对应工具调用；找不到匹配工具调用的审计决策会记录告警而不是静默丢失
+- **步骤级安全标签**：`security_audit` 决策（放行 / 拦截 / 风险标记，含原因与时间戳）通过 `tool_call_id` 精确附加到对应工具调用；找不到匹配工具调用的决策不会出现在追踪中
 - **准确的成败语义**：正常完成的步骤 `success: true`；失败步骤保留 `error` 并在回放中标红，运行中步骤琥珀色
 - **前端会话回放播放器**：WebUI 提供三窗格交互式播放器（对话视图 / 思维视图 / 检查器），支持进度条拖拽、变速播放、键盘导航、一键跳转错误 —— 工具步骤带安全裁决徽章（DENY/污染玫瑰红，放行琥珀色）
 - **数据集导出**：追踪可通过 `dataset_export` 管道批量导出为 ShareGPT/Alpaca/OpenAI JSONL 格式用于微调
 
 ## 成长统计
 
-成长看板指标通过统一的**学习旅程**页面（`/journey`，旧 `/growth` 自动重定向）提供：
+成长看板指标通过统一的**学习旅程**页面（`/journey`；`/growth` 会重定向到该页面）提供：
 
-- 技能 KPI 摘要（总数、成功率、进化次数）
+- KPI 卡片：记忆（含周增量）、技能（含进化次数）、活跃天数（含连续天数）与记忆健康分
 - 智能节省摘要（通过缓存和路由降低的成本）
 - 84 天活动热力图与多维健康雷达图
 - 周趋势分析与 AI 每日战报摘要
 - 技能生命周期进化时间线
-- **知识图谱** — 交互式 Claim/Evidence 2D 力导向可视化，支持 namespace 过滤
-- **技能使用效率趋势** — 每个技能的成功率、平均耗时、调用频次日粒度趋势图
+- **知识图谱** — 交互式 Claim/Evidence 节点 2D 力导向可视化，支持搜索、聚焦模式与全屏
+- **技能使用效率趋势** — 每个技能按天的成功率与调用次数趋势图
 
 ## Harness 可观测指标（Prometheus）
 
-Myrm Engine 在 `/metrics` 暴露 Prometheus 遥测，零运维开销，供 DevOps/SRE 深度监控。
+Myrm Engine 提供 Prometheus 遥测指标，供 DevOps/SRE 深度监控。指标默认关闭，启用后在 `/metrics` 端点提供。
 
 ### 高级 Agent 指标
 
 - `myrm_time_to_first_action_seconds`（Histogram）：精确 TTFA，从收到用户指令到首次调用工具的时间。
-- 策略拒绝：判定逻辑已存在（harness 安全审计模块的 `is_policy_denial`），但**尚未暴露专用 Prometheus Counter**——请基于审计事件做告警，不要依赖一个并不存在的指标。
+- `myrm_policy_denial_total`（Counter）：统计被拦截、拒绝、脱敏或判定为泄露的安全决策。标签 `policy` 为决策名，`action` 为 `block`、`deny`、`redact` 或 `leak`。
 - `myrm_tool_execution_total` & `myrm_tool_execution_failed_total`（Counter）：各技能执行结果，用于 Grafana 计算「工具有效率」。
 
-### 生产级告警规则（云托管部署）
+### 生产级告警规则
 
-云托管部署内置 **16 条**生产级 Prometheus 告警规则（见 `myrm-agent-server/deployments/prometheus/rules.yml`），覆盖沙箱健康与可靠性：
+Agent 服务端内置 **16 条** Prometheus 告警规则（见 `myrm-agent-server/deployments/prometheus/rules.yml`），覆盖 HTTP 错误与延迟、Agent 与工具执行、记忆简报遥测、内存用量、长时间无活动以及 LLM 提供方故障。
+
+云托管部署另有沙箱健康与可靠性告警，随控制平面提供：
 
 | 告警 | 级别 | 触发条件 |
 |------|------|---------|
@@ -324,19 +428,23 @@ Myrm Engine 在 `/metrics` 暴露 Prometheus 遥测，零运维开销，供 DevO
 | ContainerOOMKills | 严重 | 检测到 OOM 终止 |
 | HotPoolExhausted | 严重 | 热池 = 0 持续 5 分钟 |
 
-每条告警均附带 `runbook_url` 链接至企业运维手册对应章节。
+每条沙箱告警均附带 `runbook_url` 链接至企业运维手册对应章节。
 
 ### Grafana 仪表盘
 
-提供即导即用的 Grafana 仪表盘（`grafana-dashboard-sandbox.json`），实时可视化容器池状态、命中率、健康检查成功率、创建延迟、热池可用性。支持 UI 导入或 provisioning 目录挂载。
+云托管部署提供即导即用的 Grafana 仪表盘（`grafana-dashboard-sandbox.json`），可视化容器池状态、命中率、健康检查成功率、创建延迟、热池可用性。支持 UI 导入或 provisioning 目录挂载。
 
-### 智能启停
+### 沙箱启动可靠性
 
-指标采集根据部署模式自动启停 — 本地与桌面端零开销运行，云托管部署自动暴露完整 `/metrics` 端点供 Prometheus 抓取。
+云端沙箱采用**两阶段卷权限初始化**（一次性 root 容器 + 主 agent-server），使每用户持久卷在加固的只读根文件系统规格下仍可写入。控制平面在返回沙箱 ID 前**会等待容器进入运行状态**，深度健康检查会重试 Docker API 的瞬时缺口 —— 减少“沙箱已创建却立刻消失”的失败。在 macOS 开发主机上，热槽位绑定挂载在没有免密 sudo 时会回退为冷启动分配。
 
-## Agent Liveness SSOT（全局三态指示器）
+### 启用指标
 
-单一聚合端点，一个 API 即可知道 Agent 当前是忙碌、空闲还是异常 — 无需轮询多个接口。
+所有部署模式下 Prometheus 指标默认关闭。设置 `METRICS_ENABLED=true` 即可注册 `/metrics` 端点供 Prometheus 抓取。
+
+## Agent Liveness SSOT（全局状态指示器）
+
+单一聚合端点，一个 API 即可知道 Agent 当前是忙碌、空闲、异常还是正在排空 — 无需轮询多个接口。
 
 ```
 GET /api/v1/health/liveness
@@ -349,11 +457,11 @@ GET /api/v1/health/liveness
   "state": "busy",
   "agents": {
     "activeCount": 2,
+    "backgroundRunCount": 1,
     "maxConcurrent": 3,
     "availableSlots": 1,
     "sessions": [
       {
-        "sessionId": "abc-123",
         "chatId": "chat-456",
         "agentType": "general",
         "elapsedSeconds": 12.5
@@ -361,8 +469,8 @@ GET /api/v1/health/liveness
     ]
   },
   "channels": {
-    "wechat": { "status": "connected" },
-    "telegram": { "status": "connected" }
+    "wechat": { "status": "running" },
+    "telegram": { "status": "disabled" }
   },
   "memory": {
     "level": "NORMAL",
@@ -378,32 +486,38 @@ GET /api/v1/health/liveness
     },
     "otlp_endpoint_configured": true,
     "otlp_connected": true,
-    "redacted_diagnostics": []
+    "redacted_diagnostics": ["Gateway vitals and event loop scheduling are operating nominally."]
   },
+  "pendingOutboundCount": 0,
   "uptimeSeconds": 3600.5
 }
 ```
 
-`gatewayRuntime` 为**零负载脱敏**字段——不含 prompt、聊天内容或用户标识。同一组体征会以 Prometheus gauge（`myrm_gateway_event_loop_lag_ms`、`myrm_gateway_process_rss_mb`、`myrm_gateway_active_asyncio_tasks`、`myrm_gateway_health_status_code`）暴露在 `/metrics`，供 Grafana 告警。
+`agents.sessions` 的每个条目包含 `chatId`、`agentType`、`elapsedSeconds`，以及（已知时的）`agentId`。`backgroundRunCount` 统计不经会话网关的 Agent 运行：定时任务、看板任务、IM 渠道消息、评测与运行中的子 Agent。`channels` 列出所有已注册渠道及其状态：`idle`、`running`、`degraded`、`error`、`stopped` 或 `disabled`。`pendingOutboundCount` 是已持久化到磁盘、仍等待发送的渠道投递数量。
+
+`gatewayRuntime` 为**零负载脱敏**字段——不含 prompt、聊天内容或用户标识。启用 Prometheus 指标后，同一组体征会以 gauge（`myrm_gateway_event_loop_lag_ms`、`myrm_gateway_process_rss_mb`、`myrm_gateway_active_asyncio_tasks`、`myrm_gateway_health_status_code`）暴露在 `/metrics`，供 Grafana 告警。
 
 `otlp_connected` 是实测值而非假设：只有最近一次 OTLP 导出被接收、且没有任何一路在失败时才为 `true`。采集端拒收批次（例如只接收链路的后端对指标返回 `404`）时它保持 `false`，并由 `redacted_diagnostics` 指出失败的那一路。OTLP 问题只会追加这条诊断说明，不会改变 `status`；按信号区分的完整情况见 设置 → 开发者 与 `GET /api/v1/system/telemetry-posture`。
 
 ### 状态派生逻辑
 
+按顺序匹配，命中第一行即止。
+
 | 状态 | 触发条件 |
 |------|---------|
-| `busy` | 至少有一个 Agent 会话正在执行 |
-| `degraded` | 无活跃会话，但某渠道掉线或内存压力升高 |
-| `idle` | 无活跃会话，所有渠道健康，内存正常 |
+| `draining` | 网关正在关闭：拒绝新的对话轮次，等待进行中的轮次完成 |
+| `busy` | 至少有一个 Agent 会话正在执行，或有后台 Agent 运行在进行 |
+| `degraded` | 没有任何运行，但某渠道处于 `degraded` 或 `error`、内存压力为 `WARNING`、`CRITICAL` 或 `EMERGENCY`，或网关运行态不是 `HEALTHY` |
+| `idle` | 以上都不满足 |
 
 ### 使用场景
 
-- **前端托盘 / 宠物指示器**：轮询此端点显示三态图标（转圈 = 忙碌，绿色 = 空闲，琥珀色 = 异常）
+- **前端托盘 / 宠物指示器**：轮询此端点驱动状态图标（WebUI 每 3 秒轮询一次，实例不可达时显示 `offline`）
 - **云运维监控**：`curl /api/v1/health/liveness | jq .state` 接入 Prometheus/Grafana 告警
 - **多标签工作区**：跨浏览器标签页显示 Agent 可用性，无需打开设置
 
 ### 关键特性
 
-- **纯只读聚合**：零 I/O、零数据库查询 — 所有数据来自内存中的网关状态
-- **亚毫秒级响应**：适合高频轮询（每 2-5 秒）
+- **纯只读聚合**：无数据库查询 — 响应由内存中的网关、渠道与内存压力状态、进程体征探测，以及已持久化到磁盘的待发送投递数量合成
+- **轮询开销小**：WebUI 自身每 3 秒轮询一次
 - **全部署模式通用**：本地 WebUI、Tauri 桌面端、云托管部署均可使用
