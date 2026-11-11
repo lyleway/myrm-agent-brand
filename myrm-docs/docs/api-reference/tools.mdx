@@ -1,29 +1,11 @@
 ---
-title: Tools API
-description: Manage and execute tools programmatically.
+title: Tools
+description: Built-in tools, MCP tools and how agents use them.
 ---
 
-# Tools API
+# Tools
 
-## List Available Tools
-
-```bash
-GET /api/tools
-```
-
-## Execute Tool
-
-```bash
-POST /api/tools/:name/execute
-```
-
-```json
-{
-  "parameters": {
-    "url": "https://example.com"
-  }
-}
-```
+Agents call tools while they work on a turn. To give an agent tools from code, set them on the agent (`enabled_builtin_tools` for built-in tools, `mcp_ids` for MCP servers; see the [Agents API](/api-reference/agents)) and send it a message.
 
 ## Built-in Tools
 
@@ -39,6 +21,8 @@ POST /api/tools/:name/execute
 | `web_search` | Multi-engine search with multi-query merge — returns deduplicated snippets |
 | `structured_clarify` | In-chat structured form: choice buttons, multi-select checkboxes, and free-text questions. Answers resume the same run; a 900s backend guard auto-resumes with `no_answer`. On by default (`structured_clarify`); turn it off and no `ask_question_tool` schema is sent at Turn1 |
 | `todo_write` | Structured task planning for multi-step objectives. Hard-enforced MAX_TODOS=20 limit prevents over-planning; single `in_progress` concurrency keeps execution focused. Violations auto-corrected with LLM feedback. Opt-in via Planning toggle or auto-enabled on resume when existing todos detected |
+| `web_fetch` | 3-tier local fetch (HTTP/Browser/Stealth) with DOM pruning and Markdown extraction |
+| `github` | GitHub API integration |
 
 ### Default tool groups vs on-demand capabilities
 
@@ -50,12 +34,9 @@ POST /api/tools/:name/execute
 | External skill marketplace | — | `skill_discovery_tool` search/install from GitHub/skills.sh; Settings **Discover** tab also available |
 | Skill hygiene | WebUI **Curator** sweep | — |
 
-| `web_fetch` | 3-tier local fetch (HTTP/Browser/Stealth) with DOM pruning and Markdown extraction |
-| `github` | GitHub API integration |
-
 ## MCP Tools
 
-External tools connected via [MCP](/guides/mcp-integration) are automatically registered alongside built-in tools. MCP tool names are internally prefixed as `mcp__{server}__{tool}` for namespace isolation — the API accepts both the prefixed and original names.
+External tools connected via [MCP](/guides/mcp-integration) are automatically registered alongside built-in tools. MCP tool names are internally prefixed as `mcp__{server}__{tool}` for namespace isolation.
 
 ### Two-Route MCP Routing
 
@@ -71,10 +52,6 @@ Connecting a 50-tool MCP server does not inflate your Turn1 prompt — large ser
 <Callout type="info">
 Security rules (ALLOW/ASK/DENY) apply to both direct MCP tools and Skill/PTC invocations. A per-tool DENY rule on `mcp__gmail__send_email` cannot be bypassed via the Skill path.
 </Callout>
-
-```bash
-POST /api/tools/mcp__github__search_repos/execute
-```
 
 ### Filtering
 

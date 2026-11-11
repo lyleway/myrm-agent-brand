@@ -749,13 +749,13 @@ WebSocket系チャネル（Discord・Slack・Feishu等）は共通`reconnect_loo
 
 ### CI/CD管統合
 
-GitHub以外も任意CI/CD管（Jenkins・GitLab CI・云效・CodePipeline）がREST APIでエージェント発火可：
+GitHub以外も任意CI/CD管（Jenkins・GitLab CI・云效・CodePipeline）がOpenAI互換のAgent APIでエージェント発火可：
 
 ```bash
-curl -X POST https://your-server/api/chats/ \
+curl -X POST https://your-server/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"message": "Review the latest commit on branch feature/xyz"}'
+  -d '{"model": "default", "messages": [{"role": "user", "content": "Review the latest commit on branch feature/xyz"}]}'
 ```
 
 **Webhookチャネル**は構造化JSONを指定URLへPOSTして任意外部系へ結果配送可。

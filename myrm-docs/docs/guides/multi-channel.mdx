@@ -759,13 +759,13 @@ All incoming webhooks are verified using **X-Hub-Signature-256** (HMAC-SHA256). 
 
 ### CI/CD Pipeline Integration
 
-Beyond GitHub, any CI/CD platform (Jenkins, GitLab CI, 云效, CodePipeline) can trigger your agent via the REST API:
+Beyond GitHub, any CI/CD platform (Jenkins, GitLab CI, 云效, CodePipeline) can trigger your agent via the OpenAI-compatible Agent API (keys: [Authentication](/api-reference/authentication)):
 
 ```bash
-curl -X POST https://your-server/api/chats/ \
+curl -X POST https://your-server/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"message": "Review the latest commit on branch feature/xyz"}'
+  -d '{"model": "default", "messages": [{"role": "user", "content": "Review the latest commit on branch feature/xyz"}]}'
 ```
 
 The **Webhook Channel** can deliver results to any external system by POSTing structured JSON to a URL you specify.

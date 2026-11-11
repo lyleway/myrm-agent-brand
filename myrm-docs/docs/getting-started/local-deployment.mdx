@@ -89,13 +89,13 @@ Manual override: set `MYRM_USE_CN_MIRROR=1` to force domestic mirrors, or `MYRM_
 ## Verify Installation
 
 ```bash
-curl http://localhost:3000/api/health
+curl http://localhost:3000/api/v1/health
 ```
 
-Expected response:
+Expected response (excerpt):
 
 ```json
-{ "status": "ok" }
+{ "status": "healthy", "message": "MyrmAgent backend is running" }
 ```
 
 ## Production Docker builds (OSS server image)

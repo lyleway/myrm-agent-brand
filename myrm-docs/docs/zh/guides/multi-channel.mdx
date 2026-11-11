@@ -688,13 +688,13 @@ Agent 在 IM 渠道的每条回复底部自动附带**「在浏览器继续」**
 
 ### CI/CD 流水线集成
 
-除 GitHub 外，任何 CI/CD 平台（Jenkins、GitLab CI、云效、CodePipeline）均可通过 REST API 触发 Agent：
+除 GitHub 外，任何 CI/CD 平台（Jenkins、GitLab CI、云效、CodePipeline）均可通过 OpenAI 兼容的 Agent API 触发 Agent（密钥见[认证](/zh/api-reference/authentication)）：
 
 ```bash
-curl -X POST https://your-server/api/chats/ \
+curl -X POST https://your-server/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"message": "Review the latest commit on branch feature/xyz"}'
+  -d '{"model": "default", "messages": [{"role": "user", "content": "Review the latest commit on branch feature/xyz"}]}'
 ```
 
 **Webhook Channel** 可将结果以结构化 JSON POST 到你指定的任意 URL，用于对接 CI/CD 结果通知。

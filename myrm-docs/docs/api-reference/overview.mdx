@@ -1,44 +1,41 @@
 ---
 title: API Overview
-description: REST API and WebSocket endpoints for programmatic access.
+description: REST API, OpenAI-compatible Agent API and WebSocket endpoints for programmatic access.
 ---
 
 # API Overview
 
-Myrm exposes REST API and WebSocket endpoints for programmatic access.
+Myrm exposes a REST API (`/api/v1`), an OpenAI-compatible Agent API (`/v1`) and WebSocket endpoints for programmatic access.
 
 ## Base URL
 
-- **SaaS**: `https://app.myrmagent.ai/api`
-- **Self-hosted**: `http://localhost:3000/api`
+A self-hosted Myrm answers on two ports:
+
+- **WebUI** — `http://localhost:3000`: forwards `/api/v1/*` to the backend, so `http://localhost:3000/api/v1` is the REST API base. The Agent API is not forwarded.
+- **Backend** — `http://localhost:8080` after `myrm start`, `http://localhost:25808` in the Docker Compose deployment: serves the REST API at `/api/v1` and the Agent API at `/v1`.
 
 ## Authentication
 
-All API requests require a Bearer token:
+What a request must carry depends on the deployment mode: loopback requests to a local install are trusted, WebUI Remote uses a session cookie, and sandbox deployments use an API key. See [Authentication](/api-reference/authentication) for API keys and the rules per mode.
 
 ```bash
-curl -H "Authorization: Bearer YOUR_TOKEN" \
-  https://app.myrmagent.ai/api/agents
+curl http://localhost:3000/api/v1/user-agents
 ```
-
-See [Authentication](/api-reference/authentication) for token management.
 
 ## Response Format
 
-All responses use JSON with consistent structure:
+Most endpoints wrap their payload in a standard envelope:
 
 ```json
 {
-  "data": { ... },
-  "meta": { "timestamp": "2026-05-30T00:00:00Z" }
+  "success": true,
+  "code": 0,
+  "data": { ... }
 }
 ```
 
-## Rate Limits
+Some endpoints return the resource itself instead, such as the memory list, create and tags endpoints. An error carries its HTTP status and either the standard error envelope (`success: false`, `code`, `message`, `error.details`, `error.trace_id`) or FastAPI's `{ "detail": ... }`. Every response has an `X-Trace-Id` header; quote it when reporting an issue.
 
-| Plan | Requests/min |
-|------|-------------|
-| Free | 30 |
-| Companion | 120 |
-| Pro | 300 |
-| Max | 600 |
+## Interactive API Reference
+
+A running server publishes its complete, current API contract: Swagger UI at `/docs`, ReDoc at `/redoc` and the OpenAPI document at `/openapi.json`. The pages in this section cover the most used endpoints; the OpenAPI document is authoritative for every field.

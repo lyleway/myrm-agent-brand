@@ -88,13 +88,13 @@ docker build --build-arg USE_CN_MIRROR=1 -f myrm-agent-server/Dockerfile -t myrm
 ## 验证安装
 
 ```bash
-curl http://localhost:3000/api/health
+curl http://localhost:3000/api/v1/health
 ```
 
-预期响应：
+预期响应（节选）：
 
 ```json
-{ "status": "ok" }
+{ "status": "healthy", "message": "MyrmAgent backend is running" }
 ```
 
 ## 生产 Docker 构建（开源服务端镜像）

@@ -5,42 +5,58 @@ description: 以编程方式访问与管理 Agent 记忆。
 
 # Memory API
 
+列表、标签、搜索与创建端点直接返回资源本身，不使用[标准信封](/zh/api-reference/overview)；删除端点使用信封。
+
 ## 列出记忆条目
 
 ```bash
-GET /api/memory?type=semantic&page=1&page_size=20&sort_by=created_at&sort_order=desc&tag=python
+GET /api/v1/memory?type=semantic&page=1&page_size=20&sort_by=created_at&sort_order=desc&tag=python
 ```
 
 | 参数 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| `type` | string | 全部 | 记忆类型过滤: `semantic`, `episodic`, `procedural`, `conversation`, `task_digest` |
+| `type` | string | 全部 | 记忆类型过滤: `profile`, `semantic`, `episodic`, `procedural`, `conversation`, `claim`, `task_digest`（未知取值返回 400） |
 | `page` | int | 1 | 页码（从 1 开始） |
-| `page_size` | int | 20 | 每页条数（最大 100） |
-| `sort_by` | string | `created_at` | 排序字段: `created_at`, `updated_at`, `importance` |
-| `sort_order` | string | `desc` | 排序方向: `asc` 或 `desc` |
-| `tag` | string | — | 按标签过滤（不区分大小写） |
-| `search` | string | — | 语义搜索查询（使用向量相似度） |
+| `page_size` | int | 20 | 每页条数（1-100） |
+| `sort_by` | string | `created_at` | 排序字段: `created_at`, `updated_at`, `importance`（未知字段回退为 `created_at`） |
+| `sort_order` | string | `desc` | 排序方向: `asc` 或 `desc`（其他取值回退为 `desc`） |
+| `tag` | string | — | 按标签过滤（精确匹配，不区分大小写） |
+| `search` | string | — | 语义搜索查询。结果按相关度排序，`sort_by` 与 `sort_order` 不再生效，且仅对相关度最高的 50 条分页 |
 
 响应：
 
 ```json
 {
   "items": [...],
-  "total": 91,
-  "page": 1,
-  "page_size": 20,
-  "has_next": true,
-  "has_prev": false
+  "pagination": {
+    "page": 1,
+    "page_size": 20,
+    "total": 91,
+    "total_pages": 5,
+    "has_next": true,
+    "has_prev": false
+  }
 }
 ```
+
+每个条目包含 `id`、`memory_type`、`content`、`importance`、`confidence`、`status`、`tags`、`metadata`、`created_at` 与 `updated_at`，以及随类型而定的字段（例如画像条目的 `key` 与 `value`、程序性规则的 `trigger` 与 `action`）。
 
 ## 获取记忆标签
 
 ```bash
-GET /api/memory/tags?limit=20
+GET /api/v1/memory/tags?limit=20
 ```
 
-返回所有记忆类型中最常用的标签及其计数。
+返回语义记忆与情景记忆中最常用的标签及其计数（`limit` 取值 1-100）：
+
+```json
+{
+  "tags": [{ "tag": "python", "count": 12 }],
+  "total_tagged": 37
+}
+```
+
+`total_tagged` 为至少带有一个标签的记忆条数。
 
 ## 搜索记忆
 
@@ -71,22 +87,44 @@ GET /api/v1/memory/search?query=user%20preferences%20for%20coding%20style&memory
 ## 创建记忆条目
 
 ```bash
-POST /api/memory
+POST /api/v1/memory
 ```
 
 ```json
 {
-  "type": "semantic",
+  "memory_type": "semantic",
   "content": "User prefers TypeScript with strict mode",
-  "importance": 0.8
+  "importance": 0.8,
+  "tags": ["typescript", "preferences"]
 }
 ```
+
+| 字段 | 类型 | 适用类型 | 说明 |
+|------|------|----------|------|
+| `memory_type` | string | 全部 | 必填：`profile`、`semantic`、`episodic` 或 `procedural`（其他类型返回 400） |
+| `content` | string | 全部 | 必填，1-2000 个字符。画像与程序性条目改由 `key` / `value` 与 `trigger` / `action` 构成 |
+| `importance` | float | semantic | 0.0-1.0，默认 0.5 |
+| `tags` | string[] | semantic | 用于过滤的标签 |
+| `key`、`value` | string | profile | 属性键与属性值，均必填 |
+| `trigger`、`action` | string | procedural | 规则的触发条件与动作，均必填 |
+| `related_entities` | string[] | episodic | 用于图谱索引的关联实体 |
+
+响应为新建的记忆条目，字段与列表条目相同。缺少必填字段，或该记忆类型在服务端未启用，返回 400。
 
 ## 删除记忆条目
 
 ```bash
-DELETE /api/memory/:id
+DELETE /api/v1/memory/{memory_id}?memory_type=semantic&permanent=false
 ```
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `memory_type` | string | — | 必填：待删除记忆的类型 |
+| `permanent` | bool | `false` | 仅语义与情景记忆：`true` 时彻底清除该记忆及其索引项，而不是归档 |
+
+语义与情景记忆默认归档 7 天，期间可通过 `POST /api/v1/memory/trash/{memory_id}/restore` 恢复。画像与程序性条目始终永久删除；其他记忆类型返回 400，`memory_id` 不存在返回 404。
+
+响应的 `data` 为 `{ "deleted": true, "memory_id": "..." }`，被归档的记忆另带 `soft_delete: true`，被清除的语义或情景记忆另带 `permanent: true`。
 
 ## 记忆指挥中心
 

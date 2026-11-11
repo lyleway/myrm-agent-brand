@@ -5,42 +5,58 @@ description: Access and manage agent memory programmatically.
 
 # Memory API
 
+The list, tags, search and create endpoints return the resource itself instead of the [standard envelope](/api-reference/overview); delete uses the envelope.
+
 ## List Memory Entries
 
 ```bash
-GET /api/memory?type=semantic&page=1&page_size=20&sort_by=created_at&sort_order=desc&tag=python
+GET /api/v1/memory?type=semantic&page=1&page_size=20&sort_by=created_at&sort_order=desc&tag=python
 ```
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `type` | string | all | Memory type filter: `semantic`, `episodic`, `procedural`, `conversation`, `task_digest` |
+| `type` | string | all | Memory type filter: `profile`, `semantic`, `episodic`, `procedural`, `conversation`, `claim`, `task_digest` (an unknown value returns 400) |
 | `page` | int | 1 | Page number (1-indexed) |
-| `page_size` | int | 20 | Items per page (max 100) |
-| `sort_by` | string | `created_at` | Sort field: `created_at`, `updated_at`, `importance` |
-| `sort_order` | string | `desc` | Sort direction: `asc` or `desc` |
-| `tag` | string | — | Filter by tag (case-insensitive) |
-| `search` | string | — | Semantic search query (uses vector similarity) |
+| `page_size` | int | 20 | Items per page (1-100) |
+| `sort_by` | string | `created_at` | Sort field: `created_at`, `updated_at`, `importance` (an unknown field falls back to `created_at`) |
+| `sort_order` | string | `desc` | Sort direction: `asc` or `desc` (anything else falls back to `desc`) |
+| `tag` | string | — | Filter by tag (exact match, case-insensitive) |
+| `search` | string | — | Semantic search query. Results are ranked by relevance, `sort_by` and `sort_order` no longer apply, and only the 50 best matches are paged |
 
 Response:
 
 ```json
 {
   "items": [...],
-  "total": 91,
-  "page": 1,
-  "page_size": 20,
-  "has_next": true,
-  "has_prev": false
+  "pagination": {
+    "page": 1,
+    "page_size": 20,
+    "total": 91,
+    "total_pages": 5,
+    "has_next": true,
+    "has_prev": false
+  }
 }
 ```
+
+Each item has `id`, `memory_type`, `content`, `importance`, `confidence`, `status`, `tags`, `metadata`, `created_at` and `updated_at`, plus fields specific to its type (for example `key` and `value` on profile entries, `trigger` and `action` on procedural rules).
 
 ## Get Memory Tags
 
 ```bash
-GET /api/memory/tags?limit=20
+GET /api/v1/memory/tags?limit=20
 ```
 
-Returns the most frequent tags across all memory types with their counts.
+Returns the most frequent tags across semantic and episodic memories with their counts (`limit` 1-100):
+
+```json
+{
+  "tags": [{ "tag": "python", "count": 12 }],
+  "total_tagged": 37
+}
+```
+
+`total_tagged` is the number of memories that carry at least one tag.
 
 ## Search Memory
 
@@ -71,22 +87,44 @@ Response:
 ## Create Memory Entry
 
 ```bash
-POST /api/memory
+POST /api/v1/memory
 ```
 
 ```json
 {
-  "type": "semantic",
+  "memory_type": "semantic",
   "content": "User prefers TypeScript with strict mode",
-  "importance": 0.8
+  "importance": 0.8,
+  "tags": ["typescript", "preferences"]
 }
 ```
+
+| Field | Type | Applies to | Description |
+|-------|------|------------|-------------|
+| `memory_type` | string | all | Required: `profile`, `semantic`, `episodic` or `procedural` (other types return 400) |
+| `content` | string | all | Required, 1-2000 characters. Profile and procedural entries are built from `key` / `value` and `trigger` / `action` instead |
+| `importance` | float | semantic | 0.0-1.0, default 0.5 |
+| `tags` | string[] | semantic | Tags for filtering |
+| `key`, `value` | string | profile | Attribute key and value, both required |
+| `trigger`, `action` | string | procedural | Rule trigger and action, both required |
+| `related_entities` | string[] | episodic | Entities used for graph indexing |
+
+The response is the created memory item, with the same fields as a list item. Missing required fields, or a memory type that is not enabled on the server, return 400.
 
 ## Delete Memory Entry
 
 ```bash
-DELETE /api/memory/:id
+DELETE /api/v1/memory/{memory_id}?memory_type=semantic&permanent=false
 ```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `memory_type` | string | — | Required: the type of the memory to delete |
+| `permanent` | bool | `false` | Semantic and episodic memories only: `true` purges the memory and its index entries instead of archiving it |
+
+Semantic and episodic memories are archived for 7 days by default and can be restored with `POST /api/v1/memory/trash/{memory_id}/restore`. Profile and procedural entries are always deleted permanently; the other memory types return 400, and an unknown `memory_id` returns 404.
+
+`data` of the response is `{ "deleted": true, "memory_id": "..." }`, plus `soft_delete: true` for an archived memory or `permanent: true` for a purged semantic or episodic one.
 
 ## Memory Command Center
 

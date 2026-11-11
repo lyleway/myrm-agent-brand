@@ -347,8 +347,8 @@ GUI 与 API 均可查看。
 
 交付物也可通过 REST API 获取：
 
-- `GET /api/goals/{goal_id}/status` — 返回 `deliverables` 数组（含 artifact ID 和文件名）
-- `POST /api/files/download-bundle` — 将多个 artifacts 打包为 ZIP 下载
+- `GET /api/v1/goals/{session_id}/status` — 返回该会话的最新目标；目标完成后，`goal.deliverables` 为数组（含 artifact ID 和文件名）
+- `POST /api/v1/files/artifacts/download-bundle` — 将多个 artifacts 打包为 ZIP 下载
 
 ## 示例工作流
 

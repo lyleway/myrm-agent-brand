@@ -658,7 +658,7 @@ Myrm automatically detects implicit follow-up obligations from conversations —
 - **Heartbeat delivery**: Due commitments are injected into the agent's Situation Report at each heartbeat tick
 - **Two-phase delivery**: Injection registers an attempt; the item is marked **sent** only after a successful heartbeat ack. If the agent replies with `[SILENT]` (nothing to report), the item is **snoozed for 6 hours** and retried — not dismissed
 - **GUI management**: View, dismiss, or snooze from **Settings → Memory Center → Follow-ups** tab (card UI, status filters, per-agent filter)
-- **REST API**: `GET/PATCH /api/v1/memory/follow-ups` — list, dismiss, snooze; invalid status query returns 400
+- **REST API**: `GET /api/v1/memory/follow-ups` lists commitments (an invalid status query returns 400); `POST /api/v1/memory/follow-ups/{commitment_id}/dismiss` and `POST /api/v1/memory/follow-ups/{commitment_id}/snooze` (body `until_ms`, epoch milliseconds) dismiss or snooze one
 - **72-hour auto-expiry**: Stale commitments are automatically cleaned up (scoped per agent/user)
 - **24-hour rolling window**: Maximum 3 commitment notifications per day to prevent notification fatigue
 
@@ -854,7 +854,7 @@ Myrm provides **rigorous Induced Subgraph Pushdown and robust Causal Traversal**
 
 ### 1. Mathematical Induced Subgraph Pushdown
 - **The Problem**: Experimental graph features in traditional frameworks (e.g. Mem0/Letta) pull relationships using arbitrary `LIMIT` caps on global tables. As graph density grows, edges between visible viewport nodes get silently dropped, creating misleading "orphan islands" on force-directed canvases and zeroing out node degree metrics.
-- **Pushdown Solution**: The Memory Command Center route (`GET /api/memory/command-center/graph`, always mounted) passes the exact viewport node IDs (`filtered_node_ids`) directly down to the storage engine.
+- **Pushdown Solution**: The Memory Command Center route (`GET /api/v1/memory/command-center/graph`, always mounted) passes the exact viewport node IDs (`filtered_node_ids`) directly down to the storage engine.
 - **SQL Execution**: `sqlite_store.py` executes `WHERE source_id IN (...) AND target_id IN (...)` with parameterized bindings, short-circuiting on empty lists and guaranteeing 100% edge connectivity among active nodes.
 
 ### 2. Multi-Agent Namespace Pushdown

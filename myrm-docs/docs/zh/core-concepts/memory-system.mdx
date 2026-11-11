@@ -672,7 +672,7 @@ Myrm 自动从对话中检测隐含的跟进义务 — 需要安排的面试、�
 - **心跳投递**：到期事项在每次心跳时注入到 Agent 的态势报告中
 - **两阶段确认**：注入只记为「尝试」；仅当 heartbeat 成功 ack 后才标记为**已发送**。若 Agent 回复 `[SILENT]`（无需汇报），事项**自动延后 6 小时**重试，不会被永久丢弃
 - **GUI 管理**：在 **设置 → 记忆中心 → 智能跟进** Tab 查看、忽略或延后（卡片 UI、状态筛选、按 Agent 筛选）
-- **REST API**：`GET/PATCH /api/v1/memory/follow-ups` — 列表、忽略、延后；非法状态参数返回 400
+- **REST API**：`GET /api/v1/memory/follow-ups` 列出承诺（非法状态参数返回 400）；`POST /api/v1/memory/follow-ups/{commitment_id}/dismiss` 与 `POST /api/v1/memory/follow-ups/{commitment_id}/snooze`（请求体 `until_ms`，毫秒时间戳）分别忽略、延后单条承诺
 - **72 小时自动过期**：过期事项自动清理（按 Agent/用户作用域）
 - **24 小时滚动窗口**：每天最多 3 条通知，防止通知疲劳
 
@@ -879,7 +879,7 @@ Myrm 在 Harness 层与 Server 端落地了**严格诱导子图下推（Induced 
 
 ### 1. 严格数学诱导子图下推（Induced Subgraph Pushdown）
 - **痛点**：传统方案（如 Mem0/Letta 实验图模块）在拉取节点关联边时，采用全表盲目 `LIMIT` 截断，导致视口内节点的大量关联边被无辜丢弃，前端力导向画布上出现大量“孤岛散点”，节点度数统计失真；
-- **实现**：WebUI 记忆指挥中心与 API 路由（`GET /api/memory/command-center/graph`，始终挂载）将当前视口选定的 `filtered_node_ids` 精准下推至底层存储；
+- **实现**：WebUI 记忆指挥中心与 API 路由（`GET /api/v1/memory/command-center/graph`，始终挂载）将当前视口选定的 `filtered_node_ids` 精准下推至底层存储；
 - **SQL 下推**：`sqlite_store.py` 严格执行 `WHERE source_id IN (...) AND target_id IN (...)` 参数化绑定，并在空列表时毫秒级短路，100% 连通当前视口节点的所有真实因果边，度数统计绝对可信。
 
 ### 2. 多智能体命名空间原生隔离（Namespace Isolation）
