@@ -1,6 +1,8 @@
 /**
- * Post-bake smoke: ensure public/desktop-release.json is non-empty when a GitHub release exists.
- * Set REQUIRE_BAKED_RELEASE=1 in CI (website-release.yml) to fail on empty manifests.
+ * Post-bake smoke for public/desktop-release.json, a git-ignored build artifact.
+ * Skipped while the manifest has not been baked (PR checks, fresh clones).
+ * The release pipeline (website-release.yml) sets REQUIRE_BAKED_RELEASE=1: the suite then always
+ * runs, a missing manifest fails, and so does one without a version or targets.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -14,6 +16,10 @@ const manifestPath = path.join(
   'desktop-release.json',
 );
 
+const requireNonEmpty = process.env.REQUIRE_BAKED_RELEASE === '1';
+// Without the release pipeline's bake step there is no artifact to smoke-test.
+const skipUnbaked = !requireNonEmpty && !existsSync(manifestPath);
+
 function readBakedManifest(): DesktopReleaseInfo | null {
   if (!existsSync(manifestPath)) return null;
   try {
@@ -23,7 +29,7 @@ function readBakedManifest(): DesktopReleaseInfo | null {
   }
 }
 
-describe('baked desktop-release.json smoke', () => {
+describe.skipIf(skipUnbaked)('baked desktop-release.json smoke', () => {
   test('manifest file exists after bake step in build pipeline', () => {
     expect(existsSync(manifestPath)).toBe(true);
   });
@@ -32,7 +38,6 @@ describe('baked desktop-release.json smoke', () => {
     const manifest = readBakedManifest();
     expect(manifest).not.toBeNull();
 
-    const requireNonEmpty = process.env.REQUIRE_BAKED_RELEASE === '1';
     if (!requireNonEmpty) {
       return;
     }
