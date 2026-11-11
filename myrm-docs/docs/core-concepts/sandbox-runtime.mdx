@@ -155,9 +155,8 @@ The sandbox makes Git workflows work **out of the box**, even in a brand-new env
 
 - **Host-scoped push credentials**: When a `GITHUB_TOKEN` is present and you push to an HTTPS `github.com` remote, Myrm injects an inline credential helper — but only if the sandbox has no existing credentials. The helper is **host-scoped**: it answers only for `github.com` / `www.github.com`, so the token is never handed to third-party Git servers (e.g. a self-hosted GitLab remote or a raw HTTPS URL). The token is referenced via environment variable, never inlined in commands.
 - **Automatic commit identity**: If the sandbox has no global `git config user.name/user.email`, Myrm resolves them from the connected GitHub account (`login@users.noreply.github.com`, cached in `TMPDIR` with a 5s timeout and a local fallback). `git commit` works on the first try — no "Please tell me who you are" blocks.
-- **One-click PR delivery**: Pair with the GitHub integration in **Settings > Integrations > GitHub** — the webhook URL is displayed with a copy button, and the webhook secret you configure must match the one set in GitHub (payloads are verified via `X-Hub-Signature-256`). PR opened / issue / push events land back in your chat with full context.
 
-The result: ask the agent to "push this and open a PR" and it works end-to-end — credentials, identity, and events — without any manual Git setup in the sandbox.
+The result: ask the agent to "push this and open a PR" and it works end-to-end — credentials and identity — without any manual Git setup in the sandbox.
 
 ## Three-Tier Resource Management
 

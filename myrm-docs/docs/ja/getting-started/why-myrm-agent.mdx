@@ -85,9 +85,8 @@ Agent に大量のスキルを設定するとコンテキストウィンドウ�
 **私たちの強み**:
 - **ホスト限定 push 認証情報**: GitHub token があるとき、Myrm が注入する認証情報ヘルパーは `github.com` / `www.github.com` にのみ応答します — あなたの token が第三者の Git サーバーに届くことはなく、コマンドへインラインで埋め込まれることもありません
 - **自動コミット identity**: サンドボックスに Git identity がなければ、接続済み GitHub アカウントから `user.name` / `user.email` を解決します（キャッシュ + 5 秒タイムアウト + ローカルフォールバック）— `git commit` が「Please tell me who you are」で止まらなくなります
-- **セルフサービスの PR Webhook**: 設定ページに Webhook URL とコピーボタンを直接表示し、署名検証（`X-Hub-Signature-256`）までエンドツエンドで接続され、PR / issue / push イベントが安定してチャットへ還流します
 
-Agent に「GitHub に push して PR を作って」と伝えるだけで完了します — 認証情報・identity・イベントすべて込みで。
+Agent に「GitHub に push して PR を作って」と伝えるだけで完了します — 認証情報と identity を含めて。
 
 ## 11. 承認の前に計画と差分を見て、終われば一组成部分戻す
 

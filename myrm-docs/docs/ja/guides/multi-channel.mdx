@@ -13,7 +13,7 @@ description: 35以上のメッセージングプラットフォームにチャ�
 |----------|----------|-------|
 | IM | Discord、Slack、Telegram、WhatsApp、Signal、Line、Matrix、Mattermost、IRC | 9 |
 | 中国エコシステム | WeChat、WeCom、WeCom AIBot、DingTalk、Feishu、QQ、OneBot、WeChat Official | 8 |
-| 開発者 | GitHub（Webhook＋PRコメント） | 1 |
+| 開発者 | GitHub（Issue／PRコメント） | 1 |
 | 企業 | Microsoft Teams、Google Chat | 2 |
 | 音声 | Discord Voice（DAVE E2E暗号化付き） | 1 |
 | その他 | Email、SMS、iMessage、Webhook、Zalo | 5 |
@@ -52,7 +52,7 @@ API認証情報を要するチャネル（DingTalk・Slack・Discord・WeCom等�
 
 ### Public Ingressガイダンス
 
-一部チャネルはプラットフォームが公開URLへwebhookコールバックを**push**して受信——LINE・Teams・WeChat Official・Zalo・SMS（Twilio）・GitHubは到達可能な公開アドレスが必要。他は**outbound**接続——Feishu WebSocket・Telegramロングポーリング・Email IMAP・IRC/Matrix——公開アドレス不要。
+一部チャネルはプラットフォームが公開URLへwebhookコールバックを**push**して受信——LINE・Teams・WeChat Official・Zalo・SMS（Twilio）は到達可能な公開アドレスが必要。他は**outbound**接続——Feishu WebSocket・Telegramロングポーリング・Email IMAP・IRC/Matrix——公開アドレス不要。
 
 Myrmは設定**前に**どちらかを教えます：
 
@@ -724,28 +724,14 @@ WebSocket系チャネル（Discord・Slack・Feishu等）は共通`reconnect_loo
 
 ## GitHubチャネルとCI/CD統合
 
-**GitHubチャネル**はエージェントを自動コード査読者に——リポジトリイベントを聴いてPRコメントで応答。
-
-### 対応イベント
-
-| イベント | 発火 | エージェント動作 |
-|-------|---------|-------------|
-| `pull_request` | PR開設 / 更新 | 自動コード査読＋コメント |
-| `issues` | Issue作成 / 更新 | トリアージ・標記・応答 |
-| `issue_comment` | Issue/PR新規コメント | 文脈返答 |
-| `push` | コミット push | 変更分析 |
-| `pull_request_review` | 査読提出 | 追議論 |
+**GitHubチャネル**はエージェントの返信をGitHubのIssueやPull Requestへコメントとして投稿します。送信（outbound）専用で、GitHubからは何も受信しないため公開アドレスは不要です。
 
 ### セットアップ
 
 1. **設定 > チャネル > GitHub**へ
 2. **Personal Access Token**入力（コメント投稿用`repo` scope）
-3. **Webhook Secret**入力（署名検証用）
-4. webhook URL（`https://your-server/channels/github/webhook`）をGitHubリポジトリ設定へ追加
 
-### セキュリティ
-
-全 inbound webhook は**X-Hub-Signature-256**（HMAC-SHA256）検証。不正署名は401拒否。
+メッセージの宛先は`owner/repo#番号`形式（例: `acme/api#42`）で、該当するIssue/PRにコメントが投稿されます。
 
 ### CI/CD管統合
 

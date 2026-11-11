@@ -85,9 +85,8 @@ Most coding agents assume you have Git credentials, a commit identity, and a web
 **Our Advantage**:
 - **Host-scoped push credentials**: When a GitHub token is present, Myrm injects a credential helper that answers **only** for `github.com` / `www.github.com` — your token never reaches a third-party Git server, and it is never inlined in commands.
 - **Automatic commit identity**: If the sandbox has no Git identity, Myrm resolves `user.name`/`user.email` from the connected GitHub account (cached, 5s timeout, local fallback) — `git commit` never fails with "Please tell me who you are".
-- **Self-service PR webhooks**: The webhook URL is shown with a copy button in Settings, and the secret verification (`X-Hub-Signature-256`) is wired end-to-end, so PR / issue / push events reliably land back in your chat.
 
-Ask "push this and open a PR" and it just works — credentials, identity, and events included.
+Ask "push this and open a PR" and it just works — credentials and identity included.
 
 ## 11. Approve With Eyes Open — Plan, Diff, Roll Back
 
