@@ -18,7 +18,7 @@
 | `check-fractal-docs.ts` | 核心 | 品牌仓 _ARCH 存在 + 核心文件 IOP 门禁 | ✅ |
 | `docs-contract.test.ts` | 辅助 | docs-contract locale 单测 | — |
 | `desktop-release.test.ts` | 辅助 | desktop-release 解析单测 | — |
-| `baked-manifest-smoke.test.ts` | 辅助 | bake 后 manifest 冒烟 | — |
+| `baked-manifest-smoke.test.ts` | 辅助 | bake 后 manifest 冒烟；未 bake 时（PR 检查、新克隆）跳过，`REQUIRE_BAKED_RELEASE=1`（发布流水线）下缺失或为空即失败 | — |
 | `deploy-paths.test.ts` | 辅助 | deploy-paths 单测 | — |
 | `release-website.test.ts` | 辅助 | release-website 单测 | — |
 | `check-fractal-docs.test.ts` | 辅助 | fractal 门禁单测 | — |
