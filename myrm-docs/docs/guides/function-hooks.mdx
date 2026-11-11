@@ -1,6 +1,6 @@
 ---
 title: "Function Hooks: Extend Your Agent Without Touching Source Code"
-description: Four hook types (Python callable, shell command, webhook, LLM-as-hook) across 17 lifecycle events—declarative YAML in SKILL.md, argument rewrites that re-enter the permission gate, and SSRF-guarded signed webhooks.
+description: Four hook types (Python callable, shell command, webhook, LLM-as-hook) across 12 lifecycle events—declarative YAML in SKILL.md, argument rewrites, and SSRF-guarded signed webhooks.
 ---
 
 # Function Hooks
@@ -14,7 +14,7 @@ Function hooks let you inject custom logic at the key moments of your agent's li
   - **Shell command**: one shell command; `$ARGUMENTS` expands to the event payload as JSON and always arrives as data, never as shell code.
   - **HTTP webhook**: POST to any URL with SSRF protection (private-IP interception), optional HMAC-SHA256 signing (`X-Webhook-Signature`, the GitHub/Stripe convention), and optional fire-and-forget mode for notification events.
   - **LLM-as-hook**: describe the condition in plain language; a model decides whether it passes (`quick` or `thorough` depth).
-- **12+ built-in lifecycle events with live fire points + custom event keys** — `pre_tool_use`, `post_tool_use`, `post_tool_use_failure`/`_cancelled`, `session_start`, `session_end`, subagent start/stop/cancel, `user_turn`, `approval_correction`, and more. Any custom event key works too.
+- **12 built-in lifecycle events with live fire points + custom event keys** — `pre_tool_use`, `post_tool_use`, `post_tool_use_failure`/`_cancelled`, `session_start`, `session_end`, subagent start/stop/cancel, `user_turn`, `approval_correction`. Any custom event key works too.
 - **Declarative, zero-code mounting** — declare hooks in a `SKILL.md` frontmatter block. They go live when you invoke the skill yourself (pick it from the slash palette, or start the message with `[use skill-name]`) and only for that run. A skill the model loads on its own never registers hooks: third-party hooks always need your explicit consent.
 - **Bloat-proof output** — hook output above the token limit spills to disk automatically; only a preview enters the context.
 - **Run isolation** — hook registries are scoped to the session's async context (ContextVar), and a skill's hooks are released the moment its run ends: parallel sessions, consecutive runs and other skills never inherit each other's hooks.
@@ -51,10 +51,10 @@ hooks:
 - **A refused hook counts as a failed hook** — skipped and logged by default, or blocking the action when the hook sets `failure_mode: fail_closed`.
 - **No inline interpreter code** — `python3 -c …` and `node -e …` are refused. Put the logic in a script file and call it.
 
-## Safe by construction, twice
+## Safety model
 
-- **Argument rewrites re-enter the permission gate** — when a `pre_tool_use` hook returns rewritten arguments (for example, appending `--dry-run` to a command), the rewritten arguments are validated by the compliance gate and the permission engine **before execution**. Extension never becomes a privilege bypass.
 - **Command hooks run behind the same safety gate as agent shell commands** — hook-declared shell commands are analyzed by the same static command analyzer (destructive-command detection, BLOCK/ESCALATE threat levels) used for the agent's own bash usage; third-party-sourced hooks (skills/plugins/user config) get the stricter path, and standalone mode fails closed for them.
+- **Rewritten arguments are not approved again** — the approval decision covers the arguments the model proposed (or the ones you edited in the approval card) and is made before the `pre_tool_use` hook runs. When that hook rewrites them (for example, appending `--dry-run` to a command), the new arguments still pass through the pre-call guards that read them (loop detection, turn budget, PII parameter check) but do not go through approval again. Register argument-rewriting hooks only from sources you trust; a skill's hooks go live only when you invoke the skill yourself.
 
 ## Event reference at a glance
 
@@ -63,7 +63,7 @@ hooks:
 | `pre_tool_use` | Before each tool call | Intercept, audit, rewrite arguments |
 | `post_tool_use` / `post_tool_use_failure` / `post_tool_use_cancelled` | After each tool call (success / failure / cancelled) | Log results, alert on failures |
 | `session_start` / `session_end` | Session lifecycle boundaries | Setup, cost/usage reporting |
-| `subagent_start` / `subagent_stop` / `subagent_cancel_complete` | Subagent scheduling | Orchestration observability |
+| `subagent_start` / `subagent_stop` / `subagent_cancel_start` / `subagent_cancel_complete` | Subagent scheduling | Orchestration observability |
 | `user_turn` | On user input (fire-and-forget) | Prompt-level logging |
 | `approval_correction` | When a user edits tool call arguments in approval (no built-in handler) | Custom learning or audit signals |
 

@@ -1,6 +1,6 @@
 ---
 title: "函数钩子：不改产品源码扩展你的智能体"
-description: 四类钩子（Python 函数、Shell 命令、Webhook、LLM 自然语言）覆盖 12+ 个生命周期事件——SKILL.md 里声明式 YAML 挂载、改参自动重过权限门、SSRF 防护与签名 Webhook。
+description: 四类钩子（Python 函数、Shell 命令、Webhook、LLM 自然语言）覆盖 12 个生命周期事件——SKILL.md 里声明式 YAML 挂载、参数改写、SSRF 防护与签名 Webhook。
 ---
 
 # 函数钩子
@@ -14,16 +14,16 @@ description: 四类钩子（Python 函数、Shell 命令、Webhook、LLM 自然�
   - **Shell 命令**：一条 shell 命令；`$ARGUMENTS` 展开为 JSON 格式的事件载荷，始终作为数据传入，绝不会被当作 shell 代码解析。
   - **HTTP Webhook**：POST 到任意 URL，自带 SSRF 防护（内网 IP 拦截）、可选 HMAC-SHA256 签名（`X-Webhook-Signature`，GitHub/Stripe 同款约定）、通知类事件可选 fire-and-forget 非阻塞模式。
   - **LLM 智能钩子**：用自然语言描述条件，由模型判定通过与否（`quick`/`thorough` 双深度）。
-- **12+ 个内置生命周期事件（含真实发射点）+ 自定义事件键**——`pre_tool_use`、`post_tool_use`、`post_tool_use_failure`/`_cancelled`、`session_start`、`session_end`、子代理 start/stop/cancel、`user_turn`、`approval_correction` 等，任意自定义事件键同样支持。
+- **12 个内置生命周期事件（含真实发射点）+ 自定义事件键**——`pre_tool_use`、`post_tool_use`、`post_tool_use_failure`/`_cancelled`、`session_start`、`session_end`、子代理 start/stop/cancel、`user_turn`、`approval_correction`，任意自定义事件键同样支持。
 - **声明式零代码挂载**——在 `SKILL.md` frontmatter 里声明钩子。只有当你亲自调用该技能（在斜杠面板选中，或消息以 `[use 技能名]` 开头）时钩子才生效，且仅限本次运行。模型自行加载的技能不会注册任何钩子：第三方钩子必须经过你的明确同意。
 - **上下文防爆仓**——钩子输出超限自动落盘，仅注入预览摘要。
 - **运行级隔离**——钩子注册表按会话的异步上下文隔离（ContextVar），技能钩子在其运行结束的瞬间释放：并行会话、连续运行与其他技能之间不会继承彼此的钩子。
 - **失败隔离**——单个钩子崩溃或超时绝不影响其他钩子与主流程；需要时按钩子开启 fail-closed。
 
-## 双重安全保障
+## 安全模型
 
-- **改参自动重过权限门**：`pre_tool_use` 钩子改写参数（例如给危险命令追加 `--dry-run`）后，改写结果会**重新经过合规门与权限引擎审核**再执行——扩展永远不会变成绕过审批的后门。
 - **命令钩子走智能体同款安全门禁**：钩子声明的 shell 命令与智能体自身 Shell 命令使用同一个静态命令分析器（破坏性命令检测、BLOCK/ESCALATE 威胁分级）；来自第三方来源（技能/插件/用户配置）的钩子走更严格的窄路，standalone 模式下对第三方来源默认 fail-closed。
+- **改写后的参数不会重新审批**：审批针对模型提出的参数（或你在审批卡里改过的参数）作出决定，发生在 `pre_tool_use` 钩子运行之前。钩子改写参数后（例如给命令追加 `--dry-run`），新参数仍会经过读取参数的调用前守卫（循环检测、回合预算、PII 参数检查），但不会再走一遍审批。只从你信任的来源注册会改写参数的钩子；技能的钩子只在你亲自调用该技能时才生效。
 
 ## 在 SKILL.md 中声明钩子
 
@@ -63,7 +63,7 @@ hooks:
 | `pre_tool_use` | 每次工具调用前 | 拦截、审计、改写参数 |
 | `post_tool_use` / `post_tool_use_failure` / `post_tool_use_cancelled` | 每次工具调用后（成功/失败/取消） | 记录结果、失败告警 |
 | `session_start` / `session_end` | 会话生命周期边界 | 初始化、成本/用量上报 |
-| `subagent_start` / `subagent_stop` / `subagent_cancel_complete` | 子代理调度 | 编排可观测 |
+| `subagent_start` / `subagent_stop` / `subagent_cancel_start` / `subagent_cancel_complete` | 子代理调度 | 编排可观测 |
 | `user_turn` | 用户输入时（fire-and-forget） | 提示词级日志 |
 | `approval_correction` | 用户在审批中编辑工具调用参数（无内置处理器） | 自定义学习或审计信号 |
 

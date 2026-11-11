@@ -1,6 +1,6 @@
 ---
 title: "関数フック：製品ソースを変えずにエージェントを拡張する"
-description: 4 種類のフック（Python 関数・Shell コマンド・Webhook・LLM 自然言語）が 12 以上のライフサイクルイベントをカバー。SKILL.md での宣言的 YAML マウント、引数書き換え後の再権限チェック、SSRF 防御と署名付き Webhook。
+description: 4 種類のフック（Python 関数・Shell コマンド・Webhook・LLM 自然言語）が 12 のライフサイクルイベントをカバー。SKILL.md での宣言的 YAML マウント、引数の書き換え、SSRF 防御と署名付き Webhook。
 ---
 
 # 関数フック
@@ -14,16 +14,16 @@ description: 4 種類のフック（Python 関数・Shell コマンド・Webhook
   - **Shell コマンド**: 1 行の shell コマンド。`$ARGUMENTS` は JSON 形式のイベントペイロードとして展開され、**常にデータとして**渡され、shell コードとして解析されることはありません
   - **HTTP Webhook**: 任意の URL へ POST。SSRF 防御（イントラネット IP の遮断）付き、任意の HMAC-SHA256 署名（`X-Webhook-Signature`、GitHub / Stripe と同じ流儀）、通知系イベントには非ブロッキングの fire-and-forget モード
   - **LLM スマートフック**: 自然言語で条件を書き、モデルが通過可否を判定（`quick` / `thorough` の 2 段深度）
-- **12 以上の組み込みライフサイクルイベント（実際の Emission 地点付き）+ 任意のカスタムイベントキー** — `pre_tool_use`、`post_tool_use`、`post_tool_use_failure` / `_cancelled`、`session_start`、`session_end`、サブエージェントの start / stop / cancel、`user_turn`、`approval_correction` など。任意のカスタムイベントキーも使えます
+- **12 の組み込みライフサイクルイベント（実際の Emission 地点付き）+ 任意のカスタムイベントキー** — `pre_tool_use`、`post_tool_use`、`post_tool_use_failure` / `_cancelled`、`session_start`、`session_end`、サブエージェントの start / stop / cancel、`user_turn`、`approval_correction`。任意のカスタムイベントキーも使えます
 - **宣言的なゼロコードのマウント** — `SKILL.md` の frontmatter にフックを宣言します。**あなたが自分でその技能を選んだときだけ**（スラッシュパネルでの選択、または `[use 技能名]` で始まるメッセージ）フックが有効になり、**そのランのみ**に適用されます。モデルが自分でロードした技能はフックを一切登録しません — サードパーティのフックはあなたの明示的な同意が必要です
 - **コンテキストの発散防止** — フック出力が上限を超えると自動的にファイルへ退避され、注入されるのはプレビューの要約だけです
 - **ラン単位の分離** — フックレジストリはセッションの非同期コンテキスト（ContextVar）で分離され、技能のフックはその実行終了の瞬間に解放されます。並行セッション・連続ラン・他の技能のあいだでフックが継承されることはありません
 - **失敗の分離** — 個々のフックがクラッシュまたはタイムアウトしても、他のフックと本流には一切影響しません。必要ならフック単位で fail-closed を有効にできます
 
-## 二重の安全保証
+## 安全モデル
 
-- **引数書き換え後は自動で権限ゲートを通し直します**: `pre_tool_use` フックが引数を書き換えた（例えば危険コマンドに `--dry-run` を足した）場合、書き換え結果は**実行前に再度コンプライアンスゲートと権限エンジンでレビューされます** — 拡張が承認を迂回するバックドアになることはありません
 - **コマンドフックはエージェントと同じ安全ゲートを通ります**: フックが宣言する shell コマンドは、エージェント自身の shell コマンドと同じ静的コマンド解析器（破壊的コマンド検出、BLOCK / ESCALATE の脅威レベル）を使います。外部ソース（技能 / プラグイン / ユーザー設定）からのフックはより厳格な細い道を通り、standalone モードでは外部ソースに対して既定で fail-closed です
+- **書き換えた引数は再承認されません**: 承認の判定は、モデルが出した引数（または承認カードであなたが編集した引数）に対して、`pre_tool_use` フックが動く前に行われます。フックが引数を書き換えた場合（例えばコマンドに `--dry-run` を足す）、新しい引数は引数を読む呼び出し前ガード（ループ検出、ターン予算、PII 引数チェック）を通りますが、承認をもう一度通ることはありません。引数を書き換えるフックは信頼できるソースからのみ登録してください。技能のフックは、あなたが自分でその技能を呼び出したときだけ有効になります
 
 ## SKILL.md でフックを宣言する
 
@@ -63,7 +63,7 @@ hooks:
 | `pre_tool_use` | 各ツール呼び出しの前 | 遮断、監査、引数書き換え |
 | `post_tool_use` / `post_tool_use_failure` / `post_tool_use_cancelled` | 各ツール呼び出しの後（成功 / 失敗 / 取消） | 結果の記録、失敗アラート |
 | `session_start` / `session_end` | セッションのライフサイクル境界 | 初期化、コスト / 使用量の上報 |
-| `subagent_start` / `subagent_stop` / `subagent_cancel_complete` | サブエージェントの調度 | オーケストレーションの可観測性 |
+| `subagent_start` / `subagent_stop` / `subagent_cancel_start` / `subagent_cancel_complete` | サブエージェントの調度 | オーケストレーションの可観測性 |
 | `user_turn` | ユーザー入力時（fire-and-forget） | プロンプト単位のログ |
 | `approval_correction` | ユーザーが承認時にツール呼び出し引数を編集（組み込みハンドラなし） | 独自の学習や監査シグナル |
 
