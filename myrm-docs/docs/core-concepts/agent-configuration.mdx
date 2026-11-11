@@ -137,7 +137,7 @@ Each model remembers your preferred thinking level via localStorage.
 
 ## Prompt Modes
 
-The system picks the prompt for each agent. There is no switch to flip, and the model name never changes it. Fast Search and Deep Search use a compact, dedicated search prompt. Every other agent uses the full prompt (identity, response rules and task integrity), so a small model gets exactly the same agent as a strong one.
+The system picks the prompt for each agent. There is no switch to flip, and the model name never changes it. The built-in search agents use a compact, dedicated search prompt. Every other agent uses the full prompt (identity, response rules and task integrity), so a small model gets exactly the same agent as a strong one.
 
 ## Custom System Prompt
 
@@ -291,7 +291,7 @@ When an agent has too many skills loaded, the LLM may invoke irrelevant ones —
 ### Built-in Tools SSOT (Jul 2026)
 
 - **18 canonical IDs** — **16 UI-togglable** IDs plus **agent baseline** `file_ops` / `code_execute` (always Turn1 eager, no panel toggle).
-- **28 preset agent matrices** — initializer syncs on startup; gallery and settings list show all 28 built-ins (`AGENT_LIST_BUILTIN_PAGE_SIZE=50` default; chips from `enabled_builtin_tools`).
+- **28 preset agent matrices** — the initializer syncs every spec on startup; the gallery and settings list show the built-ins currently exposed in the product (retired ones stay hidden).
 - **Single write path** — `persist_enabled_builtin_tools` validates before DB writes; legacy IDs return 422 instead of silent failure.
 - **Default profile** — UI defaults to `web_search` + `memory` + **`structured_clarify`** (structured multi-question forms); file/shell capabilities are always on via agent baseline. Form payload uses **`requires_confirmation: bool`** (replacing competitor-style 5-type enums); when `true`, WebUI renders an amber risk-confirmation emphasis.
 - **User switch ON → Turn1 direct use** — default or manually enabled builtins (including **cron** when opted in, **structured_clarify**, computer_use, x_search, invoke_acp_agent_tool) and bound-skill tools appear in the first-turn LLM schema without calling `discover_capability` first. **Cron default is OFF (discoverable)** — only users who enable it pay ~1,160 tok eager schema; OpenClaw/Hermes always mount cron in Turn1 with no per-agent opt-out. **`structured_clarify` OFF → zero `ask_question_tool` schema** — unlike competitors that bake clarification into permanent prompts. Harness **`ClarificationGuardMiddleware`** enforces at most one `ask_question_tool` per turn and blocks parallel tools.

@@ -149,7 +149,7 @@ The system picks one of two prompt modes for each agent. Users do not choose it,
 | Mode | Content | Used by |
 |------|---------|---------|
 | **full** | Identity + response rules + task integrity | Every agent except the built-in search agents |
-| **search** | Dedicated search prompt | Fast Search and Deep Search |
+| **search** | Dedicated search prompt | The built-in search agents |
 
 Each mode is pre-built as a static string at startup, ensuring the same parameter combination always returns the identical string object — maximizing KV Cache hit rates across users.
 
