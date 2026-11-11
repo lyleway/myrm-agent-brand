@@ -64,7 +64,7 @@ Not just terminal commands — **every tool** (search, API, browser, MCP, etc.) 
 
 ### Layer 1.5: Active Per-Step Tool Result Pruning
 
-Before each LLM call, tool results from *earlier completed steps* that exceed 2,048 tokens are automatically replaced with compact archive placeholders — at **zero LLM cost**. Results from the most recent step are always preserved so the model can consume them. Protected tools (`file_read_tool`, etc.) are exempt from pruning. If the archive offload fails, outputs that fit the head+tail budget are preserved verbatim and a replacement is applied only when the placeholder genuinely reduces the token count — no payload is silently dropped and savings never go negative. Previously archived placeholders are cached in-memory to avoid redundant offload calls on subsequent steps.
+Before each LLM call, tool results from *earlier completed steps* that exceed 2,048 tokens are automatically replaced with compact archive placeholders — at **zero LLM cost**. Results from the most recent step are always preserved so the model can consume them. Protected tools (`file_read_tool`, etc.) are exempt from pruning. If the archive offload fails, outputs that fit the head+tail budget are preserved verbatim and a replacement is applied only when the placeholder genuinely reduces the token count — no payload is silently dropped and savings never go negative. Previously archived placeholders are cached in-memory to avoid redundant offload calls on subsequent steps. On Anthropic Claude models, while a turn's signed reasoning blocks are in flight, and when a run resumes after an approval, results already pruned are shown the same way and no new ones are pruned until the user's next message.
 
 This fills the gap between L1 filtering (which handles oversized *single* results) and L2 cache TTL pruning (which only triggers after cache expiry). During continuous multi-step execution, every step would otherwise pay full token price for all prior tool results — this processor proactively reclaims that waste.
 
@@ -207,7 +207,7 @@ This is an exclusive capability — no competing framework implements prompt cac
 
 | Feature | Description |
 |---------|-------------|
-| **Hot Cache Bypass** | When cache is already warm, skip unnecessary compression to preserve hits |
+| **Hot Cache Bypass** | When cache is already warm, skip unnecessary compression to preserve hits; on Anthropic Claude models, below the 90% limit it also waits while a turn's signed reasoning blocks are in flight |
 | **Anti-Thrashing** | Detect and skip repeated low-yield compression cycles |
 | **90% Safety Net** | Emergency compression at 90% context window utilization to prevent OOM |
 | **Cache-TTL Archive** | Expired cache entries are archived (not deleted) for potential restoration |
@@ -281,7 +281,7 @@ Your existing rule files work out of the box:
 
 When using reasoning/thinking models (DeepSeek, MiMo, Kimi, Anthropic Claude), the `ThinkingBlockCleaner` processor automatically manages `reasoning_content` and `thinking_blocks` to prevent context bloat:
 
-- **Anthropic models** — `reasoning_content` is removed (redundant with `thinking_blocks`); the signed `thinking_blocks` of the current turn are replayed unchanged, and those of earlier turns are dropped once the user speaks again. The provider binds each block to every message before it, so while a turn's blocks are in flight the pipeline leaves earlier messages alone: screenshots stay (up to 20 images) until the user's next message, and an idle gap alone does not start a cache-TTL prune. If the provider still refuses a replay, the request is retried once without the blocks and the rest of that run drops them
+- **Anthropic models** — `reasoning_content` is removed (redundant with `thinking_blocks`); the signed `thinking_blocks` of the current turn are replayed unchanged, and those of earlier turns are dropped once the user speaks again. The provider binds each block to every message before it, so while a turn's blocks are in flight the pipeline leaves earlier messages alone: screenshots stay (up to 20 images) until the user's next message, tool results are not newly pruned, compression and summarization wait below the 90% limit, and an idle gap alone does not start a cache-TTL prune. If the provider still refuses a replay, the request is retried once without the blocks and the rest of that run drops them
 - **DeepSeek/MiMo/Kimi** — Historical `reasoning_content` from older turns (before the last user message) is selectively removed, **except** on messages that carry `tool_calls` (API requirement). Current-turn reasoning is always preserved
 - **Model switching** — When switching from a non-thinking model to a thinking model mid-session, empty `reasoning_content` fields are automatically back-filled on historical assistant messages to prevent 400 errors
 
