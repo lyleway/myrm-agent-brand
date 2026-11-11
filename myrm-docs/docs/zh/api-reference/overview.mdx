@@ -1,44 +1,41 @@
 ---
 title: API 概览
-description: 用于程序化访问的 REST API 与 WebSocket 端点。
+description: 用于程序化访问的 REST API、OpenAI 兼容 Agent API 与 WebSocket 端点。
 ---
 
 # API 概览
 
-Myrm 提供 REST API 与 WebSocket 端点供程序化访问。
+Myrm 提供 REST API（`/api/v1`）、OpenAI 兼容的 Agent API（`/v1`）与 WebSocket 端点供程序化访问。
 
 ## 基址
 
-- **SaaS**：`https://app.myrmagent.ai/api`
-- **自托管**：`http://localhost:3000/api`
+自托管的 Myrm 在两个端口上提供服务：
+
+- **WebUI** — `http://localhost:3000`：把 `/api/v1/*` 转发给后端，因此 `http://localhost:3000/api/v1` 即 REST API 基址。Agent API 不经此转发。
+- **后端** — `myrm start` 后为 `http://localhost:8080`，Docker Compose 部署为 `http://localhost:25808`：REST API 位于 `/api/v1`，Agent API 位于 `/v1`。
 
 ## 认证
 
-所有 API 请求需 Bearer Token：
+请求需要携带什么取决于部署模式：本地安装的回环请求直接受信，WebUI Remote 使用会话 Cookie，沙箱部署使用 API Key。API Key 与各模式的规则见[认证](/zh/api-reference/authentication)。
 
 ```bash
-curl -H "Authorization: Bearer YOUR_TOKEN" \
-  https://app.myrmagent.ai/api/agents
+curl http://localhost:3000/api/v1/user-agents
 ```
-
-Token 管理见[认证](/zh/api-reference/authentication)。
 
 ## 响应格式
 
-所有响应为 JSON，结构一致：
+多数端点把响应体包在标准信封里：
 
 ```json
 {
-  "data": { ... },
-  "meta": { "timestamp": "2026-05-30T00:00:00Z" }
+  "success": true,
+  "code": 0,
+  "data": { ... }
 }
 ```
 
-## 速率限制
+部分端点直接返回资源本身，例如记忆的列表、创建与标签端点。错误响应带有 HTTP 状态码，并采用标准错误信封（`success: false`、`code`、`message`、`error.details`、`error.trace_id`）或 FastAPI 的 `{ "detail": ... }`。每个响应都带 `X-Trace-Id` 响应头，反馈问题时请附上。
 
-| 套餐 | 请求/分钟 |
-|------|-------------|
-| Free | 30 |
-| Companion | 120 |
-| Pro | 300 |
-| Max | 600 |
+## 交互式 API 参考
+
+运行中的服务端会发布完整且最新的 API 契约：Swagger UI 位于 `/docs`，ReDoc 位于 `/redoc`，OpenAPI 文档位于 `/openapi.json`。本节页面覆盖最常用的端点；每个字段以 OpenAPI 文档为准。

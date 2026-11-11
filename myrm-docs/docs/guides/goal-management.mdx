@@ -384,8 +384,8 @@ Use the pre-built **"Office Full-Chain Delivery"** agent template to generate co
 
 Deliverables are also available via REST API:
 
-- `GET /api/goals/{goal_id}/status` — Returns `deliverables` array with artifact IDs and filenames
-- `POST /api/files/download-bundle` — Downloads multiple artifacts as a ZIP archive
+- `GET /api/v1/goals/{session_id}/status` — Returns the session's latest goal; once it is complete, `goal.deliverables` is an array with artifact IDs and filenames
+- `POST /api/v1/files/artifacts/download-bundle` — Downloads multiple artifacts as a ZIP archive
 
 ## Example Workflow
 

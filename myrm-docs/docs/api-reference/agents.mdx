@@ -1,45 +1,81 @@
 ---
 title: Agents API
-description: Create, configure, and interact with agents programmatically.
+description: Create and configure agents, talk to them through the Agent API and read conversation history.
 ---
 
 # Agents API
 
+Agents are managed through the REST API (`/api/v1/user-agents`); conversations run through the OpenAI-compatible Agent API (`/v1`). The REST endpoints below return their result in `data` of the [standard envelope](/api-reference/overview).
+
 ## List Agents
 
 ```bash
-GET /api/agents
+GET /api/v1/user-agents?page=1&page_size=20
 ```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `page` | int | `1` | Page number, starting at 1 |
+| `page_size` | int | `20` | Items per page, 1-100 |
+
+`data.items` lists the agents (`id`, `name`, `description`, `avatar_url`, `is_built_in`, `agent_type`, `prompt_mode`, `subagent_ids`, `enabled_builtin_tools`, `model_selection`, `created_at`, `updated_at`). `data.pagination` holds `page`, `page_size`, `total`, `total_pages`, `has_next` and `has_prev`.
 
 ## Create Agent
 
 ```bash
-POST /api/agents
+POST /api/v1/user-agents
 ```
 
 ```json
 {
   "name": "Research Assistant",
-  "model": "gpt-4o",
-  "tools": ["browser", "file_system"],
-  "system_prompt": "You are a research assistant..."
+  "description": "Finds and summarizes sources",
+  "system_prompt": "You are a research assistant."
 }
 ```
 
-## Send Message
+Only `name` is required (non-empty, up to 255 characters). Optional fields include `model_selection`, `enabled_builtin_tools`, `skill_ids`, `mcp_ids` and `subagent_ids`; unknown fields are ignored. `data` of the response is the created agent, including its `id`.
+
+## Get, Update and Delete an Agent
 
 ```bash
-POST /api/agents/:id/messages
+GET /api/v1/user-agents/{agent_id}
+PUT /api/v1/user-agents/{agent_id}
+DELETE /api/v1/user-agents/{agent_id}
+```
+
+- `GET` returns the agent. Its `system_prompt` is replaced by a placeholder unless the request passes `show_system_prompt=true`; create and update responses use the same placeholder.
+- `PUT` takes only the fields to change and returns the updated agent. Built-in agents cannot be modified. Sending the placeholder back as `system_prompt` leaves the stored prompt unchanged.
+- `DELETE` removes the agent.
+
+## Send a Message
+
+Conversations with an agent run through the OpenAI-compatible Agent API. Set `model` to the agent's `id`; `default` (and the OpenAI names `gpt-4`, `gpt-4o`, `gpt-3.5-turbo`) selects the default agent.
+
+```bash
+POST /v1/chat/completions
 ```
 
 ```json
 {
-  "content": "Research the AI agent market in 2026"
+  "model": "<agent-id>",
+  "messages": [
+    { "role": "user", "content": "Research the AI agent market in 2026" }
+  ]
 }
 ```
+
+The last message is the prompt, earlier messages are conversation history and the first `system` message becomes the instructions. Set `stream` to `true` to receive server-sent events in the OpenAI chunk format. Pass `chat_id` to keep multi-turn context in one chat session; without it every request starts a new session. The response follows the OpenAI chat completion format, and `GET /v1/models` lists `default` and the `id` of every agent. See [Authentication](/api-reference/authentication) for the API key this endpoint expects.
 
 ## Get Conversation History
 
 ```bash
-GET /api/agents/:id/messages
+GET /api/v1/chats/{chat_id}/messages?limit=50
 ```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `limit` | int | `50` | Messages per page, 1-100 |
+| `before` | string | — | Cursor: return messages older than this message ID |
+
+`data.messages` lists the messages oldest first (`messageId`, `chatId`, `role`, `content`, `metadata`, `createdAt`, `siblingGroupId`, `siblingCount`, `siblingIndex`). While `data.has_more` is `true`, pass `data.next_cursor` as `before` to load the next older page. `GET /api/v1/chats/` lists the chat sessions (`page`, `page_size`, `keyword`, `source`, `project_id`).

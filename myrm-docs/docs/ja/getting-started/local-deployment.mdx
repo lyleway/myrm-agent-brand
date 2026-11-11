@@ -85,13 +85,13 @@ docker build --build-arg USE_CN_MIRROR=1 -f myrm-agent-server/Dockerfile -t myrm
 ## インストールの確認
 
 ```bash
-curl http://localhost:3000/api/health
+curl http://localhost:3000/api/v1/health
 ```
 
-想定される応答:
+想定される応答（抜粋）:
 
 ```json
-{ "status": "ok" }
+{ "status": "healthy", "message": "MyrmAgent backend is running" }
 ```
 
 ## 本番用 Docker ビルド（オープンソースのサーバーイメージ）

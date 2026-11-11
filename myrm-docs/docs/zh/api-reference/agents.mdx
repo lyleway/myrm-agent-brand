@@ -1,45 +1,81 @@
 ---
 title: Agents API
-description: 以编程方式创建、配置并与 Agent 交互。
+description: 创建与配置 Agent，通过 Agent API 与其对话，并读取对话历史。
 ---
 
 # Agents API
 
+Agent 通过 REST API（`/api/v1/user-agents`）管理；对话通过 OpenAI 兼容的 Agent API（`/v1`）进行。下列 REST 端点的结果位于[标准信封](/zh/api-reference/overview)的 `data` 中。
+
 ## 列出 Agent
 
 ```bash
-GET /api/agents
+GET /api/v1/user-agents?page=1&page_size=20
 ```
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `page` | int | `1` | 页码，从 1 开始 |
+| `page_size` | int | `20` | 每页条数，1-100 |
+
+`data.items` 为 Agent 列表（`id`、`name`、`description`、`avatar_url`、`is_built_in`、`agent_type`、`prompt_mode`、`subagent_ids`、`enabled_builtin_tools`、`model_selection`、`created_at`、`updated_at`）。`data.pagination` 包含 `page`、`page_size`、`total`、`total_pages`、`has_next` 与 `has_prev`。
 
 ## 创建 Agent
 
 ```bash
-POST /api/agents
+POST /api/v1/user-agents
 ```
 
 ```json
 {
   "name": "Research Assistant",
-  "model": "gpt-4o",
-  "tools": ["browser", "file_system"],
-  "system_prompt": "You are a research assistant..."
+  "description": "Finds and summarizes sources",
+  "system_prompt": "You are a research assistant."
 }
 ```
 
-## 发送消息
+仅 `name` 必填（非空，最长 255 个字符）。可选字段包括 `model_selection`、`enabled_builtin_tools`、`skill_ids`、`mcp_ids` 与 `subagent_ids`；未知字段会被忽略。响应的 `data` 为新建的 Agent，含其 `id`。
+
+## 查询、更新与删除 Agent
 
 ```bash
-POST /api/agents/:id/messages
+GET /api/v1/user-agents/{agent_id}
+PUT /api/v1/user-agents/{agent_id}
+DELETE /api/v1/user-agents/{agent_id}
+```
+
+- `GET` 返回该 Agent。除非请求带上 `show_system_prompt=true`，其 `system_prompt` 会被占位符替换；创建与更新的响应使用同一占位符。
+- `PUT` 只需传入要修改的字段，并返回更新后的 Agent。内置 Agent 不可修改。把占位符原样作为 `system_prompt` 传回，不会改动已保存的提示词。
+- `DELETE` 删除该 Agent。
+
+## 发送消息
+
+与 Agent 的对话通过 OpenAI 兼容的 Agent API 进行。把 `model` 设为 Agent 的 `id`；`default`（以及 OpenAI 模型名 `gpt-4`、`gpt-4o`、`gpt-3.5-turbo`）选中默认 Agent。
+
+```bash
+POST /v1/chat/completions
 ```
 
 ```json
 {
-  "content": "Research the AI agent market in 2026"
+  "model": "<agent-id>",
+  "messages": [
+    { "role": "user", "content": "Research the AI agent market in 2026" }
+  ]
 }
 ```
+
+最后一条消息是提示词，更早的消息是对话历史，第一条 `system` 消息作为指令。把 `stream` 设为 `true` 可接收 OpenAI 分块格式的服务端推送事件。传入 `chat_id` 可在同一聊天会话中保持多轮上下文；不传则每次请求都新开会话。响应遵循 OpenAI chat completion 格式，`GET /v1/models` 列出 `default` 与每个 Agent 的 `id`。该端点所需的 API Key 见[认证](/zh/api-reference/authentication)。
 
 ## 获取对话历史
 
 ```bash
-GET /api/agents/:id/messages
+GET /api/v1/chats/{chat_id}/messages?limit=50
 ```
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `limit` | int | `50` | 每页消息数，1-100 |
+| `before` | string | — | 游标：返回早于该消息 ID 的消息 |
+
+`data.messages` 按时间从旧到新列出消息（`messageId`、`chatId`、`role`、`content`、`metadata`、`createdAt`、`siblingGroupId`、`siblingCount`、`siblingIndex`）。只要 `data.has_more` 为 `true`，就把 `data.next_cursor` 作为 `before` 传入，加载更早的一页。`GET /api/v1/chats/` 列出聊天会话（`page`、`page_size`、`keyword`、`source`、`project_id`）。
