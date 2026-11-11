@@ -103,9 +103,10 @@ if top_score >= high_threshold and not self._hard_facet_conflict(memory, top_can
 20. **高熵精确事实确定性硬锁与行为模式双轨治理** — 自动识别 UUID、Git Commit SHA、IP:Port、配置键等高熵精确事实，在底层关系存储（`_exact_fact_store.py`）施加确定性硬锁；支持用户主动置锁（`is_user_locked`），自动合并与语义润色对其物理旁路；精确事实轨（关系点查 &lt;0.1ms）与行为模式轨（半衰期直方图演化）双轨正交隔离，彻底杜绝关键事实被模糊篡改。
 21. **工具规则整理与靶向注入（Tool Guidance）** — 针对某个具体工具的规则（带 `tool_name` 的 `ProceduralMemory`，提取器在规则指向某个工具时设置）经 `synthesize_tool_guidance` 执行探针词清洗、去重与置顶优先整理，并按每次模型调用绑定的工具注入（每个工具至多 3 条，按字母序稳定排序以保护 Prompt Cache）；WebUI 面板支持查看、置顶与删除。
 22. **本地优先 Markdown 文件记忆双向同步与防撕裂流式状态机（Local-First Markdown File-as-Memory Sync）** — 原生支持工作区 `MEMORY.md` 与 `daily/*.md` 本地文件记忆体系；底层采用单趟流式状态机解析（`LenientMarkdownParser`），严格区分代码围栏（` ``` ` 与 ` ~~~ `），代码块内包含的 `#` 注释不再误触标题切分，彻底杜绝语法撕裂；临时文件结合 `os.replace` 保证原子落盘与断电安全；变更检测先做 `os.stat` 的 mtime 与大小探测，未改动时不会重新读取文件，变更时仅摄入内容哈希为新的条目；Prompt 注入透明携带 `[source: MEMORY.md#Lstart-Lend]` 物理行号锚点，模型具备精确溯源与自省能力。
-23. **稀疏语义突变引擎（Sparse Semantic Mutation Engine）** — 新旧事实合并时不整段重写：确定性解析器（`SemanticSlotParser`）把文本拆成槽位（键值对、列表项、分句、散文行），逐槽位给出保留（`RETAIN`）、覆盖（`OVERWRITE`）、追加（`APPEND`）、移除（`REMOVE`）四种指令，未变动的槽位原样保留，变动槽位之前的文本逐字节不变。只有出现在键首的指令词（`delete`、`remove`、`deprecated`、`删除`、`移除` 等）或恰为 `deprecated`、`false`、`none` 等的值才算移除指令，值里的动作动词（如 `user_cache: delete expired keys hourly`）不会被误判为删除；`std::vector` 的命名空间冒号与 `http://` 的 URL 冒号不会被当成键值分隔符，中英文分号（`;`、`；`）混排的分句同样能切分。全程纯确定性算法，不调用 LLM。
-24. **三域认知网格与渐进式分层（Three-Domain Memory Mesh）** — 记忆按 User（偏好习惯）、Assistant（人格行为契约）与 Task（避坑与执行经验）三大领域归属；每条记忆带 L0（极简语义锚点）/ L1（结构化概览）/ L2（原始全文）三层详略，记忆检索默认返回 L1 概览，Agent 按 ID 按需下钻到全文；Web 控制中心原生提供零黑话平民化看板（`Multi-Domain Sync`），支持条目溯源下钻、长文本安全滚动防爆与一键复制，并提供 Hermes/OpenViking 一键迁移通道。
-25. **MAGMA 三子图多集合并发反查保真与因果检索下钻（Multi-Collection Concurrent Hydration）** — 在进行实体与因果图拓扑展开（Graph Enrichment）时，传统框架往往仅针对情节记忆单集合反查，导致实体向量概念在 Qdrant 物理丢失或被强制降解为情节记忆。Myrm 依托 `asyncio.gather` 并发反查 `episodic_collection` 与 `semantic_collection` 双集合，装配 `doc_to_semantic` 精准反序列化为 `SemanticMemory` 强类型；采用 `return_exceptions=True` 集合级故障隔离，主键与 MD5 内容哈希双重去重，消除概念遗漏与类型降维。
+23. **多频认知时钟与主动避让（Multi-Frequency Cognitive Clock & Active Evasion）** — 让后台记忆工作不抢占 CPU 与 Token，也不拖慢前台。四级时钟（T0–T3）负责调度：T1 在去抖后消化一次会话，T2 按间隔执行空闲维护流水线（记忆健康低于阈值时间隔缩短，默认均衡档下健康 6 小时、亚健康 2 小时），T3 在通过全部门控的 T2 周期上执行每周模式发现。每次触发都会避让前台：用户正在输入或查询（`last_skip_reason="user_active"`，120 秒窗口）、刚唤醒（180 秒平滑期）、处于可选的静默时段、有活跃会话，或预算与容量准入未通过时都会跳过，临时性跳过会在 15 分钟后重试。指挥中心的时钟面板显示下次运行倒计时，并支持手动触发。
+24. **稀疏语义突变引擎（Sparse Semantic Mutation Engine）** — 新旧事实合并时不整段重写：确定性解析器（`SemanticSlotParser`）把文本拆成槽位（键值对、列表项、分句、散文行），逐槽位给出保留（`RETAIN`）、覆盖（`OVERWRITE`）、追加（`APPEND`）、移除（`REMOVE`）四种指令，未变动的槽位原样保留，变动槽位之前的文本逐字节不变。只有出现在键首的指令词（`delete`、`remove`、`deprecated`、`删除`、`移除` 等）或恰为 `deprecated`、`false`、`none` 等的值才算移除指令，值里的动作动词（如 `user_cache: delete expired keys hourly`）不会被误判为删除；`std::vector` 的命名空间冒号与 `http://` 的 URL 冒号不会被当成键值分隔符，中英文分号（`;`、`；`）混排的分句同样能切分。全程纯确定性算法，不调用 LLM。
+25. **三域认知网格与渐进式分层（Three-Domain Memory Mesh）** — 记忆按 User（偏好习惯）、Assistant（人格行为契约）与 Task（避坑与执行经验）三大领域归属；每条记忆带 L0（极简语义锚点）/ L1（结构化概览）/ L2（原始全文）三层详略，记忆检索默认返回 L1 概览，Agent 按 ID 按需下钻到全文；Web 控制中心原生提供零黑话平民化看板（`Multi-Domain Sync`），支持条目溯源下钻、长文本安全滚动防爆与一键复制，并提供 Hermes/OpenViking 一键迁移通道。
+26. **MAGMA 三子图多集合并发反查保真与因果检索下钻（Multi-Collection Concurrent Hydration）** — 在进行实体与因果图拓扑展开（Graph Enrichment）时，传统框架往往仅针对情节记忆单集合反查，导致实体向量概念在 Qdrant 物理丢失或被强制降解为情节记忆。Myrm 依托 `asyncio.gather` 并发反查 `episodic_collection` 与 `semantic_collection` 双集合，装配 `doc_to_semantic` 精准反序列化为 `SemanticMemory` 强类型；采用 `return_exceptions=True` 集合级故障隔离，主键与 MD5 内容哈希双重去重，消除概念遗漏与类型降维。
 
 结果：AI 的长期记忆是「实际发生的事」的真实记录，回答始终建立在可验证的事实之上，而非自信的猜测。
 
@@ -430,7 +431,7 @@ Mem0 2026 基准将「记忆陈旧」列为最难开放问题——高频但过�
 
 ## 跨会话巩固与自主维护
 
-Myrm 的记忆维护引擎包含 10 个专用模块（4,128 行代码），无需人工干预即可保持记忆有序。**Memory Guardian 记忆守护者**调度器自适应编排所有维护任务 — 健康状态每 6 小时执行一次，亚健康状态自动提频至每 2 小时并强制恢复。用户活跃时自动暂停，感知每日 Token 预算，每次维护后 SQLite 热备份，审计事件写入操作账本并通过 SSE 推送至指挥中心，自动清理过期归档和超时冲突。
+Myrm 的记忆维护引擎由多个专用模块组成，无需人工干预即可保持记忆有序。**Memory Guardian 记忆守护者**调度器自适应编排所有维护任务 — 健康状态每 6 小时执行一次，亚健康状态自动提频至每 2 小时并强制恢复。用户活跃时自动暂停，感知每日 Token 预算，每次维护后 SQLite 热备份，审计事件写入操作账本并通过 SSE 推送至指挥中心，自动清理过期归档和超时冲突。
 
 ### 巩固（5 种操作）
 
