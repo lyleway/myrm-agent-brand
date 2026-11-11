@@ -94,22 +94,22 @@ if top_score >= high_threshold and not self._hard_facet_conflict(memory, top_can
 11. **语义不变性契约与正反例防幻觉断言** — 记忆工具描述采用中英双语原生对称架构，内置严格的纠错拦截、第三方属性隔离与 GOOD vs BAD 正反例对比示范；静态单测全面转换为语义不变性守卫（Semantic Invariants），配合 16 组真实业务黄金决策流（Golden Decisions），彻底根除因 Token 盲目裁剪带来的模型幻觉与记忆污染。
 12. **历史会话索引覆盖率与自适应诚实上报** — 引入 `ConversationIndexCoverage` 状态契约，在后台异步构建或部分未索引时自动向前注入精简前缀提示，明确向 Agent 揭示物理检索边界；索引 100% 就绪时零额外 Token 输出，杜绝模型在检索未完时自信断言「用户没说过」，完美守护 Prompt Cache。
 13. **会话盲区自动提炼知识补丁与人机协同闭环** — 周期扫描未命中召回、用户纠正反问与显式差评，将知识盲区（Blind Spots）聚类提炼为结构化补丁候选；打通全域人机协同（HITL）审批流，前端多态卡片一键审查对比与采纳入库，实现使用中知识自主沉淀。
-14. **强/弱/暗跨任务置信分层与动作执行防火墙** — 原生在 `EpisodicMemory` 与 `EpisodicRelation` 支持 `strong`、`weak` 与 `shadow` 置信度划分；在动态上下文注入层对弱相关历史背景打上 `[BACKGROUND CONTEXT - Reference only, do not execute as automated SOP]`，阻止大模型将跨任务参考当成自动化操作 SOP，根除跨轮逻辑返工。
+14. **跨任务置信分层** — `EpisodicMemory` 携带 `confidence_tier`（`strong`、`weak`、`shadow`）与 `relation_category`（`same_work_item`、`same_problem`、`reusable_sop`、`shadow_context`），记录一条记忆可在多大范围内跨任务复用；`add_pitfall` 记录避坑经验时可指定该分层。
 15. **单向因果时序护盾（防未来泄漏）** — 存储层全面落地 `created_at <= until.isoformat()` 时间上限硬过滤，在时间旅行、断点重放和基线自动化评测中，严格封死未来记忆逆向穿越，确保评估指标 100% 客观真实。
-16. **软件工程四相位标签与失败尝试避坑拦截** — 结构化记录 `analyze/locate/edit/verify` 四相位元数据及失败尝试（`is_failure_attempt=True`、`failure_reason`、`negative_lesson`）；在动态上下文层以高优先级 `priority=3` 置顶 `Failed Attempts & Negative Traps`，严厉警示模型 Avoid 历史教训，避免同一个错误犯第二次。
-17. **全格式多源记忆智能逆向导入向导与原子级回滚** — 原生内置 16+ 种主流 AI 工具（ChatGPT、Claude Code、Codex、Cursor、Windsurf、Trae、Hermes、OpenClaw、Gemini、Mem0 等）的逆向解析适配器；入库前经由 `SecretScrubber` 强制脱敏敏感凭据，基于 `MemoryExtractor` 将非结构化文本精准分流至画像/语义/规则/经历四桶；支持 3 步可视化 Dry-Run 预检与批次级（Batch ID）一键原子回滚，实现跨平台认知资产零摩擦平替迁移。
+16. **软件工程四相位标签与失败尝试记录** — 情景记忆结构化记录 `analyze/locate/edit/verify` 四相位元数据（`subtask_phase`）及失败尝试（`is_failure_attempt=True`、`failure_reason`、`negative_lesson`），把一次死胡同连同失败原因与应避免的做法一并留存。
+17. **全格式多源记忆智能逆向导入向导与原子级回滚** — 原生内置 16+ 种主流 AI 工具（ChatGPT、Claude Code、Codex、Cursor、Windsurf、Trae、Hermes、OpenClaw、Gemini、Mem0 等）的逆向解析适配器；粘贴文本与外部会话同步在入库前经 `scrub_sensitive_data` 脱敏敏感凭据，基于 `MemoryExtractor` 将非结构化文本精准分流至画像/语义/规则/经历四桶；支持 3 步可视化 Dry-Run 预检与批次级（Batch ID）一键原子回滚，实现跨平台认知资产零摩擦平替迁移。
 18. **三维正交认知模型与五级强类型作用域隔离** — 架构底层严格实现 `SOUL`（静态人设）、`MEMORY`（动态经验）与 `USER`（用户偏好）物理与逻辑正交；划分 `GLOBAL/AGENT/CHANNEL/CONVERSATION/TASK` 五级细粒度 `MemoryScope` 与 `AgentMemoryPolicy`，跨 Agent 命名空间严格隔离，中间件自动注入 `<untrusted_memory_content>` 标签防护，彻底杜绝多智能体认知串扰与越权篡改。
 19. **5D 动态偏好雷达与加权几何均值检索调制** — 前端基于 60fps SVG 实时渲染 5 维动态雷达（时效性、行动性、技术深度、精炼度、广度），提供毛玻璃抽屉微调与一键金色锁定保全（Lock Invariance）；底层引擎全面采用加权几何均值打分算法（$S = \prod s_i^{w_i'}$），严格保全类型先验（先验权重 $\le 0$ 则乘数调制后恒为 0，绝不复活僵尸记忆）；未锁定状态下支持自然语言隐式拟合，多会话严格状态隔离，写代码要精炼、搞推演要深度，AI 偏好指尖实时换挡。
 20. **高熵精确事实确定性硬锁与行为模式双轨治理** — 自动识别 UUID、Git Commit SHA、IP:Port、配置键等高熵精确事实，在底层关系存储（`_exact_fact_store.py`）施加确定性硬锁；支持用户主动置锁（`is_user_locked`），自动合并与语义润色对其物理旁路；精确事实轨（关系点查 &lt;0.1ms）与行为模式轨（半衰期直方图演化）双轨正交隔离，彻底杜绝关键事实被模糊篡改。
-21. **工具调用避坑经验自动提炼与靶向动态注入（Tool Guidance Evolution）** — 结构化沉淀工具环境异常与自愈经验（ProceduralMemory）；Harness 核心合成器（`ToolGuidanceSynthesizer`）执行探针词清洗、去重与置顶优先归纳；仅在调用相关工具时动态注入极简避坑指南（0 历史噪音污染，单次节省 95% 上下文 Token）；Web 控制中心支持可视化置顶与废弃规约一键清理，实现工具经验跨会话自适应进化与人类透明治理。
-22. **本地优先 Markdown 文件记忆双向同步与防撕裂流式状态机（Local-First Markdown File-as-Memory Sync）** — 原生支持工作区 `MEMORY.md` 与 `daily/*.md` 本地文件记忆体系；底层采用单趟流式状态机解析（`LenientMarkdownParser`），严格区分代码围栏（` ``` ` 与 ` ~~~ `），代码块内包含的 `#` 注释不再误触标题切分，彻底杜绝语法撕裂；临时文件结合 `os.replace` 保证原子落盘与断电安全；纳秒级 `os.stat` 惰性探针结合内容哈希，未改动时 `<0.05ms` 零 I/O 穿透（提速 300 倍）；Prompt 注入透明携带 `[source: MEMORY.md#Lstart-Lend]` 物理行号锚点，模型具备精确溯源与自省能力。
-23. **稀疏语义突变引擎与三态掩码增量变异（Sparse Semantic Mutation Engine）** — 颠覆传统全段覆盖（Full Rewrite）破坏上下文缓存的做法；首创三态语义掩码（Keep/Tombstone/Insert）与最小槽位就地突变算法，未变动部分 100% 保持前缀字节稳定，实现 Prompt Cache 命中率最大化（节约 50%+ 成本与延迟）；内置及物动词智能守卫（Transitive Verb Guard），严格识别谓词动词短语，杜绝带动词的配置（如 `delete expired keys hourly`）被当成墓碑抹除；完美支持 C++ 命名空间（`std::vector`）与 URL 冒号（`https://`）无损提取，中英文分号（`;；`）混排切分全兼容；纯确定性算法，0 LLM 开销，毫秒级就地完成纠偏合并。
+21. **工具调用避坑经验自动提炼与靶向动态注入（Tool Guidance Evolution）** — 结构化沉淀工具环境异常与自愈经验（ProceduralMemory）；Harness 核心合成函数（`synthesize_tool_guidance`）执行探针词清洗、去重与置顶优先归纳；仅在调用相关工具时动态注入极简避坑指南（每个工具至多 3 条，按字母序稳定排序以保护 Prompt Cache）；Web 控制中心支持可视化置顶与废弃规约一键清理，实现工具经验跨会话自适应进化与人类透明治理。
+22. **本地优先 Markdown 文件记忆双向同步与防撕裂流式状态机（Local-First Markdown File-as-Memory Sync）** — 原生支持工作区 `MEMORY.md` 与 `daily/*.md` 本地文件记忆体系；底层采用单趟流式状态机解析（`LenientMarkdownParser`），严格区分代码围栏（` ``` ` 与 ` ~~~ `），代码块内包含的 `#` 注释不再误触标题切分，彻底杜绝语法撕裂；临时文件结合 `os.replace` 保证原子落盘与断电安全；纳秒级 `os.stat` 惰性探针结合内容哈希，未改动时 `<0.05ms` 零 I/O 穿透（无需全量扫描轮询）；Prompt 注入透明携带 `[source: MEMORY.md#Lstart-Lend]` 物理行号锚点，模型具备精确溯源与自省能力。
+23. **稀疏语义突变引擎与三态掩码增量变异（Sparse Semantic Mutation Engine）** — 颠覆传统全段覆盖（Full Rewrite）破坏上下文缓存的做法；首创三态语义掩码（Keep/Tombstone/Insert）与最小槽位就地突变算法，未变动部分 100% 保持前缀字节稳定，实现 Prompt Cache 命中率最大化；内置及物动词智能守卫（Transitive Verb Guard），严格识别谓词动词短语，杜绝带动词的配置（如 `delete expired keys hourly`）被当成墓碑抹除；完美支持 C++ 命名空间（`std::vector`）与 URL 冒号（`https://`）无损提取，中英文分号（`;；`）混排切分全兼容；纯确定性算法，0 LLM 开销，毫秒级就地完成纠偏合并。
 24. **三域认知网格与渐进式分层（Three-Domain Memory Mesh）** — 记忆按 User（偏好习惯）、Assistant（人格行为契约）与 Task（避坑与执行经验）三大领域归属；每条记忆带 L0（极简语义锚点）/ L1（结构化概览）/ L2（原始全文）三层详略，记忆检索默认返回 L1 概览，Agent 按 ID 按需下钻到全文；Web 控制中心原生提供零黑话平民化看板（`Multi-Domain Sync`），支持条目溯源下钻、长文本安全滚动防爆与一键复制，并提供 Hermes/OpenViking 一键迁移通道。
 25. **MAGMA 三子图多集合并发反查保真与因果检索下钻（Multi-Collection Concurrent Hydration）** — 在进行实体与因果图拓扑展开（Graph Enrichment）时，传统框架往往仅针对情节记忆单集合反查，导致实体向量概念在 Qdrant 物理丢失或被强制降解为情节记忆。Myrm 依托 `asyncio.gather` 并发反查 `episodic_collection` 与 `semantic_collection` 双集合，装配 `doc_to_semantic` 精准反序列化为 `SemanticMemory` 强类型；采用 `return_exceptions=True` 集合级故障隔离，主键与 MD5 内容哈希双重去重，拓扑展开延迟锁定在 ~1.8ms，彻底消除概念遗漏与类型降维。
 
 结果：AI 的长期记忆是「实际发生的事」的真实记录，回答始终建立在可验证的事实之上，而非自信的猜测。
 
-27. **查询侧时间窗硬过滤（Query-Side Temporal Hard-Filter）** — 「上周我们聊的」「上个月你提到的」「last spring」这类中英文时间标记（含中文数字：三十天前/三个月）在检索入口用纯本地正则（实测 2.9µs、零 LLM 成本）自动推导为时间窗口，并在存储层对 BM25/FTS5/向量/两阶段会话检索全部通道做 since/until 硬过滤——三个月前的同主题旧记忆根本不进候选池，回答只引时间窗内的内容，杜绝「问上周、答三个月前」的串扰；显式时间范围优先于自动推导，纯未来窗口（秋季问「今年冬天」）自动落到更宽规则，「3月前」不会被误判为「三个月前」。
+27. **查询侧时间窗硬过滤（Query-Side Temporal Hard-Filter）** — 「上周我们聊的」「上个月你提到的」「last spring」这类中英文时间标记（含中文数字：三十天前/三个月）在检索入口用纯本地正则（微秒级本地开销、零 LLM 成本）自动推导为时间窗口，并在存储层对 BM25/FTS5/向量/两阶段会话检索全部通道做 since/until 硬过滤——三个月前的同主题旧记忆根本不进候选池，回答只引时间窗内的内容，杜绝「问上周、答三个月前」的串扰；显式时间范围优先于自动推导，纯未来窗口（秋季问「今年冬天」）自动落到更宽规则，「3月前」不会被误判为「三个月前」。
 28. **跨引擎精排门（Cross-Engine Rerank Gate）** — 融合排序后对头部候选做跨引擎语义精排（Top-N 分批调用），把「字面相似但语义不相关」的记忆沉底、把真正回答问题的顶到最前——问「选型结论」时不再让「安装日志」抢头部；超时/异常/数量不匹配/未配置四条路径全部 fail-open 自动降级保原序，精排坏了检索照常出结果；融合 RRF 分与知识图谱评分两套分数体系归一为单一相关度序，在「设置 → 默认模型 → 检索增强」中开启「重排序」即可，对聊天（快速搜索除外）和消息通道生效。
 
 ## 提取重试队列（Cognify 失败不静默丢失）
@@ -126,7 +126,7 @@ if top_score >= high_threshold and not self._hard_facet_conflict(memory, top_can
 
 对话结束后，**Cognitive Deriver** 在后台运行，对响应延迟零影响：
 
-1. 使用 LLM 辩证推理分析最近 10 条消息
+1. 使用 LLM 辩证推理分析对话内容
 2. 提取无限维度的隐式偏好（沟通风格、认知深度、主动性、编码范式等）
 3. 0.8 置信度阈值 — 仅存储高确定性洞察
 4. 通过 change_kind 语义解决冲突（support/contradict/supersede/constrain）
@@ -156,34 +156,6 @@ Myrm 的 **Working State** 通过专用 `__working_state` Profile Memory 条目�
 Working State 不是第二套 todo，也不是 Goal 循环。它是一条轻量跨会话便签：当前计划用 `todo_write`，自主完工循环用 Goal，长期知识放 Memory/Wiki。
 
 对比 ChatGPT Dreaming（被动、无任务聚焦）、CLAUDE.md（手动维护）、第三方 MCP 插件（配置开销），Working State 是由系统提取、可手动编辑、可自动清理的活动上下文。
-
-### ReTree 自纠错树状工作记忆与因果回溯剪枝引擎
-
-在长流程复杂任务与大规模资料调研中，传统工作记忆往往被设计为扁平文本或简单 Scratchpad。当任务在深水区推翻了早期的某个前置假设（例如早期搜索得到过时价格、错误参数或假新闻）时，扁平架构无法获知该错误到底污染了哪些后续推导分支，导致终版研报前后自相矛盾，或者全盘重推导致 Token 与耗时翻倍。
-
-Myrm 首创引入 **ReTree（树状自纠错工作记忆与回溯剪枝引擎）**，基于有向无环因果图（DAG）实现真正具备因果推理与自纠错能力的工作记忆底座：
-
-```
-[root_plan (根目标)]
-   ├── [ev_01: 初始参数基准 (ACTIVE)] ──> [ev_02: 派生推理 (PRUNED_INVALIDATED)]
-   │                                           └──> [ev_03: 最终策略 (PRUNED_INVALIDATED)]
-   └── [ev_04: 独立架构分析 (ACTIVE - 100% 保持)]
-```
-
-#### 核心机制与架构设计
-1. **强类型 DAG 因果拓扑图（`EvidenceTree`）**：每个证据节点（`EvidenceNode`）强类型绑定声明、结构化摘要、来源 URL 及双向因果链路（`dependencies` / `dependents`），全程可追溯。
-2. **两阶段极速冲突仲裁（`FastContradictionDetector`）**：
-   - **Stage 1 本地初筛（&lt;0.1ms）**：哈希指纹去重 + 纯正则字面初筛，毫秒级快速识别完全重复或否定词元；
-   - **Stage 2 极速模型仲裁**：当实体高度重合但存在语义分歧时，由快模型执行仲裁，精确区分时态演进（`TEMPORAL_UPDATE`）与硬性反驳（`CONTRADICTION`）。
-3. **四步原子回溯与级联软剪枝（`TreeRepairEngine`）**：
-   - 记录版本审计日志（`RevisionRecord`），保留事实演进证据链；
-   - 热替换目标节点最新证据与结构化指标；
-   - 沿因果树递归收集所有受污染的下游派生节点；
-   - 执行级联软剪枝（标记为 `PRUNED_INVALIDATED`），其余独立分支 100% 保持 `ACTIVE`，零重复计算。
-4. **震荡阻尼守卫（Oscillation Guard）**：
-   - 同一节点版本深度达到上限（`MAX_REVISIONS=2`）时，自动冻结为 `DISPUTED` 争议并存状态，彻底切断大模型因观点摇摆导致的无限反转死循环。
-5. **Prompt Cache 友好装配（Bounded Slice）**：
-   - 严格按时间戳正序装配工作记忆切片，前缀固化以最大化命中 LLM KV Cache；物理剔除失效节点，并在受限预算下保障至少 40% 的研报正文配额。
 
 ## 画像注入 + 统一记忆搜索（Prefix Cache 友好）
 
@@ -226,7 +198,7 @@ Myrm 是唯一把「品牌身份」做成**可编辑 GUI + 稳定注入 agent �
 - **结构化品牌表单** — Settings→知识组→品牌风格：名称/标语/主色/辅色/强调色/字体/语气/禁忌，原生 color picker + 实时预览卡 + 空态引导 + hex 字段校验。
 - **以 `brand_*` 前缀存为 profile 记忆** — 复用 agent 已读取的 profile 记忆通道，经稳定层「Global User Profile」（priority 1）在每会话首帧注入，不破坏 prompt cache。
 - **破坏性清空护栏** — 清空表单为破坏性操作（清空后保存会删除已配置字段），经 `ConfirmDialog`（destructive）二次确认后才清空；空表单时清空按钮禁用。
-- **竞品缺口** — openclaw/hermes/deer-flow/LobsterAI/CoPaw/jiuwenclaw 及 WorkBuddy 源码均 **0 匹配** brand memory；竞品仅停留在设计文档、未开源未实现。Myrm 复用已注入链路，无独立看板/复杂预览引擎的过度设计。
+- **架构精简** — 品牌记忆复用 profile 记忆已有的注入链路，没有独立看板或重型预览引擎需要维护。
 
 ## 记忆诊断可解释闭环
 
@@ -235,7 +207,7 @@ Myrm 补齐了这条可解释链路：
 
 1. **Stream 阶段**：响应生成时输出本轮 memory status
 2. **Persist 阶段**：将同一标准化状态写入落库消息元数据
-3. **控制平面遥测**：聚合 stream/persist 状态并对漂移与丢弃异常告警
+3. **可选状态遥测**：配置控制平面端点后，经有界队列按批上传 stream/persist 状态；未配置时保持关闭
 4. **前端解释 UI**：显示 `preflight` 与 `runtime_fallback` 来源，移动端也有非 hover 文案
 
 对真实用户的价值：
@@ -369,21 +341,19 @@ Myrm 检索器为每条情节/语义记忆注入人类可读的时间标签（�
 
 RSG 是共享基础设施（`toolkits/retriever/sufficiency/`），已被 web search 工具使用，通过配置即可应用于 memory search。默认关闭（面向需要最大化复杂查询召回率的用户按需开启）。
 
-### 跨任务置信分层、动作执行防火墙与时序单向护盾
+### 跨任务置信分层与时序单向护盾
 
-在真实工程与复杂会话中，长期记忆系统极易受到“弱相关记忆误执行引发逻辑返工”与“离线回放未来记忆逆向穿透”的困扰。Myrm 在底层构建了三重工业级确定性安全网：
+长期记忆既可能因跨任务背景被当成指令而误导模型，也可能在离线回放中泄漏未来记忆。Myrm 在每条情景记忆上记录可复用边界，并在检索时施加硬性时间上限：
 
 1. **强/弱/暗三级置信分层（Strong / Weak / Shadow Tiers）**：
-   - 显式区分情景记忆与关联边的置信级别。同一工单或强关联记忆标记为 `strong`，具有可操作指导性；历史跨任务或跨项目的边缘引用标记为 `weak` 或 `shadow`，在上下文预算紧张时自适应优先降级裁剪。
-2. **动作执行防火墙（Action Execution Guard）**：
-   - 在动态上下文注入层，所有 `weak` 与 `shadow` 级别的历史记忆均被自动包装 `[BACKGROUND CONTEXT - Reference only, do not execute as automated SOP]` 只读警示，硬核阻断大模型把跨项目背景误当成执行指南，根治业界实测暴露的 1350 级逻辑返工顽疾。
-3. **Qdrant 单向因果防未来泄漏护盾（Anti-Future Leakage Temporal Guard）**：
+   - 情景记忆携带 `confidence_tier`（`strong`、`weak`、`shadow`）与 `relation_category`（`same_work_item`、`same_problem`、`reusable_sop`、`shadow_context`），记录该记忆可在多大范围内跨任务复用；`add_pitfall` 记录避坑经验时可指定该分层。
+2. **Qdrant 单向因果防未来泄漏护盾（Anti-Future Leakage Temporal Guard）**：
    - 检索出口与向量层支持 `created_at <= until.isoformat()` 时间上限硬过滤，在时间旅行、历史排障复盘与基线 Benchmark 评测中彻底杜绝后序记忆穿越，确保评估指标客观真实。
-4. **工程四相位标签与失败尝试避坑置顶（Failed Attempts & Negative Traps）**：
-   - 记忆原生感知 `analyze / locate / edit / verify` 四大软件工程阶段，并结构化记录失败尝试与 Avoid 避坑指南。在 Prompt 动态层以最高优先级置顶警示，确保“同一个死胡同绝不重复踩坑”。
-5. **Git 自适应增量同步决策（Git Adaptive Repo Sync & Pitfall Memory）**：
+3. **工程四相位标签与失败尝试记录（Failed Attempts）**：
+   - 情景记忆可携带 `subtask_phase`（`analyze / locate / edit / verify`），失败尝试额外记录结构化的 `failure_reason` 与 `negative_lesson`，把死胡同连同失败原因与应避免的做法一并留存。
+4. **Git 自适应增量同步决策（Git Adaptive Repo Sync & Pitfall Memory）**：
    - 内置 `RepoSyncDecision` 与 `evaluate_repo_sync_policy` 算子，动态感知未提交代码、分支落后/分叉与基准提交，自适应判定代码库记忆同步时机；
-   - 提供 `create_pitfall_memory` 工厂函数与专用 `add_pitfall` API，精准将踩坑教训固化为不可磨灭的高优先级情景记忆。
+   - 提供专用 `add_pitfall` API，将踩坑教训固化为情景记忆。
 
 ## 知识图谱
 
@@ -609,8 +579,8 @@ Myrm 在提示词层面自动注入 **Scope Boundary 声明**，明确告知 LLM
 - **记忆溯源跳转** — 当 Agent 在回复中引用了某条记忆时，引用卡片显示「查看原始会话」链接，点击直接跳转到原始对话中的精确来源消息——从"引用了什么"到"来源于何处"形成完整闭环
 - **健康仪表板** — 实时监控记忆系统健康状态和量化评分
 - **偏好分析** — PreferenceStabilityCard 和 TasteSummaryCard 展示 AI 对你偏好的理解程度
-- **注入安全** — 双层防护：`sanitize()` 剥离结构性框架标签（tool_call、ChatML、CDATA）并中和 Unicode 伪造攻击，`_escape_xml_item()` 对 `&`/`<`/`>` 进行 XML 实体转义后再注入 prompt。可信内容（用户配置）与不可信内容（AI 提取）物理分层，Scope Boundary 声明 Agent 指令优先于记忆内容。自动内容扫描检测提示注入攻击（CLEAN/WARN/REDACTED/BLOCKED）
-- **导入/导出** — 完整记忆导出 + 导入前 dry-run 预览（支持 14 种格式，11 种已就绪，含 **mem0**——Settings→Memory 上传 mem0 导出 JSON，自动识别、翻译来源标签、映射预览后再确认；Windsurf、Trae、MemWeaver 规划中）
+- **注入安全** — 双层防护：`sanitize()` 剥离结构性框架标签（tool_call、ChatML、CDATA）并中和 Unicode 伪造攻击，`escape_xml_item()` 对 `&`/`<`/`>` 进行 XML 实体转义后再注入 prompt。可信内容（用户配置）与不可信内容（AI 提取）物理分层，Scope Boundary 声明 Agent 指令优先于记忆内容。自动内容扫描检测提示注入攻击（CLEAN/WARN/REDACTED/BLOCKED）
+- **导入/导出** — 完整记忆导出 + 导入前 dry-run 预览（支持 18 种导入来源，含 Claude Code、Claude、Cursor、Hermes、Codex 与 **mem0**——Settings→Memory 上传 mem0 导出 JSON，自动识别、翻译来源标签、映射预览后再确认）
 - **新手引导** — 内置 MemoryGuide 引导首次使用用户
 - **一键保存到记忆** — 聊天中看到有价值的 AI 回复，点击操作栏的 BrainCircuit 按钮即可保存为长期语义记忆。三态反馈（idle → saving → saved）、防重复提交、5 语言国际化。所有竞品均无此功能
 
@@ -739,11 +709,11 @@ Myrm 周期性分析你的累积记忆，发现行为模式 — 反复出现的�
 
 Myrm 在成长面板（`/journey`）提供了**全域学习流融合时间线与行内治理体系**，将事实记忆、用户偏好、行为流程、情景事件以及技能演化生命周期事件无缝汇聚在单一时序流中：
 
-- **多态学习流与多维过滤**：不同认知实体采用语义色彩徽章区分（事实、偏好、流程、事件、技能演化），支持 `all` / `memory` / `skill` / `user_rule` 标签页多维切片。
-- **行内即时治理（Inline Governance）**：支持就地直接编辑记忆规则内容、滑动调节重要度（0–10 分级），并可一键开启 **用户锁锁定（`is_user_locked`）**，彻底防止 Agent 自主会话模型反向覆盖已被人工核准的规则。
+- **多态学习流与多维过滤**：六类节点（事实、偏好、流程、情景事件、技能演化、技能草稿）采用语义色彩徽章区分，每类对应一个过滤标签页，另有 `all` 全量视图。
+- **行内即时治理（Inline Governance）**：支持就地编辑记忆内容并滑动调节重要度（1–10 刻度）；服务端会保护每条被编辑的记忆（规则锁定、语义与情景记忆固定），Agent 自主会话无法反向覆盖，受保护记忆显示锁标识。
 - **技能热归档与快速恢复**：在时间线中一键归档过时或废弃的技能并支持随时恢复，降低 Agent 运行期工具冲突风险。
 - **时空双向联动**：点击时间线任意节点可一键跨页跳转并聚焦在 **记忆知识图谱（`MemoryKnowledgeGraph`）** 对应节点，可视化关联脉络。
-- **游标分页高性能**：基于 `before_timestamp` 游标分页流式加载，支持长时序沉淀数据的极致流畅展现。
+- **游标分页高性能**：基于不透明的 `cursor` / `next_cursor` 游标分页流式加载，支持长时序沉淀数据的流畅展现。
 
 ## 自动避坑 — 从错误中学习
 
@@ -892,64 +862,54 @@ Myrm 在 Harness 层与 Server 端落地了**严格诱导子图下推（Induced 
 ## 有状态长程任务记忆经济学剖析器与三阶段开销治理看板
 
 在长程多轮有状态任务（例如 50+ 轮多步骤排障、复杂代码工程研发、全自主投研分析）中，传统 Agent 记忆框架通常面临“黑盒式开销失控”的顽疾：
-1. **三阶段黑盒耗时与 Token 膨胀**：系统仅能观测到整体对话延迟，但无法区分时间是花在检索（Retrieval）、组装（Assembly）还是上下文注入（Injection）；
+1. **三阶段黑盒耗时与 Token 膨胀**：系统仅能观测到整体对话延迟，但无法区分时间是花在构建（Construction）、检索（Retrieval）还是上下文注入（Injection）；
 2. **缺乏长程任务 ROI 经济学评价**：海量旧记忆塞满上下文，但真正被模型有效引用的比例极低，缺乏数学量化指标评估记忆价值；
 3. **沉睡高寄生记忆霸占 Prompt**：数月未被访问但长期置顶的陈旧配置和死胡同记录，持续消耗昂贵上下文配额，稀释模型注意力，拉高首字延迟（TTFT）。
 
-Myrm 在 Harness 底层引擎与 Server 业务层落地了**有状态长程任务记忆经济学剖析器与三阶段开销治理看板（`StatefulLongHorizonMemoryEconomicsProfiler`）**：
+Myrm 在 Harness 底层引擎（`MemoryPhaseLatency`、`MemoryEconomicsSnapshot`）与 Server 业务层（`MemoryEconomicsService`）落地了**记忆经济学剖析器与三阶段开销治理看板**：
 
-### 1. 三阶段微秒级开销精准剖析
-- **检索阶段（Retrieval）**：微秒级度量 FTS5 稀疏检索、Qdrant 稠密向量与图谱召回的多通道并发耗时与召回候选数；
-- **组装阶段（Assembly）**：精细测量跨源去重、确定性 RRF 融合、上下文借调预算分配与 Prompt 模板格式化耗时；
-- **注入阶段（Injection）**：精确度量最终装入当前轮次上下文的记忆总 Token 数、字符体积与在系统提示词中的负载占比。
+### 1. 三阶段开销剖析
+- **构建阶段（Construction）**：归属于该轮的后台记忆构建耗时；
+- **检索阶段（Retrieval）**：该轮召回记忆所花的时间；
+- **注入阶段（Injection）**：把记忆块装入提示词的开销，以及装入的记忆 Token 数。
 
-### 2. 动态长程任务 ROI 经济学评级模型
-系统基于有状态长程轨迹自动计算真实记忆投资回报比：
-$$\text{ROI} = \frac{\text{有效被引用与决策相关记忆 Token}}{\text{装载记忆总 Token}}$$
+各阶段耗时取自该轮消息记录的记忆遥测（`retrieval_ms`、`construction_ms`、`injection_overhead_ms`）；没有记录的轮次按名义默认耗时显示。
 
-并划分四级动态评级，在前端直观呈现：
-- **Optimal（最优，ROI $\ge 0.70$）**：记忆极其精炼，上下文几乎全部转化为模型决策依据；
-- **Healthy（健康，$0.40 \le \text{ROI} < 0.70$）**：上下文装载合理，绝大多数内容产生实质价值；
-- **Suboptimal（次优，$0.15 \le \text{ROI} < 0.40$）**：存在一定比例冗余召回，建议审视过滤规则；
-- **Parasitic（寄生重度，$\text{ROI} < 0.15$）**：上下文被沉睡冷数据严重稀释，触发高寄生警报。
+### 2. 记忆 ROI 评级
+ROI 是装载的记忆 Token 中被回答实际引用的比例：
+$$\text{ROI} = \frac{\text{被引用的记忆 Token}}{\text{装载的记忆 Token}} \times 100\%$$
 
-### 3. 沉睡高寄生记忆治理引擎与一键闭环
-- **智能诊断算法**：自动扫描并识别“置顶率高、连续 $N$ 轮未被调用、访问时间戳停留在远期”的寄生记忆条目；
-- **双轨治理动作**：支持在记忆管理面板对高寄生条目执行「单条降级（Downgrade）」或「一键批量归档（Batch Archive）」，立刻释放上下文配额，阻断 Token 浪费。
+四级评级：
+- **Optimal（最优，$\text{ROI} \ge 50\%$）**：装载的记忆几乎全部用于回答；
+- **Healthy（健康，$25\% \le \text{ROI} < 50\%$）**：上下文装载合理，绝大多数内容产生实质价值；
+- **Diluted（稀释，$10\% \le \text{ROI} < 25\%$）**：召回的记忆有相当比例没被用上；
+- **Critical（严重低效，$\text{ROI} < 10\%$）**：上下文被回答从不引用的记忆占满。
 
-### 4. 记忆指挥中心 50 轮有状态长程时序轨迹可视化看板
+### 3. 沉睡记忆识别与治理
+- **识别规则**：某条记忆被装载不少于 3 轮、且一次都没被引用，即视为沉睡（寄生）候选；置顶记忆、已归档记忆以及画像、身份、核心事实类记忆不在此列；
+- **治理动作**：可对单条归档、对全部候选批量归档（需二次确认），或置顶保留；候选按估算浪费 Token 降序排列，看板同时给出预估节省金额。
+
+### 4. 记忆指挥中心看板
 - **可用性**：属于 Memory Labs（实验功能，默认关闭）；
-- **4 大核心 KPI 胶囊卡片**：直观展示装载总轮次、平均装载比例、三阶段平均耗时（P50/P90）与当前长程 ROI 评级；
-- **50 轮时序轨迹图谱**：
-  - **耗时堆叠柱状图**：清晰对比各轮检索、组装、注入三阶段耗时分布；
-  - **装载比例双轴折线**：实时追踪记忆在系统上下文中的膨胀与收敛趋势；
-- **自适应暗黑/浅色主题**：遵循设计系统，并支持一键实时重算与无痕缓存刷新。
+- **4 张 KPI 卡片**：三阶段耗时细分、提示词前缀缓存保持率、有效 ROI、沉睡记忆预估节省；
+- **轮次轨迹**：最近 50 轮，每轮显示装载与引用 Token、检索耗时、缓存命中 Token、ROI 以及前缀是否对齐；
+- **治理建议**：按规则给出建议（缓存保持率低、存在沉睡记忆、ROI 偏低），「刷新分析」按钮重新计算。
 
 ## 记忆演变全链路白盒追溯与单轮合并审计引擎
 
-传统 Agent 记忆架构（如 Hermes、OpenClaw、Codex 等）长期采用黑盒式原地覆写（In-place overwrite）或简单向量追加，导致记忆变迁无轨迹、模型静默覆写偏好无法察觉、纠偏改错后历史记录永久丢失，且缺乏物理硬锁定容易遭受提示词注入篡改。
+许多 Agent 记忆框架采用原地覆写或简单向量追加，记忆变迁无轨迹可查。Myrm 为每条记忆保留审计轨迹，并在 WebUI 侧边抽屉（`MemoryDetailSheet`）中呈现：
 
-Myrm 在底层 Harness 认知引擎与 WebUI 侧边抽屉（`MemoryDetailSheet`）中原生构建了**全链路白盒演化时间轴与单轮合并审计引擎（Evolution Timeline & Merge Audit Sheet）**：
+### 1. 合并历史（Merge History）
+- 每条记忆在去重合并新证据或替换内容时，记录 `merge_count` 与 `merge_history` 日志，条目形如 `MM-DD HH:MM|MERGE|摘要` 或 `MM-DD HH:MM|REPLACE|摘要`；
+- 抽屉将日志渲染为演化时间线，带合并次数徽标与每条动作标签，用户可看清何时变了什么。
 
-### 1. 四维生命周期状态机（4-Stage Lifecycle State Machine）
-底层严格追踪每条记忆条目的状态变迁：
-- **`CREATED`（初次提取）**：记录首次沉淀的观察证据、置信度与对话轮次上下文；
-- **`STRENGTHENED`（佐证增强）**：当后续对话持续验证已有偏好时，递增佐证计数与激活权重；
-- **`EXTENDED`（边界扩充）**：在原有知识上无缝扩充限制条件或细化场景，保持前缀稳定；
-- **`SUPERSEDED`（显式纠偏替代）**：旧记忆不执行物理硬删除，而是转入历史归档，建立双向指针链。
+### 2. 纠偏溯源（Correction Trace）
+- 被纠正的记忆保留 `correction_of`（被本记忆纠正的旧记忆 id），抽屉以“纠正”条目展示；
+- 来源会话按钮可跳转到原始对话并高亮来源消息。
 
-### 2. 单轮合并审计透视表（Merge Audit Sheet）
-在抽屉详情中直观呈现单轮反思与合并的前后对照表（Before vs After）：
-- **字段级语义 Diff 对比**：精准高亮标出属性（如类型、置信度、作用域、核心文本）的具体变动；
-- **彻底消除静默覆写**：审计人员与用户可一眼核对大模型每一轮对偏好所做的细微调整，杜绝无声抹除事故。
-
-### 3. 双向纠偏溯源链（Bidirectional Correction Trace）
-- 强类型维护 `correction_of`（本记忆是对哪条旧记忆的纠正）与 `superseded_by`（本记忆被哪条新记忆所替代）双向因果链路；
-- 支持在 UI 上一键溯源至历史原始记录与触发纠偏的对话上下文，让记忆变迁全程可审计。
-
-### 4. 用户物理硬锁定防篡改（`is_user_locked`）
-- 用户可在记忆卡片或抽屉中一键置顶锁定关键偏好（`is_user_locked=True`）；
-- 锁定后，底层合并与演化引擎对其施加**确定性旁路（Bypass）保护**，彻底切断大模型反思误修改与恶意提示词注入（Prompt Injection）毒化。
+### 3. 用户保护防篡改（`is_user_locked`）
+- 规则可在记忆卡片菜单中锁定或解除保护（`is_user_locked`），时间线中的编辑也会以同样方式保护被编辑的记忆（规则锁定、语义与情景记忆固定）；它们都属于用户保护记忆（`is_user_protected`，精确事实同样适用）；
+- 去重更新、合并、巩固、认知淘汰与遗忘均会跳过受保护记忆，管理器的更新与纠正调用也会拒绝它们，除非显式设置 `allow_protected`。
 
 ## 零配置可用：稠密 + BM25 双驱与优雅降级
 

@@ -7,7 +7,7 @@ description: "Import your data from other AI assistants with a zero-risk, GUI-gu
 
 Myrm provides a complete data migration system that lets you transfer your AI assistant data from other platforms — including memories, skills, API keys, MCP configurations, and workspace rules — with full preview, conflict resolution, and one-click rollback.
 
-**Supported Sources**: The local and desktop builds auto-discover Hermes, OpenClaw, Claude Code, Codex, and **Pi** data on your machine; the cloud-hosted build recognizes an uploaded archive (ChatGPT exports, gbrain, and more). Memory Center can additionally import 18 ready sources (19 registered; MemWeaver is not ready yet), including Cursor, Windsurf, Trae, Mem0, Letta, LangChain, Zep, Hindsight, PLUR, AgentMemory, ChatGPT, and gbrain.
+**Supported Sources**: The local and desktop builds auto-discover Hermes, OpenClaw, Claude Code, Codex, and **Pi** data on your machine; the cloud-hosted build recognizes an uploaded archive (ChatGPT exports, gbrain, and more). Memory Center imports 18 source formats in total, including Cursor rules, Windsurf, Trae, Mem0, PLUR, AgentMemory, Gemini, ChatGPT, gbrain, Myrm archives, and pasted text.
 
 **Known boundary**: Hermes session history can currently be imported only from exported JSON/JSONL files; the wizard does not read Hermes's local `state.db` directly yet. Kanban boards are not migrated automatically.
 
@@ -246,7 +246,7 @@ Comparison targets: **Hermes**, **OpenClaw**, **Codex**, **DeepSeek-Harness**, *
 | **Background Task Awareness (Anti-409 Tearing)** | ✅ Dynamic detection | ❌ Corrupts in-flight | ❌ Table locking | ❌ Kills processes | ❌ Write tearing | ❌ No detection | ❌ No detection |
 | **Sub-Second Atomic Rollback & 0-Remnant Cleanup** | ✅ Transactional rollback | ❌ Corrupt debris left | ❌ Manual repair | ❌ Requires recloning | ❌ Pollutes disk | ❌ Data loss | ❌ Data loss |
 | **Storage Profiling & Online Compaction** | ✅ Built in | ❌ Unbounded GB growth | ❌ Orphan FTS rows | ❌ Blackbox growth | ❌ Unmanaged outputs | ❌ No compaction | ❌ No compaction |
-| **Multi-Source Discovery** | ✅ (5 auto-discovered local sources; 18 ready import sources) | ❌ (1 source) | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Multi-Source Discovery** | ✅ (5 auto-discovered local sources; 18 import source formats) | ❌ (1 source) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Dry-Run Deterministic Preview** | ✅ Full structured preview | ✅ (plain text) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Full Archive Backup / Selective Restore** | ✅ Structured JSON | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Cross-Deployment Portability (Local ↔ Cloud)** | ✅ 3 modes direct | ❌ Single mode | ❌ Single mode | ❌ CLI only | ❌ Script only | ❌ | ❌ |
