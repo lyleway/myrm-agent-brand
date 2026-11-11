@@ -68,7 +68,7 @@ Unlike competitors that lock you into a single cloud ecosystem, Myrm's open arch
 
 ## Cross-Agent Sharing & Native Outward MCP Endpoints
 
-Unlike proxy tools (such as personalagentproxy) that force models through 4 awkward round-trips (`start_task ➔ list_tools ➔ read/run`) and destroy prompt caching, Myrm natively exposes a **standard outward MCP endpoint** (`/api/v1/mcp`):
+Unlike proxy tools (such as personalagentproxy) that force models through 4 awkward round-trips (`start_task ➔ list_tools ➔ read/run`) and destroy prompt caching, Myrm natively exposes a **standard outward MCP endpoint** (`/mcp`):
 
 - **Seamless External Agent Mounting**: Whether you run Claude Code in your terminal, Cursor in your IDE, or an open agent on mobile, simply point their MCP client to Myrm's URL to share your personal long-term memory ledger and Obsidian wiki.
 - **Direct FC with Zero Proxy Overhead**: Eliminates unnecessary proxy layers; tool calls resolve in a single round-trip with 95%+ permanent prompt cache lock and strict schema validation.
