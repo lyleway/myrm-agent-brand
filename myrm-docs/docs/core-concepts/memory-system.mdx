@@ -774,7 +774,7 @@ Traditional AI assistants start fresh every session — repeating the same mista
 
 ## Right to be Forgotten — Cascade Memory Deletion
 
-When you permanently delete a chat from the Trash, Myrm automatically removes **all memories derived from that conversation** — semantic facts, episodic events, procedural rules, and pending review items. A memory Myrm built from several conversations (a consolidated fact, an insight, a corrected or merged memory, a rule or weekly pattern drawn from several chats) is removed **as a whole** when any one of those conversations is deleted; Myrm never tries to subtract one chat's share from it.
+When you permanently delete a chat from the Trash, Myrm automatically removes **all memories derived from that conversation** — semantic facts, episodic events, procedural rules, pending review items, and the working state its task digest wrote. A memory Myrm built from several conversations (a consolidated fact, an insight, a corrected or merged memory, a rule or weekly pattern drawn from several chats) is removed **as a whole** when any one of those conversations is deleted; Myrm never tries to subtract one chat's share from it.
 
 **How it works:**
 
@@ -802,7 +802,7 @@ When you permanently delete a chat from the Trash, Myrm automatically removes **
 | Recurrence buffer | Vector (Qdrant) | Deleted by chat |
 | Knowledge-graph claims | Graph (SQLite) | Evidence compiled from the chat's task digests is deleted, together with every claim last worded from one of those digests |
 
-**Not covered:** profile facts you approved or typed in (your name, time zone and preferences belong to you, not to one chat; only the approval record of such a proposal goes with its chat), rules you added by hand, memories an MCP client saves, and anything created before chat origins were tracked carry no link to a chat, so deleting a chat does not remove them. A knowledge-graph claim worded from another chat's digest stays, and its evidence count still includes the deleted chat. A memory the agent saves with its own save tool inside a live chat does carry that chat.
+**Not covered:** profile facts you approved or typed in (your name, time zone and preferences belong to you, not to one chat; only the approval record of such a proposal goes with its chat), rules you added by hand, memories an MCP client saves, and memories or rules whose chat origin was never recorded carry no link to a chat, so deleting a chat does not remove them. A knowledge-graph claim worded from another chat's digest stays, and its evidence count still includes the deleted chat. A memory the agent saves with its own save tool inside a live chat does carry that chat.
 
 **Jobs still running when you delete a chat:** for 15 minutes after a deletion, Myrm refuses to save anything derived from that chat, so an extraction, consolidation or recurrence job that was still running cannot bring the purged memories back. This guard lives in the running server process: a save that passed the check at the very instant of the deletion is not stopped, and neither is a job in another server process.
 
