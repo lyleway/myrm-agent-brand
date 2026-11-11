@@ -8,10 +8,16 @@
     "build-zh-nav": "bun run scripts/build-zh-navigation.ts",
     "validate:fractal-docs": "bun run scripts/check-fractal-docs.ts",
     "validate:private-refs": "bun run scripts/check-private-references.ts",
-    "test": "bun test scripts/check-fractal-docs.test.ts scripts/check-private-references.test.ts",
+    "validate:mdx": "bun run scripts/check-mdx-syntax.ts",
+    "test": "bun test scripts/check-fractal-docs.test.ts scripts/check-private-references.test.ts scripts/check-mdx-syntax.test.ts",
     "validate:ja-translation": "bun run scripts/check-ja-translation-residue.ts",
     "validate:links": "bun run scripts/check-docs-links.ts",
     "validate:symbols": "bun run scripts/check-docs-symbols.ts"
   },
-  "packageManager": "bun@1.2.21"
+  "packageManager": "bun@1.2.21",
+  "devDependencies": {
+    "@mdx-js/mdx": "^3.1.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
+  }
 }

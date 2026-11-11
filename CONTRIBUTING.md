@@ -27,7 +27,9 @@ bun run validate:fractal-docs  # also covered by test; explicit for doc-only PRs
 
 ```bash
 cd myrm-docs
+bun install
 bun run validate:fractal-docs
+bun run validate:mdx  # the docs host skips the whole push if one page fails to parse
 bun run test
 mint dev
 ```

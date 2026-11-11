@@ -94,7 +94,7 @@
 | 营销站首访 locale | 静态 export 无 middleware；`detectBrowserLocale.ts` 优先级 `?locale=` > localStorage > navigator；`LocaleRootProvider` 首 render 同步读取 |
 | 营销契约 | `MARKETING_DOC_PATHS` + `validate-docs-slugs` 三 locale（`bun run build` 门禁） |
 | zh/ko MDX 内链 | `/zh/...`、`/ko/...`（非 `/docs/...`） |
-| 脚本 | `myrm-docs/package.json`：`validate:fractal-docs` / `test` / `apply-i18n` / `apply-ko` / `translate:ko` / `build-zh-nav`；`check-fractal-docs.ts`（分形 `_ARCH` + 导航页 + EN/zh/ko 分区）；`apply-i18n-docs-json.ts`（导航 + zh footer）、`apply-ko-docs-json.ts`（ko 导航块）、`docs-ko-bulk-translate.py`（EN→ko MDX） |
+| 脚本 | `myrm-docs/package.json`：`validate:fractal-docs` / `validate:mdx` / `test` / `apply-i18n` / `apply-ko` / `translate:ko` / `build-zh-nav`；`check-fractal-docs.ts`（分形 `_ARCH` + 导航页 + EN/zh/ko 分区）；`apply-i18n-docs-json.ts`（导航 + zh footer）、`apply-ko-docs-json.ts`（ko 导航块）、`docs-ko-bulk-translate.py`（EN→ko MDX） |
 
 ## 约束
 
