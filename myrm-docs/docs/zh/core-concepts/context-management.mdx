@@ -69,7 +69,7 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
 
 ### 第 2 层：Cache TTL 剪枝
 
-过期缓存内容自动清除，避免陈旧数据占用上下文窗口。
+过期缓存内容自动清除，避免陈旧数据占用上下文窗口。Anthropic Claude 上仅因空闲过久不会启动剪枝，因为改写更早的消息会让模型回放的签名推理块失效；那里只在上下文逼近窗口时才启动。
 
 ### 第 3 层：优先级感知压缩
 
@@ -268,7 +268,7 @@ Myrm 自动发现并注入项目级规则文件，使 Agent 遵循团队约定�
 
 使用推理/思考模型（DeepSeek、MiMo、Kimi、Anthropic Claude）时，`ThinkingBlockCleaner` 自动管理 `reasoning_content` 与 `thinking_blocks` 防上下文膨胀：
 
-- **Anthropic** — 移除 `reasoning_content`（与 `thinking_blocks` 冗余）；保留 `thinking_blocks`
+- **Anthropic** — 移除 `reasoning_content`（与 `thinking_blocks` 冗余）；当前轮带签名的 `thinking_blocks` 原样回放，更早回合的块在用户再次发言后清除。提供商把每个块与它之前的所有消息绑定，所以一个回合的块还在回放期间，管线不改写更早的消息：截图保留到用户的下一条消息（至多 20 张），仅因空闲过久不会触发 Cache TTL 剪枝。提供商仍拒绝回放时，请求去掉这些块重发一次，该次运行此后不再回放
 - **DeepSeek/MiMo/Kimi** — 选择性移除末条用户消息之前的历史 `reasoning_content`，**除**带 `tool_calls` 的消息（API 要求）。当前轮推理始终保留
 - **模型切换** — 会话中从非思考模型切到思考模型时，自动为历史 assistant 消息回填空 `reasoning_content` 防 400 错误
 

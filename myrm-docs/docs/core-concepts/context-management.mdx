@@ -70,7 +70,7 @@ This fills the gap between L1 filtering (which handles oversized *single* result
 
 ### Layer 2: Cache TTL Pruning
 
-Expired cached content is automatically cleared. This prevents stale data from consuming valuable context window space.
+Expired cached content is automatically cleared. This prevents stale data from consuming valuable context window space. On Anthropic Claude models an idle gap alone does not start the prune, because rewriting earlier messages would void the signed reasoning blocks the model replays; there it starts only when the context nears the window.
 
 ### Layer 2.5: Pre-Compact Lifecycle Hook & 90% Safety Veto Fence (PreCompactProcessor)
 
@@ -281,7 +281,7 @@ Your existing rule files work out of the box:
 
 When using reasoning/thinking models (DeepSeek, MiMo, Kimi, Anthropic Claude), the `ThinkingBlockCleaner` processor automatically manages `reasoning_content` and `thinking_blocks` to prevent context bloat:
 
-- **Anthropic models** — `reasoning_content` is removed (redundant with `thinking_blocks`); `thinking_blocks` are preserved
+- **Anthropic models** — `reasoning_content` is removed (redundant with `thinking_blocks`); the signed `thinking_blocks` of the current turn are replayed unchanged, and those of earlier turns are dropped once the user speaks again. The provider binds each block to every message before it, so while a turn's blocks are in flight the pipeline leaves earlier messages alone: screenshots stay (up to 20 images) until the user's next message, and an idle gap alone does not start a cache-TTL prune. If the provider still refuses a replay, the request is retried once without the blocks and the rest of that run drops them
 - **DeepSeek/MiMo/Kimi** — Historical `reasoning_content` from older turns (before the last user message) is selectively removed, **except** on messages that carry `tool_calls` (API requirement). Current-turn reasoning is always preserved
 - **Model switching** — When switching from a non-thinking model to a thinking model mid-session, empty `reasoning_content` fields are automatically back-filled on historical assistant messages to prevent 400 errors
 
