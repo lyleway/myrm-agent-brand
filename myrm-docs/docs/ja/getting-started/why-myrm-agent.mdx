@@ -121,11 +121,11 @@ Agent に「GitHub に push して PR を作って」と伝えるだけで完了
 マルチエージェントと長時間処理でいちばん不安なのは「遅い」ことではなく、**何をしているか分からない**ことです。承認も同様で、答えが「はい」一つなら、実際に同意したものが実行されるものとは限りません。
 
 **私たちの強み**:
-- **動いているサブエージェントがそのまま見える**: チャット内の同時実行スイムレーンバー（`myrm-agent-frontend/src/components/features/chat-window/in-flight-steer/ActiveSubagentSwimlanesBar.tsx`、`ChatWindowSatellites.tsx:37` でマウント）に、どのエージェントが動いているかが表示され、その場で操作できます。
-- **会話を探すためにスクロールしなくてよい**: サイドバーの固定会話はドラッグで並べ替えでき（`ChatHistoryList.tsx:224`/`:248`、保存は `src/services/chat.ts:1379`）、時間グループは折りたためます（`:29`/`:222`）。
-- **承認したバージョンがそのまま残る**: すべての承認は承認されたペイロードそのものを保存し（`app/database/models/approval.py:34`）、動作種別（`:27`）とリスク等級（`:31`）を併記します。
-- **期限切れで黙認にはなりません**: 応答のない承認は期限到来時に自動拒否され、その理由が記録され（`app/services/approvals/registry.py:43-72`）、停止していたエージェントは harness 側で再開されます（`:45`）。
-- **資格情報は付いて歩きません**: 子プロセスは既定で資格情報を含む環境変数を継承せず（`myrm-agent/myrm-agent-harness/.../core/security/process_env/env_isolation.py:37`/`:110`、`shell_bleed.py:55`）、デスクトップ専用の指示は実際にデスクトップ操作が必要なときだけ注入されます（`app/ai_agents/general_agent/mount_resolver.py:54`/`:41`）。
+- **動いているサブエージェントがそのまま見える**: チャット内の同時実行スイムレーンバー（`myrm-agent-frontend/src/components/features/chat-window/in-flight-steer/ActiveSubagentSwimlanesBar.tsx`、`ChatWindowSatellites.tsx` でマウント）に、どのエージェントが動いているかが表示され、その場で操作できます。
+- **会話を探すためにスクロールしなくてよい**: サイドバーの固定会話はドラッグで並べ替えでき（`PinnedSection` in `ChatHistorySections.tsx`、保存は `reorderPinnedChats` in `src/services/chat.ts`）、時間グループは折りたためます（`DateGroupSection`）。
+- **承認したバージョンがそのまま残る**: すべての承認は承認されたペイロードそのものを保存し（`ApprovalRecord.payload` in `app/database/models/approval.py`）、動作種別（`action_type`）とリスク等級（`severity`）を併記します。
+- **期限切れで黙認にはなりません**: 応答のない承認は期限到来時に自動拒否され、その理由が記録され（`cleanup_expired_approvals` in `app/services/approvals/registry.py`）、停止していたエージェントは harness 側で再開されます（`ApprovalTimeoutScheduler`）。
+- **資格情報は付いて歩きません**: 子プロセスは既定で資格情報を含む環境変数を継承せず（`build_isolated_child_env` in `myrm-agent/myrm-agent-harness/.../core/security/process_env/env_isolation.py`、`scan_content_for_env_leaks` in `shell_bleed.py`）、デスクトップ専用の指示は実際にデスクトップ操作が必要なときだけ注入されます（`resolve_agent_mount` in `app/ai_agents/general_agent/mount_resolver.py`）。
 - **正直な境界**: 「承認は Agent の外で行う」「実行されるのは承認したあのペイロードである」は現在もロードマップ上の項目です。改ざん耐性があるとは主張しません。
 
 **競合の実態確認（2026-10-22）**: Hermes Desktop のメIntyreが「最近は安定してきたか」を公開で問い、104 件の返信の中で最も刺さったのが **サブエージェント実行中にサイドバーの「進行中」表示が消える**というもので、メインタビューは「その通り、UX で改善できる」と replied しています。メッセージが二重表示される、資格情報変数がターミナルに漏れる、といった報告もあります。コミュニティには、コーディング Agent が**自ら `.env` を公開ホスティングに公開**して鍵が漏え、**9 万ドルの外部請求**になった実測スクリーンショットも流通しています。私たちの差は「承認がある」ことではなく、**承認が見え・そのまま残り・静かに失効しない**ことです。
@@ -136,7 +136,7 @@ Agent に「GitHub に push して PR を作って」と伝えるだけで完了
 Agent に「インターネット上の自分の居場所」を与える最も大きな方法は、最上位ドメインを押し付けることです。ドメインには価格と待機列があります。
 
 **私たちの強み**:
-- **短いアドレスはすでにあるものから導けます**: 読みやすい識別子はシステムに既に存在します（`app/services/plugins/agent_surface.py:291`、harness 側は `ai.myrm/agents/<slug>.md` という命名）。よって短いアドレスも独自ドメインもそこから導けます — ドメイン購入費用も待ち時間もありません。
+- **短いアドレスはすでにあるものから導けます**: 読みやすい識別子はシステムに既に存在します（`agent_slugs` in `myrm-agent/myrm-agent-harness/.../agent/plugins/writer.py`、harness 側は `ai.myrm/agents/<slug>.md` という命名）。よって短いアドレスも独自ドメインもそこから導けます — ドメイン購入費用も待ち時間もありません。
 - **私たちも TLD は買いません**: これは意図的なトレードオフです。
 
 **正直な境界**: 読み取り可能な**公開アドレスは設計済みで未出荷**です（この項目はまだ計画段階です）。「トップレベルドメインを買わず代替案を設計した」とは言えますが、「Agent はすでに公開の短いアドレスを持つ」とはまだ言えません。

@@ -212,7 +212,7 @@ Agent 完成任务后，生成的文件（文档、代码、HTML 页面、图片
 
 一个正在忙的桌面端 Agent，**不该看起来像闲着**；而它没在忙的时候，也**不该看起来像很忙**。三件事在界面上有保证：
 
-- **你看得见「过程」，而不只是「结果」。** 对话区有一条**并发子代理的横向泳道条**（`myrm-agent-frontend/src/components/features/chat-window/in-flight-steer/ActiveSubagentSwimlanesBar.tsx`，由 `ChatWindowSatellites.tsx:37` 挂载），正在跑的子代理一目了然，你还能直接就地 steer，不必猜它在忙什么；侧栏里**置顶会话可拖拽排序**、**时间分组可折叠**，你在意的会话永远一个拖拽就能到。
+- **你看得见「过程」，而不只是「结果」。** 对话区有一条**并发子代理的横向泳道条**（`myrm-agent-frontend/src/components/features/chat-window/in-flight-steer/ActiveSubagentSwimlanesBar.tsx`，由 `ChatWindowSatellites.tsx` 挂载），正在跑的子代理一目了然，你还能直接就地 steer，不必猜它在忙什么；侧栏里**置顶会话可拖拽排序**、**时间分组可折叠**，你在意的会话永远一个拖拽就能到。
 - **你的密钥待在该待的地方。** Agent 在终端里跑的任何东西，都从一个**刻意收窄的环境**出发：**带凭据的环境变量不会被继承**，所以登录令牌不会顺带漂到某个恰好会记录它的 shell 里。
 - **桌面专属的行为只留在桌面。** 桌面操控指令**只在任务确实需要操控桌面时才注入**，因此你的 Agent 在浏览器、定时任务与渠道聊天里**表现完全一致**。
 
