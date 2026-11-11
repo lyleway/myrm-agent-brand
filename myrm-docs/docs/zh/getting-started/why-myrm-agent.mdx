@@ -122,10 +122,10 @@ Myrm Agent 在 Agent 中间件栈中实现了透明的自愈机制：每次 LLM 
 
 **我们的优势**：
 - **在跑的子代理就在眼前**：对话区有一条**并发子代理的横向泳道条**（`myrm-agent-frontend/src/components/features/chat-window/in-flight-steer/ActiveSubagentSwimlanesBar.tsx`，由 `ChatWindowSatellites.tsx` 挂载），谁在忙一目了然，你还能当场 steer；
-- **找会话不用靠翻**：侧栏的置顶会话**可拖拽排序**（`PinnedSection` in `ChatHistorySections.tsx`，落库 `reorderPinnedChats` in `src/services/chat.ts`），时间分组**可折叠**（`DateGroupSection`）；
-- **你批的是哪一版，存的就是哪一版**：每条审批都把它授权的那份载荷原样存下（`ApprovalRecord.payload` in `app/database/models/approval.py`），并带**动作类型**（`action_type`）与**风险分级**（`severity`）；
-- **到点不会偷跑**：没人处理的审批到期会**自动拒绝并写明超时原因**（`cleanup_expired_approvals` in `app/services/approvals/registry.py`），被挂起的 Agent 由 harness 侧恢复（`ApprovalTimeoutScheduler`）；
-- **密钥不会跟着走**：子进程**默认不继承带凭据的环境变量**（`build_isolated_child_env` in `myrm-agent/myrm-agent-harness/.../core/security/process_env/env_isolation.py`、`scan_content_for_env_leaks` in `shell_bleed.py`）；桌面专属指令**只在真的要操控桌面时才注入**（`resolve_agent_mount` in `app/ai_agents/general_agent/mount_resolver.py`）；
+- **找会话不用靠翻**：侧栏的置顶会话**可拖拽排序**（`ChatHistorySections.tsx` 的 `PinnedSection`，落库 `src/services/chat.ts` 的 `reorderPinnedChats`），时间分组**可折叠**（`DateGroupSection`）；
+- **你批的是哪一版，存的就是哪一版**：每条审批都把它授权的那份载荷原样存下（`app/database/models/approval.py` 的 `ApprovalRecord.payload`），并带**动作类型**（`action_type`）与**风险分级**（`severity`）；
+- **到点不会偷跑**：没人处理的审批到期会**自动拒绝并写明超时原因**（`app/services/approvals/registry.py` 的 `cleanup_expired_approvals`），被挂起的 Agent 由 harness 侧恢复（`ApprovalTimeoutScheduler`）；
+- **密钥不会跟着走**：子进程**默认不继承带凭据的环境变量**（`myrm-agent/myrm-agent-harness/.../core/security/process_env/env_isolation.py` 的 `build_isolated_child_env`、`shell_bleed.py` 的 `scan_content_for_env_leaks`）；桌面专属指令**只在真的要操控桌面时才注入**（`app/ai_agents/general_agent/mount_resolver.py` 的 `resolve_agent_mount`）；
 - **诚实边界**：「批准必须发生在 Agent 之外」与「执行的就是被批准的那份载荷」**仍在路线图上**，我们不宣称已防篡改。
 
 **竞品实况核对（2026-10-22）**：Hermes Desktop 维护者公开征集「最近是否变稳了」，104 条回复里最扎眼的是**子 Agent 干活时侧栏丢掉「进行中」状态**（对方维护者本人回复「你说得对，这是 UX 上可以改进的」），以及消息偶发重复渲染、凭据变量漏进终端。社区还流传着一次**编程 Agent 自主把 `.env` 发布到公开托管**、密钥泄露后产生**9 万美元外部账单**的实测截图。我们这一节的差别不在「有审批」，而在**审批看得见、存得下、到点不偷跑**。
@@ -136,7 +136,7 @@ Myrm Agent 在 Agent 中间件栈中实现了透明的自愈机制：每次 LLM 
 让 Agent 在网络上「有个自己的地方」，最响亮的做法是给它一个顶级域名。但域名是有门槛的。
 
 **我们的优势**：
-- **短地址来自你本来就有的东西**：你系统里**本来就有可读标识**（`agent_slugs` in `myrm-agent/myrm-agent-harness/.../agent/plugins/writer.py`，harness 侧 profile 以 `ai.myrm/agents/<slug>.md` 命名），短地址与自带自有域名可由它直接派生——**不新增域名采购成本、不等**；
+- **短地址来自你本来就有的东西**：你系统里**本来就有可读标识**（`myrm-agent/myrm-agent-harness/.../agent/plugins/writer.py` 的 `agent_slugs`，harness 侧 profile 以 `ai.myrm/agents/<slug>.md` 命名），短地址与自带自有域名可由它直接派生——**不新增域名采购成本、不等**；
 - **我们自己也没买顶级域**：这是刻意取舍，不是疏漏。
 
 **诚实边界**：可读的**公开地址是「已设计」不是「已上线」**（该项仍只是规划）。我们能说「我们选择不买顶级域，并给出了替代设计」，**还不能说「你的 Agent 已经有公网短地址」**。

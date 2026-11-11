@@ -1109,7 +1109,7 @@
           "feature": "技能效果归因 · 装了 ≠ 用对了 · 归属歧义显式建模",
           "hermes": "镜像全仓检索未见同形的「选中未执行 / 归属歧义」建模（本次未逐文件穷举）",
           "openclaw": "未见技能效果归因台账（镜像检索无同形口径）",
-          "myrmAgent": "**三态归因写进统计口径本身**——`backends/skills/types/types_usage.py:101`：「Uses whose outcome was observable (**selections without tool calls and ambiguous runs are not**)」；`backends/skills/stats_collector.py:88`：「observable (**the skill was only loaded, or several loaded skills made the owner ambiguous**)」——**「装了就用对了」「只加载没执行」「几个技能导致归属歧义」分开记，不混进成功率**；每回合技能用量台账（`app/database/models/turn_capability_metric.py:32` 的 `selected_skill_count`、`app/api/statistics/turn_capability.py:93` 的 `avg_selected_skill_count`）→ 你能直接问「这次到底哪个技能起了作用」，而不是读模型自述"
+          "myrmAgent": "**三态归因写进统计口径本身**——`backends/skills/types/types_usage.py` 的 `observed_count`：「Uses whose outcome was observable (**selections without tool calls and ambiguous runs are not**)」；`backends/skills/stats_collector.py` 的 `record_use`：「observable (**the skill was only loaded, or several loaded skills made the owner ambiguous**)」——**「装了就用对了」「只加载没执行」「几个技能导致归属歧义」分开记，不混进成功率**；每回合技能用量台账（`app/database/models/turn_capability_metric.py` 的 `selected_skill_count`、`app/api/statistics/turn_capability.py` 的 `avg_selected_skill_count`）→ 你能直接问「这次到底哪个技能起了作用」，而不是读模型自述"
         },
         "officeFidelity": {
           "feature": "办公文档改稿 · 改完自动体检，改坏能退回",
