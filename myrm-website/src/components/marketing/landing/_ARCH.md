@@ -20,7 +20,7 @@
 | `integration-marquee-icons.tsx` | 辅助 | Marquee 图标集 | — |
 | `AdvantagesSection.tsx` | 核心 | 优势 Bento | ✅ |
 | `BenchmarkSection.tsx` | 辅助 | 竞品对比表 | — |
-| `HighlightsCarouselSection.tsx` | 核心 | 8 卡亮点轮播 | ✅ |
+| `HighlightsCarouselSection.tsx` | 核心 | 亮点轮播（卡片集合由 `marketing-keys.ts` 的 `HIGHLIGHT_SLIDE_KEYS` 决定） | ✅ |
 | `DeploySection.tsx` | 核心 | 部署模式卡片 + 对比矩阵 | ✅ |
 | `TestimonialsSection.tsx` | 辅助 | 用户评价瀑布流（示例反馈，subtitle 已标注非具名引用） | — |
 | `WhyMyrmAgentSection.tsx` | 辅助 | 竞品对比表（Hermes / OpenClaw + MyrmAgent） | — |

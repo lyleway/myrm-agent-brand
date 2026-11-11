@@ -7,7 +7,8 @@ on:
     paths:
       - 'myrm-website/**'
       - 'myrm-docs/**'
-      - '.github/workflows/**'
+      - '.github/**'
+      - '*.md'
 
 permissions:
   contents: read
@@ -76,6 +77,15 @@ jobs:
 
       - name: Validate MDX syntax
         run: bun run validate:mdx
+
+      - name: Validate architecture doc references
+        run: bun run validate:doc-refs
+
+      - name: Validate internal links
+        run: bun run validate:links
+
+      - name: Validate ja translation residue
+        run: bun run validate:ja-translation
 
       - name: Run docs script tests
         run: bun run test

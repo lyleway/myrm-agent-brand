@@ -39,13 +39,13 @@
 - **样式**：`landing/landing-editorial.css`（`ed-*` token）
 - **i18n**：`locales/*.json` → `marketing.*`
 - **部署路径**：`src/lib/deploy-paths.ts`（仅 `localWebui` + `tauri`）
-- **区块顺序**：Hero → HowItWorks → QuickStart → Marquee → Advantages → Benchmark → HighlightsCarousel → UseCases → Deploy → Integrations → WhyMyrmAgent → FAQ → Final CTA
+- **区块顺序**：Hero → HowItWorks → QuickStart → Marquee → Advantages → Benchmark → HighlightsCarousel → UseCases → Deploy → Integrations → Testimonials → WhyMyrmAgent → FAQ → Final CTA
 - **Hero 云定价条**：`hero.cloudPricingStrip` → `/cloud#pricing`（OSS 页内 SaaS 获客入口，非主 CTA）
 - **禁止**：云登录主 CTA、WU 定价区块内嵌 OSS 页
 
 ### 云端 SaaS 页 `/cloud`
 
-- **编排**：`src/components/marketing/cloud/LandingCloud.tsx` + `CloudShell.tsx`（含 `MouseGlowLayer` 光标光晕，无 Colony Canvas）
+- **编排**：`src/components/marketing/cloud/LandingCloud.tsx`（挂载 `MouseGlowLayer` 光标光晕，无 Colony Canvas）+ `CloudShell.tsx`
 - **样式**：同 `landing-editorial.css`（`src/app/cloud/page.tsx` 引入）；`ed-page` 作用于 `CloudShell` 根节点
 - **i18n**：`cloud.*`（与 `marketing.*` 隔离）
 - **URL**：`src/lib/cloud-paths.ts`（登录/注册/账单 → `app.myrmagent.ai`，`utm_campaign=cloud`）
@@ -81,7 +81,7 @@
 | `src/components/marketing/cloud/CloudFaqSection.tsx` | FAQ |
 | `src/components/marketing/cloud/CloudFinalCtaSection.tsx` | Final CTA |
 | `src/components/marketing/cloud/cloud-marketing-keys.ts` | 云页 i18n 键 SSOT |
-| `locales/en.json` / `zh.json` | `marketing.*` + `cloud.*` |
+| `locales/*.json` | `marketing.*` + `cloud.*`（ja 仅含下载页，见 `src/i18n/_ARCH.md`） |
 
 ## 云页上线清单
 

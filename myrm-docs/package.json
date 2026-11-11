@@ -4,15 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "mint dev",
-    "apply-i18n": "bun run scripts/apply-i18n-docs-json.ts",
     "build-zh-nav": "bun run scripts/build-zh-navigation.ts",
     "validate:fractal-docs": "bun run scripts/check-fractal-docs.ts",
     "validate:private-refs": "bun run scripts/check-private-references.ts",
     "validate:mdx": "bun run scripts/check-mdx-syntax.ts",
-    "test": "bun test scripts/check-fractal-docs.test.ts scripts/check-private-references.test.ts scripts/check-mdx-syntax.test.ts",
-    "validate:ja-translation": "bun run scripts/check-ja-translation-residue.ts",
     "validate:links": "bun run scripts/check-docs-links.ts",
-    "validate:symbols": "bun run scripts/check-docs-symbols.ts"
+    "validate:ja-translation": "bun run scripts/check-ja-translation-residue.ts",
+    "validate:doc-refs": "bun run scripts/check-doc-references.ts",
+    "validate:symbols": "bun run scripts/check-docs-symbols.ts",
+    "test": "bun test scripts/check-fractal-docs.test.ts scripts/check-private-references.test.ts scripts/check-mdx-syntax.test.ts scripts/check-doc-references.test.ts scripts/check-docs-symbols.test.ts"
   },
   "packageManager": "bun@1.2.21",
   "devDependencies": {

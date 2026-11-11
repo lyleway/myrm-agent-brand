@@ -2,43 +2,56 @@
 
 ## 架构概述
 
-Mintlify 文档站维护脚本；非常规开发路径，仅在导航结构或双语配置批量变更时运行。
+Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 PR 的 docs-check（`.github/workflows/pr-check.yml`）与本地运行；`check-docs-symbols.ts` 需要 monorepo 布局，只在本地运行；导航维护脚本仅在导航结构批量变更时运行。
 
 ## 文件清单
 
 | 文件 | 地位 | 职责 | I/O/P |
 |------|------|------|-------|
-| `check-fractal-docs.ts` | 核心 | 分形 `_ARCH.md` + 导航页 + EN/zh 分区对齐门禁 | ✅ |
+| `check-fractal-docs.ts` | 核心 | 分形 `_ARCH.md` + 导航页 + EN/zh 分区对齐、ja 分区不越界门禁 | ✅ |
 | `check-fractal-docs.test.ts` | 测试 | 门禁 smoke test | — |
+| `check-doc-references.ts` | 核心 | 架构文档引用门禁：文档里的文件路径、相对链接、`bun run` 脚本名必须存在，每个 `_ARCH.md` 登记所在目录的全部条目（整个品牌仓，PR 里的 docs-check 运行） | ✅ |
+| `check-doc-references.test.ts` | 测试 | 死路径 / 死链接 / 未知脚本名 / 未登记条目的判定单测 + 全仓无违规 | — |
 | `check-private-references.ts` | 核心 | 私有引用门禁：被跟踪文件里不得出现私有规划目录、内部素材文件名、规划条目编号（整个品牌仓，PR 里的 docs-check 运行） | ✅ |
 | `check-private-references.test.ts` | 测试 | 匹配形状单测（含贴着中日韩文字的编号）+ 全仓无命中 | — |
 | `check-mdx-syntax.ts` | 核心 | MDX 语法门禁：全部页面用 MDX 编译器（GFM + 行内公式）解析，失败逐页打印「文件:行:列 原因」（PR 里的 docs-check 运行） | ✅ |
 | `check-mdx-syntax.test.ts` | 测试 | 裸 `<5ms` / `<=600` / `<http://…>` 被拒并带位置；转义写法通过；全站页面可解析 | — |
-| `apply-i18n-docs-json.ts` | 辅助 | 一次性将 `docs.json` 改写为 `navigation.languages[en,zh]` 双语结构 | — |
+| `check-docs-links.ts` | 核心 | 站内链接门禁：任意语言页面的站内链接必须落到真实页面；ja 页面指向未翻译页面时须回退英文页并标注「英語」（PR 里的 docs-check 运行） | ✅ |
+| `check-ja-translation-residue.ts` | 核心 | 日译质检：ja 页面里的韩文与中文专有虚词是硬错误，中日共用词只作警告（PR 里的 docs-check 运行） | ✅ |
+| `check-docs-symbols.ts` | 核心 | 符号门禁：文档与官网文案里的指标名 / 工具名 / 测试名、以及「符号 + 代码文件」锚点，必须在 monorepo 里的 `myrm-agent/` 代码中存在（仅本地运行） | ✅ |
+| `check-docs-symbols.test.ts` | 测试 | 锚点提取、路径后缀解析、符号整词匹配单测；monorepo 布局下对真实文案做全量核对 | — |
 | `build-zh-navigation.ts` | 辅助 | 从 EN 导航生成 zh 页面路径列表 | — |
 
 ## 运行方式
 
 ```bash
 cd myrm-docs
-bun run dev                  # mint dev
+bun run dev                      # mint dev
 bun run validate:fractal-docs
 bun run validate:private-refs
-bun run validate:mdx         # 需先 bun install
+bun run validate:mdx             # 需先 bun install
+bun run validate:links
+bun run validate:ja-translation
+bun run validate:doc-refs
+bun run validate:symbols         # 需要 monorepo 布局：myrm-agent/ 与 myrm-agent-brand/ 并列
 bun run test
-bun run apply-i18n           # 导航结构大改时
-bun run build-zh-nav         # 新增 EN 页面后同步 zh 路径
+bun run build-zh-nav             # 新增 EN 页面后同步 zh 路径
 ```
 
-运行后须人工检查 `docs/zh/**/*.mdx` 是否已翻译，并执行 `myrm-website` 侧 `bun run validate:docs-slugs`。
+`build-zh-nav` 运行后须人工检查 `docs/zh/**/*.mdx` 是否已翻译，并执行 `myrm-website` 侧 `bun run validate:docs-slugs`。
 
 ## 约束
 
-- 新增 `docs/` 或 `docs/zh/` 顶层分区时，须同步更新 `check-fractal-docs.ts` 内 `DOC_SECTIONS` 常量
+- 新增 `docs/`、`docs/zh/` 或 `docs/ja/` 顶层分区时，须同步更新 `check-fractal-docs.ts` 内 `DOC_SECTIONS` 常量
 - orphan MDX 仍以 `validate-docs-slugs.ts` 为 SSOT；本门禁不替代 slug 契约校验
 - 正文里的字面小于号写成 `&lt;`（或放进行内代码），网址写成 `[文字](网址)`；托管站只要有一个被改动的页面解析失败，整次推送都不会部署，`validate:mdx` 在推送前拦下这类页面
+- 架构文档里的文件路径写成仓库里真实存在的后缀；不在本仓的构建产物与其他仓库的文件，须在 `check-doc-references.ts` 的 `EXTERNAL_FILE_MENTIONS` 里登记原因
+- 文档引用代码位置时写 `符号` in `路径`（zh 写 `路径` 的 `符号`，ja 写 `路径` の `符号`），不写行号；`validate:symbols` 逐条核对符号仍在该文件里
+- `符号` 与 `路径` 紧邻（连接词见 `check-docs-symbols.ts` 头部，至多隔一个空格）就会被当作锚点；只是并列提到两者时用顿号或逗号隔开
 
 ## 模块依赖
 
 - `docs.json`（POS: Mintlify 站点配置与导航 SSOT）
 - `myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX、legacy URL 与已撤回宣称门禁）
+- `myrm-website/package.json`（`check-doc-references.ts` 用其 scripts 核对文档里的脚本名）与 `myrm-website/locales/*.json`（`check-docs-symbols.ts` 读取官网文案）
+- `myrm-agent/` 的 server / frontend / harness 源码（仅 `check-docs-symbols.ts`，monorepo 布局）
