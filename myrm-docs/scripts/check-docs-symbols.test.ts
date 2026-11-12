@@ -5,10 +5,13 @@ import { join } from 'node:path';
 import {
   collectSymbolViolations,
   extractAnchors,
+  extractIdentifiers,
+  isKnownIdentifier,
   mentionsSymbol,
   resolveCodePaths,
   verifyAnchor,
 } from './check-docs-symbols';
+import { EXTERNAL_SYMBOLS } from './external-symbols';
 
 const FILES = [
   'myrm-agent/myrm-agent-server/app/services/approvals/registry.py',
@@ -115,11 +118,77 @@ describe('verifyAnchor', () => {
   });
 });
 
+describe('extractIdentifiers', () => {
+  test.each([
+    ['multi-word tool name', '用 `file_read_tool` 读取', ['file_read_tool']],
+    ['snake_case with a leading underscore', '`_run_once` 是内部函数', ['_run_once']],
+    ['UPPER_SNAKE env var', '设置 `MYRM_DATA_DIR`', ['MYRM_DATA_DIR']],
+    ['env var with a value keeps the name only', '`MYRM_FOO_BAR=1`', ['MYRM_FOO_BAR']],
+    ['CamelCase class', '`FactTrustPolicy` 决定权重', ['FactTrustPolicy']],
+    ['camelCase config key', '`allowDirectoryGrants`', ['allowDirectoryGrants']],
+    ['call suffix is stripped', '`build_env(x, y)`', ['build_env']],
+    ['dotted names are judged segment by segment', '`ApprovalRecord.payload_json`', ['ApprovalRecord', 'payload_json']],
+    ['file name contributes its stem', '`fact_trust_contract.py`', ['fact_trust_contract']],
+    ['glob keeps the pattern', '`*_tool` 与 `myrm_*`', ['*_tool', 'myrm_*']],
+    ['family prefix keeps the trailing underscore', '`myrm_stats_`', ['myrm_stats_']],
+  ])('%s', (_label, text, expected) => {
+    expect(extractIdentifiers(text)).toEqual(expected);
+  });
+
+  test.each([
+    ['fenced code block', '```bash\nexport MYRM_DATA_DIR=/x\nfile_read_tool\n```'],
+    ['path', '`app/services/agent_runner.py` 与 `src/some_module.ts`'],
+    ['url', '`https://example.com/some_path`'],
+    ['command with spaces', '`bun run validate:symbols` 与 `git commit_all now`'],
+    ['config file without a shaped stem', '`pyproject.toml` / `package.json`'],
+    ['kebab-case package', '`my-package-name`'],
+    ['single word', '`asyncio` `Settings` `payload`'],
+    ['placeholder', '`{chat_id}` `<chat_id>`'],
+    ['masked number', '`138****5678`'],
+    ['lone wildcard', '`*` `**`'],
+    ['plain prose outside code spans', 'file_read_tool and MYRM_DATA_DIR in prose'],
+  ])('ignores %s', (_label, text) => {
+    expect(extractIdentifiers(text)).toEqual([]);
+  });
+});
+
+describe('isKnownIdentifier', () => {
+  const corpus = new Set(['file_read_tool', 'FactTrustPolicy', 'myrm_stats_total', 'myrm_stats_latency', 'web_search_tool']);
+
+  test('exact names resolve, near misses do not', () => {
+    expect(isKnownIdentifier('file_read_tool', corpus)).toBe(true);
+    expect(isKnownIdentifier('file_reed_tool', corpus)).toBe(false);
+    expect(isKnownIdentifier('FactTrustBadge', corpus)).toBe(false);
+  });
+
+  test('a name is not a prefix of another name unless it says so', () => {
+    expect(isKnownIdentifier('web_search', corpus)).toBe(false);
+    expect(isKnownIdentifier('web_search_', corpus)).toBe(true);
+  });
+
+  test('wildcards match whole identifiers', () => {
+    expect(isKnownIdentifier('*_tool', corpus)).toBe(true);
+    expect(isKnownIdentifier('myrm_stats_*', corpus)).toBe(true);
+    expect(isKnownIdentifier('*_gateway', corpus)).toBe(false);
+  });
+
+  test('a metric family name resolves through the myrm_ prefix', () => {
+    expect(isKnownIdentifier('myrm_stats', corpus)).toBe(true);
+    expect(isKnownIdentifier('myrm_unknown', corpus)).toBe(false);
+  });
+});
+
+describe('EXTERNAL_SYMBOLS', () => {
+  test('every entry states why it is not product code', () => {
+    for (const [name, reason] of EXTERNAL_SYMBOLS) expect(reason.length, name).toBeGreaterThan(10);
+  });
+});
+
 // 官网文案与文档页的真实锚点只能在 myrm-agent/ 与本仓库并列时对照代码；没有并列的 myrm-agent/ 时整体跳过。
 const monorepo = existsSync(join(import.meta.dir, '..', '..', '..', 'myrm-agent'));
 
 describe.skipIf(!monorepo)('docs and website copy against the product code', () => {
-  test('every named symbol and code anchor resolves', () => {
+  test('every identifier and code anchor resolves', () => {
     expect(collectSymbolViolations().errors).toEqual([]);
   }, 120_000);
 });

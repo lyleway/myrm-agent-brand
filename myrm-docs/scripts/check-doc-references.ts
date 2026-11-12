@@ -123,13 +123,21 @@ export function findUnlistedEntries(archPath: string, text: string, repoFiles: r
   return unlisted;
 }
 
-/** 已跟踪文件加上未跟踪但未被忽略的文件：新文件在 `git add` 之前就能被文档引用。 */
-function listRepoFiles(root: string): string[] {
-  const result = Bun.spawnSync(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root });
+function gitListFiles(root: string, flags: readonly string[]): string[] {
+  const result = Bun.spawnSync(['git', 'ls-files', '-z', ...flags], { cwd: root });
   if (result.exitCode !== 0) {
     throw new Error(`git ls-files failed with status ${result.exitCode}: ${result.stderr.toString().trim()}`);
   }
   return result.stdout.toString().split('\0').filter(Boolean);
+}
+
+/**
+ * 已跟踪文件加上未跟踪但未被忽略的文件：新文件在 `git add` 之前就能被文档引用；
+ * 工作区里已删除、改动尚未暂存的文件仍在索引里，必须剔除，否则文档指向它们也能通过。
+ */
+export function listRepoFiles(root: string): string[] {
+  const deleted = new Set(gitListFiles(root, ['--deleted']));
+  return gitListFiles(root, ['--cached', '--others', '--exclude-standard']).filter((file) => !deleted.has(file));
 }
 
 function loadScriptNames(root: string): Set<string> {

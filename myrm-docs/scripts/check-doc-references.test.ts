@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import {
   buildRepoIndex,
@@ -7,6 +10,7 @@ import {
   findUnknownScripts,
   findUnlistedEntries,
   isArchitectureDoc,
+  listRepoFiles,
 } from './check-doc-references';
 
 const REPO_FILES = [
@@ -120,6 +124,28 @@ describe('findUnlistedEntries', () => {
 
   test('the repository root document registers the root entries', () => {
     expect(findUnlistedEntries('_ARCH.md', '`ARCHITECTURE.md`', REPO_FILES)).toEqual(['myrm-website/']);
+  });
+});
+
+describe('listRepoFiles', () => {
+  test('keeps untracked files and drops tracked files deleted from the working tree', () => {
+    const root = mkdtempSync(join(tmpdir(), 'doc-refs-'));
+    try {
+      const git = (...args: string[]): void => {
+        const flags = ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false'];
+        expect(Bun.spawnSync(['git', ...flags, ...args], { cwd: root }).exitCode).toBe(0);
+      };
+      git('init', '-q');
+      writeFileSync(join(root, 'kept.ts'), '');
+      writeFileSync(join(root, 'gone.ts'), '');
+      git('add', '.');
+      git('commit', '-q', '-m', 'init');
+      rmSync(join(root, 'gone.ts'));
+      writeFileSync(join(root, 'fresh.ts'), '');
+      expect(listRepoFiles(root).sort()).toEqual(['fresh.ts', 'kept.ts']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

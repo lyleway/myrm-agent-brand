@@ -1,23 +1,23 @@
 /**
  * [INPUT]
  * - myrm-docs/docs/**\/*.mdx（全部语言的文档页）与 myrm-website/locales/{zh,en,ko,ja}.json（官网文案）
- * - myrm-agent 的 server / frontend / harness 源码与测试（标识符语料与文件清单）；指标名按
- *   create_counter / create_histogram / create_gauge 的 `myrm_` 前缀补全为运行时导出的名字
+ * - myrm-agent 全部代码与配置文件（标识符语料）；其中 server / frontend / harness 的 .py / .ts / .tsx 另存为文件清单
+ *   （锚点解析）；指标名按 create_counter / create_histogram / create_gauge 的 `myrm_` 前缀补全为运行时导出的名字
+ * - external-symbols.ts：不属于 myrm-agent 代码的合法标识符（逐项登记原因）
  *
  * [OUTPUT]
- * - 校验：文案里**我方代码符号**（指标名 / 工具名 / 测试名）必须真实存在于代码或测试中；
- *   「符号 + 代码文件」锚点指向的文件必须存在，且文件里必须出现该符号
+ * - 校验：文案行内代码里**长得像代码标识符**的名字必须真实存在于代码里，或在 EXTERNAL_SYMBOLS 登记了原因；
+ *   EXTERNAL_SYMBOLS 里没有任何文案使用的条目也报错；「符号 + 代码文件」锚点指向的文件必须存在，且文件里必须出现该符号
  *
  * [POS]
- * 符号级守门人：读者照着文档里的指标名配告警，这个名字必须是代码真实导出的名字；引用代码位置时
- * 用符号锚点而不是行号：行号每次改动都会漂移且无法机器判定，符号只在改名或删除时才失效，失效即被本脚本抓到。
- * 路径级体检（check-docs-links）检查的是链接不是符号，抓不到这类问题。
+ * 符号级守门人：读者照着文档里的函数名、工具名、环境变量、配置键、指标名去配置、告警或搜代码，这个名字必须是代码里真实
+ * 存在的名字；引用代码位置时用符号锚点而不是行号：行号每次改动都会漂移且无法机器判定，符号只在改名或删除时才失效，
+ * 失效即被本脚本抓到。路径级体检（check-docs-links）检查的是链接不是符号，抓不到这类问题。
  *
- * 命名符号的判定范围刻意收窄到「一定属于我方」的形态：
- * - `myrm_*`（我方指标前缀）
- * - `*_tool`（我方工具命名）
- * - `test_*`（我方测试命名）
- * 其余反引号符号（第三方库名、竞品参数、协议字段、英文散文）不纳入判定，避免误报。
+ * 标识符判定：行内代码 span（围栏代码块不判定）的整段内容是 snake_case / UPPER_SNAKE / CamelCase / camelCase 之一，
+ * 可带调用括号、`Class.attr` 点分（每一段单独判定）、文件扩展名（文件名看词干）、`*` 通配或尾部 `_` 的族前缀；
+ * 含路径分隔符、空格、引号等的 span 是路径、命令或片段，不在此判定。第三方库、协议字段、竞品参数等不属于我方代码的名字，
+ * 逐项登记在 EXTERNAL_SYMBOLS。
  *
  * 锚点形态：同一处文案里一个标识符 span 与一个 .py / .ts / .tsx 路径 span 以固定连接词相邻——
  * `符号` in `路径`、`路径` 的 `符号`、`路径` の `符号`、`路径`의 `符号`、`符号` (`路径`)、`路径` `符号`。
@@ -30,10 +30,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { EXTERNAL_SYMBOLS } from './external-symbols';
+
 const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 const DOCS_DIR = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-docs', 'docs');
 const WEBSITE_LOCALES = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-website', 'locales');
-const CODE_ROOTS = [
+const CORPUS_ROOT = 'myrm-agent';
+const ANCHOR_ROOTS = [
   'myrm-agent/myrm-agent-server/app',
   'myrm-agent/myrm-agent-server/tests',
   'myrm-agent/myrm-agent-frontend/src',
@@ -41,12 +44,29 @@ const CODE_ROOTS = [
   'myrm-agent/myrm-agent-harness/tests',
 ];
 const SKIP_DIRS = new Set([
-  '.venv', 'site-packages', 'node_modules', '__pycache__', '.git', 'dist', 'build', '.next', '.myrm',
+  '.venv', 'site-packages', 'node_modules', '__pycache__', '.git', 'dist', 'build', 'target', '.next', '.myrm',
 ]);
+/** 标识符语料的内容只取代码与配置：环境变量、配置键、桌面端命名都落在这些文件里；设计文档的正文不算代码。 */
+const CORPUS_FILE_RE = /\.(?:py|tsx?|jsx?|mjs|rs|sh|ps1|toml|ya?ml|json|css|html|xml|plist|example|sql|ftl)$/;
+/** 文档与代码文件的文件名都是合法的引用对象（`SECURITY_SYSTEM`、`fact_trust_contract`），只取词干。 */
+const WALK_FILE_RE = /\.(?:md|py|tsx?|jsx?|mjs|rs|sh|ps1|toml|ya?ml|json|css|html|xml|plist|example|sql|ftl)$/;
+const ANCHOR_FILE_RE = /\.(?:py|tsx?)$/;
 
 /** 指标创建函数在名字前统一加 `myrm_`，源码里只有不带前缀的字面量。 */
 const METRIC_CREATE_RE = /create_(?:counter|histogram|gauge)\(\s*["']([a-z0-9_]+)["']/g;
-const NAMED_SYMBOL_RE = /`((?:myrm_[a-z0-9_]+)|(?:[a-z0-9]+_tool)|(?:test_[a-z0-9_]+))`/g;
+const CORPUS_TOKEN_RE = /[A-Za-z_][A-Za-z0-9_]{2,}/g;
+
+const FENCED_BLOCK_RE = /```[\s\S]*?```/g;
+const INLINE_CODE_RE = /`([^`\n]+)`/g;
+const IDENTIFIER_SHAPES: readonly RegExp[] = [
+  /^_{0,2}[a-z][a-z0-9]*(?:_[a-z0-9]+)+_?$/, // snake_case，尾部 `_` 是族前缀
+  /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/, // UPPER_SNAKE
+  /^(?:[A-Z][a-z0-9]+){2,}$/, // CamelCase
+  /^_?[a-z][a-z0-9]*(?:[A-Z][a-z0-9]+)+$/, // camelCase
+];
+const GLOB_SHAPE = /^(?=.*[A-Za-z])[A-Za-z0-9_]*\*[A-Za-z0-9_*]*$/;
+const FILE_EXTENSION_RE = /^(?:py|tsx?|jsx?|mjs|json|ya?ml|toml|md|mdx|sh|ps1|rs|css|html|txt|lock|env|example)$/;
+const NOT_IDENTIFIER_CHARS_RE = /[\s/:@#,;|<>{}[\]"'\\=]/;
 
 const CODE_PATH_RE = /^(?:[\w@.-]+\/|\.\.\.\/)*[\w@.-]+\.(?:py|tsx?)$/;
 const SYMBOL_SPAN_RE = /^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*(?:\(\))?$/;
@@ -102,6 +122,28 @@ export function verifyAnchor(
   return candidates.some((file) => mentionsSymbol(readFile(file), anchor.symbol)) ? null : 'symbol-missing';
 }
 
+/** 一个行内代码 span 里需要核对的标识符：`NAME=值` 只取名字，剥掉调用括号，再按点分逐段判定。 */
+function spanIdentifiers(span: string): string[] {
+  const trimmed = span.trim();
+  const assigned = /^([A-Z][A-Z0-9_]+)=/.exec(trimmed);
+  const body = assigned ? assigned[1] : trimmed.replace(/\([^`]*\)$/, '');
+  if (NOT_IDENTIFIER_CHARS_RE.test(body)) return [];
+  if (GLOB_SHAPE.test(body)) return [body];
+  const parts = body.split('.');
+  if (parts.some((part) => part === '')) return [];
+  if (parts.length > 1 && FILE_EXTENSION_RE.test(parts[parts.length - 1])) parts.pop();
+  return parts.filter((part) => IDENTIFIER_SHAPES.some((shape) => shape.test(part)));
+}
+
+/** 文案里所有「长得像我方代码标识符」的名字（行内代码；围栏代码块里是示例，不判定）。 */
+export function extractIdentifiers(text: string): string[] {
+  const names: string[] = [];
+  for (const [, span] of text.replace(FENCED_BLOCK_RE, '').matchAll(INLINE_CODE_RE)) {
+    names.push(...spanIdentifiers(span));
+  }
+  return names;
+}
+
 function walk(dir: string, accept: RegExp, onFile: (fullPath: string, name: string) => void): void {
   for (const entry of readdirSync(dir)) {
     if (SKIP_DIRS.has(entry)) continue;
@@ -119,17 +161,17 @@ interface CodeCorpus {
 function scanCode(): CodeCorpus {
   const identifiers = new Set<string>();
   const files: string[] = [];
-  for (const root of CODE_ROOTS) {
-    const dir = join(REPO_ROOT, root);
-    if (!existsSync(dir)) continue;
-    walk(dir, /\.(py|tsx?)$/, (full, name) => {
-      files.push(relative(REPO_ROOT, full));
-      const text = readFileSync(full, 'utf8');
-      for (const m of text.matchAll(/[A-Za-z_][A-Za-z0-9_]{4,}/g)) identifiers.add(m[0]);
-      for (const m of text.matchAll(METRIC_CREATE_RE)) identifiers.add(`myrm_${m[1]}`);
-      identifiers.add(name.replace(/\.[^.]+$/, ''));
-    });
-  }
+  const dir = join(REPO_ROOT, CORPUS_ROOT);
+  if (!existsSync(dir)) return { identifiers, files };
+  walk(dir, WALK_FILE_RE, (full, name) => {
+    identifiers.add(name.replace(/\.[^.]+$/, ''));
+    if (!CORPUS_FILE_RE.test(name)) return;
+    const relPath = relative(REPO_ROOT, full);
+    if (ANCHOR_FILE_RE.test(name) && ANCHOR_ROOTS.some((root) => relPath.startsWith(`${root}/`))) files.push(relPath);
+    const text = readFileSync(full, 'utf8');
+    for (const m of text.matchAll(CORPUS_TOKEN_RE)) identifiers.add(m[0]);
+    for (const m of text.matchAll(METRIC_CREATE_RE)) identifiers.add(`myrm_${m[1]}`);
+  });
   return { identifiers, files };
 }
 
@@ -146,31 +188,43 @@ function collectCopy(): Array<{ label: string; text: string }> {
   return copy;
 }
 
-/** 命名符号按精确名或前缀命中（指标族共用前缀）；精确命中走 O(1) 查找，未命中才线性扫描。 */
-function isKnownSymbol(symbol: string, identifiers: ReadonlySet<string>): boolean {
-  if (identifiers.has(symbol)) return true;
-  for (const id of identifiers) {
-    if (id.startsWith(symbol)) return true;
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * 精确名命中走 O(1) 查找；`*` 通配与尾部 `_` 的族前缀、`myrm_` 指标族名（共用前缀）才线性扫描语料。
+ */
+export function isKnownIdentifier(name: string, identifiers: ReadonlySet<string>): boolean {
+  if (name.includes('*')) {
+    const pattern = new RegExp(`^${name.split('*').map(escapeRegExp).join('[A-Za-z0-9_]*')}$`);
+    for (const id of identifiers) if (pattern.test(id)) return true;
+    return false;
   }
+  if (identifiers.has(name)) return true;
+  if (!name.endsWith('_') && !name.startsWith('myrm_')) return false;
+  for (const id of identifiers) if (id.startsWith(name)) return true;
   return false;
 }
 
 export interface SymbolReport {
   errors: string[];
-  namedSymbols: number;
+  identifiers: number;
   anchors: number;
 }
 
 export function collectSymbolViolations(): SymbolReport {
   const { identifiers, files } = scanCode();
-  const report: SymbolReport = { errors: [], namedSymbols: 0, anchors: 0 };
+  const report: SymbolReport = { errors: [], identifiers: 0, anchors: 0 };
   const readCode = (relPath: string): string => readFileSync(join(REPO_ROOT, relPath), 'utf8');
+  const usedExternal = new Set<string>();
 
   for (const { label, text } of collectCopy()) {
-    for (const [, symbol] of text.matchAll(NAMED_SYMBOL_RE)) {
-      report.namedSymbols += 1;
-      if (!isKnownSymbol(symbol, identifiers)) {
-        report.errors.push(`${label}: 文案引用的我方符号在代码中不存在 → ${symbol}`);
+    for (const name of new Set(extractIdentifiers(text))) {
+      report.identifiers += 1;
+      if (EXTERNAL_SYMBOLS.has(name)) usedExternal.add(name);
+      else if (!isKnownIdentifier(name, identifiers)) {
+        report.errors.push(`${label}: 文案引用的标识符在代码中不存在，也未在 EXTERNAL_SYMBOLS 登记 → ${name}`);
       }
     }
     for (const anchor of extractAnchors(text)) {
@@ -180,6 +234,9 @@ export function collectSymbolViolations(): SymbolReport {
         report.errors.push(`${label}: 代码锚点失效（${FAILURE_TEXT[failure]}）→ \`${anchor.symbol}\` @ \`${anchor.path}\``);
       }
     }
+  }
+  for (const name of EXTERNAL_SYMBOLS.keys()) {
+    if (!usedExternal.has(name)) report.errors.push(`EXTERNAL_SYMBOLS 里的 ${name} 没有任何文案使用，请删除该条目`);
   }
   return report;
 }
@@ -195,7 +252,7 @@ function main(): void {
     for (const e of report.errors) console.error(`  ${e}`);
     process.exit(1);
   }
-  console.log(`Docs symbol check OK (${report.namedSymbols} named symbols, ${report.anchors} code anchors)`);
+  console.log(`Docs symbol check OK (${report.identifiers} identifiers, ${report.anchors} code anchors)`);
 }
 
 if (import.meta.main) main();
