@@ -21,7 +21,6 @@ on:
       - '*.md'
   schedule:
     - cron: '23 2 * * *'
-    - cron: '*/15 * * * *'
 
 permissions:
   contents: read
