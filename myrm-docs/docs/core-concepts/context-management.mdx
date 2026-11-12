@@ -24,7 +24,7 @@ Pre-Compact and Session Notes join the chain only when the host supplies a pre-c
 For reasoning-heavy LLMs (DeepSeek-R1, Claude 3.7 Thinking, OpenAI o3/o1, MiniMax) that output dense chains of thought, Myrm extracts core architectural decisions, constraints, and verified conclusions deterministically with zero LLM overhead before raw thinking blocks are cleaned:
 - **Immutable Ledger**: Thread-safe `SessionAnchorLedger` keeps the newest 10 anchors per session and at most 500 session ledgers (the earliest registered is dropped first) to prevent memory growth.
 - **Prefix Cache Stability**: Preserved anchors are injected exclusively into the trailing `HumanMessage`, maintaining identical historical prefixes and eliminating the "reasoning amnesia & loop degeneration" failure mode.
-- **Consumption-Aware Tool Pruning**: Evaluates `is_tool_result_consumed` across steps to ensure unconsumed tool observations remain completely intact for recovery and ongoing reasoning.
+- **Consumption-Aware Tool Pruning**: Evaluates `is_tool_result_consumed` across steps: a tool observation the model has not read yet (no assistant message follows it) stays intact through both active pruning and compression, so recovery and ongoing reasoning keep it verbatim. The forced pruning pass of an overflow recovery is the one exception.
 
 ### Layer 0: Intent-Guided Compression (CompressionIntent)
 
@@ -34,7 +34,7 @@ Before any data is removed, the pipeline analyzes the current user query and rec
 - **Focus modules**: Code modules under active discussion are shielded from aggressive compression
 - **Failed tool recovery**: IDs of recently failed tool calls are retained so the agent can retry or explain failures
 
-This intent flows through all subsequent layers, ensuring that compression never destroys context the user is actively working with. Competitors lack this step — their compression is topic-blind and frequently discards critical working context.
+The smart filter and the compression layer read this intent: results that touch it skip the LLM semantic filter and are compacted after ordinary results.
 
 ### Layer 1: Instant Filtering (ContextBudgetGuard)
 
@@ -84,16 +84,16 @@ Before any irreversible history compaction occurs, Myrm exposes an extensible pr
 
 ### Layer 3: Priority-Aware Compression
 
-Compression chooses which tool results to compact by message priority. Lower tiers go first, and within a tier the oldest go first:
+Compression chooses which tool results to compact by message priority. A result the model has not read yet (no assistant message follows it) is never compacted. Among the results it has read, lower tiers go first, and within a tier the oldest go first:
 
 | Priority | Messages | Treatment |
 |----------|----------|-----------|
-| **Critical** | User messages, content of the iteration in progress | Never compressed |
+| **Critical** | User messages, the assistant's text in the iteration in progress | Never compressed |
 | **High** | Tool errors, results of failed calls | Compacted last |
-| **Medium** | Assistant reasoning, tool results that carry their own summary | Tool results are compacted after Low; reasoning is left alone |
+| **Medium** | Assistant reasoning | Left alone |
 | **Low** | Successful tool results | Compacted first |
 
-The compression intent from Layer 0 raises the priority of results that touch the focus files, focus modules or the user's goal, and the newest `keep_recent_calls` tool-call groups (5 by default) always stay intact as few-shot examples. Compression runs in two steps: identical tool outputs collapse into a back-reference to the newest copy, then each selected tool result becomes a compact stub (tool name, identifier, key statistics and, when the original was archived, a pointer to it) while the paired call's long arguments keep only their head and tail. If the context still fills 95% of the window afterwards, a smart fallback rebuilds the history: user messages stay whole, tool calls and errors share a token budget, reasoning shrinks to one line and the remaining results are dropped.
+The compression intent from Layer 0 raises results that touch the focus files or focus modules to High and results that match the user's goal to Medium. `keep_recent_calls` (5 by default) is how many tool-call groups stay intact as few-shot examples: results the model has not read yet fill those slots first, then the highest-priority results do, and the newest win ties. Compression runs in two steps: identical tool outputs collapse into a back-reference to the newest copy, then each selected tool result becomes a compact stub (tool name, identifier, key statistics and, when the original was archived, a pointer to it) while the paired call's long arguments keep only their head and tail. If the context still fills 95% of the window afterwards, a smart fallback rebuilds the history: user messages stay whole, tool calls and their results share one token budget filled from the newest group backwards (groups that no longer fit are dropped), reasoning shrinks to one line, and the history keeps its original order.
 
 ### Layer 3.5: Reasoning Preservation & Progressive Observation Compaction
 
@@ -392,9 +392,9 @@ Compression thresholds adapt automatically based on context utilization:
 
 When the context window is truly exhausted (e.g., a model returns `CONTEXT_OVERFLOW` and recovery retries are exhausted), Myrm forces compaction with **zeroed thresholds** — not a best-effort pass:
 
-- **`emergency_compact`** builds a `ContextConfig(max_context_tokens=1, compress_min_save=0, keep_recent_calls=2)` with `dynamic_min_save=0`, forcing every compactable tool call to be compressed immediately.
+- **`emergency_compact`** first force-prunes large results from earlier steps (only the newest tool-call group is spared), then builds a `ContextConfig(max_context_tokens=1, compress_min_save=0, keep_recent_calls=2)` with `dynamic_min_save=0`, so every tool call outside the two kept groups is compressed immediately.
 - This guarantees the conversation never stalls on an overflow error — the exact semantics competing frameworks (e.g., browser-use's `compact_every_n_steps`) only achieved after bug-fix issue #5401, and Myrm has it built-in from the start.
-- Because the same priority-aware pipeline runs underneath, even forced compaction preserves protected head context, active tool results, and recent calls.
+- Because the same priority-aware compaction runs underneath, user messages stay whole and the two kept groups go first to results the model has not read yet, then to the highest-priority ones.
 
 ### vs. Fixed-Step Competitor Triggers
 

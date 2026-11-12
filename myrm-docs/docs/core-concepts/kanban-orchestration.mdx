@@ -240,7 +240,7 @@ Sub-agents operate under strict budget and logic limits:
 | `budget_tokens` / `max_cost_usd` | Hard spending limits |
 | `max_turns` | **Circuit Breaker:** Per-sub-agent turn limit to prevent infinite loops |
 
-**Budget Pressure Eco Mode**: When the business layer reports budget pressure, the context pipeline switches to Eco mode: compression triggers earlier and fewer recent tool calls are kept. Budget exhaustion produces structured errors with clear reasons, not silent failures.
+**Budget Pressure Eco Mode**: When the business layer reports budget pressure, the context pipeline switches to Eco mode: compression triggers earlier and fewer tool-call groups are kept intact. Budget exhaustion produces structured errors with clear reasons, not silent failures.
 
 ### Agent-to-Agent Communication (ATA)
 
