@@ -314,14 +314,14 @@ Change the goal's direction mid-execution:
 
 After completion, every goal produces a `GoalExecutionSummary` with:
 
-- Files modified (with diff links)
-- Token usage breakdown
-- Cost breakdown by model
-- Time elapsed
+- Modified file paths
+- Verification commands with pass/fail results
+- Browser check count
+- Total tokens and total cost (USD)
+- Execution time
 - Turn count
-- Completion reason
 
-This summary is available in the GUI and via API.
+The goal card in the GUI shows this summary, and the API returns it under `execution_summary` in the goal's metadata.
 
 ## IM Completion Notification
 

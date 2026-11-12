@@ -117,7 +117,7 @@ export const COUNT_CLAIMS = [
     slide: 'functionHooks',
     locales: { zh: [/(\d+)\+?\s*生命周期钩点/], en: [/(\d+)\+?\s*lifecycle hooks/], ko: [] },
   },
-  // 以下三条百分比没有可复现的公开测量依据：锚点是站点或产品自己的文案，只防轮播磁贴与文案互相漂移，不构成性能证据。
+  // 以下两条百分比没有可复现的公开测量依据：锚点是站点或产品自己的文案，只防轮播磁贴与文案互相漂移，不构成性能证据。
   {
     id: 'sandboxPeekBandwidth',
     anchor: 'myrm-agent-brand/myrm-website/locales/zh.json',
@@ -133,15 +133,6 @@ export const COUNT_CLAIMS = [
     expect: 85,
     literal: 'Token 账单立降 ~85%',
     slide: 'multiAgent',
-    slideOnlyIf: '%',
-    locales: { zh: [], en: [], ko: [] },
-  },
-  {
-    id: 'adversarialDefectMiss',
-    anchor: 'myrm-agent-brand/myrm-website/locales/zh.json',
-    expect: 70,
-    literal: '隐蔽缺陷漏检率降低 70%+',
-    slide: 'asyncReview',
     slideOnlyIf: '%',
     locales: { zh: [], en: [], ko: [] },
   },
