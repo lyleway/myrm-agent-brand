@@ -1,6 +1,6 @@
 ---
 title: 上下文管理
-description: 13 步渐进降载流水线，意图引导裁剪、三层动态阈值、可逆压缩与 Prompt Cache 优化。
+description: 渐进降载流水线，意图引导裁剪、三层动态阈值、可逆压缩与 Prompt Cache 优化。
 ---
 
 # 上下文管理
@@ -9,18 +9,20 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
 
 ## 架构概览
 
-每条消息在到达 LLM 前经 13 步渐进降载流水线处理：
+每条消息在到达 LLM 前经渐进降载流水线处理：
 
 ```
-用户消息 → 推理决策锚点提取与保留 (ReasoningAnchor) → 思维清理 (ThinkingClean) → 视觉降级与媒体过滤 → 智能过滤 → 消费感知型主动工具归档 (ActiveToolResultPrune) → Cache TTL 剪枝 → 预压缩 → 压缩 → 会话笔记 → 摘要 → 压缩后热恢复 → 规范化 → 媒体解析 → Prompt Cache 优化 → LLM
+用户消息 → 推理决策锚点提取与保留 (ReasoningAnchor) → 思维清理 (ThinkingClean) → 视觉降级 → 媒体过滤 → 智能过滤 → 消费感知型主动工具归档 (ActiveToolResultPrune) → Cache TTL 剪枝 → 选择性驱逐 → 预压缩 → 压缩 → 会话笔记 → 摘要 → 压缩后热恢复 → 压缩后重取守卫 → 规范化 → 媒体解析 → 媒体预算治理 → Prompt Cache 优化 → LLM
 ```
+
+预压缩与会话笔记只在宿主提供预压缩钩子或会话笔记管理器时才加入链路；其余阶段始终在链路中，各自满足触发条件时起作用。
 
 ## 压缩流水线
 
 ### 第 -1 层：推理决策锚点提取与保留（ReasoningAnchorProcessor）
 
 针对推理大模型（DeepSeek-R1、Claude 3.7 Sonnet Thinking、OpenAI o3/o1、MiniMax 等）输出的高密度思维链，在传统清理器剥离冗余思考前，以零 LLM 开销确定性提取核心结论、架构约束与定位结论（`ReasoningAnchor`）：
-- **不可变决策账本**：会话级 `SessionAnchorLedger` 严格隔离并以 LRU/FIFO 淘汰保障单会话不超过 10 条、全局不超过 500 会话，杜绝内存泄漏；
+- **不可变决策账本**：会话级 `SessionAnchorLedger` 线程安全，单会话只保留最新 10 条锚点，全局最多 500 个会话账本（先淘汰最早登记的），杜绝内存泄漏；
 - **Prompt Cache 前缀零破坏**：提取出的锚点仅追加注入到当前最后一条 `HumanMessage` 尾部，历史消息哈希严格一致，彻底打破长程任务中因剥离思考链导致的“失忆与反复踩坑”难题；
 - **消费感知观察压缩**：针对工具观察值，引入 `is_tool_result_consumed` 生命周期追踪，未被后续 AI 消费的工具结果处于活跃保护态，严禁提前裁剪，防止重试或连续执行上下文丢失。
 
@@ -45,13 +47,14 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
 
 ### 第 1.5 层：全工具输出智能管理（FilterProcessor）
 
-不只终端命令——**所有工具**（搜索、API、浏览器、MCP 等）返回的大结果均受三层递进防护：
+不只终端命令——**所有工具**（搜索、API、浏览器、MCP 等）返回的大结果均受四层递进防护：
 
 | 层级 | 组件 | 触发条件 | 效果 |
 |------|------|---------|------|
 | **L1** | 11 个 Bash 命令专用压缩器 + YAML 声明式引擎 | Shell 输出 | git/pytest/npm 等命令输出智能精简，保留关键信息 |
-| **L2** | `FilterProcessor` + `SemanticFilter` / `StructuralFilter` | 任意工具输出 >5K tokens（单条）或 >15K tokens（轮次聚合） | 结构化内容零 LLM 成本提取（9 种格式）；非结构化内容由轻量 LLM 语义摘要 |
+| **L2** | `FilterProcessor` + `SemanticFilter` / `StructuralFilter` | 任意单条工具输出 >5K tokens | 结构化内容零 LLM 成本提取（9 种格式）；非结构化内容由轻量 LLM 语义摘要 |
 | **L3** | `ContextBudgetGuard` | 单条输出 >100K 字符 | 硬性安全网：持久化到磁盘 + 返回摘要引用 |
+| **L4** | `OversizedResultHandler`（MCP） | MCP 工具输出 > `max_output_chars` | Vault 溢出：全文存入 ArtifactVault，返回 `vault://` 指针 + 头尾摘要；Vault 不可用时回退为头部截断 |
 
 **工具保护白名单**：`file_read_tool`、`file_edit_tool` 等关键工具自动豁免过滤，避免"读→截断→重读"死循环。
 
@@ -73,15 +76,16 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
 
 ### 第 3 层：优先级感知压缩
 
-消息分三档优先级：
+压缩按消息优先级挑选要紧凑化的工具结果：低优先级先压，同一优先级内较早的先压：
 
-| 优先级 | 处理 |
-|----------|-----------|
-| **Critical** | 永不压缩（用户指令、活跃错误） |
-| **Important** | 最后压缩（近期工具结果、关键决策） |
-| **Standard** | 优先压缩（较早对话轮次） |
+| 优先级 | 消息 | 处理 |
+|----------|------|------|
+| **Critical** | 用户消息、进行中迭代的内容 | 永不压缩 |
+| **High** | 工具错误、失败调用的结果 | 最后压缩 |
+| **Medium** | 助手推理、自带摘要的工具结果 | 工具结果排在 Low 之后压缩；推理不动 |
+| **Low** | 成功的工具结果 | 最先压缩 |
 
-按序应用三策略：**Dedup**（去重）→ **Truncate**（缩短冗长输出）→ **Remove**（丢弃低价值轮次）。
+第 0 层的压缩意图会抬高命中聚焦文件、聚焦模块或用户目标的结果的优先级，最近 `keep_recent_calls` 组工具调用（默认 5 组）始终原样保留，作为 few-shot 示例。压缩分两步：相同的工具输出折叠成指向最新一份的反向引用；随后每条被选中的工具结果替换为紧凑存根（工具名、标识符、关键统计，原文已归档时附归档指针），配对调用的超长参数只留头尾。压缩后上下文仍占满窗口的 95% 时，智能回退重建历史：用户消息完整保留，工具调用与错误共享 token 预算，推理收成一行，其余结果丢弃。
 
 ### 第 3.5 层：保留推理链核心结论与工具观察值渐进式压缩（Reasoning Preservation & Progressive Observation Compactor）
 
@@ -211,16 +215,20 @@ Myrm 在三个关键时刻自动预热 Anthropic/Qwen 服务端前缀缓存：
 
 彻底消除竞品在会话截断后频繁出现的 `Tool message must follow tool_calls` API 拒绝错误。
 
-### 会话级路由亲和（OpenAI）
+### 会话级路由亲和
 
-对 OpenAI 模型，Myrm 自动在每个请求上注入 `prompt_cache_key` 路由提示，确保同一会话的所有调用路由到同一推理节点，最大化 Auto Prefix Cache 命中率：
+每个模型请求都带着会话 ID 作为路由 key，同一会话的所有调用都落到已持有其提示前缀的缓存服务器上，最大化提供商的前缀缓存命中率。key 的携带方式取决于端点：
 
-- **自动检测** — 仅 OpenAI 原生端点（api.openai.com）时注入
+| 端点 | key 的携带方式 |
+|------|----------------|
+| OpenAI 原生（api.openai.com） | `prompt_cache_key` 请求参数 |
+| xAI 原生（x.ai） | `x-grok-conv-id` 请求头 |
+| OpenCode 中继 | `x-opencode-session` 请求头 |
+
+- **自动检测** — 仅命中上述端点时附带 key，其他供应商不受影响
 - **零配置** — 使用现有 session ID，用户无需任何操作
 - **子 Agent 传播** — 子 Agent 通过 Python ContextVar 自动继承路由 key
-- **效果** — 缓存命中率从约 60% 提升至约 87%（OpenAI 官方数据）
-
-这是竞品（hermes-agent、openclaw）已在生产使用的优化。Myrm 以约 25 行代码实现，对非 OpenAI 供应商零副作用。
+- **效果** — 在 OpenAI 上缓存命中率从约 60% 提升至约 87%（OpenAI 官方数据）
 
 ## 工作区规则（项目级上下文）
 
