@@ -66,8 +66,8 @@ Myrm 的判定顺序相反：**硬事实约束优先于「看起来像」**。
 
 ```python
 # 硬事实约束先于相似度：被撤回的决策不会被当成重复丢弃
-if top_score >= high_threshold and not self._hard_facet_conflict(memory, top_candidate):
-    return DeduplicationDecision.DUPLICATE, ...
+if top_score >= high_thresh and not hard_facet_conflict(memory, top_candidate):
+    return (DeduplicationDecision.DUPLICATE, top_candidate.document.id, None)
 ```
 
 :::tip 实证
@@ -98,7 +98,7 @@ if top_score >= high_threshold and not self._hard_facet_conflict(memory, top_can
 15. **单向因果时序护盾（防未来泄漏）** — 存储层全面落地 `created_at <= until.isoformat()` 时间上限硬过滤，在时间旅行、断点重放和基线自动化评测中，严格封死未来记忆逆向穿越，确保评估指标 100% 客观真实。
 16. **软件工程四相位标签与失败尝试记录** — 情景记忆结构化记录 `analyze/locate/edit/verify` 四相位元数据（`subtask_phase`）及失败尝试（`is_failure_attempt=True`、`failure_reason`、`negative_lesson`），把一次死胡同连同失败原因与应避免的做法一并留存。
 17. **全格式多源记忆智能逆向导入向导与原子级回滚** — 原生内置 16+ 种主流 AI 工具（ChatGPT、Claude Code、Codex、Cursor、Windsurf、Trae、Hermes、OpenClaw、Gemini、Mem0 等）的逆向解析适配器；粘贴文本与外部会话同步在入库前经 `scrub_sensitive_data` 脱敏敏感凭据，基于 `MemoryExtractor` 将非结构化文本精准分流至画像/语义/规则/经历四桶；支持 3 步可视化 Dry-Run 预检与批次级（Batch ID）一键原子回滚，实现跨平台认知资产零摩擦平替迁移。
-18. **三维正交认知模型与六级作用域隔离** — 架构底层严格实现 `SOUL`（静态人设）、`MEMORY`（动态经验）与 `USER`（用户偏好）物理与逻辑正交；`AgentMemoryPolicy` 指定 Agent 可读取六级 `MemoryScopeLevel` 命名空间（`GLOBAL`、`CLIENT`、`AGENT`、`CHANNEL`、`CONVERSATION`、`TASK`）中的哪几级（`read_scopes`）、新记忆写入哪一级（`write_policy`），以及是否允许后台 LLM 提取（`allow_l3_extraction`），避免多个 Agent 的认知串扰；存储文本在 `<user_memory_context>` 块内经 `defang_markup` 渲染，存储值既不能闭合该块，也不能开启指令块。
+18. **三维正交认知模型与六级作用域隔离** — 架构底层按三个 `MemoryDomain` 分区正交隔离：`USER`（画像、偏好、实体、事件）、`ASSISTANT`（身份、灵魂）与 `TASK`（经验、轨迹、陷阱）；`AgentMemoryPolicy` 指定 Agent 可读取六级 `MemoryScopeLevel` 命名空间（`GLOBAL`、`CLIENT`、`AGENT`、`CHANNEL`、`CONVERSATION`、`TASK`）中的哪几级（`read_scopes`）、新记忆写入哪一级（`write_policy`），以及是否允许后台 LLM 提取（`allow_l3_extraction`），避免多个 Agent 的认知串扰；存储文本在 `<user_memory_context>` 块内经 `defang_markup` 渲染，存储值既不能闭合该块，也不能开启指令块。
 19. **5D 动态偏好雷达与加权几何均值检索调制** — 前端基于 60fps SVG 实时渲染 5 维动态雷达（时效性、行动性、技术深度、精炼度、广度），提供毛玻璃抽屉微调与一键金色锁定保全（Lock Invariance）；底层引擎全面采用加权几何均值打分算法（$S = \prod s_i^{w_i'}$），严格保全类型先验（先验权重 $\le 0$ 则乘数调制后恒为 0，绝不复活僵尸记忆）；未锁定状态下支持自然语言隐式拟合，多会话严格状态隔离，写代码要精炼、搞推演要深度，AI 偏好指尖实时换挡。
 20. **高熵精确事实确定性硬锁与行为模式双轨治理** — 自动识别 UUID、Git Commit SHA、IP:Port、配置键等高熵精确事实，在底层关系存储（`_exact_fact_store.py`）施加确定性硬锁；支持用户主动置锁（`is_user_locked`），自动合并与语义润色对其物理旁路；精确事实轨（关系点查 &lt;0.1ms）与行为模式轨（半衰期直方图演化）双轨正交隔离，彻底杜绝关键事实被模糊篡改。
 21. **工具规则整理与靶向注入（Tool Guidance）** — 针对某个具体工具的规则（带 `tool_name` 的 `ProceduralMemory`，提取器在规则指向某个工具时设置）经 `synthesize_tool_guidance` 执行探针词清洗、去重与置顶优先整理，并按每次模型调用绑定的工具注入（每个工具至多 3 条，按字母序稳定排序以保护 Prompt Cache）；WebUI 面板支持查看、置顶与删除。

@@ -219,13 +219,13 @@ The Verified pattern prevents agents from "self-grading" or hallucinating succes
 
 1. **Worker** agent executes the task
 2. **Workspace Diff Injection**: The system automatically takes a stat-based snapshot of the workspace before and after Worker execution, then injects a human-readable file-change diff into the Verifier's prompt — exposing all modified, added, and removed files regardless of what the Worker reported
-3. **Physical Evidence Required**: The worker must return structural `verifiable_credentials` (e.g., file paths, CLI exit codes) instead of just a natural language summary. Claiming PASS without physical evidence is forced to FAIL.
-4. **Verifier** agent independently reviews the result, the workspace diff, and the physical evidence in a read-only sandbox
+3. **Execution Evidence Required**: The Verifier must actually run commands (test scripts, `curl`/`ping`) in its read-only sandbox and include the STDOUT/STDERR logs. The system records whether any process was launched; a PASS granted without running anything is discarded as inconclusive instead of being accepted.
+4. **Verifier** agent independently reviews the result and the workspace diff in a read-only sandbox, and verifies by executing commands
 5. If verification fails, the Worker retries with the Verifier's feedback
 6. **Real-time Verdict Events**: Each verification round emits a structured `VERIFICATION_VERDICT` SSE event to the frontend, showing PASS/FAIL status, confidence level, and findings summary in the chat progress steps
 7. Maximum retry count is configurable
 
-This ensures high-quality output for critical tasks and completely eradicates "hallucinated success".
+This ensures high-quality output for critical tasks and discards PASS verdicts that were never backed by execution.
 
 ### Budget Control & Circuit Breakers
 
@@ -238,9 +238,9 @@ Sub-agents operate under strict budget and logic limits:
 | `max_spawn_depth` | Maximum nesting depth |
 | `context_budget` | Independent token budget per sub-agent |
 | `budget_tokens` / `max_cost_usd` | Hard spending limits |
-| `max_agent_iterations` | **Circuit Breaker:** Physical iteration steps limit to prevent infinite loops |
+| `max_turns` | **Circuit Breaker:** Per-sub-agent turn limit to prevent infinite loops |
 
-**Smart Model Downgrade**: When budgets are near exhaustion or certain limits are triggered, Myrm can automatically downgrade the sub-agent from an expensive reasoning model to a cheaper, faster model, preventing budget burn while still attempting to complete the task. Budget exhaustion produces structured errors with clear reasons, not silent failures.
+**Budget Pressure Eco Mode**: When the business layer reports budget pressure, the context pipeline switches to Eco mode: compression triggers earlier and fewer recent tool calls are kept. Budget exhaustion produces structured errors with clear reasons, not silent failures.
 
 ### Agent-to-Agent Communication (ATA)
 

@@ -25,19 +25,7 @@ When a sub-agent says "code modification complete," the system forces a "read-on
 ### 6. Background Task Auto-Wake: "Done? Report Back!"
 When you dispatch a long-running background sub-agent (e.g., a full-repo refactoring task), the main Agent doesn't just sit idle — it automatically wakes up and continues when the background task completes. The **AsyncWakeupHandler** protocol bridges the Harness framework and the Server layer: upon sub-agent completion, the result is injected into chat history, and a headless Agent run is automatically triggered with 3 retries, exponential backoff, and daily budget protection. Combined with the **Kanban Dispatcher** (heartbeat monitoring, zombie detection, scheduled wakeup) and **6 idle maintenance tasks** (memory consolidation, cognitive derivation, context compaction, etc.), MyRM Agent achieves true "fire-and-forget" autonomous operation. If the server crashes mid-turn, an interrupted conversation turn is re-run automatically after restart (**Auto-Resume After Crash**, on by default), and any goal that was running when the server went down is paused with a clear reason so you can resume it with one click. When a background task finishes while you're away, the **Offline Guardian** precisely distinguishes success from failure — dual-insurance detection (SSE error chunk matching + semantic error flag) ensures you see "Task Completed" or "Task Failed" with a click-to-chat link, never a misleading generic notification.
 
-### 7. Optional Path Guard: Graceful Degradation for Non-Critical Steps
-In complex DAG plans, not every step is equally important. MyRM Agent supports **`allow_failure` declarative fault tolerance** at the individual step level — mark any step as non-critical, and if it fails (even after 3 automatic retries), it gracefully degrades to `skipped` status instead of `failed`. Downstream steps that depend on it continue executing normally, and the overall task can still succeed.
-
-**Real-world example:** In a multi-source research task, one search engine API is rate-limited and fails. Instead of aborting the entire research, MyRM skips that source, continues with the remaining sources, and delivers a complete report. Competing frameworks would abort the entire DAG on any single step failure.
-
-This capability is unique to MyRM — no competing framework (Claude Code, CrewAI, Dify, OpenHands, Hermes) supports DAG node-level `allow_failure` declarations. The result: **30%+ higher task success rates** in multi-step workflows compared to all-or-nothing competitors.
-
-
-<Note>
-**Honest note — what "report back" gives you today, and what is still on the roadmap.** The wake-up you get today is a **completion report**: the result is injected back into the conversation (`myrm-agent-server/app/services/agent/wakeup_handler.py` `on_async_wakeup`), the offline guardian tells you *success or failure* rather than a vague notification (`app/services/agent/stream_session/stream_pump.py`), and the task is one click away from the chat. Three refinements exist in the competitive wild — a **batch id** so you can tell which sibling unit reported, an explicit **"you may have moved on — act on these, or re-dispatch"** exit, and a **turn-termination cue** so the agent knows when to stop waiting — and they are **roadmap items, not shipped behaviour**. We say so plainly instead of implying the richer contract is already there.
-</Note>
-
-### 8. One-Click Workflow Toggle: Smarter Than Ultra Mode
+### 7. One-Click Workflow Toggle: Smarter Than Ultra Mode
 
 OpenAI's GPT-5.6 Sol introduced "Ultra Mode" — a one-click toggle that runs 4 agents in parallel, trading higher token costs for faster results. MyRM's **WorkflowModeToggle** provides equivalent one-click activation, but with significant advantages:
 
@@ -52,7 +40,7 @@ OpenAI's GPT-5.6 Sol introduced "Ultra Mode" — a one-click toggle that runs 4 
 
 The toggle automatically resets after sending to prevent accidental high-cost follow-up messages — a safety mechanism OpenAI Ultra lacks.
 
-### 9. Plan Confirmation: Review Before You Spend
+### 8. Plan Confirmation: Review Before You Spend
 
 Before executing a Dynamic Workflow that spawns multiple sub-agents, the system **pauses and presents the execution plan** for your review. You see exactly how many sub-agents will be spawned, what each one will do, and the estimated cost — then choose **Confirm**, **Edit**, or **Skip**.
 
@@ -62,7 +50,7 @@ This is powered by the `PhaseWaiter` suspend/resume gate: the server emits an SS
 
 Combined with the `WorkflowRunGuard` (max 50 spawns, concurrency semaphore of 5), plan confirmation forms a two-layer safety net: structural limits prevent runaway execution, and human review prevents misguided execution.
 
-### 10. Planning Guardrails: Focused Execution, Not Runaway Planning
+### 9. Planning Guardrails: Focused Execution, Not Runaway Planning
 
 
 When LLMs plan multi-step tasks, two failure modes are common: **over-planning** (generating 50+ trivial plan items, wasting tokens) and **multi-focus drift** (marking 3-5 tasks as "in progress" simultaneously, completing none).
@@ -75,7 +63,7 @@ MyRM's `todo_write` tool enforces hard guardrails at the code level:
 
 This is a code-enforced constraint, not a prompt-level suggestion — behavior is consistent regardless of which LLM model or provider is used.
 
-### 11. Single Agent Gatekeeping: Simple by Default, Powerful on Demand
+### 10. Single Agent Gatekeeping: Simple by Default, Powerful on Demand
 
 MyRM defaults to a focused single-agent experience — `suggestWorkflowMode` is **off by default**. The system silently handles most tasks with one agent, delivering fast, predictable responses with zero orchestration overhead. Users never see workflow suggestions unless they explicitly opt in.
 
@@ -91,7 +79,7 @@ For power users who want proactive multi-agent suggestions, a single toggle in *
 
 No competing product — including Claude Code, OpenClaw, Hermes, DeerFlow, CoPaw, or Lobe-Chat — offers configurable workflow mode suggestion. They either always show it (adding noise) or never offer it (missing opportunities).
 
-### 12. Why we skip a drag-and-drop workflow canvas — and what you get instead
+### 11. Why we skip a drag-and-drop workflow canvas — and what you get instead
 
 The GUI AI-assistant category (OpenClaw, Hermes, LobsterAI, CoPaw, JiuwenClaw) **does not ship** workflow visual editors — this is not a MyRM gap. Low-code platforms like Deer-Flow have visual orchestration, but they target a different product class.
 
@@ -104,7 +92,7 @@ MyRM uses **Code-as-Orchestrator** so Python plans keep full expressiveness (for
 
 **Migration one-liner**: Coming from “I want a visual workflow editor”? MyRM replaces manual DAG drawing with live topology + plan review + natural language.
 
-### 13. Cross-Session & Cross-Fork Semantic Replay: Identity-Hash Journal Resume
+### 12. Cross-Session & Cross-Fork Semantic Replay: Identity-Hash Journal Resume
 
 In complex multi-agent workflows, users frequently fork sessions or tweak earlier prompts in the WebUI to explore alternative solutions. In traditional architectures, changing the session ID invalidates all historical sub-task results, forcing expensive research tasks (such as full-repo semantic scanning) to re-run from scratch, wasting tokens and time.
 
@@ -113,7 +101,7 @@ MyRM introduces persistent execution resumption backed by `identity_hash` semant
 - **Strict Side-Effect Isolation**: Sub-tasks with side effects (`readonly=False`) are physically barred from cross-fork fallback, strictly protecting environment integrity.
 - **Workspace Sidecar Journaling**: Workflow execution traces are automatically mirrored to `.myrm/.workflow-journal.jsonl` in the workspace, ensuring full auditability and portability.
 
-### 14. Adversarial Audit & Multi-Skeptic Verification Library
+### 13. Adversarial Audit & Multi-Skeptic Verification Library
 
 In complex multi-agent workflows and code refactoring tasks, worker sub-agents often produce subjective "self-praising" narratives, easily leading traditional verifiers into confirmation bias. Furthermore, temporary test scripts generated during verification often pollute the workspace, and traditional systems lack fail-closed mechanisms on sandbox crashes.
 
@@ -124,7 +112,7 @@ MyRM delivers an industrial-grade adversarial verification library:
 - **Fail-Closed Protection on Sandbox Crash**: Strictly transitions the sub-agent status to `SubAgentStatus.BLOCKED` upon crash, preventing any unverified code from sneaking into production.
 - **Native PTC Exposure**: Easily callable in Python dynamic workflow scripts via `spawn_subagent(..., verification_mode="auditor_blind" | "multi_skeptic")`.
 
-### 15. Structured Handoff Schema SSOT & End-to-End Evidence Lineage
+### 14. Structured Handoff Schema SSOT & End-to-End Evidence Lineage
 
 In complex multi-agent handoffs, sub-agents often dump massive, multi-thousand-token raw conversation transcripts onto parent and downstream agents. This quickly triggers prompt context explosion and obscures critical facts.
 
@@ -134,7 +122,7 @@ MyRM establishes an immutable, frozen data contract (`AgentHandoverState` SSOT):
 - **Parallel Aggregation with Full Evidence Lineage**: Automatically collects and deduplicates all external citations (`all_citations`) while injecting `source_task_id` and `agent_type` into every single finding across parallel batch summaries, preserving end-to-end provenance.
 - **Leaf-Node Privilege Hard Guardrails & Full UI Disclosure**: Blocks leaf sub-agents from executing privileged meta-tools (like cron scheduling); fully visualized in the Subagent Detail Drawer with dedicated badges, citation copy buttons, and code evidence previews.
 
-### 16. Unified Composer Inline Context Chip Strip & Overload Governance
+### 15. Unified Composer Inline Context Chip Strip & Overload Governance
 
 In sophisticated agent workflows, users frequently stage multiple pre-flight context items simultaneously — workflow templates, explicit slash skills, turn-level MCP/skill scopes, and file or conversation references. Traditional interfaces render scattered badges or rely on long natural language prefixes, leading to UI clutter and unbounded context token waste.
 

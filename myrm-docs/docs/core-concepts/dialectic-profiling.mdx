@@ -1,41 +1,38 @@
 ---
 title: Dialectic Profiling
-description: Async Cognitive Deriver extracts communication style, decision habits, and implicit goals — not regex guessing.
+description: Post-session LLM extraction infers reply style, cognitive depth, proactivity and model affinity from the conversation — not regex guessing.
 ---
 
-# Dialectic Profiling (Cognitive Deriver)
+# Dialectic Profiling
 
-Myrm replaces brittle regex-based preference extraction with an **async Cognitive Deriver**: after a conversation ends, a background LLM pass performs dialectic reasoning over the exchange and writes structured profile entries into memory.
+Myrm replaces brittle regex-based preference extraction with **dialectic reasoning inside the memory extractor**: when a session ends, a background LLM pass reasons over the exchange and proposes structured profile entries. Every candidate that passes the write gates waits in the pending queue for your review.
 
 ## What gets inferred
 
 | Dimension | Examples stored as profile memory |
 |-----------|-----------------------------------|
-| **Communication style** | Concise vs verbose, formal vs casual, language mix |
-| **Decision logic** | Risk tolerance, prefers options vs direct recommendation |
-| **Implicit goals** | Ongoing projects, unstated priorities surfaced from context |
+| **Reply style** | Formal vs casual, concise vs detailed, code-only vs explained |
+| **Cognitive depth** | Beginner vs expert; needs the underlying principles or just the solution |
+| **Proactivity** | Proactive warnings vs passive execution |
+| **Model affinity** | Preferred AI models and task-model associations |
 
-Evidence-backed only: if the model cannot cite clear signals, fields stay empty (anti-hallucination).
+Precision first: the extractor returns nothing by default and records only clear, non-trivial signals (anti-hallucination).
 
 ## How it works (runtime)
 
-1. **Extraction** — `MemoryExtractor` prompts include a dialectic section; conclusions land as `memory_type="profile"` with high confidence when supported.
-2. **Deriver cycle** — `cognitive/deriver.py` runs async dialectic reasoning on recent messages and updates vector + graph evidence.
-   - **Token-Aware Sliding Window**: Automatically limits input messages to ~16,000 characters before sending to the LLM to prevent OOM errors and save budget.
-   - **Dual-Write Degradation**: Securely dual-writes to GraphStore and SemanticMemory; if the graph backend fails or is disabled, gracefully degrades to SemanticMemory without losing data.
-3. **Taste Summary** — `compile_taste_summary` consolidates active semantic/profile rows into a fast-read summary for the system prompt.
-4. **Injection** — `MemoryContextMiddleware` injects taste summary **before** each turn (no extra tool round-trip vs Honcho-style `honcho_context` calls).
-5. **SSE Noise Reduction** — UI only notifies you when a **disruptive** change (contradict/supersede) occurs; standard preferences are extracted entirely silently in the background.
-6. **GUI** — `TasteSummaryCard` shows badges; users can edit or remove inferred traits in the Memory Command Center (Memory Labs, off by default).
+1. **Extraction** — at session end the agent runs memory extraction as a fire-and-forget background task (`enable_memory_auto_extraction`, on by default). Trivial conversations are skipped to save LLM calls. The `MemoryExtractor` prompt contains a dialectic reasoning section, and profile conclusions are stored as `memory_type="profile"` entries.
+2. **Reconciliation** — `MultiPassDialecticReconciler` detects contradicting statement pairs and resolves each in favour of the later one.
+3. **Taste Summary** — the server's taste-summary endpoint condenses the style, preference and avoid keywords of stored memories into a short summary.
+4. **Injection** — `MemoryContextMiddleware` injects the stored profile (with self-instructions, behavioral rules and tool guidance) as one `<user_memory_context>` block before each model call. Learned facts are retrieved on demand through `memory_search_tool`, which keeps the prompt prefix stable across turns.
+5. **GUI** — `TasteSummaryCard` in Memory settings shows the summary as badges; users can edit or remove inferred traits in the Memory Command Center (Memory Labs, off by default).
 
 ## vs Honcho / Mem0-style SaaS
 
 | Aspect | Typical memory SaaS | Myrm |
 |--------|---------------------|------|
-| Preference extraction | Observation → representation pipelines | **Cognitive Deriver** after chat, LLM dialectic |
-| Context assembly | Agent calls a memory tool per turn | **Automatic** middleware injection |
+| Preference extraction | Observation → representation pipelines | **Dialectic reasoning in the extractor**, run after the session |
+| Context assembly | Agent calls a memory tool per turn | **Automatic** middleware injection of the profile |
 | Management | Often CLI-only | **GUI** browse, approve, audit, rollback |
-| “Dream” long-horizon goals | Separate expensive pipeline | **Zero extra pipeline** — goals folded into taste summary maintenance |
 
 ## Related docs
 

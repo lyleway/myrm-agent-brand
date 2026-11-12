@@ -316,7 +316,7 @@ Semantic（LLM 裁判）断言从不硬编码某家判分模型。判分模型�
 
 ### 5. 报告里的环境披露网格
 
-每次报告都带：模型与 thinking 档位、**判官模型**、harness 版本、题集指纹、Profile、工具策略、运行预算（`max_tool_calls` / `max_iterations`）、去污染状态徽标，以及轨迹披露（预算截断 `limit_hit`、去污染拦截 `blocked` 计数与工具调用次数）。**两次分数能不能比，报告上看得清清楚楚。**
+每次报告都带：模型与 thinking 档位、**判官模型**、harness 版本、题集指纹、Profile、工具策略、运行预算（`max_tool_calls` / `max_iterations`）、去污染状态徽标，以及轨迹披露（预算截断 `limit_reached`、去污染拦截 `blocked` 计数与工具调用次数）。**两次分数能不能比，报告上看得清清楚楚。**
 
 ## 编写测试用例
 

@@ -12,9 +12,8 @@ Agents call tools while they work on a turn. To give an agent tools from code, s
 | Tool | Description |
 |------|-------------|
 | `browser` | Web browsing and scraping |
-| `file_system` | File read/write operations |
-| `terminal` | Shell command execution |
-| `code_execute` | Code execution in sandbox |
+| `file_ops` | File read/write operations |
+| `code_execute` | Shell command and code execution in sandbox |
 | `grep_tool` | Ripgrep-powered regex content search (two tiers: ripgrep, then a built-in Python scan when ripgrep is missing or fails; both skip sensitive files such as `.env` in directory searches), path-grouped densified output (auto-deduplicates paths when ≥5 matches), ReDoS protection, non-code file auto-capping |
 | `glob_tool` | File path pattern search under the workspace |
 | `@codebase` mention | Lightweight workspace file/extension overview injected into the user message (use with grep/glob for exploration) |
@@ -22,7 +21,6 @@ Agents call tools while they work on a turn. To give an agent tools from code, s
 | `structured_clarify` | In-chat structured form: choice buttons, multi-select checkboxes, and free-text questions. Answers resume the same run; a 900s backend guard auto-resumes with `no_answer`. On by default (`structured_clarify`); turn it off and no `ask_question_tool` schema is sent at Turn1 |
 | `todo_write` | Structured task planning for multi-step objectives. Hard-enforced MAX_TODOS=20 limit prevents over-planning; single `in_progress` concurrency keeps execution focused. Violations auto-corrected with LLM feedback. Opt-in via Planning toggle or auto-enabled on resume when existing todos detected |
 | `web_fetch` | 3-tier local fetch (HTTP/Browser/Stealth) with DOM pruning and Markdown extraction |
-| `github` | GitHub API integration |
 
 ### Default tool groups vs on-demand capabilities
 
@@ -31,7 +29,7 @@ Agents call tools while they work on a turn. To give an agent tools from code, s
 | General chat | `web_search` + `memory` | — |
 | Coding / files | Enable **file_ops** → `glob_tool` + `grep_tool` + file_* mount **immediately** (Claude Code–style eager, not discover-deferred) | `code_execute` (bash) |
 | MCP / bound skills | — | `discover_capability_tool` → `skill_select_tool` searches **already-bound** library (`<BoundSkills>`) |
-| External skill marketplace | — | `skill_discovery_tool` search/install from GitHub/skills.sh; Settings **Discover** tab also available |
+| External skill marketplace | — | `skill_market_tool` (toggle `skill_market`) searches and installs from GitHub, skills.sh, ClawHub and LobeHub; Settings **Discover** tab also available |
 | Skill hygiene | WebUI **Curator** sweep | — |
 
 ## MCP Tools

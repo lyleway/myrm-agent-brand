@@ -62,7 +62,7 @@ Not just terminal commands — **every tool** (search, API, browser, MCP, etc.) 
 
 **Idempotent guarantee**: All filtering operations are strictly idempotent — the same input always produces the same output. This ensures that historical messages are never mutated differently across tool loop iterations, preserving LLM prefix cache stability. Aggregate truncation (which would produce context-dependent results breaking cache) has been eliminated; its responsibilities are covered by Layer 1.5 pruning, L2 compression, and single-message overflow handling.
 
-**Full content recoverable**: All filtered large results are persisted to `.myrm/artifacts/tool_outputs/`. MCP oversized outputs are stored in ArtifactVault with `vault://` pointers — the Agent can retrieve original content at any time via `file_read_tool(paths=["vault://..."])`.
+**Full content recoverable**: All filtered large results are persisted to `.context/{chat_id}/evicted/`. MCP oversized outputs are stored in ArtifactVault with `vault://` pointers — the Agent can retrieve original content at any time via `file_read_tool(paths=["vault://..."])`.
 
 ### Layer 1.5: Active Per-Step Tool Result Pruning
 
@@ -329,17 +329,17 @@ When sub-agents execute tasks (e.g., running test suites, researching codebases)
 
 Additionally, sub-agents **inherit the full context pipeline** via `enable_context_compression`, so their internal execution already benefits from the same compression, pruning, and summarization layers — preventing bloated results from forming in the first place.
 
-**Branch-Scoped Compaction Merge & Physical File Reconciliation**: When a parent session triggers context compaction, traditional multi-agent architectures lose track of files created or modified by child agents. Myrm solves this by using `merge_subagent_branch_artifacts` to recursively collect file mutations across child sessions, feeding them into `ExecutionStateValidator` for physical file reconciliation, and invoking `merge_subagent_handovers_into_summary` to seamlessly fold child achievements, open tasks, and risks into `StructuredSummary`.
+**Branch-Scoped Compaction Merge & Physical File Reconciliation**: When a parent session triggers context compaction, traditional multi-agent architectures lose track of files created or modified by child agents. Myrm solves this by using `merge_subagent_branch_artifacts` to recursively collect file mutations across child sessions, feeding them into `reconcile_summary_execution_state` for physical file reconciliation, and invoking `merge_subagent_handovers_into_summary` to seamlessly fold child achievements, open tasks, and risks into `StructuredSummary`.
 
 **Subagent compaction safety**: When a sub-agent's context is compacted, the same pipeline protections apply — `extract_protected_head` preserves leading system messages, the summary is injected as a `HumanMessage` (not `SystemMessage`) to preserve prompt cache, and `ensure_tool_pair_integrity` validates message structure. This means sub-agent context always starts with a valid system message after compaction, eliminating the "assistant-first rejection" failure pattern seen in competing frameworks.
 
 **Why this matters**: Competitors describe "letting sub-agents handle long logs so the main agent only sees results" as a goal — Myrm already implements this with zero information loss (`file_read_tool` on `vault://` URIs, line ranges supported) and structured handover state. The chat UI shows **VaultArtifactCard** for vaulted results; no extra LLM vault tools needed.
 
-## Session Tree Bound Branch State & Atomic Isolation (SessionTreeBoundBranchState)
+## Session Tree Bound Branch State & Atomic Isolation
 
 In long-running development workflows requiring session rewinding or parallel exploratory branching (forking), conventional agents (such as Hermes-Agent, DeepSeek-Harness, and OpenClaw) suffer from severe **sandbox workspace split-brain**. When a user rewinds history or forks a conversation, stale code edits and corrupted task lists linger in the physical workspace, injecting inconsistent states into model prompts and causing hallucination loops.
 
-Myrm introduces the **`SessionTreeBoundBranchStateAndToolResultDetailsBridge`** architecture:
+Myrm binds task state to the message tree: `fold_branch_todo_state` rebuilds the todo list from the active branch's own messages, and the server realigns the workspace todo file after every tree mutation:
 
 ```
                 ┌────────────────────────────────┐
@@ -356,27 +356,23 @@ Myrm introduces the **`SessionTreeBoundBranchStateAndToolResultDetailsBridge`** 
                ▼                                 ▼
 ┌──────────────────────────────┐  ┌──────────────────────────────┐
 │     Branch B (Sibling)       │  │     Branch C (Rewind/Fork)   │
-│ Isolated Folded todos.json   │  │ os.replace Atomic Rollback   │
+│ Isolated Folded todos.json   │  │ Atomic Rollback              │
 └──────────────────────────────┘  └──────────────────────────────┘
 ```
 
 ### 1. Key Architectural Guarantees
 
-1. **Full 6-Phase Mutation Lifecycle Coverage**:
-   - **Branch Creation**: Automatically captures current topological snapshots upon branch derivation.
-   - **Rewind**: Orchestrates two-phase atomic rewinds, rolling back conversation messages while synchronously resetting physical workspace files.
-   - **Switch Sibling**: Mounts the destination branch's persisted snapshot in sub-milliseconds, automatically expanding/folding branch todos.
-   - **Post-Tool Execution**: Instantly syncs state fingerprints upon any mutating tool operation.
-   - **Abort / Crash**: Safely isolates orphan states with immediate circuit breaker intervention.
-   - **Resume Mount**: Self-healing reconciliation on cold reboots, guaranteeing 1:1 bidirectional alignment between workspace files and session tree nodes.
+1. **Mutation Coverage**:
+   - After every tree mutation — rewind, retry, undo, sibling switch — `sync_workspace_todos_for_active_branch` realigns the workspace todo file with the active branch; `resolve_session_todo_store` folds the branch's messages first and falls back to the file.
+   - **Rewind** runs in two phases when file revert is requested: the physical workspace revert comes first (after a pre-rewind snapshot that is restored if the revert fails), then the atomic database mutation — so a failed file revert never leaves the messages deleted while the files stay changed.
 
-2. **Atomic File Replacement & Protective Guardrails**:
-   - Obsoletes fragile in-place file overwrites by enforcing atomic `os.replace` temp-file swapping across all state write paths.
-   - Built-in `preserve_on_empty` safeguard prevents catastrophic deletion or ghost todo injection during empty snapshot flushes or concurrent branch transitions.
+2. **Atomic Writes & Deletion Guard**:
+   - The todo list is written with crash-safe atomic writes (`atomic_write`), never overwritten in place.
+   - The workspace todo file is deleted only when no messages remain; when messages exist but the fold yields no todo state, the existing file is left untouched.
 
 3. **Multi-Scale Turn Timeline Rail & Instant UI Feedback**:
-   - The WebUI features an integrated `TurnTimelineRail` with hover preview cards, enabling instant branch navigation and click-to-rewind time travel.
-   - Task lists and tool invocation details bridge bidirectionally, ensuring zero artifact bleed and seamless UI transitions across divergent branches.
+   - The WebUI features an integrated `TurnTimelineRail` with hover preview cards and Alt+↑/↓ keyboard turn jumping for navigating long sessions.
+   - Task lists are rebuilt from each branch's own tool result details, so tasks never bleed across divergent branches.
 
 ## Session Notes
 

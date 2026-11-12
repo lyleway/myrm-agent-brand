@@ -94,20 +94,9 @@ Hermes 迁移后，Readiness 还可能提示 **voice** 或 **MoA 顾问叠加** 
 - 空消息、非法 JSON、非 dict content 等异常行均安全跳过
 - Pi 无 MCP 配置（技术栈差异），不影响迁移完整性
 
-## Hermes MoA 参考模型导入（向导 Confirm）
+## Hermes MoA 预设
 
-Hermes `config.yaml` 含 `moa` 块时，迁移向导 confirm 可将参考模型写入目标智能体 **`engine_params.moa_overlay`**：
-
-| 步骤 | 行为 |
-|------|------|
-| **Dry-run** | 预览含 `hermes_moa` 链路 — 显示 default（或首个 enabled）preset 名称与 ref 数量 |
-| **Confirm** | `hermes_moa_migrator` 映射 Hermes refs → Myrm overlay；无法解析的 provider 跳过 |
-| **导入后** | 打开聊天 → 模型选择器 **多智能体混合** 分组 → 按会话选 **标准 / 深度审查 / 快速** |
-
-**诚实边界：**
-- 仅导入 **default** preset 的 ref 集（多个 preset **不同** ref 池 → 请建多个智能体 Profile）
-- **不**迁移 Hermes **aggregator** 模型 — Myrm 主模型吸收顾问输出（设计如此）
-- 须先在 Myrm 配置 provider；不可解析的 ref 会跳过并写日志
+Hermes MoA 预设**不会被导入**：它与 Myrm 的 MoA 叠加并非一一对应，导入后会呈现“已迁移”却行为不同。若你的 Hermes 使用过 MoA，导入后的 Readiness 检查会给出设置引导并链接到智能体设置页，在那里开启 MoA 叠加后，再到聊天模型选择器中选择 preset。
 
 ## 跨平台会话与上下文高保真零摩擦迁移（Claude Code / Codex / Cursor）
 
@@ -116,7 +105,7 @@ Hermes `config.yaml` 含 `moa` 块时，迁移向导 confirm 可将参考模型�
 | 技术维度 | 竞品痛点 / 传统迁移硬伤 | Myrm 零摩擦迁移解决方案 | 核心架构与模块 |
 |---|---|---|---|
 | **会话连续性** | 换工具历史丢失，Agent 失去上下文沦为“失忆白痴”，开发者被迫重头交代背景 | 结构化会话车道（Session Lane）高保真导入，完整保留多轮 User Prompt、思维链（Thinking Trace）与 Tool Call 参数/结果 | `runtime/context/transcripts/` + `SessionMigrationService` |
-| **协议规范化** | Claude Code 流式 JSONL 与 Codex 分块 JSON 格式各异，内部字段碎片化 | `CanonicalTranscriptParser` 统一转录抽取引擎，自动清洗 `<system-reminder>` 平台私有注入，保全纯净交互 | `claude_parser.py` · `codex_parser.py` |
+| **协议规范化** | Claude Code 流式 JSONL 与 Codex 分块 JSON 格式各异，内部字段碎片化 | `ClaudeTranscriptParser` / `CodexTranscriptParser` 统一转录抽取，自动清洗 Claude Code 的 `<system-reminder>` 私有注入，保全纯净交互 | `claude_parser.py` · `codex_parser.py` |
 | **沙箱路径重锚** | 旧会话记录宿主机绝对路径（如 `/Users/dev/...`），迁入容器沙箱报 `FileNotFoundError` 崩溃 | `SandboxPathRemapper` 自动嗅探 `host_root`，深度递归重写所有工具调用参数至容器标准 `/workspace` 路径 | `path_remapper.py` |
 | **上下文容量保护** | 历史巨量终端编译或安装日志塞满 Prompt，导致首轮即触发 Context Window 溢出 | `ToolOutputCompactor` 两阶段压缩引擎，智能保留首尾 25/15 行关键输出并折叠中间超长噪音，节省 90%+ 历史 Token | `tool_compactor.py` |
 | **即刻续聊闭环** | 导入后不知道存到哪，无法一键继续先前的开发任务 | 迁移向导 Preview 步骤渲染 `SessionPreviewCard`；Result 步骤提供【立即前往会话续聊】按钮，直达聊天界面开始协同 | `memory-migration-wizard/` |

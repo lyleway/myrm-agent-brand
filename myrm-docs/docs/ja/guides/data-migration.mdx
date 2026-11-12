@@ -94,20 +94,9 @@ Hermes CLI `claw migrate`・OpenClaw・Pi・deer-flow・LobsterAI・CoPaw・jiuw
 - 空メッセージ・不正JSON・非dictコンテンツブロックは安全 skip
 - PiにMCP設定なし（技術スタック差異）——移行完全性に影響なし
 
-## Hermes MoA参照取込（ウィザード確定）
+## Hermes MoAプリセット
 
-Hermes `config.yaml`に`moa`ブロック＋参照モデルがある場合、移行ウィザード確定時に宛先Agentの**`engine_params.moa_overlay`**へ書込可：
-
-| ステップ | 動作 |
-|------|------|
-| **ドライラン** | プレビューに`hermes_moa`レーン——既定（or 先頭有効）プリセット名と参照モデル数を表示 |
-| **確定** | `hermes_moa_migrator`がHermes参照→Myrmオーバーレイ対応付け。プロバイダ解決失敗参照は skip |
-| **取込後** | chat 開く→モデルピッカー**Mixture of Agents**群→**Standard / Deep Review / Fast**をセッションごと選択 |
-
-**正直境界：**
-- **既定**Hermesプリセットの参照セットのみ取込（参照プールが**異なる**複数プリセット→Agentプロファイル複数作成）
-- Hermes**aggregator**モデルは**移行しない**——Myrmプライマリがadvisor出力を吸収（設計）
-- 参照解決にはMyrm側のプロバイダキー設定が先決。解決不可参照はログ付き skip
+Hermes MoAプリセットは**取り込まれません**：MyrmのMoAオーバーレイと一対一で対応せず、取り込むと移行済みに見えて挙動が異なるためです。HermesでMoAを使っていた場合、取込後のレディネス検査がAgent設定へのセットアップヒントを表示します。そこでMoAオーバーレイを有効化し、チャットのモデルピッカーでプリセットを選択してください。
 
 ## ロールバック
 

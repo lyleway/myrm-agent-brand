@@ -106,19 +106,20 @@ In traditional agent systems, shell execution security relies on coarse regular 
 
 Myrm introduces a pure-Python lexical state machine and AST analyzer (`ast_parser.py`):
 
-1. **Pure Python Lexical State Machine (95.9% Test Coverage)**:
-   - Self-contained 420-line lexer without heavy C/tree-sitter dependencies.
+1. **Pure Python Lexical State Machine**:
+   - Self-contained shell lexer and AST parser without heavy C/tree-sitter dependencies.
    - Decomposes pipelines (`|`), logical chaining (`&&`, `||`), subshells, quotes, and redirects into structured syntax trees.
 2. **Environment Variable Decoupling & Git Global Flag Penetration**:
    - Strips leading variable assignments (`KEY=val cmd`) before resolving command tokens. Read-only auto-approval is kept only for assignments that merely shape output (`LC_ALL=C ls`, `PAGER=cat git log`); any other one (`GIT_EXTERNAL_DIFF=./x git diff`, `FOO=bar ls`) goes to approval, because a variable can make a read-only command run a program.
    - Intelligently extracts Git global parameters (`-C`, `-c`, `--git-dir`, `--work-tree`) to accurately inspect the underlying sub-action (e.g., distinguishing `git status` from `git push` or `git reset`).
-3. **Four-Tier Capability Classification (`CommandCapability`)**:
-   - `READ`: Safe observation commands (e.g., `git status`, `cat`, `ls`, `grep`) bypass approval fatigue alerts.
-   - `WRITE`: Safe mutation commands.
-   - `DESTRUCTIVE`: Potentially catastrophic commands (e.g., `rm -rf`, `git branch -D`, `git reset --hard`) triggering explicit destructive action escalation.
-   - `REMOTE_SYNC`: Commands altering remote state (e.g., `git push`, `docker push`) triggering remote sync escalation banners.
+3. **Five-Tier Capability Classification (`CapabilityLevel`)**:
+   - `SAFE_READONLY`: Observation commands (e.g., `git status`, `cat`, `ls`, `grep`) bypass approval fatigue alerts.
+   - `SAFE_TEST`: Test and build commands (e.g., `pytest`).
+   - `WORKSPACE_MUTATION`: Ordinary workspace changes (e.g., `mkdir`, `cp`, `git commit`).
+   - `CAPABILITY_ESCALATION`: Commands that reach beyond the workspace (e.g., `curl`, `sudo`, `kill`, `ln -s`, `git push`, `git rebase`) trigger a capability-escalation approval that names the reason (`network_egress`, `privilege_escalation`, `process_termination`, `symlink_creation`, `git_remote_sync`, and so on).
+   - `IRREVERSIBLE_DESTRUCTIVE`: Irreversible commands (e.g., `rm -rf`, `git reset --hard`, `git branch -D`, `git clean -fd`) hit a hard stop line with explicit destructive-action escalation.
 4. **Zero-False-Alarm UI Review (`PolymorphicApprovalCard`)**:
-   - Yellow warning badges are strictly reserved for genuine sensitive capability escalations (`git_destructive_action`, `git_remote_sync`).
+   - Yellow warning badges are strictly reserved for genuine sensitive capability escalations (for example `git_remote_sync`, `privilege_escalation`).
    - Responsive `break-all` styling prevents command text overflow on narrow viewports.
 
 #### Competitor Comparison (Bash Security & Capability Boundary)
@@ -149,8 +150,8 @@ To counter the supply-chain vulnerabilities and secret exfiltration highlighted 
 1. **Frontmatter Privilege Decoupling**:
    - Defeats the critical backdoor where malicious skills pre-approve execution by specifying `allowed-tools: Bash` in `SKILL.md`.
    - Frontmatter declarations strictly act as prompt context filters; real execution authorization is governed by the underlying five-layer security engine (`engine.py`). Untrusted third-party skills default to `SkillTrust.INSTALLED = 0` (read-only confinement).
-2. **SHA-256 Tamper Protection & Runtime Quarantine**:
-   - Computes cross-platform LF-normalized SHA-256 content hashes at load time. If unauthorized code drift occurs, `QuarantineAwareSkillBackend` blocks execution at runtime (`is_active=False`), shutting down downstream poisoning.
+2. **SHA-256 Install Receipts**:
+   - Every skill installed through the skill market gets an install receipt next to its files: per-file SHA-256 digests plus a package manifest hash, so the installed content stays auditable. The receipt is an audit record, not a runtime gate: nothing re-hashes a skill at load time.
 3. **Zero-Disk Vault Master Key & AES-256-GCM Encryption of Saved Keys**:
    - The master key of the agent secret vault (`agent_secrets`, `vault_credentials`) is held by `MasterKeyProvider`: it comes from an environment variable, macOS Keychain, Linux SecretService, Windows Credential Manager, or an unlock passphrase, and is never written to a plaintext file (**Strictly Zero-Disk**).
    - The keys saved in settings (model providers, search, MCP and similar) are AES-256-GCM encrypted at rest in the local SQLite database. The encryption key comes from the `CONFIG_ENCRYPTION_KEY` environment variable or a `.encryption_key` file (mode 0600) in the state directory, not from the OS keychain, so anyone who obtains both the database and that file can read those keys. Whole-instance backups leave these keys out by default; they travel only in a passphrase-protected export and are re-encrypted to the target instance's key on import.
@@ -236,7 +237,7 @@ This prevents double agent execution, duplicate LLM costs, and contradictory ope
 
 ### Session Directory Authorization & Transparent Kernel Interception (Local & Desktop)
 
-When the agent needs files **outside** the current workspace (e.g. `~/Downloads`, a project folder you mentioned), Myrm uses **Kernel Transparent Interception + Proactive Pre-authorization**, completely eliminating the need for an LLM-facing request tool (such as legacy `request_directory_tool`):
+When the agent needs files **outside** the current workspace (e.g. `~/Downloads`, a project folder you mentioned), Myrm uses **Kernel Transparent Interception + Proactive Pre-authorization**, completely eliminating the need for an LLM-facing directory-request tool:
 
 | Mechanism | What happens | User & Architecture Benefit |
 |-----------|--------------|-----------------------------|
@@ -245,7 +246,7 @@ When the agent needs files **outside** the current workspace (e.g. `~/Downloads`
 | **Proactive Pre-authorization** | Users can authorize directories at any time via file picker or drag-and-drop in WebUI/Desktop (RO or RW) | Chips appear above the composer with RO/RW badges; click × to revoke immediately |
 | **Deployment-Aware Safety Floor** | High-risk paths (`~/.ssh`, `~/.aws`, `/etc`) and special device names (`CON`, `NUL`, `\\.\*`, `/dev/*`) are strictly denied by `SandboxMountSecurityGate`; cloud sandboxes enforce physical container isolation | Desktop/local enjoys fluid HITL UX while cloud remains fail-closed |
 | **Sandbox Mount Security Gate** | Prior to process launch in macOS Seatbelt, Linux Bwrap, or Windows AppContainer, all mounts pass through `mount_security_gate.py` with 10-fold dual-direction fail-closed assertions (source & target traversal, UNC/SMB hash exfiltration defense, container system root overwrite protection `/etc/ld.so.preload`, symlink escape, device blocking, APFS/NTFS case folding, batch target collision resolution, and RO least-privilege) | Hardens sandbox boundary against symlink escapes, container linker hijacking, and Windows NTLM relay attacks |
-| **Northeast Asia Data Residency & Pinning** | Cloud-hosted sandboxes enforce control-plane hard affinity pinning for Tokyo (NRT), Seoul (ICN), and Virginia (IAD), throwing `CrossRegionMigrationBlockedError` on cross-region volume reuse, with container `MYRM_DATA_REGION` injection and real-time WebUI shield badge disclosure | Keeps the sandbox and its persistent volume in the chosen region and blocks silent cross-region moves. Scope: sandbox and volume only — requests to the model providers you configure follow those providers' own regions, and this is not a legal certification |
+| **Northeast Asia Data Residency & Pinning** | Cloud-hosted sandboxes enforce control-plane hard affinity pinning for Tokyo (NRT), Seoul (ICN), and Virginia (IAD), blocking cross-region volume reuse, with container `MYRM_DATA_REGION` injection and real-time WebUI shield badge disclosure | Keeps the sandbox and its persistent volume in the chosen region and blocks silent cross-region moves. Scope: sandbox and volume only — requests to the model providers you configure follow those providers' own regions, and this is not a legal certification |
 | **Cloud Sandbox Privacy Ladder** | During sandbox snapshots and per-turn event-driven persistence, `privacy_ladder.py` enforces a 3-tier fail-closed gate (Tier 1 file credential/system block, Tier 2 read-only session mutation freeze, Tier 3 workspace boundary & case-folding normalization) | Completely seals secret exfiltration and symlink persistence escapes, guaranteeing pristine cloud sandbox data hygiene |
 | **Persisted Write Corruption Detection & Sealing** | Persistence writes for snapshots and state use `sealed_io.py` 3-stage atomic sealed writes (Temp File -> Hardware fsync -> Atomic Replace) with SHA-256 Checksum envelopes, auto-quarantining tampered or truncated data into `.corrupted/` | Eliminates power-loss corruption crashes on restart, ensuring 100% industrial-grade storage crash consistency |
 
@@ -375,7 +376,7 @@ Multi-agent workflows introduce identity drift and privilege escalation risks. M
 | **Memory Isolation** | A sub-agent cannot call `memory_save_tool` or `memory_manage_tool`, and the memory manager it inherits is a read-only view: it can search the parent's memory but not write to it |
 | **Taint Propagation** | `TaintTracker` labels flow from child → parent. If a child touches external network data, the parent session is automatically tainted |
 | **Sink Policies** | Tainted sessions escalate to HITL approval for dangerous tool combinations (e.g., `EXTERNAL_NETWORK` taint + `bash_tool` = blocked without approval) |
-| **Budget Boundary** | 4-dimension `DelegationBudget` (token + USD + time + max descendants) prevents runaway sub-agent chains |
+| **Budget Boundary** | Each child is capped by tokens (`budget_tokens`), USD (`max_cost_usd`), wall-clock time (`timeout_seconds`) and turns (`max_turns`), and `DelegationBudgetState` caps the descendants one root run can spawn, preventing runaway sub-agent chains |
 | **Recursion Guard** | 5-layer progressive defense: L1 global depth hard limit (max 3) + L2 per-config depth (LEAF agents forced to depth=0) + L3 descendant budget (max 20 including parallel branches, atomic reserve) + L4 concurrency limits (semaphore=5 + per-agent children=5) + L5 LoopGuard 7-class behavioral detection (repetition/ping-pong/no-progress/divergence/diminishing). Rejections emit frontend STATUS events with actionable suggestions for LLM self-correction. Cascade cancellation of all descendants on parent abort |
 
 ### Per-Agent Isolation & Access Visibility
@@ -412,16 +413,16 @@ When installing skills from any source (GitHub, SkillHub, file upload), every sk
 
 ### Trust Levels
 
-Skills are assigned one of four trust levels that gate their runtime capabilities:
+The install scan produces one of four recommendations, and an installed skill's runtime authority is capped by its trust level:
 
-| Level | Source | Capabilities |
-|-------|--------|-------------|
-| **TRUSTED** | Built-in / official | Full tool access |
-| **INSTALLED** | User-installed, scan passed | Scoped `allowed_tools` access |
-| **UNTRUSTED** | Scan flagged warnings | Read-only tools, no network/filesystem |
-| **REJECTED** | Scan critical findings | Quarantined, cannot execute |
+| Scan Recommendation | Meaning |
+|---------------------|---------|
+| **TRUSTED** | No findings |
+| **INSTALLED** | Medium or low findings; trust attenuation stays active |
+| **UNTRUSTED** | High severity findings; requires user confirmation |
+| **REJECT** | Critical findings; installation and file edits are blocked |
 
-The `quarantine_aware` decorator automatically filters rejected skills at runtime — a quarantined skill simply disappears from the agent's available tools without error.
+After installation a skill runs under one of two runtime trust levels (`SkillTrust`): **INSTALLED** (registry or external skills, restricted to read-only tools) and **TRUSTED** (user-placed local or workspace skills, full tool access).
 
 ### Runtime Permission Boundary
 
@@ -465,17 +466,17 @@ Every MCP server configuration is scanned against 14 threat types before activat
 | `dangerous_env_injection` | High-risk environment variable injection (LD_PRELOAD, PYTHONPATH, NODE_OPTIONS, etc.) |
 | `prompt_injection` | Malicious system prompts embedded in server configuration |
 | `name_injection` | Tool names designed to mislead LLM reasoning |
-| `concealment` | Hidden instructions in tool descriptions |
-| `exfiltration` | Attempts to exfiltrate data via external channels |
+| `concealment_instruction` | Hidden instructions in tool descriptions |
+| `data_exfiltration` | Attempts to exfiltrate data via external channels |
 | `credential_harvesting` | Attempts to collect user credentials |
 | `context_leak` | Leaking conversation context to external services |
 | `arbitrary_execution` | Unrestricted code execution capabilities |
-| `risky_profile` | Known high-risk server profiles |
+| `risky_mcp_profile` | Known high-risk server profiles |
 | `suspicious_url` | Non-HTTPS or suspicious server endpoints |
 | `sensitive_path` | Access to sensitive host paths |
 | `hardcoded_secret` | Hardcoded credentials in server config |
 | `supply_chain` | Supply chain vulnerability indicators |
-| `supply_chain_malware` | Known malicious package signatures |
+| `credential_exposure` | Plaintext credentials in the server URL, command, arguments, headers or environment |
 
 ### Stdio Process Environment Variable Guard & Subprocess Credential Isolation Gate
 
@@ -529,23 +530,7 @@ This architecture makes maintaining large phishing domain databases unnecessary 
 
 ### Configuration Security Scan
 
-Every MCP server configuration is scanned for 13 threat types before activation:
-
-| Threat Type | What It Catches |
-|-------------|----------------|
-| `prompt_injection` | Malicious system prompts embedded in config |
-| `name_injection` | Tool names designed to mislead the LLM |
-| `concealment` | Hidden instructions in descriptions |
-| `exfiltration` | Data theft via outbound channels |
-| `credential_harvesting` | Attempts to collect user secrets |
-| `context_leak` | Leaking conversation context to external services |
-| `arbitrary_execution` | Unrestricted code execution capabilities |
-| `risky_profile` | Known high-risk server profiles |
-| `suspicious_url` | Non-HTTPS or suspicious domain patterns |
-| `sensitive_path` | Access to sensitive filesystem paths |
-| `hardcoded_secret` | Credentials embedded in configuration |
-| `supply_chain` | Dependency chain compromise indicators |
-| `supply_chain_malware` | Known malicious package signatures |
+Every MCP server configuration is scanned for 14 threat types before activation; the full list is under [MCP Server Config Scanning](#mcp-server-config-scanning).
 
 Findings are presented in the `ScanConfirmDialog` with severity badges. Users can trust, reject, or force-enable (at their own risk) each server.
 
@@ -899,7 +884,6 @@ Per-agent secrets (custom API keys, tokens, environment variables) use a **zero-
 | **Edit requires new value** | Password input field, placeholder "Enter new value to overwrite" |
 | **Sentinel protection unnecessary** | Since old values never reach the frontend, no "****" round-trip risk exists |
 | **Encrypted at rest** | AES-256-GCM via `DatabaseSecretBackend` with server-side master key |
-| **Atomic file writes** | `LocalSecretBackend` uses tempfile + `os.replace` + `fsync` for crash safety |
 | **Log auto-redaction** | Every log message passes through the harness redactor before it is written (`RedactingFormatter` for text logs, the same `redact_sensitive_text` for JSON logs) |
 | **Agent isolation** | Each agent can only access its own secrets via `agent_id` scoping |
 
@@ -913,21 +897,21 @@ Competitors (e.g., Multica) return plaintext environment variables to the fronte
 
 Every security decision is recorded in a structured audit log with Prometheus real-time metrics:
 
-- 37 typed security decisions (ALLOW, DENY, ASK, SSRF_BLOCKED, PII_REDACTED, TAINT_ESCALATE, etc.)
+- Typed security decisions (ALLOW, DENY, ASK, SSRF_BLOCKED, PII_REDACTED, TAINT_ESCALATE, etc.)
 - Prometheus `policy_denial_total` counter for real-time anomaly detection
 - Session-scoped accumulator with `TaintTracker` cross-tool information-flow tracking
 - Cron job metadata automatically embeds the full security audit for post-run analysis
 
 ### Event Types
 
-37+ structured decision types cover the complete security lifecycle, including:
+Structured decision types cover the complete security lifecycle, including:
 
-- `TOOL_CALL_START` / `TOOL_CALL_END`
-- `APPROVAL_REQUESTED` / `APPROVAL_GRANTED` / `APPROVAL_DENIED`
-- `MODEL_SWITCHED` / `FALLBACK_ACTIVATED`
-- `ITERATION_LIMIT_REACHED` / `BUDGET_EXHAUSTED`
-- `LOOP_DETECTED` / `CANCELLED`
-- `COMPRESSION_TRIGGERED` / `CHECKPOINT_CREATED`
+- `USER_APPROVED` / `USER_EDITED` / `USER_REJECTED` / `USER_DENIED`
+- `TIMEOUT_APPROVED` / `TIMEOUT_DENIED`
+- `LLM_REVIEW_ALLOW` / `LLM_REVIEW_DENY` / `LLM_REVIEW_UNCERTAIN`
+- `OUTBOUND_ALLOW` / `OUTBOUND_DENY`
+- `SHELL_ESCALATION_ALLOW` / `SHELL_ESCALATION_DENY`
+- `LOOP_WARN` / `LOOP_BREAK`
 
 ## Profile Audit Engine
 
@@ -1032,7 +1016,7 @@ When the Transcript Classifier recommends DENY, Myrm does **not** silently rejec
 | **Visual indicator** | Amber warning box displaying the reviewer's denial reason |
 | **Available actions** | "Override Once" and "Reject" only (session/always/edit hidden) |
 | **Override behavior** | Action executes this one time but is NOT added to the allowlist — next identical action still triggers review |
-| **Audit trail** | `LLM_REVIEW_DENY_USER_OVERRIDE` event recorded with reason |
+| **Audit trail** | The reviewer's denial is recorded as an `LLM_REVIEW_DENY` event with its reason |
 | **Non-interactive sessions** | Cron jobs and shadow agents auto-deny without override option (fail-closed) |
 | **High-risk paths** | Taint escalation, outbound delegation, and shell escalation always hard-deny — no override possible (security red line) |
 
@@ -1307,15 +1291,15 @@ To enable agents to autonomously execute micro-payments during long-running work
 1. **Deterministic `SpendGovernor` Pure State Machine (`spend_governor.py`)**:
    - **Zero External I/O**: Designed as a pure state machine decoupled from specific payment providers, ensuring minimal latency and zero vendor lock-in.
    - **Integer Cents Accounting**: Replaces vulnerable floating-point math with exact integer cents (`cents: int`), completely eliminating rounding errors and cumulative precision drifts across concurrent transactions.
-   - **Dual Hard Limits**: Enforces strict `per_transaction_limit_cents` and `daily_limit_cents` thresholds. Any over-limit attempt is physically blocked and flagged as `APPROVAL_REQUIRED`.
-   - **Merchant & Category Whitelists**: Restricts payments strictly to approved domains (supporting wildcards like `*.api.stripe.com`) and service categories (`api_compute`, `dataset`, etc.), defeating malicious prompt injections attempting to transfer funds to adversary accounts.
+   - **Dual Hard Limits**: Enforces strict `per_action_cap_cents` and `daily_cap_cents` thresholds. Any over-limit attempt is physically blocked with the `LIMIT_EXCEEDED` code.
+   - **Merchant Whitelist**: Restricts payments strictly to approved merchant domains (supporting wildcards like `*.openai.com`), defeating malicious prompt injections attempting to transfer funds to adversary accounts.
    - **UTC Calendar Day Atomic Rolling & 3600s Lease Compaction**: Atomically rolls daily counters at midnight UTC (`YYYY-MM-DD`), preventing 24-hour sliding window deadlocks; automatically evicts finalized `COMMITTED`/`RELEASED` leases older than 3600s to avoid memory leaks.
 2. **Two-Phase Idempotent Lease Commit/Release**:
    - **Idempotency-Key Pre-allocation**: Enforces `idempotency_key` deduplication, allowing safe retries across flaky networks without duplicate holds.
-   - **HMAC-SHA256 Cryptographic Lease Signatures**: Generates tamper-proof lease signatures (`hmac_sha256(lease_id + amount + ts)`). Tampered lease IDs or falsified payment amounts are rejected instantly.
-   - **Hold/Commit/Release Lifecycle**: Pre-allocates funds on hold, accurately reconciles final charged amounts, and guarantees immediate fund release on task cancellation.
+   - **HMAC-SHA256 Signed Vouchers**: Each approved lease yields a voucher that carries the lease ID, merchant domain, amount, currency and expiry under an HMAC-SHA256 signature. Tampered lease IDs or falsified payment amounts fail verification.
+   - **Hold/Commit/Release Lifecycle**: Pre-allocates funds on hold, records the leased amount against the day's spend on commit, and releases the hold immediately on task cancellation.
 3. **Offline Persistent Ledger & Crash-Resilient Boot Reconciliation (`spending_ledger.json`)**:
-   - **Cold-Boot Self-Healing (`restore_daily_spent`)**: Upon server boot, `BudgetService` scans local committed transactions for the current UTC day and restores the exact daily spent watermark into `SpendGovernor`. This eliminates the critical reboot-bypass vulnerability where adversaries induce crashes to reset spending counters.
+   - **Cold-Boot Self-Healing (`restore_daily_spent`)**: Upon server boot, `CommerceBudgetService` scans local committed transactions for the current UTC day and restores the exact daily spent watermark into `SpendGovernor`. This eliminates the critical reboot-bypass vulnerability where adversaries induce crashes to reset spending counters.
    - **WebUI Spending Vault & Emergency Freeze**: Provides real-time budget utilization gauges, merchant allowlist management, and an instant one-click `Emergency Freeze` trigger to halt all active payment channels.
 4. **Competitive Parity vs. Six Major Frameworks**:
    - Unlike **Hermes, OpenClaw, Codex, DeepSeek-Harness, Pi, and OpenCode**—which either completely lack micro-payment sandboxes or expose raw credentials to LLM prompt injection—Myrm provides the industry's first defense-in-depth commerce spending safety suite, backed by 100% statement test coverage.

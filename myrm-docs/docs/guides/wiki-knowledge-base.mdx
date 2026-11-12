@@ -21,7 +21,7 @@ When ingesting large books, complex documents, or hundreds of research files, ra
 | **Batch Resilience** | 10-doc batching + circuit breaker | Pauses compilation on rate limits or API credit exhaustion, preventing cascade failures. |
 | **Vector Overflow Failsafe** | `resolve_embed_failure` policy | Gracefully catches `EmbedInputTooLargeError` and pauses single documents without crashing the entire batch queue. |
 | **Dual-Lane Ingest & Bounded Backpressure** | Object/Job Lane dual stream + bounded queue | Parallel atomic chunks and bottom-up directory DAG summaries with constant $O(1)$ memory, preventing OOM during massive repo ingest. |
-| **Shared Workspace Trust Structure** | `FactTrustPolicy` (Truth 1.2x / Draft 0.3x / Deprecated 0.1x) + `StaleFileArchiver` | Distinguishes canonical truth, WIP drafts, and deprecated materials with dynamic retrieval weighting and automated stale draft archival. |
+| **Shared Workspace Trust Structure** | `FactTrustPolicy` (Truth 1.2x / Draft 0.3x / Deprecated 0.1x) | Distinguishes canonical truth, WIP drafts, and deprecated materials with dynamic retrieval weighting. |
 | **HITL Approval** | `WikiPendingEdits` queue | User audits and approves all synthesized concepts before permanent disk commit. |
 | **Sandbox Git Snapshot** | `vault_git.py` SSOT hook | 13 mutation points automatically commit local Git snapshots for complete time-travel auditing without remote credential risks. |
 | **Proactive Knowledge Pack Turn Injection** | `KnowledgePackSelector` + `ProactivePackMiddleware` | Retrieved concurrently at the start of each WebUI or desktop chat turn from that turn's question, relevance floor (blocks most questions the vault cannot answer), Jaccard dedup, &lt;=600 chars hard budget, 150ms lookup timeout (a slower lookup is dropped and the turn runs without snippets). Snippets are appended only to the end of the current question, so the system prompt and earlier messages stay unchanged. A run that continues after an approval or a clarification, workflow runs, the zero-LLM Quick Lane, and requests that arrive through IM channels, scheduled tasks, voice or the OpenAI-compatible API carry no snippets. Only published pages are read: pages marked draft or blocked never reach the model, and a folder of plain Markdown notes whose index is missing or unreadable is read from its files. Incognito chats and chats with memory off carry no snippets. |
@@ -44,7 +44,7 @@ For scientific research, architectural exploration, and multi-domain engineering
 
 - **Inbound & Outbound Backlinks**: Built directly into the harness memory engine (`get_concept_links`), any concept card dynamically extracts both outbound references (`[[Target Concept]]`) and inbound backlinks (which other articles or tasks reference this concept).
 - **Contextual Mention Snippet Extraction**: Automatically captures the exact paragraph and surrounding sentence (`_extract_mention_record`) where the concept was referenced, allowing instant contextual preview without opening the full document.
-- **Hierarchical Domain Knowledge Tree**: The `DomainKnowledgeTreeNavigator` organizes multidimensional knowledge into domain/subdomain hierarchies with real-time concept counters, health status badges, and pending dependency flags.
+- **Concept Folder Tree**: Concepts are organized as a folder tree (`WikiConceptTree`) that you can search, drag to reorganize, rename and delete.
 - **Zero-Token Sandbox Roaming**: Graph exploration, tree expanding, and backlink traversal execute locally in the standalone sandbox using SQLite and AST parsing, achieving sub-millisecond responsiveness with 0 additional LLM token costs.
 
 ## Consumption loop
@@ -70,7 +70,7 @@ When **Wiki is enabled** on an agent profile, three automatic ingress paths land
 
 **Security & gates:** Every path runs the **archive security scan** (credentials are blocked or redacted) and the **raw gate** (no silent overwrite on stable paths). Agent-level **`enable_wiki`** is the master switch — there are no per-source Settings toggles.
 
-**Recall direction:** Wiki content is pulled into chat via **`knowledge_recall_tool(corpus=wiki|all)`** when both Wiki and Memory are enabled — not pushed into every turn like OpenClaw-style digest injection.
+**Recall direction:** Wiki content is pulled into chat via **`memory_search_tool(corpus=wiki|all)`** when both Wiki and Memory are enabled — not pushed into every turn like OpenClaw-style digest injection.
 
 ## Session-level knowledge base mounting and federated hybrid search (KnowledgePickerPopover)
 
@@ -182,7 +182,7 @@ Artifact **Save to Wiki** and chat-bound ingest use the **current chat’s agent
 
 ## Unified memory + wiki recall
 
-When **both Wiki and Memory** are enabled on an agent profile, Myrm mounts a unified **`knowledge_recall_tool`** with `corpus=all` — one tool call searches long-term memory and the agent wiki together. Memory hits emit **cited memory IDs** for the UI; wiki hits appear in the tool result text.
+When **both Wiki and Memory** are enabled on an agent profile, `memory_search_tool` accepts `corpus=all` — one tool call searches long-term memory and the agent wiki together. Memory hits emit **cited memory IDs** for the UI; wiki hits appear in the tool result text.
 
 Default agent profiles include Memory; enable Wiki in **Agent config → Built-in tools** to get the unified path.
 
@@ -512,7 +512,7 @@ When **version control** is enabled on a wiki vault (Local/Tauri defaults it on 
 
 When **Vision Fallback Model** is configured under **Settings → Models**, Myrm indexes images under `wiki/assets/` with vision-generated captions (FTS5 + optional vector hybrid). You can find them without a separate image-search tool:
 
-- **`wiki_query` / `knowledge_recall(corpus=wiki|all)`** — text questions like “where is the architecture diagram?” can return asset hits with captions and **thumbnail citations** in Chat Sources.
+- **`wiki_query` / `memory_search_tool(corpus=wiki|all)`** — text questions like “where is the architecture diagram?” can return asset hits with captions and **thumbnail citations** in Chat Sources.
 - **Settings → Wiki → Overview** — `asset_index` badges show indexed / pending / failed counts; if images exist but vision is not configured, an amber hint links you to Models.
 - **Import path** — Obsidian import schedules background asset indexing; compile/maintain also refreshes the asset index.
 

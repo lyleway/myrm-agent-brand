@@ -113,8 +113,8 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 1. **Frontmatter 声明与执行权限严格解耦**：
    - 彻底封死类似 Claude Code 中恶意技能仅靠 `SKILL.md` 头部声明 `allowed-tools: Bash` 即可静默免批提权的致命漏洞；
    - 任何技能 frontmatter 中的 `allowed-tools` 仅作为提示词中的可用工具池过滤，真实执行决策牢牢掌控在底层五层洋葱圈（`engine.py`）手中；外部第三方技能强制赋予 `SkillTrust.INSTALLED = 0`（只读收敛）。
-2. **技能内容 SHA-256 防篡改与运行时自动隔离**：
-   - 加载阶段实时执行 LF 归一化 SHA-256 校验；一旦上游或磁盘发生非授权代码漂移，`QuarantineAwareSkillBackend` 在运行时强行阻断（`is_active=False`），彻底消灭可变脚本投毒风险。
+2. **技能安装回执 SHA-256 摘要**：
+   - 每个通过技能市场安装的技能都会在其文件旁写入安装回执：逐文件 SHA-256 摘要加包清单哈希，使已安装内容可审计。回执是审计记录而非运行时门禁：加载阶段不会重新计算技能哈希。
 3. **金库主密钥零落盘与设置里密钥的 AES-256-GCM 加密落盘**：
    - 智能体机密金库（`agent_secrets`、`vault_credentials`）的主密钥由 `MasterKeyProvider` 托管：来自环境变量、macOS Keychain / Linux SecretService / Windows Credential Manager 或解锁口令，绝不写入明文文件，贯彻 **Strictly Zero-Disk** 零落盘铁律；
    - 设置里保存的模型服务商、搜索、MCP 等密钥在本地 SQLite 中以 AES-256-GCM 加密落盘；加密密钥来自环境变量 `CONFIG_ENCRYPTION_KEY` 或状态目录下权限为 0600 的 `.encryption_key` 文件，不在系统钥匙串里，同时拿到数据库与该文件的人读得到这些密钥；整实例备份默认不含这些密钥，设置口令导出时才以口令保护携带，导入时重新加密到目标实例的密钥；
@@ -200,7 +200,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 
 ### 会话目录授权与透明内核拦截（本地与桌面）
 
-当 Agent 需要访问**当前工作区之外**的文件夹（例如 `~/Downloads` 或你口头提到的项目目录）时，Myrm 采用**内核透明拦截（Kernel Transparent Interception）+ 前端主动预授权**，彻底摒弃了向 LLM 暴露冗余申请工具（如废弃的 `request_directory_tool`）的低效模式：
+当 Agent 需要访问**当前工作区之外**的文件夹（例如 `~/Downloads` 或你口头提到的项目目录）时，Myrm 采用**内核透明拦截（Kernel Transparent Interception）+ 前端主动预授权**，彻底摒弃了向 LLM 暴露目录申请工具的低效模式：
 
 | 机制 | 发生什么 | 用户与架构收益 |
 |------|----------|----------------|
@@ -209,7 +209,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 | **用户主动预授权** | 用户可在 WebUI/桌面端随时通过文件选择器或拖拽一键添加授权目录（支持 RO 只读 / RW 读写） | 输入框上方实时展示授权目录 Chip，随时点击 × 撤销授权，误授权立即可逆 |
 | **部署感知安全底线** | 绝对高危目录（`~/.ssh`, `~/.aws`, `/etc` 等）与特殊系统设备（`CON`, `NUL`, `\\.\*`, `/dev/*`）由 `SandboxMountSecurityGate` 严格 DENY 且不可被用户覆写；云沙箱模式强制沙箱隔离 | 桌面/本地端拥有极致灵活的动态提权体验，云端 fail-closed 物理隔离 |
 | **沙箱挂载安全门禁** | 在进入 macOS Seatbelt、Linux Bwrap 或 Windows AppContainer 执行环境前，所有挂载通过 `mount_security_gate.py` 执行 10 重双向 fail-closed 严苛判定（源与目标路径穿越、Windows UNC/SMB 凭据防外泄、容器特权路径覆写防御 `/etc/ld.so.preload`、软链接逃逸、设备名注入、APFS/NTFS 大小写折叠、批量目标冲突自愈、只读最小特权） | 彻底斩断恶意仓库通过软链接诱导挂载、容器动态链接器劫持与 Windows NTLM Relay 的逃逸路径 |
-| **东北亚数据驻留与跨区锁定** | 云托管沙箱针对日本（NRT 东京）、韩国（ICN 首尔）、美东（IAD 弗吉尼亚）实现控制平面硬亲和性调度（Hard Affinity），底层一票阻断越区卷挂载（`CrossRegionMigrationBlockedError`），容器环境注入 `MYRM_DATA_REGION` 与 WebUI 实时盾牌徽标披露 | 沙箱与持久卷固定在所选区域，不会被静默迁到其他区域；锁定范围仅限沙箱与持久卷，你所配置的模型服务商的请求仍按其自身所在区域处理，且这不等同于任何法规认证 |
+| **东北亚数据驻留与跨区锁定** | 云托管沙箱针对日本（NRT 东京）、韩国（ICN 首尔）、美东（IAD 弗吉尼亚）实现控制平面硬亲和性调度（Hard Affinity），底层一票阻断越区卷挂载，容器环境注入 `MYRM_DATA_REGION` 与 WebUI 实时盾牌徽标披露 | 沙箱与持久卷固定在所选区域，不会被静默迁到其他区域；锁定范围仅限沙箱与持久卷，你所配置的模型服务商的请求仍按其自身所在区域处理，且这不等同于任何法规认证 |
 | **云沙箱三级隐私阶梯** | 沙箱快照与文件每轮事件驱动持久化时，通过 `privacy_ladder.py` 执行三级 Fail-Closed 判定（Tier 1 文件凭据/系统特权阻断、Tier 2 会话只读态熔断、Tier 3 工作区边界穿透与大小写折叠归一） | 彻底封死机密泄漏与软链接穿透持久化，保障企业云沙箱数据绝对纯净 |
 | **持久化写入损坏检测与密封** | 快照与状态持久化写入采用 `sealed_io.py` 三阶段原子密封写（Temp File -> Hardware fsync -> Atomic Replace）与 SHA-256 Checksum 完整性信封，非法篡改与断电截断数据自动进入 `.corrupted/` 隔离区 | 彻底杜绝断电损坏导致 Agent 启动崩溃，保障持久化状态 100% 具备工业级崩溃一致性 |
 
@@ -324,7 +324,7 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 | **记忆隔离** | 子智能体不能调用 `memory_save_tool` / `memory_manage_tool`，继承的记忆管理器是只读视图：可检索父级记忆，不能写入 |
 | **污点传播** | `TaintTracker` 子→父；外网数据污染则父会话污点 |
 | **Sink 策略** | 污点会话对危险工具组合升级 HITL |
-| **预算边界** | 4 维 `DelegationBudget` 防失控子 Agent 链 |
+| **预算边界** | 每个子 Agent 受 Token（`budget_tokens`）、美元成本（`max_cost_usd`）、墙钟时间（`timeout_seconds`）与轮次（`max_turns`）限制，`DelegationBudgetState` 限制单次运行可派生的后代总数，防失控子 Agent 链 |
 | **递归熔断** | 5 层递进防护：L1 全局深度硬限（最多 3 层）+ L2 配置级深度（LEAF 强制 depth=0）+ L3 后代预算制（最多 20 含并行分支，原子预扣）+ L4 并发限制（信号量=5 + 每 Agent 子代=5）+ L5 LoopGuard 7 类行为检测（重复/乒乓/无进展/发散/递减）。拒绝时发送前端 STATUS 事件 + 结构化建议行动帮助 LLM 自纠正。父中止时级联取消全部后代 |
 
 ### 每助手隔离与访问可见性
@@ -361,16 +361,16 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 
 ### 信任等级
 
-技能被分配四个信任等级之一，决定其运行时能力范围：
+安装扫描会给出四种建议等级，已安装技能的运行时权限由其信任等级封顶：
 
-| 等级 | 来源 | 能力 |
-|------|------|------|
-| **TRUSTED** | 内置/官方 | 完整工具访问 |
-| **INSTALLED** | 用户安装，扫描通过 | 限定 `allowed_tools` 范围 |
-| **UNTRUSTED** | 扫描标记警告 | 仅只读工具，无网络/文件系统 |
-| **REJECTED** | 扫描发现严重问题 | 隔离，无法执行 |
+| 扫描建议 | 含义 |
+|----------|------|
+| **TRUSTED** | 无发现 |
+| **INSTALLED** | 中/低风险发现，信任衰减保持生效 |
+| **UNTRUSTED** | 高危发现，需用户确认 |
+| **REJECT** | 严重发现，阻止安装与文件修改 |
 
-`quarantine_aware` 装饰器在运行时自动过滤被隔离的技能——被隔离的技能从 Agent 可用工具列表中静默消失，不会产生错误。
+安装之后，技能按两个运行时信任等级（`SkillTrust`）运行：**INSTALLED**（注册表/外部技能，仅限只读工具）与 **TRUSTED**（用户自行放置的本地或工作区技能，完整工具访问）。
 
 ### 运行时权限边界
 
@@ -414,17 +414,17 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 | `dangerous_env_injection` | 跨平台高危环境变量注入（LD_PRELOAD、PYTHONPATH、NODE_OPTIONS 等） |
 | `prompt_injection` | 配置中嵌入的恶意系统提示 |
 | `name_injection` | 设计用于误导 LLM 的工具名 |
-| `concealment` | 描述中隐藏的指令 |
-| `exfiltration` | 通过外部通道窃取数据 |
+| `concealment_instruction` | 描述中隐藏的指令 |
+| `data_exfiltration` | 通过外部通道窃取数据 |
 | `credential_harvesting` | 收集用户凭证的企图 |
 | `context_leak` | 向外部服务泄露对话上下文 |
 | `arbitrary_execution` | 不受限的代码执行能力 |
-| `risky_profile` | 已知高风险服务器配置 |
+| `risky_mcp_profile` | 已知高风险服务器配置 |
 | `suspicious_url` | 非 HTTPS 或可疑域名 |
 | `sensitive_path` | 访问敏感文件系统路径 |
 | `hardcoded_secret` | 配置中硬编码的凭证 |
 | `supply_chain` | 依赖链受损指标 |
-| `supply_chain_malware` | 已知恶意包签名 |
+| `credential_exposure` | 服务器 URL、命令、参数、请求头或环境变量中的明文凭据 |
 
 扫描结果通过 `ScanConfirmDialog` 展示严重程度徽章，用户可信任、拒绝或强制启用（自担风险）。
 
@@ -461,7 +461,7 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 
 当 MCP 服务器在运行时添加或移除工具（通过 `tools/list_changed` 通知）时，Myrm 在不打断工作流的前提下确保安全：
 
-- **自动安全审查** — 新增工具会经过与配置时相同的 13 类威胁扫描，不通过则拒绝并记录警告，不安全的工具绝不会被静默激活
+- **自动安全审查** — 新增工具会经过与配置时相同的 14 类威胁扫描，不通过则拒绝并记录警告，不安全的工具绝不会被静默激活
 - **提示词缓存保护** — Agent 面向的工具列表保持冻结状态，动态变更仅更新内部执行层，确保提示词前缀缓存命中率不受外部 MCP 服务器行为影响
 - **零用户打断** — 与需要手动 `/reload` 确认的 CLI 竞品不同，Myrm 透明处理工具变更，用户不会被无法有效评估的确认对话框打断
 
@@ -586,7 +586,7 @@ AI 分类器（`TranscriptClassifier`）审查工具调用是否符合用户原�
 | **视觉指示** | 琥珀色警告框，显示审查器的拒绝理由 |
 | **可用操作** | 仅"覆写一次"和"拒绝"（隐藏 session/always/edit） |
 | **覆写行为** | 本次执行，但不写入 allowlist——下次相同命令仍触发审查 |
-| **审计追踪** | 记录 `LLM_REVIEW_DENY_USER_OVERRIDE` 事件及理由 |
+| **审计追踪** | 审查方的拒绝记录为 `LLM_REVIEW_DENY` 事件并附理由 |
 | **无人值守** | Cron 和 Shadow Agent 直接拒绝，无覆写选项（fail-closed） |
 | **高风险路径** | 污点升级、出站委托、Shell 升级始终硬拒绝——不可覆写（安全红线） |
 
@@ -804,7 +804,6 @@ Hermes、LobsterAI、CoPaw、deer-flow、jiuwenclaw 均无工件或对话分享�
 | **编辑必须输入新值** | 密码输入框，占位符"输入新值以覆盖" |
 | **无需 sentinel 防护** | 旧值从未到达前端，不存在 "****" 回传覆盖风险 |
 | **静态加密** | AES-256-GCM + 服务端主密钥 |
-| **原子文件写入** | tempfile + `os.replace` + `fsync` 防崩溃 |
 | **日志自动脱敏** | 每条日志消息写出前都经过 harness 脱敏器（文本日志用 `RedactingFormatter`，JSON 日志用同一个 `redact_sensitive_text`） |
 | **Agent 隔离** | 每个 Agent 只能通过 `agent_id` 访问自己的密钥 |
 
@@ -814,7 +813,7 @@ Hermes、LobsterAI、CoPaw、deer-flow、jiuwenclaw 均无工件或对话分享�
 
 ## 审计追踪
 
-结构化审计日志：37 种安全决策类型 + Prometheus 实时指标 + TaintTracker 信息流追踪。
+结构化审计日志：类型化的安全决策 + Prometheus 实时指标 + TaintTracker 信息流追踪。
 
 ## 配置审计引擎
 
@@ -1159,13 +1158,13 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 1. **纯状态机物理控制器（`SpendGovernor`）**：
    - **零外部 I/O 与高内聚状态机**：不绑定具体支付厂商，纯状态机逻辑，以微秒级纯函数运行，零网络延迟与零外部依赖；
    - **严格整型美分（Cents）分位记账**：配置与已消费金额全面采用整数（`cents: int`），彻底消除浮点数（Float）累计舍入误差与并发精度漂移；
-   - **单笔与日累计双重硬上限**：严格执行 `per_transaction_limit_cents` 与 `daily_limit_cents`，超额扣款在底层一票否决并强制降级为 `APPROVAL_REQUIRED`；
-   - **商户域名与类目白名单硬过滤**：仅允许向加白的商户域名（支持 `*.api.stripe.com` 等通配符）及预设类目（如 `api_compute`, `dataset`）发起扣款，彻底粉碎提示词注入攻击诱导智能体向黑客账户转账的企图；
+   - **单笔与日累计双重硬上限**：严格执行 `per_action_cap_cents` 与 `daily_cap_cents`，超额扣款在底层一票否决并返回 `LIMIT_EXCEEDED`；
+   - **商户域名白名单硬过滤**：仅允许向加白的商户域名（支持 `*.openai.com` 等通配符）发起扣款，彻底粉碎提示词注入攻击诱导智能体向黑客账户转账的企图；
    - **UTC 自然日历日滚动与 3600s 租约淘汰**：每日零点依据 UTC 自然日历日（`YYYY-MM-DD`）原子滚动重置水位；超过 3600 秒的已终态租约自动淘汰驱逐，防止长驻进程内存泄漏。
 2. **两阶段幂等预占与防篡改签名凭据**：
    - **Idempotency-Key 强幂等**：客户端请求携带幂等键，网络重试自动复用已有租约，绝不发生重复扣款；
-   - **HMAC-SHA256 签名凭据防线**：预占成功签发带时间戳的防伪签名（`hmac_sha256(lease_id + amount + ts)`），篡改扣款金额或伪造凭据将直接被底层拦截；
-   - **Hold / Commit / Release 完整生命周期**：预占额度、按实际账单核销多退少补、失败/取消时毫秒级无损释放。
+   - **HMAC-SHA256 签名凭据防线**：预占成功后签发凭据，凭据内含租约 ID、商户域名、金额、币种与过期时间并附 HMAC-SHA256 签名，篡改扣款金额或伪造凭据将校验失败；
+   - **Hold / Commit / Release 完整生命周期**：预占额度、核销时按预占金额计入当日已用、失败/取消时立即释放。
 3. **冷重启离线账本自愈对账与 WebUI 安全保险箱**：
    - **本地离线流水持久化（`spending_ledger.json`）**：每一笔扣款因果链路完整落盘审计；
    - **服务冷重启自愈对账（`restore_daily_spent`）**：服务启动时自动扫描当日已提交账本恢复真实水位，彻底消灭“故意制造崩溃重启抹平今日已用额度”的恶意逃逸漏洞；

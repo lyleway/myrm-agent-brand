@@ -81,22 +81,17 @@ Myrm 实现全链路工业级政策阻断自愈闭环：
 
 错误时提供结构化可执行反馈：
 
-### 9 类错误
+### 错误分类
 
-| 类别 | 示例 | 恢复提示 |
-|----------|---------|---------------|
-| `FileNotFoundError` | 文件引用缺失 | 建议搜索正确路径 |
-| `PermissionError` | 权限不足 | 建议请求审批 |
-| `ConnectionError` | 网络失败 | 自动退避重试 |
-| `UnwrittenDeliverable` | 交付物未落盘 | 静态嗅探中英双模代码/文档交付声明，零写工具调用时硬拦截打回并注入 `_completion_check` 自愈；强制结束时自动将未落盘草案保全至 `.myrm/staged_artifacts/`（LRU 20 限制） |
-| `TimeoutError` | LLM 超时 | 增加超时或简化请求 |
-| `RateLimitError` | API 配额用尽 | 换 Key 或等待 |
-| `ContextOverflow` | 窗口超限 | 触发压缩 |
-| `AuthError` | 凭证无效 | 轮换下一 Key |
-| `ToolError` | 工具执行失败 | 尝试替代工具 |
-| `ModelError` | 模型能力不足 | 建议切换到更强模型 |
+错误在发生处被分类，使每类故障走匹配的恢复路径：
 
-每条错误含 `error_hint`、`error_category`（28 种规范化分类，由 `ToolErrorCategory` StrEnum 统一管理，4 语言 i18n 全覆盖）与建议 `RecoveryAction` — GUI 显示为可点击按钮。跨层同步测试套件确保 harness 枚举与前端 i18n key 永不漂移。
+| 层级 | 分类依据 | 类别 | 后续处理 |
+|------|----------|------|----------|
+| **LLM 调用** | `ErrorKind` | `CONTEXT_OVERFLOW`、`RATE_LIMIT`、`OVERLOADED`、`BILLING`、`TIMEOUT`、`AUTH`、`SAFETY_BLOCK`、`FORMAT_ERROR`、`RESPONSE_FORMAT_ERROR`、`MODEL_NOT_FOUND`、`CHALLENGE_BLOCKED`、`TLS_CERTIFICATE`、`UNKNOWN` | `LLMErrorDiagnostic` 将故障转为带解决步骤的本地化卡片；可故障转移的类别可通过切换模型解决 |
+| **工具执行** | `ToolError` + `ToolErrorCategory` | `timeout`、`oom`、`not_found`、`sandbox_ro`、`network_blocked`、`permission_denied`、`syntax`、`import`、`output_limit`、`loop_guard`、`circuit_breaker`、`policy_denied`、`user_declined`、`approval_timeout` 等 | 模型收到诊断上下文、`user_hint` 与按优先级排序的 `recovery_suggestions`，再自行决定如何继续 |
+| **交付物未落盘** | `UnwrittenDeliverable` | 只出现在回复里、从未经写工具落盘的大段代码或文档 | 完成守卫扣下该回答，要求模型写入文件或如实说明未完成部分；强制结束时自动将草案保全至 `.myrm/staged_artifacts/`（最多保留 20 份，超出时清理最旧的） |
+
+每个失败步骤展示 `error_hint`、`error_category`（`ToolErrorCategory` 取值，WebUI 六种语言全覆盖）与建议的 `RecoveryAction` — GUI 显示为可点击按钮。跨层同步测试套件确保 harness 枚举与前端 i18n key 永不漂移。
 
 ### 交互式恢复按钮
 
@@ -282,9 +277,9 @@ Agent 有可配置迭代上限（默认 50），阈值基于图递归限制动�
 
 ## 文件检查点
 
-任何破坏性文件操作前，`AutoSnapshotInterceptor` 自动快照：
+任何破坏性文件操作前，`SnapshotInterceptor` 自动快照：
 
-- 覆盖 6 类工具：`write_file`、`patch_file`、`delete_file`、`move_file`、`execute_terminal`、`code_execute`
+- 覆盖文件写入、追加、删除、补丁与 bash 命令（`file_write`、`file_append`、`file_delete`、`patch_file`、`bash`）
 - 每轮去重防冗余快照
 - 快照支持 GUI 一键回滚
 

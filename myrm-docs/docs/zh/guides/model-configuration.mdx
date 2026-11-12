@@ -226,7 +226,7 @@ Myrm 在浏览器标签、桌面端与 SaaS 之间保持设置一致——**刷�
 
 > **说明：** 没有独立的 **Consensus** ActionMode；`action_mode=consensus` 返回 **400** — 请使用 `action_mode=agent` 并携带 `active_moa_preset_id`。
 
-**Hermes 迁移：** 向导 confirm 时，default `moa.presets` 参考模型写入目标智能体 overlay（`hermes_moa_migrator`）。见 [数据迁移 — Hermes MoA 参考模型导入](/docs/zh/guides/data-migration#hermes-moa-参考模型导入向导-confirm)。
+**Hermes 迁移：** Hermes MoA 预设不会被导入；Hermes 迁移后 Readiness 检查会引导你到智能体设置页开启叠加。见 [数据迁移 — Hermes MoA 预设](/docs/zh/guides/data-migration#hermes-moa-预设)。
 
 ## 成本可视化
 

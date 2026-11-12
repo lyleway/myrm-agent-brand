@@ -94,20 +94,9 @@ When migrating from **Pi**, the wizard auto-scans `~/.pi/agent/` and provides fi
 - Empty messages, invalid JSON, non-dict content blocks are safely skipped
 - Pi has no MCP configuration (tech stack difference) — does not affect migration completeness
 
-## Hermes MoA Reference Import (Wizard Confirm)
+## Hermes MoA Presets
 
-When your Hermes `config.yaml` includes a `moa` block with reference models, the migration wizard can write them into the target Agent's **`engine_params.moa_overlay`** on confirm:
-
-| Step | What happens |
-|------|----------------|
-| **Dry-run** | Preview includes `hermes_moa` lane — shows default (or first enabled) preset name and reference model count |
-| **Confirm** | `hermes_moa_migrator` maps Hermes refs → Myrm overlay; skips refs that fail provider resolution |
-| **After import** | Open chat → model picker **Mixture of Agents** group → pick **Standard / Deep Review / Fast** to opt in per session |
-
-**Honest boundaries:**
-- Only the **default** Hermes preset's reference set is imported (multiple presets with **different** ref pools → create multiple Agent Profiles)
-- Hermes **aggregator** model is **not** migrated — Myrm primary model absorbs advisor output (by design)
-- Provider keys must be configured in Myrm before refs resolve; unresolvable refs are skipped with logging
+Hermes MoA presets are **not imported**: they do not map one-to-one onto Myrm's MoA overlay, and an imported copy would look migrated while behaving differently. If your Hermes setup used MoA, the post-import readiness check shows a setup hint that links to the Agent settings, where you enable the MoA overlay and then pick a preset in the chat model picker.
 
 ## Zero-Friction Cross-Platform Session Migration (Claude Code / Codex / Cursor)
 
@@ -116,7 +105,7 @@ When migrating from **Claude Code**, **OpenAI Codex CLI**, or **Cursor** to Myrm
 | Technical Dimension | Competitor Friction / Legacy Defect | Myrm Zero-Friction Solution | Core Architecture |
 |---|---|---|---|
 | **Session Continuity** | Context lost on tool switch, forcing user to restart and re-explain background | High-fidelity Session Lane preserves multi-turn user prompts, thinking traces, and tool arguments/outputs | `runtime/context/transcripts/` + `SessionMigrationService` |
-| **Protocol Normalization** | Claude Code JSONL stream vs Codex chunked JSON format mismatch | `CanonicalTranscriptParser` extracts clean turns and strips platform-specific `<system-reminder>` artifacts | `claude_parser.py` · `codex_parser.py` |
+| **Protocol Normalization** | Claude Code JSONL stream vs Codex chunked JSON format mismatch | `ClaudeTranscriptParser` / `CodexTranscriptParser` extract clean turns and strip Claude Code `<system-reminder>` artifacts | `claude_parser.py` · `codex_parser.py` |
 | **Sandbox Workspace Re-anchoring** | Hardcoded host paths (e.g. `/Users/dev/...`) cause `FileNotFoundError` in sandbox | `SandboxPathRemapper` detects `host_root` and recursively normalizes all tool paths to container `/workspace` | `path_remapper.py` |
 | **Context Window Preservation** | Massive raw compile or installation logs flood prompt and overflow context | `ToolOutputCompactor` two-stage compaction keeps head/tail 25/15 lines and collapses middle logs, saving 90%+ tokens | `tool_compactor.py` |
 | **Instant Handoff Loop** | Unclear where imported sessions go or how to resume work | Preview Step renders `SessionPreviewCard`; Result Step provides instant **Go to Session & Resume** button | `memory-migration-wizard/` |

@@ -21,7 +21,7 @@ Myrm 提供**编译型知识库（Wiki）**——不是让 Agent 解读的一堆
 | **批次弹性熔断** | 10 篇 batch 批次 + 断路器 | 速率超限或配额异常时安全暂停，杜绝级联重试账单消耗。 |
 | **向量超限熔断治理** | `resolve_embed_failure` 策略 | 自动捕获 `EmbedInputTooLargeError` 并降级为单文档暂停，保护批次队列平稳运行。 |
 | **双车道流水线与有界背压** | Object/Job Lane 双流并发 + 有界队列背压 | 微观切片与宏观大纲自底向上协同生成，内存锁定在 $O(1)$ 常数安全区，海量资产入库永不 OOM。 |
-| **共享工作区三层事实信任结构** | `FactTrustPolicy`（Truth 1.2x / Draft 0.3x / Deprecated 0.1x）+ `StaleFileArchiver` | 区分拍板真理、过程草稿与废弃材料，检索底层动态置信加权，彻底消灭 Agent 跨版本知识幻觉，草稿自动巡检安全归档。 |
+| **共享工作区三层事实信任结构** | `FactTrustPolicy`（Truth 1.2x / Draft 0.3x / Deprecated 0.1x） | 区分拍板真理、过程草稿与废弃材料，检索底层动态置信加权，彻底消灭 Agent 跨版本知识幻觉。 |
 | **全流程 HITL 审批** | `WikiPendingEdits` 队列 | 所有生成的新概念必须经过用户审阅方可落盘。 |
 | **沙箱原生 Git 快照** | `vault_git.py` SSOT 钩子 | 13 处写路径自动产生本地 Git 提交快照，杜绝远端同步鉴权死锁与凭据泄露。 |
 | **每轮规程主动注入与 150ms 超时降级** | `KnowledgePackSelector` + `ProactivePackMiddleware` | WebUI 与桌面端对话的每一轮开始时按当轮问题并发检索，相关度门槛（挡掉大多数库里没有答案的问题），Jaccard ≥0.70 语义去重，硬预算 ≤600 字符，检索超过 150ms 就放弃本轮注入、对话照常进行；片段只追加在当前问题末尾，系统提示与更早的对话内容保持不变。审批或澄清之后继续的运行、工作流运行、零 LLM 的 Quick Lane，以及经 IM 通道、定时任务、语音或 OpenAI 兼容接口进来的请求都不带片段。只读已发布的页面：标为草稿或被拦截的页面不会到达模型；索引缺失或读不出的纯 Markdown 笔记文件夹按文件读取。无痕会话与关闭记忆的会话不带片段。 |
@@ -44,7 +44,7 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 
 - **概念双向链接**：底层引擎（`get_concept_links`）原生解析 Markdown 链接关系，概念卡片即时展示出链（引用的外部词条）与反向入链（被哪些词条或任务引用），彻底消除单向超链孤岛。
 - **上下文提及片段即时捕获**：自动提取引用该概念时的段落与句群语境摘要（`_extract_mention_record`），无需打开全文即可洞察引用背景。
-- **多层级领域知识树动态导航**：`DomainKnowledgeTreeNavigator` 将海量概念按领域（Domain）及子主题归类树状组织，实时展示词条计数、健康度徽标与未解决依赖标记。
+- **概念文件夹树**：概念以文件夹树组织（`WikiConceptTree`），支持搜索、拖拽重组、重命名与删除。
 - **沙箱本地 0 Token 毫秒级漫游**：概念下钻与图谱遍历完全运行在单机沙箱本地 SQLite + AST 引擎中，提供 sub-millisecond 级丝滑交互，不消耗任何外部 LLM Token。
 
 ## 按智能体隔离的 Wiki
@@ -57,7 +57,7 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 
 ## 记忆 + Wiki 统一检索
 
-智能体配置中**同时启用 Wiki 与 Memory** 时，Myrm 挂载 **`knowledge_recall_tool`**（`corpus=all`）— 一次工具调用同时检索长期记忆与该智能体 Wiki。记忆命中会写入 **citedMemoryIds** 供 UI 展示；Wiki 命中在工具结果文本中返回。
+智能体配置中**同时启用 Wiki 与 Memory** 时，`memory_search_tool` 支持 `corpus=all` — 一次工具调用同时检索长期记忆与该智能体 Wiki。记忆命中会写入 **citedMemoryIds** 供 UI 展示；Wiki 命中在工具结果文本中返回。
 
 默认智能体已开启 Memory；在 **智能体配置 → 内置工具** 中打开 Wiki 即可走统一检索路径。
 
@@ -309,7 +309,7 @@ Wiki 不是「写完就忘」的死水。Myrm 用代码级路径把知识库和 
 
 **安全与门控：** 全部路径经**归档安全扫描**（凭证拒收/脱敏）与 **raw gate**（稳定路径禁止 silent overwrite）。**`enable_wiki`** 为智能体级总开关 — Settings 无 per-source 开关。
 
-**召回方向：** Wiki 内容通过 **`knowledge_recall_tool(corpus=wiki|all)`** 按需 pull 进对话（Wiki+Memory 双开时）— 非 OpenClaw 式每轮 push digest。
+**召回方向：** Wiki 内容通过 **`memory_search_tool(corpus=wiki|all)`** 按需 pull 进对话（Wiki+Memory 双开时）— 非 OpenClaw 式每轮 push digest。
 
 ## 换 embedding → 一键重建向量索引
 
@@ -516,7 +516,7 @@ Settings → Wiki → Overview 的 **Obsidian Vault** 卡片提供反向打开�
 
 在 **设置 → 模型** 中配置 **Vision Fallback Model** 后，Myrm 会用视觉模型为 `wiki/assets/` 下的图片生成 caption 并建立索引（FTS5 + 可选向量混合检索）。**无需**单独的 image search 工具即可找图：
 
-- **`wiki_query` / `knowledge_recall(corpus=wiki|all)`** — 用自然语言问「架构图在哪」可返回 asset 命中，Chat **Sources 带缩略图** citation。
+- **`wiki_query` / `memory_search_tool(corpus=wiki|all)`** — 用自然语言问「架构图在哪」可返回 asset 命中，Chat **Sources 带缩略图** citation。
 - **设置 → Wiki → Overview** — `asset_index` badge 显示已索引/待处理/失败数量；有图但未配 vision 时显示 amber 提示并引导至模型设置。
 - **导入链路** — Obsidian 导入会后台调度 asset 索引；compile/maintain 也会刷新 asset 索引。
 

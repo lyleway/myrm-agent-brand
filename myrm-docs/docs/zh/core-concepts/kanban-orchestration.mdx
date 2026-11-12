@@ -226,13 +226,13 @@ Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任�
 
 1. **Worker** 执行任务
 2. **工作区 Diff 注入**：系统自动在 Worker 执行前后对工作区做 stat 快照，将文件变更差异（新增/修改/删除）注入 Verifier 的审查提示中，无论 Worker 是否汇报均可见
-3. **物理证据**：须返回结构化 `verifiable_credentials`（文件路径、CLI 退出码等），仅自然语言宣称 PASS 会被判 FAIL
-4. **Verifier** 在只读沙箱独立审查结果、工作区差异与证据
+3. **执行证据**：Verifier 须在只读沙箱中实际运行命令（测试脚本、`curl`/`ping`）并附上 STDOUT/STDERR 日志；系统记录是否真正启动过进程，未执行任何命令就给出的 PASS 会被判为无效（inconclusive），不被采信
+4. **Verifier** 在只读沙箱独立审查结果与工作区差异，并通过实际执行命令验证
 5. 验证失败则 Worker 按 Verifier 反馈重试
 6. **验证结果实时推送**：每轮验证发射结构化 `VERIFICATION_VERDICT` SSE 事件，前端在聊天进度中展示 PASS/FAIL 状态、置信度和 findings 摘要
 7. 最大重试可配置
 
-根除「幻觉式成功」。
+丢弃未经执行验证的 PASS。
 
 ### 预算控制与熔断
 
@@ -243,9 +243,9 @@ Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任�
 | `max_spawn_depth` | 最大嵌套深度 |
 | `context_budget` | 每子 Agent 独立 Token 预算 |
 | `budget_tokens` / `max_cost_usd` | 硬性花费上限 |
-| `max_agent_iterations` | **熔断**：物理限制迭代步数防无限循环 |
+| `max_turns` | **熔断**：每个子 Agent 的轮次上限，防无限循环 |
 
-**智能模型降级**：预算将尽时可自动从昂贵推理模型降到更便宜模型，仍尝试完成任务。预算耗尽产生结构化错误，非静默失败。
+**预算压力 Eco 模式**：业务层报告预算压力时，上下文管线切换到 Eco 模式——压缩更早触发、保留的近期工具调用更少。预算耗尽产生结构化错误，非静默失败。
 
 ### 工作区隔离与 UI 黑名单
 

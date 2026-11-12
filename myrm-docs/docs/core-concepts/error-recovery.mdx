@@ -81,22 +81,17 @@ When one API key hits rate limits, the system automatically rotates to the next 
 
 When errors occur, the system provides structured, actionable feedback:
 
-### 9 Error Categories
+### Error Categories
 
-| Category | Example | Recovery Hint |
-|----------|---------|---------------|
-| `FileNotFoundError` | Missing file reference | Suggest searching for correct path |
-| `PermissionError` | Insufficient access | Suggest requesting approval |
-| `ConnectionError` | Network failure | Auto-retry with backoff |
-| `UnwrittenDeliverable` | Deliverable not persisted | Heuristic sniffer blocks unwritten code/docs claims without write tools, injecting `_completion_check` self-healing; auto-stages drafts to `.myrm/staged_artifacts/` upon forced exit |
-| `TimeoutError` | LLM response timeout | Increase timeout or simplify request |
-| `RateLimitError` | API quota exceeded | Switch key or wait |
-| `ContextOverflow` | Window exceeded | Trigger compression |
-| `AuthError` | Invalid credentials | Rotate to next key |
-| `ToolError` | Tool execution failed | Try alternative tool |
-| `ModelError` | Model capability gap | Suggest switching to a stronger model |
+Errors are classified where they happen, so each failure gets the recovery path that fits it:
 
-Each error includes a structured context with `error_hint`, `error_category` (28 canonical categories via `ToolErrorCategory` StrEnum, fully i18n-translated in 4 languages), and suggested `RecoveryAction` — displayed as clickable buttons in the GUI. A cross-layer sync test suite ensures the harness enum and frontend i18n keys never drift.
+| Layer | Classified as | Categories | What happens next |
+|-------|---------------|------------|-------------------|
+| **LLM call** | `ErrorKind` | `CONTEXT_OVERFLOW`, `RATE_LIMIT`, `OVERLOADED`, `BILLING`, `TIMEOUT`, `AUTH`, `SAFETY_BLOCK`, `FORMAT_ERROR`, `RESPONSE_FORMAT_ERROR`, `MODEL_NOT_FOUND`, `CHALLENGE_BLOCKED`, `TLS_CERTIFICATE`, `UNKNOWN` | `LLMErrorDiagnostic` turns the failure into a localized card with resolution steps; failoverable kinds can be resolved by switching models |
+| **Tool execution** | `ToolError` + `ToolErrorCategory` | `timeout`, `oom`, `not_found`, `sandbox_ro`, `network_blocked`, `permission_denied`, `syntax`, `import`, `output_limit`, `loop_guard`, `circuit_breaker`, `policy_denied`, `user_declined`, `approval_timeout` and more | The model receives the diagnostic context, a `user_hint` and ordered `recovery_suggestions`, then decides how to continue |
+| **Unwritten deliverable** | `UnwrittenDeliverable` | Substantial code or documents that appear only in the reply and were never written by a write tool | The completion guard holds the answer back and tells the model to write the file or state what was not done; on forced exit, drafts are auto-staged to `.myrm/staged_artifacts/` (at most 20 kept; older drafts are pruned) |
+
+Each failed step shows an `error_hint`, an `error_category` (a `ToolErrorCategory` value, translated in all six WebUI languages) and suggested `RecoveryAction`s — displayed as clickable buttons in the GUI. A cross-layer sync test suite ensures the harness enum and frontend i18n keys never drift.
 
 ### Interactive Recovery Buttons
 
@@ -282,9 +277,9 @@ Weak models often **ignore tool feedback**: after a tool returns a clear, unreco
 
 ## File Checkpoint
 
-Before any destructive file operation, `AutoSnapshotInterceptor` automatically takes a snapshot:
+Before any destructive file operation, `SnapshotInterceptor` automatically takes a snapshot:
 
-- Covers 6 tool categories: `write_file`, `patch_file`, `delete_file`, `move_file`, `execute_terminal`, `code_execute`
+- Covers file writes, appends, deletes, patches and bash commands (`file_write`, `file_append`, `file_delete`, `patch_file`, `bash`)
 - Per-turn deduplication prevents redundant snapshots
 - Snapshots enable single-click rollback in the GUI
 

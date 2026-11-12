@@ -62,7 +62,7 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
 
 **幂等保证**：所有过滤操作严格幂等——相同输入永远产生相同输出。确保历史消息在多步工具调用循环中不会被不同方式修改，保护 LLM 前缀缓存稳定性。聚合截断（会因上下文预算变化产生不同结果从而破坏缓存）已被彻底消除，其职责由 Layer 1.5 裁剪、L2 压缩和单条溢出处理三层冗余覆盖。
 
-**全文可恢复**：所有被过滤的大结果均持久化到 `.myrm/artifacts/tool_outputs/`，Agent 随时可通过文件读取工具回查原始内容。
+**全文可恢复**：所有被过滤的大结果均持久化到 `.context/{chat_id}/evicted/`，Agent 随时可通过文件读取工具回查原始内容。
 
 ### 第 1.5 层：每步主动工具结果归档
 
@@ -321,17 +321,17 @@ Myrm 自动发现并注入项目级规则文件，使 Agent 遵循团队约定�
 
 此外，子 Agent 通过 `enable_context_compression` **继承完整的上下文流水线**，其内部执行过程就已享受同样的压缩、剪枝和摘要层——从源头防止产出冗长结果。
 
-**分支作用域合并与物理事实对账**：当主会话触发上下文压缩时，传统架构容易遗忘子 Agent 在分支中修改的代码文件与产生的重要交接。Myrm 通过 `merge_subagent_branch_artifacts` 递归收集关联子 Agent 的文件变动，由 `ExecutionStateValidator` 实施物理落盘对账，并由 `merge_subagent_handovers_into_summary` 确定性归并关键产物至 `StructuredSummary`，从源头杜绝多智能体任务中的"分支失忆"与重复委派。
+**分支作用域合并与物理事实对账**：当主会话触发上下文压缩时，传统架构容易遗忘子 Agent 在分支中修改的代码文件与产生的重要交接。Myrm 通过 `merge_subagent_branch_artifacts` 递归收集关联子 Agent 的文件变动，由 `reconcile_summary_execution_state` 实施物理落盘对账，并由 `merge_subagent_handovers_into_summary` 确定性归并关键产物至 `StructuredSummary`，从源头杜绝多智能体任务中的"分支失忆"与重复委派。
 
 **子 Agent 压缩安全**：子 Agent 上下文压缩时，同样的流水线保护生效——`extract_protected_head` 保护前导系统消息，摘要以 `HumanMessage`（而非 `SystemMessage`）注入以保护提示词缓存，`ensure_tool_pair_integrity` 验证消息结构完整性。压缩后子 Agent 上下文始终以合法系统消息开头，从架构层面消除了竞品中常见的「压缩后 assistant-first 被拒」失败模式。
 
 **为什么重要**：竞品将"让子 Agent 处理长日志，主 Agent 只看结果"描述为目标——Myrm 已通过零信息丢失（`file_read_tool` 读 `vault://`，支持行号范围）、聊天内 **VaultArtifactCard** 与结构化交接状态完整实现；无需额外 LLM vault 元工具。
 
-## 会话树多分支物理工作区原子隔离（SessionTreeBoundBranchState）
+## 会话树多分支物理工作区原子隔离
 
 在支持回退（Rewind）与多方案分支尝试（Fork/Branching）的长程开发场景中，传统 Agent（如 Hermes-Agent、DeepSeek-Harness、OpenClaw）普遍存在**沙箱工作区物理状态与会话历史脱节（脑裂 Split-Brain）**的致命问题。用户回退会话后，物理工作区残留的代码改动与被污染的待办清单仍被持续注入，导致模型陷入幻觉。
 
-MyrmAgent 引入了 **`SessionTreeBoundBranchStateAndToolResultDetailsBridge`** 架构：
+Myrm 把任务状态绑定到消息树：`fold_branch_todo_state` 从当前分支自己的消息重建待办清单，服务端在每次会话树变更后对齐工作区待办文件：
 
 ```
                 ┌────────────────────────────────┐
@@ -348,27 +348,23 @@ MyrmAgent 引入了 **`SessionTreeBoundBranchStateAndToolResultDetailsBridge`** 
                ▼                                 ▼
 ┌──────────────────────────────┐  ┌──────────────────────────────┐
 │       Branch B (兄弟分支)     │  │       Branch C (探索回退)     │
-│  todos.json 独立折叠快照      │  │  os.replace 原子回滚工作区   │
+│  todos.json 独立折叠快照      │  │  原子回滚工作区              │
 └──────────────────────────────┘  └──────────────────────────────┘
 ```
 
 ### 1. 核心技术特征
 
-1. **6 大突变入口生命周期全覆盖**：
-   - **创建分支（Branch Creation）**：派生新分支节点时自动捕获当前拓扑快照；
-   - **回退历史（Rewind）**：两阶段原子编排，回退消息的同时原子重置工作区物理文件；
-   - **切换兄弟分支（Switch Sibling）**：秒级挂载目标分支持久化快照，自动折叠/展开分支待办；
-   - **工具执行后（Post-Tool Execution）**：写操作即时同步分支状态指纹；
-   - **异常中断（Abort / Crash）**：捕获故障现场孤儿状态并安全熔断保护；
-   - **恢复挂载（Resume Mount）**：冷重启自愈校验，物理文件与会话树 1:1 双向对齐。
+1. **变更入口覆盖**：
+   - 会话树每次变更（回退、重试、撤销、切换兄弟分支）后，`sync_workspace_todos_for_active_branch` 将工作区待办文件与当前分支对齐；`resolve_session_todo_store` 先折叠分支消息，折叠不出结果时回退读取文件；
+   - **回退（Rewind）**在需要还原文件时分两阶段：先做物理工作区还原（还原前先打一份回退前快照，还原失败即恢复该快照），再做数据库原子变更——文件还原失败时不会出现消息已删而文件仍被改动的脑裂。
 
-2. **原子文件替换与防误删兜底**：
-   - 彻底废弃易受写入中断损毁的直接覆盖写入，底层全量采用 **`os.replace` 原子临时文件交换**；
-   - 内置 **`preserve_on_empty`** 机制：当分支切换或空快照冲刷时，硬核保护已有有效文件，杜绝幽灵待办或误删文件导致的代码丢失。
+2. **原子写入与删除守卫**：
+   - 待办清单使用崩溃安全的原子写入（`atomic_write`），绝不原地覆盖；
+   - 仅当会话已无任何消息时才删除工作区待办文件；消息仍在但折叠不出待办状态时，保留现有文件不动。
 
 3. **前端多维刻度感知与即时呈现**：
-   - WebUI 侧挂载 `TurnTimelineRail`，悬浮预览卡片支持分支切换与秒级回退定位；
-   - 待办清单与工具详情双向桥接，切换分支时自动触发 UI 状态平滑过渡，零残留、零串味。
+   - WebUI 侧挂载 `TurnTimelineRail`，悬浮预览卡片与 Alt+↑/↓ 键盘轮次跳转，便于长会话导航；
+   - 待办清单由各分支自己的工具详情重建，分支之间互不串味。
 
 ## 会话笔记
 

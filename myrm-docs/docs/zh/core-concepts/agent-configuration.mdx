@@ -272,7 +272,7 @@ GUI 配置编辑器提供 5 个独立面板（技能 / MCP / 内置工具 / 子�
 
 **按 Agent 的 `external_cli` 开关：** 本地模式下 **设置 → 开发者 → 外部 Agent** 会自动检测 PATH 中的 CLI —— 若 Claude Code 已配置三方模型，**无需** Anthropic 官方订阅凭据也可委派；Settings 徽章显示「**CLI 可用**」（而非误导性的「未登录」）。仅在需要 `invoke_acp_agent_tool` 的 Agent 上开启「外部 CLI」（如 General Assistant、Code Developer）。Writer/Research 预设默认关闭，省约 216 Turn1 schema token。Settings 与内置工具面板双向交叉提示；聊天面板在 auto-detect 成功时不再误报「尚未配置 CLI 后端」。
 
-**MCP 治理统一收敛：** 当宿主客户端（IDE、GUI 或聊天界面）把 session 级 MCP 服务器塞给外部 Agent 时，Myrm 的 ACP 桥接会**忽略该注入并把 MCP 管理统一收敛到 Myrm 自身管线**——服务端记录明确的告警（`acp_host_mcp_ignored reason=myrm_manages_mcp`），而非静默绑定。任何 MCP 工具都无法因为「委派给外部 Agent 执行」就绕过 Myrm 的 7 层策略链、连接池自愈或运行时 prompt-injection 扫描。SDK 桥接同样把 `mcp_servers` 的完整 env（name/command/args/env）透传给子进程，第三方 MCP 凭据（API Key、内网地址）在委派过程中完整保留，绝不静默丢失。
+**MCP 治理统一收敛：** 当宿主客户端（IDE、GUI 或聊天界面）通过 ACP 把 session 级 MCP 服务器交给 Myrm 时，Myrm 的 ACP 服务端会把它们转换为原生 MCP 配置，并**在 Myrm 自身 MCP 管线下绑定到新建的会话**（`new_session`、`fork_session`，以及会话尚不存在时的 `resume_session`），同时记录 `acp_host_mcp_bound`。任何 MCP 工具都无法因为「委派给外部 Agent 执行」就绕过 Myrm 的 7 层策略链、连接池自愈或运行时 prompt-injection 扫描。SDK 桥接同样把 `mcp_servers` 的完整 env（name/command/args/env）透传给子进程，第三方 MCP 凭据（API Key、内网地址）在委派过程中完整保留，绝不静默丢失。
 
 **从 Hermes / AionUi 迁移：** 保留已安装的 Claude Code / Codex / Gemini CLI（Settings 自动检测），在自有 Agent 引擎与 MCP 生态之上可选委派，并额外获得 5 层审批与 SubAgent 编排。删除对话会立即释放已池化的外部 CLI 进程，不留后台僵尸任务。
 

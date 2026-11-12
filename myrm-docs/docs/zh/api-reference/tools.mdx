@@ -12,9 +12,8 @@ Agent 在处理一轮对话时调用工具。要从代码里给 Agent 配置工�
 | 工具 | 说明 |
 |------|-------------|
 | `browser` | 网页浏览与抓取 |
-| `file_system` | 文件读写 |
-| `terminal` | Shell 命令执行 |
-| `code_execute` | 沙箱内代码执行 |
+| `file_ops` | 文件读写 |
+| `code_execute` | 沙箱内 Shell 命令与代码执行 |
 | `grep_tool` | Ripgrep 正则内容搜索（两档：ripgrep，缺失或失败时由内置 Python 扫描接手；目录级搜索两档都不返回 `.env` 等敏感文件），路径分组密集化输出（≥5 匹配时自动去冗余路径），ReDoS 防护，非代码文件自动截断 |
 | `glob_tool` | 工作区内文件路径模式搜索 |
 | `@codebase` mention | 轻量工作区文件/扩展名概览，注入用户消息（配合 grep/glob 探索代码） |
@@ -22,7 +21,6 @@ Agent 在处理一轮对话时调用工具。要从代码里给 Agent 配置工�
 | `structured_clarify` | 对话内结构化表单：选项按钮、多选复选框、开放文本作答。提交后同一个 run 续跑；后端 900 秒守护超时以 `no_answer` 自动续跑。默认开启（`structured_clarify`）；关闭后 Turn1 不下发 `ask_question_tool` schema |
 | `todo_write` | 多步骤目标的结构化任务规划。硬性约束 MAX_TODOS=20 防止过度规划；单一 `in_progress` 并发限制保持执行聚焦。违规自动纠正并反馈 LLM。通过 Planning 开关按需启用，或在续聊时检测到已有 todos 自动启用 |
 | `web_fetch` | 3 级本地抓取（HTTP/Browser/Stealth）+ DOM 剪枝与 Markdown 提取 |
-| `github` | GitHub API 集成 |
 
 ### 默认工具组 vs 按需能力
 
@@ -31,7 +29,7 @@ Agent 在处理一轮对话时调用工具。要从代码里给 Agent 配置工�
 | 普通对话 | `web_search` + `memory` | — |
 | 编码 / 文件 | 勾选 **file_ops** → `glob_tool` + `grep_tool` + file_* **立即挂载**（与 Claude Code 同款 eager，非 discover） | `code_execute`（bash） |
 | MCP / 已绑定技能 | — | `discover_capability_tool` → `skill_select_tool` 搜**已绑定**库（`<BoundSkills>`） |
-| 外部技能市场 | — | `skill_discovery_tool` 从 GitHub/skills.sh **安装新技能**；Settings「发现」Tab 亦可浏览 |
+| 外部技能市场 | — | `skill_market_tool`（开关 `skill_market`）从 GitHub、skills.sh、ClawHub、LobeHub 搜索并**安装新技能**；Settings「发现」Tab 亦可浏览 |
 | Skill 质量清理 | WebUI **Curator** 一键 sweep | — |
 
 ## MCP 工具
