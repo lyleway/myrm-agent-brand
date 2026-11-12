@@ -50,7 +50,7 @@ Myrm 在聊天页中直接内嵌了 Agent 配置面板，实现「修改配置 �
 Agent 级 MCP 选择不是提示词建议，而是可执行边界：
 
 - **构建期选择**：Agent 配置保存 `mcp_ids`（服务器白名单）与 `mcp_tool_selections`（按服务器的工具白名单）；界面提供按服务器选择工具的入口。
-- **运行时强制**：每次 PTC MCP 调用都会经过 `ipc_proxy._check_scope_gate`，按 `agent_id` 查策略并拒绝白名单外的工具。换聊天/会话 ID 不能绕过。
+- **运行时强制**：选择在构建 Agent 时生效（`apply_agent_mcp_selection` 只保留选中的服务器，并把每个服务器的工具选择写成 `tool_include`），因此只有选中的工具会被注册。每次 PTC MCP 调用都按这份已注册的工具列表解析工具名，列表外的工具会被拒绝。选择来自 Agent 配置，与聊天/会话 ID 无关。服务器列表为空的 Agent 会继承全部已配置的服务器。
 - **技能回滚**：技能版本与批次快照存放在 server DB（`write_orchestrator` + `skill_optimization` + `mutation_batch_service`），前端有真实回滚入口；harness 不再保留第二套 JSONL history。
 - **诚实的缓存边界**：不宣称跨会话 MCP Schema 磁盘缓存；路由使用当前服务器目录。
 

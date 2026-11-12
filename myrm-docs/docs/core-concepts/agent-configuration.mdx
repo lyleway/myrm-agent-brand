@@ -50,7 +50,7 @@ You can inspect summary metrics from:
 Agent-level MCP selection is not just a prompt hint:
 
 - **Build-time selection**: the Agent profile stores `mcp_ids` (server allowlist) and `mcp_tool_selections` (per-server tool allowlist). The UI exposes a per-server tool selector.
-- **Runtime enforcement**: every PTC MCP call passes through `ipc_proxy._check_scope_gate`, which resolves the policy by `agent_id` and rejects tools outside the allowlist. Changing the chat/session id does not bypass the policy.
+- **Runtime enforcement**: the selection is applied when the Agent is built (`apply_agent_mcp_selection` keeps only the selected servers and turns each server's tool selection into `tool_include`), so only the selected tools are registered. Every PTC MCP call is resolved against that registered tool list, and a tool outside it is rejected. The selection comes from the Agent profile, not from the chat or session id. An Agent whose server list is empty inherits every configured server.
 - **Skill rollback**: skill versions and batch snapshots live in the server DB (`write_orchestrator` + `skill_optimization` + `mutation_batch_service`), with real UI rollback. The harness does not keep a second JSONL history.
 - **Honest cache boundary**: Myrm does not claim a cross-session MCP schema disk cache. Routing uses the live server catalog.
 

@@ -386,7 +386,7 @@ An assistant is more than a prompt: it owns a memory namespace, a browser login 
 |---|---|---|
 | Memory | `agent:{agent_id}` namespace; preferences, facts and rules do not mix | Agent settings → Memory |
 | Browser logins | Encrypted per-agent session vault; two assistants can sign in to the same site without overwriting each other | Settings → System → Saved Sessions (list / delete / clean up expired) |
-| Tools & MCP | Per-agent tool allowlist plus MCP server/tool allowlist; a missing policy is fail-closed | Agent settings → Tools / MCP |
+| Tools & MCP | Per-agent tool allowlist plus MCP server/tool allowlist; an assistant with an empty MCP server list inherits every configured server | Agent settings → Tools / MCP |
 | Outbound actions | Allow / ask / deny plus approvals; cron runs fail closed on integration writes, credential egress and out-of-scope writes | Settings → Approvals / Security |
 | Schedule | Every cron job is bound to an assistant (or the default assistant) | Settings → Cron |
 

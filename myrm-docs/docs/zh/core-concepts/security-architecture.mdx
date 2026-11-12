@@ -335,7 +335,7 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 |---|---|---|
 | 记忆 | `agent:{agent_id}` 命名空间；偏好、事实与规则互不污染 | 助手设置 → 记忆 |
 | 浏览器登录态 | 每助手独立加密会话金库；两个助手登录同一站点不会互相覆盖 | 设置 → 系统 → Saved Sessions（查看 / 删除 / 清理过期） |
-| 工具与 MCP | 每助手工具白名单 + MCP server/tool 白名单；未注册策略默认 Fail-Closed | 助手设置 → 工具 / MCP |
+| 工具与 MCP | 每助手工具白名单 + MCP server/tool 白名单；MCP server 列表为空的助手继承全部已配置的 server | 助手设置 → 工具 / MCP |
 | 外发动作 | allow / ask / deny + 审批；cron 对集成写、凭据外泄、越界写 Fail-Closed | 设置 → 审批 / 安全 |
 | 定时任务 | 每个 Cron 任务绑定到某个助手（或默认助手） | 设置 → 定时任务 |
 
