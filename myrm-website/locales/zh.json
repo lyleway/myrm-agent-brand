@@ -203,7 +203,7 @@
         },
         "ecosystem": {
           "question": "MyrmAgent 与 OpenClaw、微软 Autopilot 等生态是什么关系？如何跨 Agent 共享工具与记忆？",
-          "answer": "开放共赢，原生开放标准端点。别的方案试图做一层笨拙的代理中间件（router proxy），让模型多走 4 轮乒乓往返才能调一次工具，既烧 Token 又毁掉缓存；\n\nMyrm 的路线截然不同：\n- **原生对外暴露一等 MCP 资源**：Myrm 直接暴露标准的 Memory & Wiki MCP 端点（`api/mcp/`），外部任意 Agent（Claude Code、Cursor、手机端等）均可像本地挂载一样直接共享用户的长期记忆账本与 Obsidian Wiki；\n- **Direct FC 零中间代理**：坚持渐进式披露与原生函数调用，1 轮直达，95%+ 缓存永久锁定，拒绝劣质二级代理；\n- **Zero-Disk 密钥金库与 OCAP 衰减授权**：第三方连接凭据保存在本地隔离沙箱卷中，按任务临时颁发能力令牌，任务结束权限即刻销毁，从源头封死凭据外泄风险；"
+          "answer": "开放共赢，原生开放标准端点。Myrm 直接在自己的服务端提供标准 MCP 端点，外部 Agent 无需任何中转层即可直连；\n\n具体做法：\n- **原生对外暴露一等 MCP 资源**：Myrm 直接暴露标准的 Memory & Wiki MCP 端点（`api/mcp/`），外部任意 Agent（Claude Code、Cursor、手机端等）均可像本地挂载一样直接共享用户的长期记忆账本与 Obsidian Wiki；\n- **Direct FC 零中间代理**：坚持渐进式披露与原生函数调用，1 轮直达，95%+ 缓存永久锁定，拒绝劣质二级代理；\n- **Zero-Disk 密钥金库与 OCAP 衰减授权**：第三方连接凭据保存在本地隔离沙箱卷中，按任务临时颁发能力令牌，任务结束权限即刻销毁，从源头封死凭据外泄风险；"
         },
         "regression": {
           "question": "换模型或改了提示词，之前的本事会不会退步？",
