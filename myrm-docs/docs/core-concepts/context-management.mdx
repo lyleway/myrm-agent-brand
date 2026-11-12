@@ -385,9 +385,8 @@ Compression thresholds adapt automatically based on context utilization:
 
 | Utilization | Action |
 |-------------|--------|
-| 40% | Begin monitoring, prepare for compression |
-| 50% | Light compression (dedup, truncation) |
-| 70% | Full compression (priority-aware removal) |
+| 40% | Summarization starts (early warning) |
+| 50% | Compression starts (dedup, truncation, removal) |
 | 90% | Emergency compression (safety net) |
 
 ## Zero-Threshold Emergency Compaction
