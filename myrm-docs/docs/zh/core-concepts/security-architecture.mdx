@@ -1099,11 +1099,11 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 
 ## 内核级沙箱与供应链纵深防御 (Bubblewrap / Seatbelt & Google OSV)
 
-针对第三方依赖已知高危漏洞（CVE）与沙箱逃逸隐患：
+针对第三方恶意依赖包与沙箱逃逸隐患：
 
 1. **Agent-in-Sandbox 内核物理隔离（Linux Bubblewrap & macOS Seatbelt）**：所有代码执行强制运行于操作系统的专属命名空间中（`--unshare-user`, `--unshare-pid`, `--unshare-net`）。核心系统目录默认以只读挂载（`--ro-bind /usr`），宿主个人凭证（`~/.ssh`, `~/.aws`）物理未映射（`ENOENT`）。
 2. **默认物理断网边界**：沙箱代码执行默认处于完全断网状态（`--unshare-net`），从物理底层切断反弹 Shell、命令注入或漏洞利用导致的数据外发路径。
-3. **Google OSV.dev 情报联动与离线安全咨询库**：实时接入 Google 官方 OSV 全球漏洞库（`osv_scanner.py`），结合离线受感染依赖特征库（`security_advisories.py`）与包安装生命周期脚本审计（`package_audit.py`），构筑坚固的供应链防线。
+3. **运行时供应链健康探针**：系统健康快照会逐一审计运行时已安装的 Python 包，对照离线受感染依赖特征库（`security_advisories.py`）与 Google OSV.dev 批量查询（`osv_scanner.py`），命中恶意或被投毒的包即判为严重失败；技能安装时另行审计包生命周期脚本（`package_audit.py`）。
 
 ## 企业级出网代理策略与本地回环绝对防护 (Enterprise Outbound Proxy & Loopback Hardlock)
 

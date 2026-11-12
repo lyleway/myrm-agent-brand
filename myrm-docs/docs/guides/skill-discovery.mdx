@@ -63,16 +63,6 @@ In addition to online marketplace discovery, Myrm allows developers to mount loc
    - **Zero Context Bloat**: Employs a three-level progressive loading mechanism (Level 1 lightweight metadata at boot ➔ Level 2 on-demand `SKILL.md` SOP during planning ➔ Level 3 exact function docs upon execution), slashing token consumption by 70%+ and eliminating LLM Tool Confusion;
    - **Pain-Point-Driven 3-Step Wizard**: Enables non-technical users to choose their current business bottleneck (e.g. invoice reconciliation or code audit), auto-assembles the top 2–3 curated skills, and instantiates a ready-to-work specialist agent in 10 seconds.
 
-## Supply Chain Security Rescan & Auto-Quarantine
-
-Third-party skill packages and their underlying dependencies (npm / PyPI) may expose newly discovered CVE vulnerabilities or fall victim to open-source supply chain poisoning over time.
-
-Myrm provides an automated **Installed Skill Supply Chain Rescan Engine**:
-
-1. **Dual-Track Detection**: Built-in known malicious package catalog (zero-latency offline matching, network-independent) + OSV.dev online CVE batch query with 24h local caching.
-2. **Auto-Quarantine & Global Event Broadcast**: When a critical vulnerability or poisoned package is detected, Myrm automatically **quarantines & disables** the compromised skill and broadcasts `SKILL_POOL_UPDATED` across the UI and runtime to prevent misuse.
-3. **Audit Acknowledgment & Governance (AdvisoryAck)**: Security teams can audit and acknowledge (dismiss) specific findings with recorded rationale for isolated sandboxes, or reinstate warnings at any time.
-
 ## Skill Lifecycle Curation & Forensic Uninstall
 
 Installing a skill is not set-and-forget — the more you install, the more context you pay. Myrm ships a fully automatic **Skill Curator** that keeps your skill library lean:

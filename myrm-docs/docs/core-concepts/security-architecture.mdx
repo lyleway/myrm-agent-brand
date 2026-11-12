@@ -1253,11 +1253,11 @@ To counter adversarial prompt injection and multi-turn jailbreak attempts (e.g.,
 
 ## Kernel-Level Sandbox & Supply Chain Defense (Bubblewrap / Seatbelt & Google OSV)
 
-To counter third-party dependency vulnerabilities (CVEs) and eliminate sandbox escape risks without heavy brittle CLI interceptors:
+To counter malicious third-party packages and eliminate sandbox escape risks without heavy brittle CLI interceptors:
 
 1. **Agent-in-Sandbox Kernel Isolation (Linux Bubblewrap & macOS Seatbelt)**: All code execution runs in dedicated kernel-level namespaces (`--unshare-user`, `--unshare-pid`, `--unshare-net`). Root filesystem is mounted read-only (`--ro-bind /usr`), and host credentials (`~/.ssh`, `~/.aws`) are physically unmapped (`ENOENT`).
 2. **Default-Deny Network Boundary**: Sandbox code execution is strictly network-isolated (`--unshare-net`) by default. Malicious CVE payloads cannot reverse-shell or exfiltrate local data.
-3. **Google OSV.dev Intelligence & Offline Advisory Catalog**: Combines real-time Google OSV.dev CVE batch queries (`osv_scanner.py`) with offline known-compromised package catalogs (`security_advisories.py`) and install-script audits (`package_audit.py`).
+3. **Runtime Supply Chain Health Probe**: The system health snapshot audits every Python package installed in the runtime against an offline known-compromised package catalog (`security_advisories.py`) and Google OSV.dev batch queries (`osv_scanner.py`); a malicious or compromised package fails the check as critical. Skill installs separately audit package lifecycle scripts (`package_audit.py`).
 
 ## Enterprise Outbound Proxy & Loopback Exemption
 

@@ -37,6 +37,10 @@ const UNDELIVERED_WORDS = [
   'Org Marketplace', 'Enterprise Marketplace', '企业级Marketplace', '组织集市',
   // 已从代码中移除的能力：正交双审评审器、发布审计回执
   '正交双审', '正交盲审', 'Dual orthogonal review', 'Reviewer B', '不可篡改审计回执', 'immutable audit receipt', '변조 불가 감사 기록',
+  // 无生产调用方的能力：已安装技能的供应链重扫与自动隔离、技能 SHA-256 哈希锁
+  '技能供应链投毒秒级重扫', 'supply chain malicious package rescan', 'AdvisoryAck', 'SHA-256 Lockfile', 'SHA-256 跨平台哈希锁',
+  // 技能导入前只做静态文件扫描，没有 CVE 查询；安全仪表板只有依赖告警、限流、审计日志、审计统计四个页签
+  'pre-import CVE', '供应链与 CVE 漏洞', '6 维度实时体检',
 ];
 
 /**
