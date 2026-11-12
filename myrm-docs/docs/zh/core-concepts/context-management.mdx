@@ -1,6 +1,6 @@
 ---
 title: 上下文管理
-description: 13 步渐进降载流水线，意图引导裁剪、四层动态阈值、可逆压缩与 Prompt Cache 优化。
+description: 13 步渐进降载流水线，意图引导裁剪、三层动态阈值、可逆压缩与 Prompt Cache 优化。
 ---
 
 # 上下文管理
@@ -516,9 +516,9 @@ Myrm 对后台辅助任务（如自动生成会话标题）的 Token 消耗进�
 2. **Per-message 指纹比对**：`compute_execution_fingerprint()` 对 30+ 参数（model、provider、engine_params、prompt_mode、skills 等）生成哈希。每条新消息都会比对当前指纹与缓存指纹。
 3. **自动重建**：指纹不匹配时，`ChatAgentExecutionCache` 自动 teardown 旧 agent unit → 构建新 unit——对用户完全透明。
 4. **比例阈值自动计算**：`ContextConfig(max_context_tokens=N)` 自动按 N 的比例计算所有压缩阈值：
-   - `compress_threshold` = N × 50%
-   - `compress_force_threshold` = N × 70%
-   - `summarize_trigger_threshold` = N × 90%
+   - `proactive_reset_threshold` = N × 40%（开始摘要）
+   - `compress_threshold` = N × 50%（开始压缩）
+   - `summarize_trigger_threshold` = N × 90%（最后手段）
    - 从 GPT-4o (128K) 切换到 Claude Sonnet (200K) → 所有阈值自动等比放大。
 5. **上下文窗口自动发现**：`enrich_model_context_window()` 先读取自定义模型信息，再从内置模型目录获取真实 `max_input_tokens`，无需手动配置 `context_length`。
 6. **压缩模型自动选择**：`summarizer_llm` 默认使用 `lite_model`（更便宜、更快），不可用时自动回退到主模型。

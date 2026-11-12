@@ -1,6 +1,6 @@
 ---
 title: Context Management
-description: 13-step context pipeline with reversible compression, intent-guided pruning, four-tier dynamic thresholds, and Prompt Cache optimization.
+description: 13-step context pipeline with reversible compression, intent-guided pruning, three-tier dynamic thresholds, and Prompt Cache optimization.
 ---
 
 # Context Management
@@ -534,9 +534,9 @@ Switching models or adjusting context parameters takes effect on the next messag
 2. **Per-message fingerprint**: `compute_execution_fingerprint()` hashes 30+ agent parameters (model, provider, engine_params, prompt_mode, skills, etc.). Every new message compares the current fingerprint against the cached one.
 3. **Auto rebuild**: If the fingerprint differs, `ChatAgentExecutionCache` tears down the old agent unit and builds a fresh one with updated config — transparent to the user.
 4. **Proportional threshold auto-calculation**: `ContextConfig(max_context_tokens=N)` automatically computes all compression thresholds as ratios of N:
-   - `compress_threshold` = 50% of N
-   - `compress_force_threshold` = 70% of N
-   - `summarize_trigger_threshold` = 90% of N
+   - `proactive_reset_threshold` = 40% of N (summarization starts)
+   - `compress_threshold` = 50% of N (compression starts)
+   - `summarize_trigger_threshold` = 90% of N (last resort)
    - Switch from GPT-4o (128K) to Claude Sonnet (200K) → all thresholds scale up automatically.
 5. **Auto context window discovery**: `enrich_model_context_window()` reads the real `max_input_tokens` from your custom model info, then from the built-in model catalog. No manual `context_length` config needed.
 6. **Auto summarizer model**: `summarizer_llm` defaults to `lite_model` (cheaper, faster) with automatic fallback to the main model if unavailable.
