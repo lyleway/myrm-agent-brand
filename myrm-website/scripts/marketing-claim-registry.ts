@@ -213,6 +213,14 @@ export const COUNT_CLAIMS = [
     locales: { zh: [/(\d+)% 物理窗口动态 Safety Veto/], en: [/(\d+)% dynamic window Safety Veto/], ko: [] },
   },
   {
+    id: 'deletedChatGuardMinutes',
+    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/toolkits/memory/strategies/chat_fence.py',
+    expect: 15,
+    // 900 秒 = 15 分钟：删除对话后这段时间内拒绝由该对话衍生的记忆写入。
+    literal: '_CLOSED_FOR_SECONDS = 900.0',
+    locales: { zh: [/(\d+) 分钟保护/], en: [/(\d+)-minute guard/], ko: [/(\d+)분 보호/] },
+  },
+  {
     id: 'e2eChromeCdpPort',
     anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/toolkits/browser/pool/chrome_discovery.py',
     expect: 9333,

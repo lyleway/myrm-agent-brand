@@ -524,10 +524,10 @@
           "myrmAgent": "One-click read-only share links — recipients view in any browser with zero signup or installs. Optional password gate · 1–30 day auto-expiry · immutable version lock (shared snapshot never drifts) · multi-file bundles auto-collect HTML/CSS/JS/images with nested assets · PDFs & documents render with correct media types · one-click revoke → instant 404, revoked tokens never resurrect · stateless HMAC: the link is the credential"
         },
         "cascadeDeletion": {
-          "feature": "Right to be Forgotten · Delete chat = delete all derived memories",
-          "hermes": "_no (extraction irreversible by design)",
-          "openclaw": "_no",
-          "myrmAgent": "Cascade memory purge on chat deletion (Semantic + Episodic + Procedural + Pending) · pre-deletion preview shows affected count · source_chat_id tracing · GDPR-compliant"
+          "feature": "Right to be Forgotten · Delete a chat, delete the memories built from it",
+          "hermes": "Deleting a session removes its messages, but saved MEMORY.md / USER.md notes stay: entries carry no link back to the session",
+          "openclaw": "Entries record their source sessions and `openclaw memory forget` can remove them (`--dry-run` previews) · but you run it yourself after deleting a session, and archived transcripts can stay searchable until you do",
+          "myrmAgent": "**Automatic, one step**: permanently deleting a chat removes every memory built from it — facts, events, rules, pending suggestions, and insights merged from several chats · Empty Trash and the 30-day auto-purge do the same · memory jobs still running for that chat are refused when they try to save it back (15-minute guard) · deleting one chat shows how many memories go with it"
         },
         "sandbox": {
           "feature": "Sandbox · Risky work stays isolated",

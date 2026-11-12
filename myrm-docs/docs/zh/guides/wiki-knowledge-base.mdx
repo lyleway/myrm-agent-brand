@@ -304,7 +304,7 @@ Wiki 不是「写完就忘」的死水。Myrm 用代码级路径把知识库和 
 | 来源 | 触发时机 | 行为 |
 |------|----------|------|
 | **回合 digest** | SkillAgent 回合结束 review | 高信号 digest 以 `PUT_IF_ABSENT` 发布 |
-| **Consolidation insights** | 记忆整合回调 | 去重/覆盖后的结构化 insights 桥接入库 |
+| **Consolidation insights** | 记忆整合回调 | 一个周期里记忆库实际收下的 insights，汇成一份摘要入库 |
 | **Session notes** | 压缩后归档 | 摘要持久化后会话笔记归档（非每次 note 保存） |
 
 **安全与门控：** 全部路径经**归档安全扫描**（凭证拒收/脱敏）与 **raw gate**（稳定路径禁止 silent overwrite）。**`enable_wiki`** 为智能体级总开关 — Settings 无 per-source 开关。

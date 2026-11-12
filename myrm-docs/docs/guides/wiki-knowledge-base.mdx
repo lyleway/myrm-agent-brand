@@ -65,7 +65,7 @@ When **Wiki is enabled** on an agent profile, three automatic ingress paths land
 | Source | When | What happens |
 |--------|------|----------------|
 | **Turn digest** | SkillAgent end-of-turn review | High-signal digest published with `PUT_IF_ABSENT` |
-| **Consolidation insights** | Memory consolidation callback | Structured insights bridged after dedup/subsumption |
+| **Consolidation insights** | Memory consolidation callback | The insights the memory store actually took in a cycle, published as one digest per cycle |
 | **Session notes** | Post-compaction archive | Session notes archived after summary persist (not every note save) |
 
 **Security & gates:** Every path runs the **archive security scan** (credentials are blocked or redacted) and the **raw gate** (no silent overwrite on stable paths). Agent-level **`enable_wiki`** is the master switch — there are no per-source Settings toggles.
