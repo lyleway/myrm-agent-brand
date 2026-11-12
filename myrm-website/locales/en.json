@@ -815,7 +815,7 @@
           "feature": "Terminal output compression · long logs won't blow up chat",
           "hermes": "_no",
           "openclaw": "_no",
-          "myrmAgent": "3-layer progressive compression pipeline: 11 command-specific semantic compressors + YAML-configurable declarative filters + global MD5 dedup. Covers git/pytest/npm/docker/cargo/tsc and 14+ high-frequency commands. Users can extend via `.myrm/filters.yaml`., coverage gated by CI"
+          "myrmAgent": "3-layer progressive compression pipeline: 10 command-specific semantic compressors + YAML-configurable declarative filters + global MD5 dedup. Covers git/pytest/npm/docker/cargo/tsc and 14+ high-frequency commands. Users can extend via `.myrm/filters.yaml`., coverage gated by CI"
         },
         "toolOutputIntelligence": {
           "feature": "Universal tool output management · large results safe & recoverable",

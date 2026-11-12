@@ -815,7 +815,7 @@
           "feature": "终端输出压缩 · 长日志不撑爆对话",
           "hermes": "_no",
           "openclaw": "_no",
-          "myrmAgent": "三层渐进压缩流水线：11 个命令专用语义压缩器 + YAML 可配置声明式过滤 + 全局 MD5 去重。覆盖 git/pytest/npm/docker/cargo/tsc 等 14+ 高频命令，用户可通过 `.myrm/filters.yaml` 自定义扩展。全通过，覆盖率受 CI 门禁约束"
+          "myrmAgent": "三层渐进压缩流水线：10 个命令专用语义压缩器 + YAML 可配置声明式过滤 + 全局 MD5 去重。覆盖 git/pytest/npm/docker/cargo/tsc 等 14+ 高频命令，用户可通过 `.myrm/filters.yaml` 自定义扩展。全通过，覆盖率受 CI 门禁约束"
         },
         "toolOutputIntelligence": {
           "feature": "全工具输出智能管理 · 大结果不丢不爆",

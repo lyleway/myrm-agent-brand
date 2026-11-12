@@ -51,7 +51,7 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
 
 | 层级 | 组件 | 触发条件 | 效果 |
 |------|------|---------|------|
-| **L1** | 11 个 Bash 命令专用压缩器 + YAML 声明式引擎 | Shell 输出 | git/pytest/npm 等命令输出智能精简，保留关键信息 |
+| **L1** | 10 个 Bash 命令专用压缩器 + 日志去重兜底 + YAML 声明式引擎 | Shell 输出 | git/pytest/npm 等命令输出智能精简，保留关键信息 |
 | **L2** | `FilterProcessor` + `SemanticFilter` / `StructuralFilter` | 任意单条工具输出 >5K tokens | 结构化内容零 LLM 成本提取（9 种格式）；非结构化内容由轻量 LLM 语义摘要 |
 | **L3** | `ContextBudgetGuard` | 单条输出 >100K 字符 | 硬性安全网：持久化到磁盘 + 返回摘要引用 |
 | **L4** | `OversizedResultHandler`（MCP） | MCP 工具输出 > `max_output_chars` | Vault 溢出：全文存入 ArtifactVault，返回 `vault://` 指针 + 头尾摘要；Vault 不可用时回退为头部截断 |

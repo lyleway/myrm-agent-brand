@@ -51,7 +51,7 @@ Not just terminal commands — **every tool** (search, API, browser, MCP, etc.) 
 
 | Layer | Component | Trigger | Effect |
 |-------|-----------|---------|--------|
-| **L1** | 11 Bash command compressors + YAML declarative engine | Shell output | Smart compression for git/pytest/npm etc., preserving key information |
+| **L1** | 10 command-specific Bash compressors + log-stream dedup fallback + YAML declarative engine | Shell output | Smart compression for git/pytest/npm etc., preserving key information |
 | **L2** | `FilterProcessor` + `SemanticFilter` / `StructuralFilter` | Any single tool output >5K tokens | Structural content: zero-LLM-cost extraction (9 formats); Unstructured: lightweight LLM semantic summary |
 | **L3** | `ContextBudgetGuard` | Single output >100K chars | Hard safety net: persist to disk + return summary reference |
 | **L4** | `OversizedResultHandler` (MCP) | MCP tool output > `max_output_chars` | Vault spill: full content → ArtifactVault with `vault://` pointer + head/tail summary. Fallback: head-truncation if vault unavailable |

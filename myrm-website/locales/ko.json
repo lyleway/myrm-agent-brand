@@ -815,7 +815,7 @@
           "feature": "터미널 출력 압축 · 긴 로그로 인해 채팅이 폭파되지 않습니다.",
           "hermes": "_아니요",
           "openclaw": "_아니요",
-          "myrmAgent": "3계층 점진적 압축 파이프라인: 11개의 명령별 의미 체계 압축기 + YAML 구성 가능 선언적 필터 + 전역 MD5 중복 제거. git/pytest/npm/docker/cargo/tsc 및 14개 이상의 자주 사용되는 명령을 다룹니다. 사용자는 `.myrm/filters.yaml`을 통해 확장할 수 있습니다. , 커버리지는 CI 게이트로 관리"
+          "myrmAgent": "3계층 점진적 압축 파이프라인: 10개의 명령별 의미 체계 압축기 + YAML 구성 가능 선언적 필터 + 전역 MD5 중복 제거. git/pytest/npm/docker/cargo/tsc 및 14개 이상의 자주 사용되는 명령을 다룹니다. 사용자는 `.myrm/filters.yaml`을 통해 확장할 수 있습니다. , 커버리지는 CI 게이트로 관리"
         },
         "toolOutputIntelligence": {
           "feature": "범용 도구 출력 관리 · 대규모 결과 안전 및 복구 가능",

@@ -81,6 +81,18 @@ const COUNT_CLAIMS = [
     locales: { zh: [/(\d+)\s*(?:个)?(?:真实)?基准任务/], en: [/(\d+)\s*(?:real )?benchmark tasks/], ko: [] },
   },
   {
+    id: 'bashCompressors',
+    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/agent/meta_tools/bash/_compression/compressors.py',
+    expect: 10,
+    literal: null,
+    countPattern: /^class \w+Compressor:/gm,
+    locales: {
+      zh: [/(\d+)\s*个命令专用语义压缩器/],
+      en: [/(\d+)\s*command-specific semantic compressors/],
+      ko: [/(\d+)개의 명령별 의미 체계 압축기/],
+    },
+  },
+  {
     id: 'connectorDoctorCodes',
     anchor: 'myrm-agent/myrm-agent-server/app/services/connect/doctor_check.py',
     expect: 9,
