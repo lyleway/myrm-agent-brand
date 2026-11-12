@@ -9,172 +9,17 @@
  *
  * [POS]
  * 营销数字守门人：把「数量 → 代码锚点 → 期望值」写成注册表，由本脚本逐项断言：
- * ① 锚点里仍能复现期望值（注册表自身不能过期）；② 各语种官网的对应数字与期望值一致；
+ * ① 锚点里仍能复现期望值（注册表自身不能过期）；② 各语种官网每一处对应数字都与期望值一致，且已登记的句式仍能命中；
  * ③ 轮播没有 100% 磁贴、没有归属拔高措辞；④ 官网不含未交付能力词；⑤ ko 页面没有漏翻的中文。
  * 锚点在 monorepo 布局的 `myrm-agent/` 里：由 brand-check（并列检出公开仓库）与本地发布 preflight（`release:website`）运行。
  */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { COUNT_CLAIMS } from './marketing-claim-registry';
 
 const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 const WEBSITE_ROOT = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-website');
-
-/** 数量型宣称注册表：概念 → 代码锚点（相对仓库根）→ 期望值 → 锚点里必须出现的字面量。 */
-const COUNT_CLAIMS = [
-  {
-    id: 'builtinAgents',
-    anchor: 'myrm-agent/myrm-agent-server/app/services/agent/builtin_agent_specs.py',
-    expect: 28,
-    literal: '28 built-in agent specs',
-    slide: 'i18nLocalization',
-    locales: {
-      zh: [/(\d+)\s*个内置智能体/, /(\d+)×6/],
-      en: [/(\d+)\s*built-in agents/, /(\d+)×6/],
-      ko: [/(\d+)×6/],
-    },
-  },
-  {
-    id: 'channels',
-    anchor: 'myrm-agent/myrm-agent-server/app/channels/providers/registry.py',
-    expect: 26,
-    literal: null, // 数量由注册项计数得到，见 countMatches
-    countPattern: /^\s{4}"([a-z_]+)":\s*ChannelSpec\(/gm,
-    locales: { zh: [/(\d+)\s*(?:个)?渠道/], en: [/(\d+)\s*(?:IM )?channels/], ko: [/(\d+)\s*채널/] },
-  },
-  {
-    id: 'skillCategories',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/backends/skills/scanning/patterns/__init__.py',
-    expect: 27,
-    literal: null,
-    countPattern: /^\s{4}\("[a-z_]+", [A-Z_]+_PATTERNS\),$/gm,
-    // 限定「威胁类别」语境，避免命中同页其它「N 类 / N categories」。
-    locales: {
-      zh: [/(\d+)\s*(?:种威胁类别|类威胁)/],
-      en: [/(\d+)[\s-]*categor(?:y|ies)\s*[,/]\s*\d+[\s-]*patterns?/i],
-      ko: [/(\d+)\s*개\s*위협\s*(?:카테고리|범주)/],
-    },
-  },
-  {
-    id: 'skillPatterns',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/backends/skills/scanning/patterns',
-    expect: 117,
-    literal: null,
-    countPattern: /ScanSeverity\.(CRITICAL|HIGH|MEDIUM|LOW)/g,
-    locales: { zh: [/(\d+)\s*条模式/], en: [/(\d+)\s*patterns/], ko: [/(\d+)\s*개 패턴/] },
-  },
-  {
-    id: 'skillHighRisk',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/backends/skills/scanning/patterns',
-    expect: 94,
-    literal: null,
-    countPattern: /ScanSeverity\.(CRITICAL|HIGH)/g,
-    locales: { zh: [/(\d+)\s*条为 CRITICAL\/HIGH/], en: [/(\d+)\s*CRITICAL\/HIGH/], ko: [/(\d+)\s*개 CRITICAL\/HIGH/] },
-  },
-  {
-    id: 'evalBenchmarkTasks',
-    anchor: 'myrm-agent/myrm-agent-server/app/core/eval/wb_bench/download.py',
-    expect: 260,
-    literal: null,
-    slide: 'evalLab',
-    sumPattern: /task_count\s*=\s*(\d+)/g,
-    locales: { zh: [/(\d+)\s*(?:个)?(?:真实)?基准任务/], en: [/(\d+)\s*(?:real )?benchmark tasks/], ko: [] },
-  },
-  {
-    id: 'bashCompressors',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/agent/meta_tools/bash/_compression/compressors.py',
-    expect: 10,
-    literal: null,
-    countPattern: /^class \w+Compressor:/gm,
-    locales: {
-      zh: [/(\d+)\s*个命令专用语义压缩器/],
-      en: [/(\d+)\s*command-specific semantic compressors/],
-      ko: [/(\d+)개의 명령별 의미 체계 압축기/],
-    },
-  },
-  {
-    id: 'connectorDoctorCodes',
-    anchor: 'myrm-agent/myrm-agent-server/app/services/connect/doctor_check.py',
-    expect: 9,
-    literal: null,
-    countPattern: /^DOCTOR_[A-Z_]+ = /gm,
-    locales: { zh: [/(\d+)\s*种机器可读诊断码/], en: [/(\d+)\s*machine-readable diagnosis codes/], ko: [/(\d+)\s*가지 기계 판독 진단 코드/] },
-  },
-  {
-    id: 'humanizeModes',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/toolkits/browser/pool/config.py',
-    expect: 3,
-    literal: null,
-    slide: 'humanizedBrowsing',
-    countPattern: /^\s{4}(FAST|DEFAULT|CAREFUL) = /gm,
-    locales: { zh: [/(\d+)\s*档拟人化等级/], en: [/(\d+)\s*humanization levels/], ko: [] },
-  },
-  {
-    id: 'lifecycleHooks',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/core/hooks/types.py',
-    expect: 12,
-    literal: null,
-    countPattern: /^\s{4}([A-Z_]+)\s*=\s*"([a-z_]+)"$/gm,
-    slide: 'functionHooks',
-    locales: { zh: [/(\d+)\+?\s*生命周期钩点/], en: [/(\d+)\+?\s*lifecycle hooks/], ko: [] },
-  },
-  // 以下三条百分比没有可复现的公开测量依据：锚点是站点或产品自己的文案，只防轮播磁贴与文案互相漂移，不构成性能证据。
-  {
-    id: 'sandboxPeekBandwidth',
-    anchor: 'myrm-agent-brand/myrm-website/locales/zh.json',
-    expect: 90,
-    literal: '带宽消耗较纯 VNC 骤降 90%',
-    slide: 'agentSandbox',
-    slideOnlyIf: '%',
-    locales: { zh: [], en: [], ko: [] },
-  },
-  {
-    id: 'subagentTokenSaving',
-    anchor: 'myrm-agent/myrm-agent-frontend/locales/zh.json',
-    expect: 85,
-    literal: 'Token 账单立降 ~85%',
-    slide: 'multiAgent',
-    slideOnlyIf: '%',
-    locales: { zh: [], en: [], ko: [] },
-  },
-  {
-    id: 'adversarialDefectMiss',
-    anchor: 'myrm-agent-brand/myrm-website/locales/zh.json',
-    expect: 70,
-    literal: '隐蔽缺陷漏检率降低 70%+',
-    slide: 'asyncReview',
-    slideOnlyIf: '%',
-    locales: { zh: [], en: [], ko: [] },
-  },
-  {
-    id: 'artifactPreviewTypes',
-    anchor: 'myrm-agent/myrm-agent-frontend/src/components/features/artifacts/renderers',
-    expect: 11,
-    literal: null,
-    dirCount: { exclude: ['_ARCH.md', '__tests__', 'SkeletonLoader.tsx', 'NoPreview.tsx'] },
-    slide: 'filePreview',
-    locales: { zh: [], en: [], ko: [] },
-  },
-  {
-    id: 'officeWriteAuditSignals',
-    anchor:
-      'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/agent/meta_tools/file_ops/validators/office_bash_audit.py',
-    expect: 6,
-    literal: null,
-    countPattern: /warnings\.(append|extend)\(/g,
-    slide: 'officeFidelity',
-    locales: { zh: [/(\d+)\s*类写后体检信号/], en: [/(\d+)\s*post-write check signals/], ko: [] },
-  },
-  {
-    id: 'mermaidDslKinds',
-    anchor: 'myrm-agent/myrm-agent-frontend/src/components/features/artifacts/renderers/architecture/ArchitecturePreview.tsx',
-    expect: 4,
-    literal: null,
-    countPattern: /content\.includes\('(graph |flowchart |sequenceDiagram|classDiagram)'\)/g,
-    slide: 'richRendering',
-    locales: { zh: [/(\d+)\s*类 DSL/], en: [/(\d+)\s*DSL kinds/], ko: [] },
-  },
-] as const;
 
 /** 轮播磁贴不得出现的绝对表述。 */
 const FORBIDDEN_STATS = ['100%'];
@@ -218,9 +63,13 @@ function readAnchorText(path: string): string {
     .join('\n');
 }
 
-function countMatches(text: string, pattern: RegExp): number {
+function allMatches(text: string, pattern: RegExp): RegExpMatchArray[] {
   const re = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`);
-  return [...text.matchAll(re)].length;
+  return [...text.matchAll(re)];
+}
+
+function countMatches(text: string, pattern: RegExp): number {
+  return allMatches(text, pattern).length;
 }
 
 function main(): void {
@@ -283,15 +132,20 @@ function main(): void {
       }
     }
 
-    // ②b 三语官网正文里出现的对应数字必须与期望值一致
+    // ②b 三语官网正文里每一处对应数字都必须与期望值一致；已登记的句式至少要命中一处，
+    // 否则措辞已变、数字不再受保护（宣称改写时同步注册表，或删掉该正则）
     for (const [loc, patterns] of Object.entries(claim.locales)) {
       const blob = JSON.stringify(locales[loc]);
       for (const pattern of patterns) {
-        const m = blob.match(pattern);
-        if (!m) continue; // 该语言未出现此宣称，跳过（不是错误）
-        const value = Number(m[1]);
-        if (value !== claim.expect) {
-          errors.push(`[${claim.id}] ${loc} 官网数字 ${value} ≠ 代码 SSOT ${claim.expect}（${pattern.source}）`);
+        const found = allMatches(blob, pattern);
+        if (found.length === 0) {
+          errors.push(`[${claim.id}] ${loc} 官网文案里找不到已登记的句式 ${pattern.source}（措辞改了？请同步注册表）`);
+        }
+        for (const m of found) {
+          const value = Number(m[1]);
+          if (value !== claim.expect) {
+            errors.push(`[${claim.id}] ${loc} 官网数字 ${value} ≠ 代码 SSOT ${claim.expect}（${pattern.source}）`);
+          }
         }
       }
     }

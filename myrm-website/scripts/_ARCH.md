@@ -5,7 +5,7 @@
 | 文件 | 地位 | 职责 | I/O/P |
 |------|------|------|-------|
 | `brand-url-patterns.ts` | 核心 | 禁止 legacy 域名/org 的正则；validate 脚本共用 | ✅ |
-| `retired-claim-patterns.ts` | 核心 | 禁止已撤回的未实测数字宣称（首轮 86% 降本、97% 缓存命中、~7× 任务量、Myrm/Hermes/OpenClaw 首轮提示词 token 数）的正则；validate 脚本共用 | ✅ |
+| `retired-claim-patterns.ts` | 核心 | 禁止已撤回的未实测数字宣称（首轮 86% 降本、97% 缓存命中、~7× 任务量、Myrm/Hermes/OpenClaw 首轮提示词 token 数、PTC 耗时与 token 节省百分比、编排执行省约一半输入、Tokenomics Lite 节省区间）的正则；validate 脚本共用 | ✅ |
 | `cp-billing-contract.json` | 核心 | 独立仓 CI 云定价回退（对齐 CP catalog/plans） | — |
 | `cloud-pricing-contract.ts` | 核心 | cloud 定价文案（美元价、WU 额度）与 CP `catalog.py`/`plans.py` 数值对账（本地优先读 CP，否则读 contract） | ✅ |
 | `locale-files.ts` | 核心 | locale JSON 读取（`ROOT`/`LOCALES`/loaders）+ 点路径取值与键断言；locale 校验脚本共用 | ✅ |
@@ -14,7 +14,8 @@
 | `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh/ja 三语）+ 文档文本禁止项扫描（legacy URL、已撤回宣称） | ✅ |
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |
 | `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook） | ✅ |
-| `check-marketing-claims.ts` | 核心 | 营销宣称守门：数量型宣称对照并列的 `myrm-agent/…` 代码锚点，轮播不得出现 100% 磁贴与归属拔高措辞，官网不得含未交付能力词，ko 页面不得残留中文；锚点不在本仓库里，所以在 `brand-check.yml`（并列检出公开仓库）与 `release:website` 的本地 preflight 运行，不进 `bun run build` | ✅ |
+| `marketing-claim-registry.ts` | 核心 | 数量型宣称注册表（概念 → 代码锚点 → 期望值 → 三语官网取数正则）；新增或调整一条数量宣称只改这里，由 `check-marketing-claims.ts` 消费 | ✅ |
+| `check-marketing-claims.ts` | 核心 | 营销宣称守门：注册表里的数量型宣称对照并列的 `myrm-agent/…` 代码锚点，三语官网每一处对应数字都要与代码一致、已登记句式必须仍能命中；轮播不得出现 100% 磁贴与归属拔高措辞，官网不得含未交付能力词，ko 页面不得残留中文；锚点不在本仓库里，所以在 `brand-check.yml`（并列检出公开仓库）与 `release:website` 的本地 preflight 运行，不进 `bun run build` | ✅ |
 | `check-fractal-docs.ts` | 核心 | 品牌仓 _ARCH 存在 + 核心文件 IOP 门禁 | ✅ |
 | `docs-contract.test.ts` | 辅助 | docs-contract locale 单测 | — |
 | `desktop-release.test.ts` | 辅助 | desktop-release 解析单测 | — |
