@@ -57,7 +57,7 @@ All three modes share the same codebase and feature set. Your data and configura
 
 ## Token Efficiency
 
-Myrm's turn-one tool disclosure starts at about **1,765 tokens** in our benchmark profile (about 2,167 with a fuller toolset) — materially below loading every tool up front. With prompt caching, effective cost can drop further. Treat these as measured defaults for the stated toolset, not a universal guarantee: your enabled tools, skills, and model change the number.
+Myrm does not load every tool schema up front: MCP servers whose schemas exceed the budget are wrapped as Skills and discovered on demand (see [Tools](/api-reference/tools)), and the context pipeline is built to protect Prompt Cache prefixes (see [Context Management](/core-concepts/context-management)). What a turn costs depends on the tools, skills, and model you enable.
 
 ## What is open
 

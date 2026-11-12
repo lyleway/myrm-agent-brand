@@ -3,7 +3,7 @@
  * - DOM `.ed-reveal` 元素（POS: Landing 滚动显现动画标记类）
  *
  * [OUTPUT]
- * - useRevealOnScroll / useScrollProgress / useCursorTrail / useCountUp
+ * - useRevealOnScroll / useScrollProgress / useCursorTrail
  *
  * [POS]
  * OSS Landing 页交互 hooks；与 `src/hooks/` 站点级 hooks 分离，避免命名冲突。
@@ -63,40 +63,6 @@ export function useScrollProgress() {
     return () => window.removeEventListener('scroll', update);
   }, []);
   return progress;
-}
-
-export function useCountUp(target: number, duration = 1200) {
-  const [value, setValue] = useState(0);
-  const [started, setStarted] = useState(false);
-  const ref = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => { if (entries[0]?.isIntersecting) { setStarted(true); observer.disconnect(); } },
-      { threshold: 0.3 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!started) return;
-    let raf: number;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.round(target * eased));
-      if (progress < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [started, target, duration]);
-
-  return { value, ref };
 }
 
 export function useCursorTrail() {

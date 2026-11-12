@@ -8,7 +8,7 @@
     "build": "bun run validate:locales && bun run validate:docs-slugs && bun run bake:release && next build",
     "bake:release": "bun run scripts/bake-desktop-release.ts",
     "lint": "tsc --noEmit",
-    "test": "bun test scripts/desktop-release.test.ts scripts/baked-manifest-smoke.test.ts scripts/deploy-paths.test.ts scripts/docs-contract.test.ts scripts/detect-browser-locale.test.ts scripts/release-website.test.ts scripts/check-fractal-docs.test.ts",
+    "test": "bun test scripts/desktop-release.test.ts scripts/baked-manifest-smoke.test.ts scripts/deploy-paths.test.ts scripts/docs-contract.test.ts scripts/detect-browser-locale.test.ts scripts/release-website.test.ts scripts/check-fractal-docs.test.ts scripts/retired-claim-patterns.test.ts",
     "validate:fractal-docs": "bun run scripts/check-fractal-docs.ts",
     "validate:locales": "bun run scripts/validate-marketing-locales.ts",
     "validate:docs-slugs": "bun run scripts/validate-docs-slugs.ts",

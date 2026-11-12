@@ -5,7 +5,7 @@
 | 文件 | 地位 | 职责 | I/O/P |
 |------|------|------|-------|
 | `brand-url-patterns.ts` | 核心 | 禁止 legacy 域名/org 的正则；validate 脚本共用 | ✅ |
-| `retired-claim-patterns.ts` | 核心 | 禁止已撤回的未实测数字宣称（首轮 86% 降本、97% 缓存命中、~7× 任务量）的正则；validate 脚本共用 | ✅ |
+| `retired-claim-patterns.ts` | 核心 | 禁止已撤回的未实测数字宣称（首轮 86% 降本、97% 缓存命中、~7× 任务量、Myrm/Hermes/OpenClaw 首轮提示词 token 数）的正则；validate 脚本共用 | ✅ |
 | `cp-billing-contract.json` | 核心 | 独立仓 CI 云定价回退（对齐 CP catalog/plans） | — |
 | `cloud-pricing-contract.ts` | 核心 | cloud 定价文案（美元价、WU 额度）与 CP `catalog.py`/`plans.py` 数值对账（本地优先读 CP，否则读 contract） | ✅ |
 | `locale-files.ts` | 核心 | locale JSON 读取（`ROOT`/`LOCALES`/loaders）+ 点路径取值与键断言；locale 校验脚本共用 | ✅ |
@@ -23,6 +23,7 @@
 | `release-website.test.ts` | 辅助 | release-website 单测 | — |
 | `check-fractal-docs.test.ts` | 辅助 | fractal 门禁单测 | — |
 | `detect-browser-locale.test.ts` | 辅助 | 首访 navigator 语言检测单测 | — |
+| `retired-claim-patterns.test.ts` | 辅助 | 撤回宣称正则的命中与放行单测 | — |
 
 ## 构建链
 

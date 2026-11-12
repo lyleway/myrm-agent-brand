@@ -19,7 +19,7 @@
 | `IntegrationMarquee.tsx` | 辅助 | 集成 logo 跑马灯 | — |
 | `integration-marquee-icons.tsx` | 辅助 | Marquee 图标集 | — |
 | `AdvantagesSection.tsx` | 核心 | 优势 Bento | ✅ |
-| `BenchmarkSection.tsx` | 辅助 | 竞品对比表 | — |
+| `EngineeringSection.tsx` | 辅助 | 工程能力卡片（Shell 输出压缩、缓存与成本可观测、工具输出治理、真实浏览器验证） | — |
 | `HighlightsCarouselSection.tsx` | 核心 | 亮点轮播（卡片集合由 `marketing-keys.ts` 的 `HIGHLIGHT_SLIDE_KEYS` 决定） | ✅ |
 | `DeploySection.tsx` | 核心 | 部署模式卡片 + 对比矩阵 | ✅ |
 | `TestimonialsSection.tsx` | 辅助 | 用户评价瀑布流（示例反馈，subtitle 已标注非具名引用） | — |
@@ -33,7 +33,7 @@
 | `deploy-path-context.tsx` | 核心 | HowItWorks + QuickStart 共享路径状态 | ✅ |
 | `marketing-keys.ts` | 核心 | OSS i18n 键契约（COMPARE_ROW_FIELDS） | ✅ |
 | `marketing-i18n.ts` | 辅助 | section 文案读取工具 | ✅ |
-| `landing-interaction.ts` | 辅助 | Landing 滚动/光标/计数交互 hooks | ✅ |
+| `landing-interaction.ts` | 辅助 | Landing 滚动/光标交互 hooks | ✅ |
 | `hero-viewport.ts` | 辅助 | Hero 视口计算 | — |
 | `interactive.tsx` | 辅助 | 磁吸按钮等交互 | — |
 | `landing-editorial.css` | 配置 | Landing 专用样式 | — |

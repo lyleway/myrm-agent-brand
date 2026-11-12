@@ -57,7 +57,7 @@ Myrm 是一个**开源** AI Agent 工作空间：WebUI、API 服务端、Tauri �
 
 ## Token 效率
 
-在基准配置下，Myrm 首轮工具披露约 **1,765 tokens**（启用更完整工具集时约 2,167），明显低于一次性平铺所有工具的做法。配合 Prompt 缓存，有效成本还可以进一步下降。请把这些数字理解为特定工具集下的实测默认值，而不是普适保证：你启用的工具、技能和模型都会改变结果。
+Myrm 不会一开始就加载所有工具的 Schema：Schema 超出预算的 MCP 服务器会被封装为 Skill 并按需发现（见[工具](/zh/api-reference/tools)），上下文管线则围绕保护 Prompt 缓存前缀来设计（见[上下文管理](/zh/core-concepts/context-management)）。每一轮的实际消耗取决于你启用的工具、技能和模型。
 
 ## 哪些部分开源
 

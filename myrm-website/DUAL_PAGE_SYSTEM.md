@@ -39,7 +39,7 @@
 - **样式**：`landing/landing-editorial.css`（`ed-*` token）
 - **i18n**：`locales/*.json` → `marketing.*`
 - **部署路径**：`src/lib/deploy-paths.ts`（仅 `localWebui` + `tauri`）
-- **区块顺序**：Hero → HowItWorks → QuickStart → Marquee → Advantages → Benchmark → HighlightsCarousel → UseCases → Deploy → Integrations → Testimonials → WhyMyrmAgent → FAQ → Final CTA
+- **区块顺序**：Hero → HowItWorks → QuickStart → Marquee → Advantages → Engineering → HighlightsCarousel → UseCases → Deploy → Integrations → Testimonials → WhyMyrmAgent → FAQ → Final CTA
 - **Hero 云定价条**：`hero.cloudPricingStrip` → `/cloud#pricing`（OSS 页内 SaaS 获客入口，非主 CTA）
 - **禁止**：云登录主 CTA、WU 定价区块内嵌 OSS 页
 

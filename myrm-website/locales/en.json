@@ -615,9 +615,9 @@
         },
         "tokenEfficiency": {
           "feature": "Token cost · zero-LLM rule compression",
-          "hermes": "~15,520",
-          "openclaw": "~18,000",
-          "myrmAgent": "2,167 (knowledge Q&A benchmark) + **zero-LLM rule engine** (session dedup + semantic output compression (graded by content type) + image/data-URI strip + checkpoint archive) **>> Tokenomics Lite single-layer 8–15%/turn**; Turn1 built-in tools + MCP discover→skill_select progressive load (far cheaper than full injection); **real-time token observability** (dedup savings + cached_tokens + CacheBreakDetector attribution) + model-switch compression preflight + transparent SaaS tier multipliers · **Tool Search Prompt Cache Alignment**: Keeps tool schemas and prompt prefixes strictly stable, preventing cache churn and saving up to 90% in multi-turn Cache Write costs."
+          "hermes": "Not verified",
+          "openclaw": "Not verified",
+          "myrmAgent": "**zero-LLM rule engine** (session dedup + semantic output compression (graded by content type) + image/data-URI strip + checkpoint archive) **>> Tokenomics Lite single-layer 8–15%/turn**; Turn1 built-in tools + MCP discover→skill_select progressive load (far cheaper than full injection); **real-time token observability** (dedup savings + cached_tokens + CacheBreakDetector attribution) + model-switch compression preflight + transparent SaaS tier multipliers · **Tool Search Prompt Cache Alignment**: Keeps tool schemas and prompt prefixes strictly stable, preventing cache churn and saving up to 90% in multi-turn Cache Write costs."
         },
         "costRouting": {
           "feature": "3D Smart Routing + Auto-Escalation · Complexity + Privacy + Fallback",
@@ -1164,36 +1164,11 @@
         }
       }
     },
-    "tokenBenchmark": {
-      "title": "Same task — who uses fewer tokens?",
-      "subtitle": "Prompt tokens per request in our knowledge Q&A benchmark; your tools, skills, and model change the numbers.",
-      "label": "prompt tokens / request",
-      "myrmAgent": "MyrmAgent",
-      "hermes": "Hermes Agent",
-      "openclaw": "OpenClaw",
-      "myrmAgentValue": "2,167",
-      "hermesValue": "15,520",
-      "openclawValue": "~18,000",
-      "savings": "Measured values, not a guarantee",
-      "savingsCache": "Prompt caching lowers the cost of repeated context on providers that support it",
-      "footnote": "Based on the same knowledge Q&A scenario in real use; bars show prompt tokens per request.",
+    "engineering": {
+      "title": "Built for long sessions",
+      "subtitle": "Output compression, cache and cost observability, and real-browser validation that keep long-running work stable.",
       "ptcFootnote": "Dual-Track Programmatic Tool Calling (PTC): collapses multi-step dependency chains (e.g., station code lookup ➔ ticket search ➔ seat filter) into atomic in-memory sandbox scripts, reducing 4 network round-trips to a single 1-round execution (<2s vs 25s, 85% token reduction) with 100% of raw payload absorbed in sandbox memory. In complex workflows, orchestrated execution saves about half the input tokens vs. calling tools directly. Kanban LLM tools use role gates (6 orchestrator / 6 worker, full opt-in 12). PTC: batch local tools in one script; single web search stays native. Planning stays off by default (~200 tok/turn when enabled); `todo_write` persists todos to sandbox SSOT, CompletionGuard blocks early exit. MAX_TODOS=20 + single in_progress constraint prevents planning explosion and execution drift.",
-      "breakdown": {
-        "title": "Token Composition",
-        "systemPrompt": "System Prompt",
-        "toolDefs": "Tool Definitions",
-        "context": "Context/Skills",
-        "myrmAgentSystem": "1,765",
-        "hermesSystem": "~12,400",
-        "openclawSystem": "~10,000",
-        "myrmAgentTools": "~400",
-        "hermesTools": "~3,100",
-        "openclawTools": "~8,500",
-        "myrmAgentContext": "0",
-        "hermesContext": "0",
-        "openclawContext": "~1,500"
-      },
-      "extras": {
+      "cards": {
         "shellCompression": {
           "title": "3-Layer Shell Output Compression",
           "desc": "14+ command compressors + YAML rules + MD5 dedup — terminal output won't blow up context; long sessions stay stable and cheaper."
@@ -1209,10 +1184,6 @@
         "liveValidation": {
           "title": "Live Browser Validation (Real Chrome)",
           "desc": "Latest maintainer gate (2026-09): 100% pass across live Chrome E2E real-browser test suites, including Fleet Pending Approvals KPI deep linking, auto-targeted Kanban status filtering, and in-drawer approve/reject lifecycle loops. Real Chrome (CDP 9333) with private sandbox backend is our uncompromising delivery baseline."
-        },
-        "traceVisualization": {
-          "title": "7-Layer In-Product Trace Visualization + Smart Anomaly Attribution & Retry Visibility",
-          "desc": "See exactly what your agent did — real-time progress tree with semantic tool labels (28 tools × 5 languages), AI-generated intent reasons rendered inline, category icons, and collapsible stage grouping. Causal retry visibility cleanly separates pure thinking from network/429 backoff latencies (Retry xN amber badges); pure-functional heuristics attribute tool loops and token surges in milliseconds; non-blocking async Prompt Cache radar quantifies dollar savings. Plus full session replay and 17-metric cost tooltip with one click."
         }
       }
     },

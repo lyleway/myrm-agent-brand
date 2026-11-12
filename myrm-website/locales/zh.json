@@ -615,9 +615,9 @@
         },
         "tokenEfficiency": {
           "feature": "Token 消耗 · 零 LLM 规则压缩",
-          "hermes": "~15,520",
-          "openclaw": "~18,000",
-          "myrmAgent": "2,167（知识问答基准） + **零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）**>> Tokenomics Lite 单层 8–15%/轮**；内置工具 Turn1 直出零代理开销 + MCP 技能 discover→skill_select 渐进加载（比全量注入省下绝大部分技能 Token）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化，杜绝 Schema 频繁微抖击穿提示词缓存，长会话 Cache Write 成本立省 90%"
+          "hermes": "未核实",
+          "openclaw": "未核实",
+          "myrmAgent": "**零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）**>> Tokenomics Lite 单层 8–15%/轮**；内置工具 Turn1 直出零代理开销 + MCP 技能 discover→skill_select 渐进加载（比全量注入省下绝大部分技能 Token）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化，杜绝 Schema 频繁微抖击穿提示词缓存，长会话 Cache Write 成本立省 90%"
         },
         "costRouting": {
           "feature": "三维智能路由 + 自动升级 · 复杂度+隐私+容错",
@@ -1164,36 +1164,11 @@
         }
       }
     },
-    "tokenBenchmark": {
-      "title": "同样任务，谁更省 Token？",
-      "subtitle": "我们知识问答基准下的单次请求提示词用量；你启用的工具、技能和模型都会改变这些数字。",
-      "label": "prompt tokens / 请求",
-      "myrmAgent": "MyrmAgent",
-      "hermes": "Hermes Agent",
-      "openclaw": "OpenClaw",
-      "myrmAgentValue": "2,167",
-      "hermesValue": "15,520",
-      "openclawValue": "~18,000",
-      "savings": "实测值，不是保证",
-      "savingsCache": "在支持 Prompt 缓存的服务商上，缓存会降低重复上下文的成本",
-      "footnote": "基于相同知识问答场景的真实使用对比；柱状图为单次请求的提示词用量。",
+    "engineering": {
+      "title": "为长会话而生",
+      "subtitle": "输出压缩、缓存与成本可观测、真实浏览器验证，让长时间运行的任务保持稳定。",
       "ptcFootnote": "两轨制程序化工具调用（PTC）：将查车站代码➔查票➔余票过滤等多步骤依赖链折叠至沙箱内存原子串联，从 4 轮模型网络交互缩短为 1 轮单次脚本执行，耗时从 25 秒降至 2 秒内，Token 消耗节省 85%，中间 60 趟车次原始报文在沙箱内被吸收，不污染上下文。复杂工作流场景下，编排执行比直连工具再省约一半输入用量。Kanban LLM 工具按角色绑定（聊天 orchestrator 6 / Worker 6，full 仅 opt-in 12）。PTC 适合同脚本批量本地工具；单次搜网仍走 native。Planning 默认关闭，按需启用约 200 tok/轮；启用后 `todo_write` 写入沙箱 todos SSOT，CompletionGuard 防早退。MAX_TODOS=20 + 单一 in_progress 约束防止规划爆炸和执行失焦。",
-      "breakdown": {
-        "title": "Token 占用构成",
-        "systemPrompt": "系统提示词",
-        "toolDefs": "工具定义",
-        "context": "上下文/Skills",
-        "myrmAgentSystem": "1,765",
-        "hermesSystem": "~12,400",
-        "openclawSystem": "~10,000",
-        "myrmAgentTools": "~400",
-        "hermesTools": "~3,100",
-        "openclawTools": "~8,500",
-        "myrmAgentContext": "0",
-        "hermesContext": "0",
-        "openclawContext": "~1,500"
-      },
-      "extras": {
+      "cards": {
         "shellCompression": {
           "title": "Shell 输出三层压缩",
           "desc": "14+ 命令专用压缩 + YAML 规则 + MD5 去重 —— 终端输出不再撑爆上下文，长任务 chat 更稳、更省 Token。"
@@ -1209,10 +1184,6 @@
         "liveValidation": {
           "title": "真实浏览器实测验证（Real Chrome）",
           "desc": "最新维护者门禁（2026-09）：包含 Fleet 待审批 KPI 实时直达看板过滤与任务抽屉通过/驳回全流程闭环在内的 Chrome E2E 真实浏览器测试实测通过。真实 Chrome（CDP 9333）+ 独立沙箱后端是我们的唯一验收红线——绝非伪造无头流水线。"
-        },
-        "traceVisualization": {
-          "title": "产品内嵌 7 层 Trace 可视化 + 智能归因与因果重试透视",
-          "desc": "看清智能体的每一步——实时进度树含语义工具标签（28 工具 × 5 语言）、AI 生成的执行意图内联展示、分类图标、可折叠阶段分组。因果重试透视精准剥离模型纯推理与网络退避耗时（Retry xN 琥珀角标）；纯函数秒级启发式归因工具死循环与 Token 暴涨；异步非阻塞 Prompt Cache 全局雷达秒级折算省钱金额。还有完整会话回放与成本明细 tooltip，任意消息一键直达。"
         }
       }
     },

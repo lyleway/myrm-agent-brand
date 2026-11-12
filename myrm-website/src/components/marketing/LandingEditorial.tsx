@@ -25,7 +25,7 @@ import { buildMarketingNavLinks, getMarketingLoginHref, getMarketingQuickStartHr
 import { useRevealOnScroll, useScrollProgress, useCursorTrail } from './landing/landing-interaction';
 import { MagneticButton } from './landing/interactive';
 import ColonyLayer from './landing/colony/ColonyLayer';
-import BenchmarkSection from './landing/BenchmarkSection';
+import EngineeringSection from './landing/EngineeringSection';
 import HighlightsCarouselSection from './landing/HighlightsCarouselSection';
 import AdvantagesSection from './landing/AdvantagesSection';
 import QuickStartSection from './landing/QuickStartSection';
@@ -295,7 +295,7 @@ export default function LandingEditorial() {
 
         <div className="ed-divider" />
 
-        <BenchmarkSection />
+        <EngineeringSection />
 
         <div className="ed-divider" />
 
