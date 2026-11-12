@@ -617,7 +617,7 @@
           "feature": "Token 消耗 · 零 LLM 规则压缩",
           "hermes": "未核实",
           "openclaw": "未核实",
-          "myrmAgent": "**零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）**>> Tokenomics Lite 单层 8–15%/轮**；内置工具 Turn1 直出零代理开销 + MCP 技能 discover→skill_select 渐进加载（比全量注入省下绝大部分技能 Token）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化，杜绝 Schema 频繁微抖击穿提示词缓存，长会话 Cache Write 成本立省 90%"
+          "myrmAgent": "**零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）；内置工具 Turn1 直出零代理开销 + MCP 技能 discover→skill_select 渐进加载（比全量注入省下绝大部分技能 Token）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化，杜绝 Schema 频繁微抖击穿提示词缓存"
         },
         "costRouting": {
           "feature": "三维智能路由 + 自动升级 · 复杂度+隐私+容错",
@@ -1167,11 +1167,11 @@
     "engineering": {
       "title": "为长会话而生",
       "subtitle": "输出压缩、缓存与成本可观测、真实浏览器验证，让长时间运行的任务保持稳定。",
-      "ptcFootnote": "两轨制程序化工具调用（PTC）：将查车站代码➔查票➔余票过滤等多步骤依赖链折叠至沙箱内存原子串联，从 4 轮模型网络交互缩短为 1 轮单次脚本执行，耗时从 25 秒降至 2 秒内，Token 消耗节省 85%，中间 60 趟车次原始报文在沙箱内被吸收，不污染上下文。复杂工作流场景下，编排执行比直连工具再省约一半输入用量。Kanban LLM 工具按角色绑定（聊天 orchestrator 6 / Worker 6，full 仅 opt-in 12）。PTC 适合同脚本批量本地工具；单次搜网仍走 native。Planning 默认关闭，按需启用约 200 tok/轮；启用后 `todo_write` 写入沙箱 todos SSOT，CompletionGuard 防早退。MAX_TODOS=20 + 单一 in_progress 约束防止规划爆炸和执行失焦。",
+      "ptcFootnote": "两轨制程序化工具调用（PTC）：将查车站代码➔查票➔余票过滤等多步骤依赖链折叠至沙箱内存原子串联，中间原始报文留在沙箱内，不污染上下文。Kanban LLM 工具按角色绑定（聊天 orchestrator 6 / Worker 6，full 仅 opt-in 12）。PTC 适合同脚本批量本地工具；单次搜网仍走 native。Planning 默认关闭，按需启用约 200 tok/轮；启用后 `todo_write` 写入沙箱 todos SSOT，CompletionGuard 防早退。MAX_TODOS=20 + 单一 in_progress 约束防止规划爆炸和执行失焦。",
       "cards": {
         "shellCompression": {
           "title": "Shell 输出三层压缩",
-          "desc": "14+ 命令专用压缩 + YAML 规则 + MD5 去重 —— 终端输出不再撑爆上下文，长任务 chat 更稳、更省 Token。"
+          "desc": "10 个命令专用语义压缩器 + YAML 规则 + MD5 去重 —— 终端输出不再撑爆上下文，长任务 chat 更稳、更省 Token。"
         },
         "cacheObservability": {
           "title": "缓存可观测性 + 双层成本可视化",
@@ -1179,11 +1179,11 @@
         },
         "toolOutputIntelligence": {
           "title": "全工具输出四层智能管理与 Pre-Compact 极限熔断",
-          "desc": "每步主动归档超量工具结果（零 LLM 成本）；紧缩前三态介入支持外部结构化摘要秒级直充（0 API 开销、0 秒白屏卡顿），配合 90% 物理窗口动态 Safety Veto 铁腕安全熔断，连续长任务写代码坚决不崩溃、不丢上下文。"
+          "desc": "每步主动归档超量工具结果（零 LLM 成本）；紧缩前三态介入支持外部结构化摘要秒级直充（0 API 开销），配合 90% 物理窗口动态 Safety Veto 铁腕安全熔断，连续长任务写代码坚决不崩溃、不丢上下文。"
         },
         "liveValidation": {
           "title": "真实浏览器实测验证（Real Chrome）",
-          "desc": "最新维护者门禁（2026-09）：包含 Fleet 待审批 KPI 实时直达看板过滤与任务抽屉通过/驳回全流程闭环在内的 Chrome E2E 真实浏览器测试实测通过。真实 Chrome（CDP 9333）+ 独立沙箱后端是我们的唯一验收红线——绝非伪造无头流水线。"
+          "desc": "Chrome E2E 真实浏览器测试覆盖 Fleet 待审批 KPI 实时直达看板过滤与任务抽屉通过/驳回全流程闭环。真实 Chrome（CDP 9333）+ 独立沙箱后端是我们的唯一验收红线——绝非伪造无头流水线。"
         }
       }
     },
@@ -1220,7 +1220,7 @@
           "title": "极致省 Token，用量透明可控",
           "desc": "多层对话缓存 + 复杂操作隔离执行 + 超长输出自动精简 —— 用量、费用、时间四维上限，支出一目了然。",
           "point1": "多模态图片端侧秒级速压 98% 杜绝 413，配合量子化阶梯淘汰缓冲区与结构化元数据，100% 固化前缀缓存（Prompt Cache），长会话视觉 Token 成本降低 80%；机械符号锚点（Exact Anchor Table）：压缩后 Git SHA、报错原文与关键代码符号 100% 零丢失",
-          "point2": "两轨制程序化工具调用（PTC）：多步骤依赖链（如查代码➔查票➔过滤）在沙箱内存原子串联，4 轮等待缩为 1 轮（耗时缩短 90%、Token 降 85%），避免海量中间态撑爆上下文",
+          "point2": "两轨制程序化工具调用（PTC）：多步骤依赖链（如查代码➔查票➔过滤）在沙箱内存原子串联，避免海量中间态撑爆上下文",
           "point3": "用量、费用、时间、子任务四维硬上限，防止意外超额；受控微预算自主支付保险箱（整型美分分位记账+商户白名单+冷重启自愈对账+一键紧急冻结），兼具无感自动化与绝对资金安全"
         },
         "visualControl": {

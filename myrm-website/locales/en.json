@@ -617,7 +617,7 @@
           "feature": "Token cost · zero-LLM rule compression",
           "hermes": "Not verified",
           "openclaw": "Not verified",
-          "myrmAgent": "**zero-LLM rule engine** (session dedup + semantic output compression (graded by content type) + image/data-URI strip + checkpoint archive) **>> Tokenomics Lite single-layer 8–15%/turn**; Turn1 built-in tools + MCP discover→skill_select progressive load (far cheaper than full injection); **real-time token observability** (dedup savings + cached_tokens + CacheBreakDetector attribution) + model-switch compression preflight + transparent SaaS tier multipliers · **Tool Search Prompt Cache Alignment**: Keeps tool schemas and prompt prefixes strictly stable, preventing cache churn and saving up to 90% in multi-turn Cache Write costs."
+          "myrmAgent": "**zero-LLM rule engine** (session dedup + semantic output compression (graded by content type) + image/data-URI strip + checkpoint archive); Turn1 built-in tools + MCP discover→skill_select progressive load (far cheaper than full injection); **real-time token observability** (dedup savings + cached_tokens + CacheBreakDetector attribution) + model-switch compression preflight + transparent SaaS tier multipliers · **Tool Search Prompt Cache Alignment**: Keeps tool schemas and prompt prefixes strictly stable, preventing cache churn."
         },
         "costRouting": {
           "feature": "3D Smart Routing + Auto-Escalation · Complexity + Privacy + Fallback",
@@ -1167,23 +1167,23 @@
     "engineering": {
       "title": "Built for long sessions",
       "subtitle": "Output compression, cache and cost observability, and real-browser validation that keep long-running work stable.",
-      "ptcFootnote": "Dual-Track Programmatic Tool Calling (PTC): collapses multi-step dependency chains (e.g., station code lookup ➔ ticket search ➔ seat filter) into atomic in-memory sandbox scripts, reducing 4 network round-trips to a single 1-round execution (<2s vs 25s, 85% token reduction) with 100% of raw payload absorbed in sandbox memory. In complex workflows, orchestrated execution saves about half the input tokens vs. calling tools directly. Kanban LLM tools use role gates (6 orchestrator / 6 worker, full opt-in 12). PTC: batch local tools in one script; single web search stays native. Planning stays off by default (~200 tok/turn when enabled); `todo_write` persists todos to sandbox SSOT, CompletionGuard blocks early exit. MAX_TODOS=20 + single in_progress constraint prevents planning explosion and execution drift.",
+      "ptcFootnote": "Dual-Track Programmatic Tool Calling (PTC): collapses multi-step dependency chains (e.g., station code lookup ➔ ticket search ➔ seat filter) into atomic in-memory sandbox scripts, so raw intermediate payloads stay in the sandbox instead of the chat context. Kanban LLM tools use role gates (6 orchestrator / 6 worker, full opt-in 12). PTC: batch local tools in one script; single web search stays native. Planning stays off by default (~200 tok/turn when enabled); `todo_write` persists todos to sandbox SSOT, CompletionGuard blocks early exit. MAX_TODOS=20 + single in_progress constraint prevents planning explosion and execution drift.",
       "cards": {
         "shellCompression": {
           "title": "3-Layer Shell Output Compression",
-          "desc": "14+ command compressors + YAML rules + MD5 dedup — terminal output won't blow up context; long sessions stay stable and cheaper."
+          "desc": "10 command-specific semantic compressors + YAML rules + MD5 dedup — terminal output won't blow up context; long sessions stay stable and cheaper."
         },
         "cacheObservability": {
           "title": "Cache Observability + Dual-Layer Cost Visualization",
-          "desc": "Every reply shows an inline cache-savings banner (hit rate + saved amount) plus a 17-metric tooltip (5 token types, per-model/tool breakdown, TTFT/P95/TPS, session baseline comparison, cache-break attribution with suggested fixes). Per-turn Skill/MCP override is fully observable from submit to final outcome (including queue/busy paths and failure reasons), so teams can optimize cost and reliability with evidence instead of guesses. On top of that, the conversation has a single authority: each turn sends only the new message and the model's own thread carries the history, so the cached prefix is never re-fed or rewritten — and a skill added or removed mid-session is delivered as a note behind the cached prefix, keeping long sessions warm and cheap from the first reply to the last."
+          "desc": "Every reply shows an inline cache-savings banner (hit rate + saved amount) plus a cost-detail tooltip (5 token types, per-model/tool breakdown, TTFT/P95/TPS, session baseline comparison, cache-break attribution with suggested fixes). Per-turn Skill/MCP override is fully observable from submit to final outcome (including queue/busy paths and failure reasons), so teams can optimize cost and reliability with evidence instead of guesses. On top of that, the conversation has a single authority: each turn sends only the new message and the model's own thread carries the history, so the cached prefix is never re-fed or rewritten — and a skill added or removed mid-session is delivered as a note behind the cached prefix, keeping long sessions warm and cheap from the first reply to the last."
         },
         "toolOutputIntelligence": {
           "title": "4-Layer Tool Output Management & Pre-Compact Safety Veto",
-          "desc": "Per-step active archiving of oversized tool results at zero LLM cost. Pre-compact three-state lifecycle enables instant structured summary injection (0 API cost, 0ms latency) and a 90% dynamic window Safety Veto fence, guaranteeing long coding sessions never crash or lose context."
+          "desc": "Per-step active archiving of oversized tool results at zero LLM cost. Pre-compact three-state lifecycle enables instant structured summary injection (0 API cost) and a 90% dynamic window Safety Veto fence, guaranteeing long coding sessions never crash or lose context."
         },
         "liveValidation": {
           "title": "Live Browser Validation (Real Chrome)",
-          "desc": "Latest maintainer gate (2026-09): 100% pass across live Chrome E2E real-browser test suites, including Fleet Pending Approvals KPI deep linking, auto-targeted Kanban status filtering, and in-drawer approve/reject lifecycle loops. Real Chrome (CDP 9333) with private sandbox backend is our uncompromising delivery baseline."
+          "desc": "Live Chrome E2E real-browser test suites cover Fleet Pending Approvals KPI deep linking, auto-targeted Kanban status filtering, and in-drawer approve/reject lifecycle loops. Real Chrome (CDP 9333) with private sandbox backend is our uncompromising delivery baseline."
         }
       }
     },
@@ -1220,7 +1220,7 @@
           "title": "Lower token spend, transparent and controllable usage",
           "desc": "Multi-layer chat cache + isolated execution for heavy ops + auto-trim of bloated output — hard caps on usage, cost, and time with transparent spend visibility.",
           "point1": "Multimodal images are compressed by 98% on the client side in seconds to prevent HTTP 413 errors. Combined with a quantized eviction buffer and structured metadata, Prompt Cache prefixes are 100% locked, reducing visual token costs by 80% in long sessions; Exact Anchor Index: guarantees zero loss of Git SHAs, error messages, and code symbols through compaction.",
-          "point2": "Dual-Track PTC: multi-step dependency chains (code lookup ➔ ticket query ➔ filter) run atomically in sandbox memory, turning 4 rounds into 1 (90% faster, 85% fewer tokens) without bloating chat context",
+          "point2": "Dual-Track PTC: multi-step dependency chains (code lookup ➔ ticket query ➔ filter) run atomically in sandbox memory without bloating chat context",
           "point3": "Hard caps on usage, cost, time, and sub-tasks prevent unexpected overruns; built-in Controlled Micro-budget Autonomous Payment Vault (integer-cents ledger + merchant allowlist + crash reconciliation + emergency freeze) balances uninterrupted automation with rock-solid fund safety"
         },
         "visualControl": {
