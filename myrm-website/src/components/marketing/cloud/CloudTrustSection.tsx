@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl';
 import { CreditCardIcon, CustomerSupportIcon, SecurityIcon } from 'hugeicons-react';
 import type { ComponentType } from 'react';
 import { cn } from '@/lib/utils/classnameUtils';
+import { Emphasis } from '@/components/marketing/Emphasis';
 import { CLOUD_TRUST_KEYS, type CloudTrustKey } from './cloud-marketing-keys';
 
 type IconProps = { className?: string; style?: React.CSSProperties };
@@ -57,7 +58,7 @@ export default function CloudTrustSection() {
                 </div>
                 <h3 className="mt-4 text-[15px] font-semibold">{t(`trust.items.${key}.title`)}</h3>
                 <p className="mt-2 text-[13px] font-light leading-relaxed" style={{ color: 'var(--ed-dim)' }}>
-                  {t(`trust.items.${key}.description`)}
+                  <Emphasis text={t(`trust.items.${key}.description`)} />
                 </p>
               </div>
             );

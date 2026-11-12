@@ -11,5 +11,6 @@
 | `cloud-marketing-nav.ts` | 核心 | SaaS 页 Nav 链接 | ✅ |
 | `desktop-release.ts` | 核心 | 安装包元数据 SSOT；GitHub Releases parse + bake | ✅ |
 | `marketing-nav.ts` | 核心 | OSS 页 Nav DRY | ✅ |
+| `emphasis.ts` | 核心 | 文案 `**加粗**` 标记的切分与成对判定；`Emphasis` 组件渲染与 locale 校验共用 | ✅ |
 | `landing-fonts.ts` | 辅助 | Landing 字体 className | ✅ |
 | `utils/classnameUtils.ts` | 辅助 | `cn()` Tailwind class merge | — |

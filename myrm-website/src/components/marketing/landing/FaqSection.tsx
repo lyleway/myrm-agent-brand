@@ -12,6 +12,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Emphasis } from '@/components/marketing/Emphasis';
 import { FAQ_ITEM_KEYS } from './marketing-keys';
 
 export default function FaqSection() {
@@ -39,8 +40,8 @@ export default function FaqSection() {
               </summary>
               <div className="ed-faq-body">
                 <div className="ed-faq-inner">
-                  <p className="pb-1 pt-4 text-[14px] font-light leading-[1.8]" style={{ color: 'var(--ed-dim)' }}>
-                    {t(`faq.items.${key}.answer`)}
+                  <p className="whitespace-pre-line pb-1 pt-4 text-[14px] font-light leading-[1.8]" style={{ color: 'var(--ed-dim)' }}>
+                    <Emphasis text={t(`faq.items.${key}.answer`)} />
                   </p>
                 </div>
               </div>

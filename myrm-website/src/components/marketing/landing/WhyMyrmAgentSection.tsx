@@ -16,6 +16,7 @@ import { COMPETITOR_COMPARISON_DOC_PATH } from '@/lib/docs-contract';
 import { useDocsLocale } from '@/hooks/useDocsLocale';
 import { getDocsUrl } from '@/lib/deploy-mode';
 import { cn } from '@/lib/utils/classnameUtils';
+import { Emphasis } from '@/components/marketing/Emphasis';
 import {
   COMPARE_TAB_KEYS,
   COMPARE_TAB_ROWS,
@@ -49,7 +50,11 @@ function parseCompareCell(raw: string): CellValue {
 
 function CellContent({ value }: { value: CellValue }) {
   if (typeof value === 'string') {
-    return <span className="block text-[12px] md:text-[11px] font-medium ed-mono leading-snug break-words">{value}</span>;
+    return (
+      <span className="block text-[12px] md:text-[11px] font-medium ed-mono leading-snug break-words">
+        <Emphasis text={value} />
+      </span>
+    );
   }
   return value
     ? <CheckmarkCircle01Icon className="inline h-4 w-4" style={{ color: 'var(--ed-accent)' }} />
@@ -340,7 +345,11 @@ export default function WhyMyrmAgentSection() {
                       {(() => {
                         const myrmAgent = parseCompareCell(t(`whyMyrmAgent.rows.${key}.myrmAgent`));
                         return typeof myrmAgent === 'string'
-                          ? <span className="block text-[12px] md:text-[11px] font-semibold ed-mono leading-snug break-words" style={{ color: 'var(--ed-accent)' }}>{myrmAgent}</span>
+                          ? (
+                            <span className="block text-[12px] md:text-[11px] font-semibold ed-mono leading-snug break-words" style={{ color: 'var(--ed-accent)' }}>
+                              <Emphasis text={myrmAgent} />
+                            </span>
+                          )
                           : myrmAgent
                             ? <CheckmarkCircle01Icon className="inline h-4 w-4" style={{ color: 'var(--ed-accent)' }} />
                             : <Cancel01Icon className="inline h-4 w-4" style={{ color: 'var(--ed-muted)' }} />;

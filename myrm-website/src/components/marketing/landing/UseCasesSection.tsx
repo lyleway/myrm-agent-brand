@@ -22,6 +22,7 @@ import {
   UserGroupIcon,
 } from 'hugeicons-react';
 import { cn } from '@/lib/utils/classnameUtils';
+import { Emphasis } from '@/components/marketing/Emphasis';
 import { TiltCard } from './interactive';
 import { USE_CASE_KEYS, type UseCaseKey } from './marketing-keys';
 
@@ -71,7 +72,7 @@ export default function UseCasesSection() {
                 </div>
                 <h3 className="text-[15px] font-semibold">{t(`useCases.items.${key}.title`)}</h3>
                 <p className="mt-2 text-[14px] font-light leading-[1.75]" style={{ color: 'var(--ed-dim)' }}>
-                  {t(`useCases.items.${key}.description`)}
+                  <Emphasis text={t(`useCases.items.${key}.description`)} />
                 </p>
                 <p
                   className="mt-4 rounded-lg px-4 py-3 text-[12px] font-light italic leading-relaxed ed-mono"

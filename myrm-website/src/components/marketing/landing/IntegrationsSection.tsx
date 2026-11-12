@@ -11,6 +11,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Emphasis } from '@/components/marketing/Emphasis';
+import { INTEGRATION_LIST_DELIMITER } from './marketing-keys';
 
 function IntegrationChipList({ names }: { names: string[] }) {
   return (
@@ -21,7 +23,7 @@ function IntegrationChipList({ names }: { names: string[] }) {
           className="ed-shimmer inline-flex items-center rounded-full px-4 py-2 text-[13px] font-light"
           style={{ border: '1px solid var(--ed-border)', background: 'var(--ed-surface)', color: 'var(--ed-ink)' }}
         >
-          {name}
+          <Emphasis text={name} />
         </span>
       ))}
     </div>
@@ -30,8 +32,8 @@ function IntegrationChipList({ names }: { names: string[] }) {
 
 export default function IntegrationsSection() {
   const t = useTranslations('marketing');
-  const llmNames = t('integrations.llmList').split(' · ').filter(Boolean);
-  const toolNames = t('integrations.toolsList').split(' · ').filter(Boolean);
+  const llmNames = t('integrations.llmList').split(INTEGRATION_LIST_DELIMITER).filter(Boolean);
+  const toolNames = t('integrations.toolsList').split(INTEGRATION_LIST_DELIMITER).filter(Boolean);
 
   return (
     <section className="ed-section-alt py-20 sm:py-40">

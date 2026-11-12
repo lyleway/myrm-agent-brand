@@ -3,7 +3,7 @@
  * - locales/zh.json, locales/en.json marketing namespace（由 validate 脚本校验）
  *
  * [OUTPUT]
- * - BENTO_KEYS, COMPARE_ROW_KEYS, HIGHLIGHT_SLIDE_KEYS, USE_CASE_KEYS, FAQ_ITEM_KEYS, highlightSlideBasePath
+ * - BENTO_KEYS, COMPARE_ROW_KEYS, HIGHLIGHT_SLIDE_KEYS, USE_CASE_KEYS, FAQ_ITEM_KEYS, INTEGRATION_LIST_DELIMITER, highlightSlideBasePath
  *
  * [POS]
  * 落地页 i18n 键清单唯一来源；组件与 validate-marketing-locales.ts 均引用此处。
@@ -303,3 +303,6 @@ export type UseCaseKey = (typeof USE_CASE_KEYS)[number];
 export const FAQ_ITEM_KEYS = ['what', 'pronounce', 'local', 'data', 'embedWindow', 'cloudResources', 'optionalExtras', 'commerceSupport', 'migrate', 'personalAgent', 'complexWork', 'ghostError', 'captcha', 'ecosystem', 'regression', 'openSource', 'deviceHardware', 'platformVerification', 'agentAddress', 'deepseekHarness'] as const;
 
 export type FaqItemKey = (typeof FAQ_ITEM_KEYS)[number];
+
+/** `integrations.llmList` / `integrations.toolsList` are one string; each chip is a segment split on this delimiter. */
+export const INTEGRATION_LIST_DELIMITER = ' · ';

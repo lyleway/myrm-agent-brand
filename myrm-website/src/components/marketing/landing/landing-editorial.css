@@ -47,6 +47,8 @@
 .ed-page *, .ed-mobile-menu * { font-family: var(--ed-sans); }
 .ed-page h1, .ed-page h2 { font-family: var(--ed-serif); }
 .ed-page code, .ed-page .ed-mono { font-family: var(--ed-mono); font-size: 0.85em; }
+/* <Emphasis> spans inherit the surrounding font; the blanket `.ed-page *` rule would otherwise turn them sans inside mono cells. */
+.ed-page .ed-emphasis { font-family: inherit; font-weight: 600; color: var(--ed-ink); }
 
 .ed-grain::before {
   content: '';

@@ -61,13 +61,14 @@
 | `MouseGlowLayer.tsx` | 辅助 | 全页鼠标光晕跟随层 | — |
 | `EasterEgg.tsx` | 辅助 | 隐藏彩蛋交互 | — |
 | `LegalPage.tsx` | 核心 | 法务页 section 排版 | ✅ |
+| `Emphasis.tsx` | 核心 | locale 文案里的 `**加粗**` 渲染为 `<strong class="ed-emphasis">`（对比表、FAQ、轮播、用例、集成 chip、云页信任卡）；哪些字段可以带标记由 `scripts/emphasis-markers.ts` 登记并校验 | ✅ |
 | `landing/HighlightsCarouselSection.tsx` | 核心 | 亮点轮播（Embla 垂直 + 左栏导览；卡片集合由 `marketing-keys.ts` 的 `HIGHLIGHT_SLIDE_KEYS` 决定）；IO 离屏停播 |
 | `landing/UseCasesSection.tsx` | 核心 | 场景用例卡片（集合由 `marketing-keys.ts` 的 `USE_CASE_KEYS` 决定） |
 | `landing/IntegrationsSection.tsx` | 辅助 | LLM / 工具 chip 列表（locale ` · ` 短标签，≤48 字/chip） | ✅ |
 | `landing/FaqSection.tsx` | 核心 | OSS FAQ（`#faq`） | ✅ |
 | `landing/FinalCtaSection.tsx` | 核心 | 页尾 Final CTA + PathStrip | ✅ |
 | `ui/carousel.tsx` | 核心 | Embla Carousel 封装（shadcn 同款） |
-| `landing/marketing-keys.ts` | 核心 | Bento/对比/轮播/用例/FAQ i18n 键清单 |
+| `landing/marketing-keys.ts` | 核心 | Bento/对比/轮播/用例/FAQ i18n 键清单 + 集成 chip 分隔符 |
 | `cloud/cloud-marketing-keys.ts` | 核心 | SaaS plan/step/faq/advantage/useCase/trust i18n 键 SSOT | ✅ |
 
 云页详情见 [`cloud/_ARCH.md`](cloud/_ARCH.md)。

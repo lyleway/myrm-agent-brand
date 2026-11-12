@@ -4,9 +4,10 @@
  * - scripts/locale-files.ts (POS: locale 读取与键断言)
  * - scripts/cloud-pricing-contract.ts (POS: 云定价与控制面计费目录对账)
  * - scripts/brand-url-patterns.ts, scripts/retired-claim-patterns.ts (POS: locale 原文禁止项)
+ * - scripts/emphasis-markers.ts (POS: `**加粗**` 标记契约)
  *
  * [OUTPUT]
- * - CI 校验：manifest 键存在、Bento/对比/轮播/用例/FAQ/集成键完整、integration chip 长度、legal 法务键、cloud 全键契约与 CP catalog/plans 对齐、notFound 键、locales 无 legacy URL 与已撤回数字宣称
+ * - CI 校验：manifest 键存在、Bento/对比/轮播/用例/FAQ/集成键完整、integration chip 长度、legal 法务键、cloud 全键契约与 CP catalog/plans 对齐、notFound 键、locales 无 legacy URL 与已撤回数字宣称、加粗标记成对且只出现在经 Emphasis 渲染的字段
  *
  * [POS]
  * 营销文案 locale 契约校验；`bun run build` 前自动执行。
@@ -21,6 +22,7 @@ import {
   COMPARE_TAB_ROWS,
   FAQ_ITEM_KEYS,
   HIGHLIGHT_SLIDE_KEYS,
+  INTEGRATION_LIST_DELIMITER,
   USE_CASE_KEYS,
   highlightSlideBasePath,
 } from '../src/components/marketing/landing/marketing-keys';
@@ -34,6 +36,7 @@ import {
 } from '../src/components/marketing/cloud/cloud-marketing-keys';
 import { appendLegacyUrlViolations } from './brand-url-patterns';
 import { validateCloudPricingAgainstCp } from './cloud-pricing-contract';
+import { appendEmphasisViolations } from './emphasis-markers';
 import { LOCALES, ROOT, assertKey, getAt, loadCloud, loadMarketing, loadNotFound } from './locale-files';
 import { appendRetiredClaimViolations } from './retired-claim-patterns';
 
@@ -48,7 +51,6 @@ const HIGHLIGHT_TAG_COUNT = 3;
 const HIGHLIGHT_DESC_MAX_CHARS = 1500;
 /** Max chars per Integrations chip segment (` · ` split); keeps mobile pills scannable. */
 const INTEGRATION_CHIP_MAX_CHARS = 96;
-const INTEGRATION_LIST_DELIMITER = ' · ';
 
 /** Keys referenced by legal pages and cloud footer links — must stay in sync across locales. */
 const NOT_FOUND_PATHS = ['title', 'description', 'backHome'] as const;
@@ -73,6 +75,7 @@ function appendLocaleTextViolations(locale: string, raw: string, errors: string[
   const relPath = `myrm-website/locales/${locale}.json`;
   appendLegacyUrlViolations(raw, relPath, errors);
   appendRetiredClaimViolations(raw, relPath, errors);
+  appendEmphasisViolations(raw, relPath, errors);
 }
 
 function assertIntegrationChipList(

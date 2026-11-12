@@ -20,6 +20,7 @@ import { COMPETITOR_COMPARISON_DOC_PATH } from '@/lib/docs-contract';
 import { useDocsLocale } from '@/hooks/useDocsLocale';
 import { getDocsUrl } from '@/lib/deploy-mode';
 import { cn } from '@/lib/utils/classnameUtils';
+import { Emphasis } from '@/components/marketing/Emphasis';
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
 import {
   HIGHLIGHT_SLIDE_KEYS,
@@ -59,7 +60,9 @@ function HighlightTourCard({ slideKey }: { slideKey: HighlightSlideKey }) {
         <div className="hl-tour-card-copy">
           <p className="hl-carousel-label ed-mono">{t(`${base}.label` as MarketingKey)}</p>
           <h3 className="hl-carousel-slide-title">{t(`${base}.title` as MarketingKey)}</h3>
-          <p className="hl-carousel-slide-desc">{t(`${base}.desc` as MarketingKey)}</p>
+          <p className="hl-carousel-slide-desc">
+            <Emphasis text={t(`${base}.desc` as MarketingKey)} />
+          </p>
           <ul className="hl-carousel-tags">
             {[1, 2, 3].map((n) => (
               <li key={n} className="hl-carousel-tag ed-mono">
