@@ -69,6 +69,9 @@ describe('retired claim patterns', () => {
     ['Frugal: lightweight models, reducing token costs by 85%+;', 'Frugal recipe token-spend cut'],
     ['Token 账单立降 ~85%，执行毫秒级响应', 'Frugal recipe token-spend cut'],
     ['极简轻量，Token 成本降低 85%+；', 'Frugal recipe token-spend cut'],
+    ['0ms Fast UI instant restore', 'literal 0ms latency'],
+    ['fails in **0ms** instead of retrying', 'literal 0ms latency'],
+    ['终端挑战记忆，0 毫秒 快速失败', 'literal 0ms latency'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -95,6 +98,8 @@ describe('retired claim patterns', () => {
     "progressive output boost (2x → 3x → 4x, bounded by the model's output limit)",
     'About 4x physical memory compression for int8 vectors',
     '| DEGRADED_2 | 4× | Noticeable delay, still responsive |',
+    'a 100ms debounce and a 50ms render wait',
+    'throttled to 10ms with 0.5ms jitter, see 20ms and 300ms limits',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

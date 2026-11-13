@@ -39,6 +39,9 @@
  * thresholds (compaction starts at 50%, the safety net at 90%) are not covered: the
  * hit-rate forms need a cache or hit-rate word in the same clause, and the saving
  * forms need a bill, task-cost, token or cost noun right next to the figure.
+ *
+ * A literal "0ms" (instant restore, fast-fail) is never a measured latency; copy
+ * says "immediately" instead. The lookbehind skips 10ms, 100ms and 0.5ms.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<{ pattern: RegExp; label: string }> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -96,6 +99,10 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<{ pattern: RegExp; label: str
     pattern:
       /(?:cuts?|reduc(?:es?|ing)|lowers?|saves?)\s+(?:the\s+)?token\s+(?:spend|costs?|bills?)\s+by\s+(?:~|about\s+|up to\s+)?85\s*[%％]|Token\s*(?:账单|帳單|成本|费用|費用)[^\n;；。，,]{0,6}?(?:立降|降低|直降)\s*~?\s*85\s*[%％]/i,
     label: 'Frugal recipe token-spend cut of 85%',
+  },
+  {
+    pattern: /(?<![\d.,])0\s?(?:ms|毫秒|ミリ秒|밀리초)(?![a-z])/i,
+    label: 'literal 0ms latency',
   },
 ];
 

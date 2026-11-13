@@ -669,7 +669,7 @@ Both paths share the same structured resume contract (`{action:'completed'|'skip
 When a CAPTCHA remains unsolvable even after the optional engine upgrade (Chromium → Camoufox), the agent immediately stops wasting time:
 
 1. Agent raises a structured `ToolError` with `BROWSER_TERMINAL_CHALLENGE` error code
-2. The domain is remembered for 10 minutes — any subsequent navigation to that domain fails in **0ms** instead of retrying
+2. The domain is remembered for 10 minutes — any subsequent navigation to that domain fails **immediately** instead of retrying
 3. The Agent receives clear guidance: "Do NOT retry this domain. Inform the user and move on to alternative approaches."
 
 This prevents the common industry problem of agents burning tokens and time on insurmountable challenges.
@@ -685,7 +685,7 @@ This prevents the common industry problem of agents burning tokens and time on i
 | Agent fails silently on 2FA | Proactively asks for help |
 | User must monitor constantly | Only interrupts when truly needed |
 | Lost context after intervention | Captures post-human page state and adapts |
-| Agent retries blocked domain endlessly | 0ms fast-fail for remembered terminal challenges |
+| Agent retries blocked domain endlessly | Immediate fast-fail for remembered terminal challenges |
 
 ## Taking Over the Browser
 
