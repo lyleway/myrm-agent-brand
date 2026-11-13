@@ -854,10 +854,10 @@
           "myrmAgent": "Label-only injection: browser + desktop unified `fill_credential` · **Enterprise External Vault (1Password / Bitwarden) Zero-Plaintext Gateway & 401 Dynamic Rotation** (native `op://`, `bw://`, `bws://` URI references with zero plaintext on disk; in-memory Single-Flight dogpile prevention & 600s TTL cache; 401/403 triggers instant cache eviction & transparent re-fetch upon credential rotation, eliminating manual secret copy-paste and downtime) · **Strictly Zero-Disk OS Keychain Storage** (macOS Keychain / Linux SecretService / Windows Credential Manager with zero plaintext disk footprint) + **Command-Scoped Credential Delivery** (a connected-account token or a one-time approved credential exists only in the environment of the one command entitled to it and is removed when that command ends; the long-lived shell holds none between commands) + AES-256-GCM Fail-Closed vault + TOTP auto-fill · Settings GUI · 5-layer credential defense (Vault label-ref + ContextVar coroutine isolation + LeakDetector 40+ patterns + risk-gate block on messages carrying pasted keys + prompt_guard) · passwords never enter LLM context · secret-named host environment variables never reach sandbox commands (process-level sandbox isolation) · **300+** credential and secret security tests (measured 2026-10-21) · (What Revolut AIR advertises as «card data stays inside the bank» becomes, here, «no credential of any kind enters the model» — not just cards, but passwords, one-time codes and API keys too.)"
         },
         "visionFusion": {
-          "feature": "Voice + vision · agent sees camera and screen",
+          "feature": "Voice + vision · agent sees your screen",
           "hermes": "_no",
           "openclaw": "_no",
-          "myrmAgent": "Camera+PTT auto-screenshot with app recognition · privacy blacklist · 30s expiry guard"
+          "myrmAgent": "PTT auto-screenshot with app recognition · privacy blacklist · 30s expiry guard"
         },
         "searchIntelligence": {
           "feature": "Web search · find accurately, answer with evidence",

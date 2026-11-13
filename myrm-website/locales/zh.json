@@ -854,10 +854,10 @@
           "myrmAgent": "Label 引用注入：浏览器+桌面统一 `fill_credential` · **企业级外部密码管理器（1Password / Bitwarden）无明文凭据网关与 401 动态轮换**（原生支持 `op://`、`bw://`、`bws://` URI 引用，零明文落盘；内存 Single-Flight 锁级防击穿与 600s TTL 缓存；外部凭据轮换触发 401 自动毫秒级驱逐自愈重载，彻底告别明文复制与生产中断） · **Strictly Zero-Disk 操作系统级硬件钥匙串托管**（macOS Keychain / Linux SecretService / Windows Credential Manager 主密钥物理零落盘） + **按命令交付凭证**（用户账号令牌与为某条命令批准的一次性凭证，只存在于有权使用它的那条命令的环境变量里，命令结束即移除，长驻 Shell 在命令之间不持有任何凭证） + AES-256-GCM Fail-Closed 加密金库 + TOTP 自动填充 · Settings 统一管理 · 5层凭据纵深防护（Vault label引用 + ContextVar协程隔离 + LeakDetector 40+模式 + 风险闸门对含粘贴密钥消息的拦截 + prompt_guard） · 密码永不进入 LLM 上下文 · 带密钥名字的宿主环境变量不会进入沙箱命令（进程级沙箱隔离） · **300+** 项凭证与密钥安全测试（2026-10-21 实测口径） · （Revolut AIR 宣传的「卡数据不出银行」，在这里被升级为「所有凭据都不进模型」：不只银行卡，密码、验证码与 API Key 同样如此。）"
         },
         "visionFusion": {
-          "feature": "语音+视觉融合 · 通话时 Agent 能看摄像头和屏幕",
+          "feature": "语音+视觉融合 · 通话时 Agent 能看到你的屏幕",
           "hermes": "_no",
           "openclaw": "_no",
-          "myrmAgent": "摄像头+PTT按下自动截屏识别当前应用 · 隐私黑名单 · 30s防过期"
+          "myrmAgent": "PTT按下自动截屏识别当前应用 · 隐私黑名单 · 30s防过期"
         },
         "searchIntelligence": {
           "feature": "联网搜索 · 搜得准、答有据",
