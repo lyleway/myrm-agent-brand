@@ -122,7 +122,7 @@ When compression alone isn't sufficient, an LLM generates a structured summary w
 After summarization, the `PostCompactionRereadProcessor` automatically re-reads the top 5 most recently modified/created files from the `ArtifactTracker`, injecting their latest content into the context as a `HumanMessage`. This ensures the agent has fresh file contents immediately after compaction — not stale snapshots from before compression occurred.
 
 - **Dynamic budget**: Total reread content is capped at 50,000 tokens to prevent context re-inflation
-- **Integrity Guard sync**: Re-read file paths are automatically registered with `FileIntegrityGuard`, preventing "file modified since last read" false alarms
+- **Edit gate unaffected**: The read-before-edit records come from the agent's own file reads. Pruning and compaction never clear them, so the re-injected files need no re-registration
 - **Prompt Cache safe**: Content is injected as `HumanMessage`, never touching the system prompt prefix
 
 ### Layer 5: Cache Optimization

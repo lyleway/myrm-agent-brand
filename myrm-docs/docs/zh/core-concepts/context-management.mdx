@@ -114,7 +114,7 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
 摘要完成后，`PostCompactionRereadProcessor` 自动从 `ArtifactTracker` 查询最近修改/创建的 top-5 文件，读取最新内容以 `HumanMessage` 注入上下文。确保 Agent 压缩后立即拥有最新文件内容，而非压缩前的过期快照。
 
 - **动态预算**：总重读内容上限 50,000 token，防止上下文再膨胀
-- **完整性守卫同步**：重读的文件路径自动注册到 `FileIntegrityGuard`，防止"文件已被修改"误报
+- **先读后改不受影响**：先读后改的读取记录来自 Agent 自己的文件读取，裁剪与压缩都不会清空它，重读注入的文件无需再登记
 - **Prompt Cache 安全**：内容以 `HumanMessage` 注入，不触碰系统提示词前缀
 
 ### 第 5 层：缓存优化
