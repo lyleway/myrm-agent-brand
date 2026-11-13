@@ -9,7 +9,7 @@
  * - deploy-paths.ts (POS: 部署路径 registry) builds on getAppUrl/getDocsUrl/getDesktopDownloadPath
  *
  * [POS]
- * 营销站外部链接统一入口。默认文档域名为 docs.myrmagent.ai（Mintlify 子域，非 Next 同构部署）。
+ * 营销站外部链接统一入口。文档基地址默认 docs.myrmagent.ai/docs（Mintlify 把页面发布在 /docs 下，非 Next 同构部署）。
  */
 import type { Locale } from '@/i18n/config';
 import type { DocsLocale } from '@/lib/docs-contract';
@@ -21,7 +21,7 @@ import {
 } from '@/lib/desktop-release';
 
 const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://app.myrmagent.ai';
-const DOCS_BASE_URL = process.env.NEXT_PUBLIC_DOCS_URL ?? 'https://docs.myrmagent.ai';
+const DOCS_BASE_URL = process.env.NEXT_PUBLIC_DOCS_URL ?? 'https://docs.myrmagent.ai/docs';
 
 export const DESKTOP_DOWNLOAD_PATH = '/download';
 

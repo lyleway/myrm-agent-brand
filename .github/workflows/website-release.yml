@@ -117,3 +117,21 @@ jobs:
               ;;
           esac
           echo "[post-deploy] OK (version=${version}, targets=${target_count}, windows=${win_file})"
+
+      - name: Post-deploy docs-link smoke
+        run: |
+          set -euo pipefail
+          home="$(curl -fsSL --retry 3 'https://myrmagent.ai/')"
+          links="$(grep -oE 'https://docs\.myrmagent\.ai[^" <)\\]*' <<<"$home" | sed 's/&amp;/\&/g' | sort -u || true)"
+          if [[ -z "$links" ]]; then
+            echo "[post-deploy] homepage emits no docs links" >&2
+            exit 1
+          fi
+          while IFS= read -r link; do
+            code="$(curl -sL -o /dev/null -w '%{http_code}' --retry 3 --max-time 30 "$link")"
+            if [[ "$code" != "200" ]]; then
+              echo "[post-deploy] docs link returned HTTP ${code}: ${link}" >&2
+              exit 1
+            fi
+          done <<<"$links"
+          echo "[post-deploy] docs links OK ($(wc -l <<<"$links" | tr -d ' ') checked)"

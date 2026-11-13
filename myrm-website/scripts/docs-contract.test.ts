@@ -42,13 +42,13 @@ describe('appLocaleToDocsLocale', () => {
 
 describe('getDocsUrl locale', () => {
   test('returns en docs path by default', () => {
-    expect(getDocsUrl(LOCAL_DEPLOY_DOCS_PATH)).toContain('/getting-started/quickstart');
+    expect(getDocsUrl(LOCAL_DEPLOY_DOCS_PATH)).toContain('docs.myrmagent.ai/docs/getting-started/quickstart');
     expect(getDocsUrl(LOCAL_DEPLOY_DOCS_PATH)).not.toContain('/zh/');
   });
 
   test('prefixes zh locale on docs base URL', () => {
     const url = getDocsUrl(LOCAL_DEPLOY_DOCS_PATH, 'zh');
-    expect(url).toContain('docs.myrmagent.ai/zh/getting-started/quickstart');
+    expect(url).toContain('docs.myrmagent.ai/docs/zh/getting-started/quickstart');
   });
 
   test('does not double-prefix zh paths', () => {
@@ -59,7 +59,7 @@ describe('getDocsUrl locale', () => {
 
   test('prefixes ja locale on docs base URL', () => {
     const url = getDocsUrl(LOCAL_DEPLOY_DOCS_PATH, 'ja');
-    expect(url).toContain('docs.myrmagent.ai/ja/getting-started/quickstart');
+    expect(url).toContain('docs.myrmagent.ai/docs/ja/getting-started/quickstart');
   });
 
   test('does not double-prefix ja paths', () => {
