@@ -16,6 +16,10 @@ docker compose -f docker-compose.yml -f docker-compose.nas.yml --profile app up 
 
 群晖 Container Station 中用这两个文件创建项目并填写相同命令即可。
 
+## 网络暴露
+
+叠加文件为前端新增了一条端口映射，其 `MYRM_BIND_HOST` 默认取 `0.0.0.0`，WebUI 因此发布在 NAS 的所有网卡上；服务端 API 端口除非你也设置了 `MYRM_BIND_HOST`，否则仍绑定在 `127.0.0.1`。从其他设备打开页面前，先开启 WebUI 密码保护（系统设置）：未开启时，来自私有网段地址的客户端会被当作本机用户，无需登录。
+
 ## 存储
 
 三个命名卷，各自映射到应用支持的分离点：

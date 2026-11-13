@@ -40,6 +40,8 @@ For the single-VM Docker Compose deployment, let the control plane drain in-flig
 
 ### Port Binding Security Hardening
 
-All Docker Compose port mappings now bind to `127.0.0.1` (localhost only) by default. If you previously accessed Myrm from another device on your LAN (e.g. a phone or tablet), set `MYRM_BIND_HOST=0.0.0.0` in your `.env` file to restore LAN access.
+All Docker Compose port mappings bind to `127.0.0.1` (localhost only) by default. To reach Myrm from another device on your LAN (e.g. a phone or tablet), set `MYRM_BIND_HOST=0.0.0.0` in the `.env` file of the distribution stack (`docker-compose.yml`). The repository stack (`myrm-agent-server/docker-compose.yaml`) does not read that variable: edit its `ports:` entries instead.
+
+Turn on WebUI password protection (System settings) before you publish a port beyond localhost: until it is on, a client on a private-network or Tailscale address is treated as the local user and is not asked to sign in. For a phone away from home, use the [tunnel options](/guides/tunnel).
 
 Check the [CHANGELOG](https://github.com/Pursue-LLL/myrm-agent/blob/main/CHANGELOG.md) for breaking changes before upgrading major versions.

@@ -38,12 +38,14 @@ export const EXTERNAL_SYMBOLS: ReadonlyMap<string, string> = new Map<string, str
     'runbook_url',
   ]),
   ...register(DISTRIBUTION_COMPOSE, [
+    'MEM_LIMIT',
     'MYRM_BIND_HOST',
     'MYRM_PORT',
     'NAS_CPUS',
     'NAS_FRONTEND_CPUS',
     'NAS_FRONTEND_MEM_LIMIT',
     'NAS_MEM_LIMIT',
+    'WORKSPACE_PATH',
   ]),
   ...register(COMPETITOR, [
     'AgenticLoop',

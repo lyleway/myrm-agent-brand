@@ -28,14 +28,30 @@ every provider keeps its own key, and Myrm stores it encrypted in the local data
 
 ## Docker Compose
 
+Myrm ships two compose stacks, and each reads its own variables. Check which one you run before setting any of them.
+
+### Distribution stack (`docker-compose.yml`)
+
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MYRM_BIND_HOST` | `127.0.0.1` | Host IP for port bindings. Set to `0.0.0.0` for LAN/remote access |
+| `MYRM_BIND_HOST` | `127.0.0.1` | Host IP for port bindings. `0.0.0.0` publishes the ports on your LAN; turn on WebUI password protection first (see the [Upgrade Guide](/self-hosting/upgrade-guide)) |
 | `MYRM_PORT` | `25808` | Server API port |
 | `FRONTEND_PORT` | `3000` | Frontend port |
-| `MYRM_MEM_LIMIT` | `0` (unlimited) | Max memory for the Myrm container, e.g. `3g` |
-| `MYRM_CPU_LIMIT` | `0` (unlimited) | Max CPUs for the Myrm container, e.g. `2.0` |
+| `MEM_LIMIT` | `4g` | Max memory for the server container |
+| `CPUS` | `2.0` | Max CPUs for the server container |
+| `WORKSPACE_PATH` | (empty) | Host directory mounted as `/workspace`; also uncomment the matching `volumes` line in the file |
+
+The NAS overlay (`docker-compose.nas.yml`) swaps the two limits for the NAS variables listed in [NAS & HomeLab Deployment](/self-hosting/nas-deployment) and adds a frontend port mapping whose `MYRM_BIND_HOST` defaults to `0.0.0.0`.
+
+### Repository stack (`myrm-agent-server/docker-compose.yaml`)
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `MYRM_MEM_LIMIT` | `0` (unlimited) | Max memory for the backend container, e.g. `3g` |
+| `MYRM_CPU_LIMIT` | `0` (unlimited) | Max CPUs for the backend container, e.g. `2.0` |
 | `MYRM_WORKSPACE` | `./workspace` | Host directory mounted as the agent workspace |
+
+Its ports are fixed to `127.0.0.1` in the file and ignore `MYRM_BIND_HOST`; edit the `ports:` entries to publish on another interface.
 
 ## Security
 

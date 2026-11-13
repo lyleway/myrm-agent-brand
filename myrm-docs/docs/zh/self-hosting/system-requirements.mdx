@@ -51,20 +51,27 @@ description: 自托管 Myrm 的硬件与软件要求。
 
 ## 资源限制（防 OOM）
 
-Docker Compose 自带可配置的资源限制，用于保护低配主机（NAS、老电脑）：
+两套 Docker Compose 编排都自带可配置的资源限制，用于保护低配主机（NAS、老电脑），各自读取自己的变量：
 
-| 变量 | 默认值 | 含义 |
-|------|-------|------|
-| `MYRM_MEM_LIMIT` | `0`（不限制） | Myrm 容器最大内存，例如 `3g` |
-| `MYRM_CPU_LIMIT` | `0`（不限制） | Myrm 容器最大 CPU，例如 `2.0` |
+| 编排 | 内存变量 | CPU 变量 | 默认值 |
+|------|---------|---------|-------|
+| 仓库内（`myrm-agent-server/docker-compose.yaml`） | `MYRM_MEM_LIMIT` | `MYRM_CPU_LIMIT` | `0`（不限制） |
+| 发行版（`docker-compose.yml`） | `MEM_LIMIT` | `CPUS` | `4g` / `2.0` |
+| 发行版叠加 NAS 文件（`docker-compose.nas.yml`） | `NAS_MEM_LIMIT` | `NAS_CPUS` | `2g` / `1.0` |
 
-在启动前设置：
+在启动前设置，例如仓库内编排：
 
 ```bash
 MYRM_MEM_LIMIT=3g MYRM_CPU_LIMIT=2.0 docker compose --profile app up -d
 ```
 
-在 NAS 或共享主机上，务必设置 `MYRM_MEM_LIMIT`，防止智能体耗尽整台机器内存。
+发行版编排：
+
+```bash
+MEM_LIMIT=3g CPUS=2.0 docker compose --profile app up -d
+```
+
+在 NAS 或共享主机上，务必设置内存上限，防止智能体耗尽整台机器内存。
 
 完整变量列表见[环境变量参考](/zh/self-hosting/environment-variables)。
 

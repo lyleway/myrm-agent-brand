@@ -16,6 +16,10 @@ docker compose -f docker-compose.yml -f docker-compose.nas.yml --profile app up 
 
 On Synology Container Station, create a project from these two files and set the same command.
 
+## Network Exposure
+
+The overlay adds a frontend port mapping whose `MYRM_BIND_HOST` defaults to `0.0.0.0`, so the WebUI is published on every interface of the NAS; the server API port stays on `127.0.0.1` unless you also set `MYRM_BIND_HOST`. Turn on WebUI password protection (System settings) before you open the page from another device: until it is on, a client on a private-network address is treated as the local user and is not asked to sign in.
+
 ## Storage
 
 Three named volumes, each mapped to an app-supported split point:

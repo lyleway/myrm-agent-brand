@@ -40,6 +40,8 @@ Myrm 内置 **Gateway Drain Control**（网关排空控制），在重启期间�
 
 ### 端口绑定安全加固
 
-所有 Docker Compose 端口映射现在默认绑定到 `127.0.0.1`（仅本机访问）。如果你之前通过局域网从其他设备（如手机或平板）访问 Myrm，请在 `.env` 文件中设置 `MYRM_BIND_HOST=0.0.0.0` 以恢复局域网访问。
+所有 Docker Compose 端口映射默认绑定到 `127.0.0.1`（仅本机访问）。要从局域网里的其他设备（如手机或平板）访问 Myrm，请在发行版编排（`docker-compose.yml`）的 `.env` 文件中设置 `MYRM_BIND_HOST=0.0.0.0`。仓库内编排（`myrm-agent-server/docker-compose.yaml`）不读取这个变量，请直接修改它的 `ports:` 条目。
+
+在把端口开放到本机之外前，先开启 WebUI 密码保护（系统设置）：未开启时，来自私有网段或 Tailscale 地址的客户端会被当作本机用户，无需登录。离家使用手机时，请参考[公网访问与穿透选型](/zh/guides/tunnel)。
 
 升级大版本前请查阅 [CHANGELOG](https://github.com/Pursue-LLL/myrm-agent/blob/main/CHANGELOG.md) 中的破坏性变更说明。

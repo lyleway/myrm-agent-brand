@@ -51,20 +51,27 @@ Most self-hosted setups land in the light tier. Reserve the heavy tier for team 
 
 ## Resource Limits (Preventing OOM)
 
-The Docker Compose stack ships with configurable resource limits to protect low-end hosts (NAS, older PCs):
+Both Docker Compose stacks ship with configurable resource limits to protect low-end hosts (NAS, older PCs). Each stack reads its own variables:
 
-| Variable | Default | Meaning |
-|----------|---------|---------|
-| `MYRM_MEM_LIMIT` | `0` (unlimited) | Max memory for the Myrm container, e.g. `3g` |
-| `MYRM_CPU_LIMIT` | `0` (unlimited) | Max CPUs for the Myrm container, e.g. `2.0` |
+| Stack | Memory variable | CPU variable | Defaults |
+|-------|-----------------|--------------|----------|
+| Repository (`myrm-agent-server/docker-compose.yaml`) | `MYRM_MEM_LIMIT` | `MYRM_CPU_LIMIT` | `0` (unlimited) |
+| Distribution (`docker-compose.yml`) | `MEM_LIMIT` | `CPUS` | `4g` / `2.0` |
+| Distribution with the NAS overlay (`docker-compose.nas.yml`) | `NAS_MEM_LIMIT` | `NAS_CPUS` | `2g` / `1.0` |
 
-Set them before starting the stack:
+Set them before starting the stack, for example on the repository stack:
 
 ```bash
 MYRM_MEM_LIMIT=3g MYRM_CPU_LIMIT=2.0 docker compose --profile app up -d
 ```
 
-On a NAS or shared host, always set `MYRM_MEM_LIMIT` so the agent can never take down the whole machine.
+and on the distribution stack:
+
+```bash
+MEM_LIMIT=3g CPUS=2.0 docker compose --profile app up -d
+```
+
+On a NAS or shared host, always set a memory limit so the agent can never take down the whole machine.
 
 See the [Environment Variables](/self-hosting/environment-variables) reference for the full variable list.
 
