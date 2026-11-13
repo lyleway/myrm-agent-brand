@@ -9,20 +9,16 @@ Start with pre-configured templates for common workflows. Templates provide pre-
 
 ## Using Templates
 
-1. Navigate to **Agents > New Agent**
-2. Select a template from the gallery
-3. Customize parameters as needed (model, tools, permissions)
-4. Save and start using your agent
+Templates are summoned from the chat composer, so there is no separate gallery page:
 
-> Tip: first time? Click **Guided setup** on the Agents page — it walks through template, readiness check, and a trial chat in four steps.
+1. Open a new chat. On an empty chat, a row of featured expert and squad chips above the input box lists featured templates — click one to summon it. Dismiss the row with **×**; the popover below stays available.
+2. To search every template, click the **Team +** button in the composer's options to open the summon popover. Click **Summon**, or click a use-case chip under a template to start from that scenario.
+3. Myrm creates a new agent from the template and opens a chat with it. If the template defines a starter scenario and your input box is empty, it is prefilled there; an existing draft is never overwritten.
+4. The summoned agent is a regular agent: adjust its model, tools, and permissions in **Settings → Agents**, or clone and delete it there.
 
-## Template Market & In-Composer Instant Summoning
+## Available Templates
 
-The Template Market provides ready-to-use templates covering team collaboration and vertical domain expertise. Beyond browsing and installing from **Agents > Template Market**, you can discover and summon experts directly inside the **chat input box (MessageInput / FlowPad)**:
-
-- **Featured Expert Chips**: Context-aware recommendation chips above the composer let you summon featured squad templates with one click and prefill initial task prompts.
-- **In-Composer "+" Summon Popover**: Click the "+" button in the composer toolbar to open the summon popover, search domain experts, inspect members and `use_cases`, and upgrade your session without page reload.
-- **Three-Phase Council Guarantee**: Team templates leverage the underlying three-phase Council topology (Independent Analysis ➔ Cross-Review Debate ➔ Chair Synthesis) with zero-copy sandbox artifact vaulting to eliminate single-model hallucinations.
+Team templates run on the three-phase Council topology (Independent Analysis ➔ Cross-Review Debate ➔ Chair Synthesis) with zero-copy sandbox artifact vaulting to eliminate single-model hallucinations.
 
 ### Team Templates
 
@@ -57,20 +53,11 @@ To share an agent with others, use the Agent Plugins package described in [Agent
 
 ### Clone
 
-One-click clone creates an exact copy of any agent configuration. The clone receives a new UUID and name suffix, preserving all settings (prompts, tools, skills, model selection).
+In **Settings → Agents**, click **Clone** on any agent and confirm the name (prefilled with a "Copy" suffix). The clone is an independent agent with a new ID that reuses the full configuration — prompts, tools, skills, model selection. Its home directory is not carried over.
 
 ### Profile Time Machine
 
-Every configuration change creates an automatic snapshot. Navigate to **Agent Settings > Snapshots** to browse up to 10 historical versions and roll back with one click — an industry-exclusive feature.
-
-## Creating Custom Templates
-
-Save any configured agent as a reusable template:
-
-1. Configure an agent with your desired settings
-2. Navigate to **Agent Settings > Save as Template**
-3. Add a name, description, and category
-4. The template becomes available in your workspace gallery
+Every configuration change creates an automatic snapshot. Open an agent in **Settings → Agents** and use **Config Time Machine** to browse up to 10 historical versions and roll back with one click — an industry-exclusive feature.
 
 ## Pipeline Templates
 

@@ -258,7 +258,7 @@ Before text enters the Agent context:
 
 ### Research Studio (Three-Column Workbench)
 
-The `/research` route provides a dedicated three-column layout optimized for research workflows:
+The `/research` route (**More → Research** in the sidebar) provides a dedicated three-column layout optimized for research workflows:
 
 | Column | Purpose | Key features |
 |--------|---------|-------------|
@@ -266,8 +266,8 @@ The `/research` route provides a dedicated three-column layout optimized for res
 | **Center: Chat** | Converse with AI | Full ChatWindow with all Agent capabilities |
 | **Right: Output** | Preview artifacts | ArtifactRenderer + PortalTabs + download + save to Wiki |
 
-- **PC**: three columns side-by-side with draggable dividers (left 240–480px, right 280–600px)
-- **Mobile**: auto-degrades to tab switching (768px breakpoint)
+- **Wide**: three columns side-by-side with draggable dividers (left 240–480px, right 280–600px) once the workbench area is at least 1152px wide
+- **Narrow**: phones, tablets and small windows degrade to tab switching
 - **Context sync**: checking a resource in the pool automatically injects it into the chat context via `mentionReferences`; unchecking removes it without affecting other @ references
 - **Output actions**: download artifacts or save them to your Wiki with one click (scoped to the active agent)
 
