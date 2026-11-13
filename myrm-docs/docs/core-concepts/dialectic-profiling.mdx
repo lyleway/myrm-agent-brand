@@ -23,7 +23,7 @@ Precision first: the extractor returns nothing by default and records only clear
 1. **Extraction** — at session end the agent runs memory extraction as a fire-and-forget background task (`enable_memory_auto_extraction`, on by default). Trivial conversations are skipped to save LLM calls. The `MemoryExtractor` prompt contains a dialectic reasoning section, and profile conclusions are stored as `memory_type="profile"` entries.
 2. **Reconciliation** — `MultiPassDialecticReconciler` detects contradicting statement pairs and resolves each in favour of the later one.
 3. **Taste Summary** — the server's taste-summary endpoint condenses the style, preference and avoid keywords of stored memories into a short summary.
-4. **Injection** — `MemoryContextMiddleware` injects the stored profile (with self-instructions, behavioral rules and tool guidance) as one `<user_memory_context>` block before each model call. Learned facts are retrieved on demand through `memory_search_tool`, which keeps the prompt prefix stable across turns.
+4. **Injection** — `MemoryContextMiddleware` injects the stored profile (with behavioral rules, which include the agent's own saved instructions, and tool guidance) as one `<user_memory_context>` block before each model call. Learned facts are retrieved on demand through `memory_search_tool`, which keeps the prompt prefix stable across turns.
 5. **GUI** — `TasteSummaryCard` in Memory settings shows the summary as badges; users can edit or remove inferred traits in the Memory Command Center (Memory Labs, off by default).
 
 ## vs Honcho / Mem0-style SaaS

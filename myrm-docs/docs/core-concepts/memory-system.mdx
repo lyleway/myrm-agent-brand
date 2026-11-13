@@ -573,7 +573,7 @@ Manage everything from the GUI: create contexts, bind them to targets, review wr
 
 When multiple agents share global memories, a global preference might conflict with a specific agent's instructions. For example: global memory records "user prefers detailed explanations," but your coding agent is configured to be "concise."
 
-Myrm automatically injects a **Scope Boundary declaration** at the prompt level, explicitly telling the LLM: when global memories conflict with the agent's own instructions, agent instructions always take precedence. This ensures each agent's persona and behavioral rules are never compromised by global memory.
+Myrm automatically injects a **Scope Boundary declaration** at the prompt level, explicitly telling the LLM: when global memories conflict with the agent's own instructions, agent instructions always take precedence, and what the user says in the current message outranks any stored memory. When the block carries behavioral rules, the declaration also states which rule wins: rules are listed with the user's locked rules first and then newest first, and when two rules conflict the earlier one is followed, so a preference the user has just changed outranks the rule it replaces. This ensures each agent's persona and behavioral rules are never compromised by global memory.
 
 - **Zero configuration** — auto-injected when global memories exist, skipped when none
 - **Zero performance cost** — fixed text participates in Prefix Cache, no latency impact
