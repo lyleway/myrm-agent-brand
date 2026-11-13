@@ -22,7 +22,7 @@ Myrm 提供可视化看板跟踪复杂多步任务，以及强大的子 Agent �
 | **In Review** | 已验证任务等待人工审批（`require_approval=true`）— approve → Completed，reject → Ready 返工 |
 | **Completed** | 成功完成并验证 |
 | **Failed** | 执行失败（自动重试或人工复核） |
-| **Blocked** | 等待外部输入或依赖 |
+| **Blocked** | 等待外部输入、依赖或人工处理——例如任务无人值守运行时遇到需要审批的操作（不重试，原因会说明需要先允许什么，再继续） |
 | **Archived** | 已完成移出活跃板 |
 
 ### 人工审批门（IN_REVIEW）
