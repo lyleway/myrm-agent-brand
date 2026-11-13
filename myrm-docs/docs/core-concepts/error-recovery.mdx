@@ -209,15 +209,13 @@ Tracking is by process group, so a process that moves itself into a new session 
 
 Detection follows a graduated response: first a warning with context-aware suggestions is injected into the agent's context, then a forced break if the pattern persists (severity: WARNING 3-5x → ERROR 6-9x → CRITICAL 10+x).
 
-### Post-Compaction Loop Protection
+### Loop Protection Across Compaction
 
-When context overflow triggers emergency compaction, LoopGuard handles the transition with precision:
+Compaction and pruning rewrite the message list the model reads; they never touch LoopGuard:
 
-- **Loop detection state survives intact** — the sliding window (pattern detection) and error signatures operate in `ContextVar`, fully decoupled from the message list that compaction modifies
-- **Iteration budget is intelligently reset** — `notify_compaction()` resets `total_calls` so the agent is not prematurely terminated due to pre-compaction call history, while preserving `error_signatures` for cross-compaction failure tracking
-- **Agent phase is preserved** — the current execution phase (exploration, execution, etc.) carries over, maintaining context-aware detection thresholds
-
-This dual approach — detect loops more sensitively while giving the agent a fresh budget — fundamentally eliminates both the "post-compaction doom loop" and the "premature termination after compaction" failure patterns. No competing system addresses this compaction×budget intersection.
+- **Loop detection state is independent of the context** — the sliding window, error signatures, agent phase and iteration budget are kept by LoopGuard from the tool calls themselves, outside the message list that compaction modifies
+- **A loop that spans a compaction is still one loop** — nothing is reset when the model's view of the history shrinks, so repeated calls on either side of it add up to the same pattern
+- **The iteration budget is unaffected** — it counts the run's model rounds, so compaction neither extends nor shortens it
 
 ### Post-Compaction Memory Protection
 
