@@ -2,7 +2,7 @@
 
 ## 架构概述
 
-闭源 `myrm-agent-brand` 仓库 GitHub Actions CI 根。营销站与文档站的变更经 `brand-check.yml` 校验（PR、推送 `main`、每日定时）；生产发布仅 `website-v*` tag → Deploy Hook。
+闭源 `myrm-agent-brand` 仓库 GitHub Actions CI 根。营销站与文档站的变更经 `brand-check.yml` 校验（PR、推送 `main`、每日定时）；生产发布仅 `website-v*` tag → Deploy Hook。仓库私有，Actions 只用账户免费额度，约束见 [workflows/_ARCH.md](workflows/_ARCH.md)。
 
 ## 子目录
 

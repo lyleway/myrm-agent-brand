@@ -9,4 +9,6 @@
 
 Secrets：`CF_PAGES_DEPLOY_HOOK`（必填）；`GITHUB_TOKEN`（内置，供 bake GitHub API 限额）。
 
+免费额度约束：仓库私有，Actions 分钟计入账户每月免费额度。为保持在额度内，两个工作流只用标准 `ubuntu-latest` runner（larger runner 需要付款方式），不含 artifact 与 cache 步骤（占存储额度），每个 job 声明 `timeout-minutes`；新增 job 须遵守。
+
 本地应急：`bun run release:website`（preflight + push tag，Hook 仅由 GHA 触发）。禁止 `workflow_dispatch`、`wrangler pages deploy`、Vercel、本地 POST Hook。
