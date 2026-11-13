@@ -59,6 +59,10 @@ describe('retired claim patterns', () => {
     ['compressed by 98% on the client side', '98% client-side image compression'],
     ['单图体积速压 98%', '98% client-side image compression'],
     ['98%를 ms 단위로 압축', '98% client-side image compression'],
+    ['achieving a 4x token economic advantage', '4x token-economics advantage'],
+    ['兼顾顶级推理能力与 4x 经济学优势', '4x token-economics advantage'],
+    ['Delegating routine tasks to Hands models cuts token bills by 4x', '4x token-economics advantage'],
+    ['总体 Token 账单节省高达 4 倍', '4x token-economics advantage'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -82,6 +86,9 @@ describe('retired claim patterns', () => {
     '压缩与摘要在 90% 以下让位，仅因空闲过久不会触发 Cache TTL 剪枝',
     'coverage is below 95%, sessions are still pending',
     'a 95% confidence interval over three runs',
+    "progressive output boost (2x → 3x → 4x, bounded by the model's output limit)",
+    'About 4x physical memory compression for int8 vectors',
+    '| DEGRADED_2 | 4× | Noticeable delay, still responsive |',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });
