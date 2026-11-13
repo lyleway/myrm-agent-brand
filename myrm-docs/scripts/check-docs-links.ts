@@ -7,12 +7,14 @@
  *
  * [POS]
  * 文档站链接守门人。ja 页面是英文页面的子集，指向尚未翻译页面的链接若仍写 ja 路径，读者点进去就是 404。
- * 本脚本做两件事：
+ * 本脚本做三件事：
  * ① 任意语言页面里的站内链接必须解析到某个真实页面；
  * ② ja 页面若指向尚未存在的 ja 路径，必须已经回退到英语路径并在链接文字上标注「英語」，
- *     避免「看起来是日文链接、点进去却是英文页」这种无提示的降级。
+ *     避免「看起来是日文链接、点进去却是英文页」这种无提示的降级；
+ * ③ Mintlify 把页面发布在 /docs 下，而站内链接按「去掉 docs/ 的页面路径」书写，
+ *     这些路径靠 docs.json 的 redirects（每个顶层目录一条 → /docs/…）落到真实页面，缺一条就是线上 404。
  */
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,9 +41,32 @@ function pageIds(): Set<string> {
 
 const LINK_RE = /\]\(([^)\s#]+)\)/g;
 
+interface Redirect {
+  source: string;
+  destination: string;
+}
+
+/** 每个顶层目录（语言页取语言前缀）各需一条 `/x/:slug*` → `/docs/x/:slug*`。 */
+function requiredRedirects(ids: Set<string>): Redirect[] {
+  const sections = new Set([...ids].map((id) => id.split('/')[1]));
+  return [...sections]
+    .sort()
+    .map((section) => ({ source: `/${section}/:slug*`, destination: `/docs/${section}/:slug*` }));
+}
+
+function missingRedirects(ids: Set<string>): string[] {
+  const config = JSON.parse(readFileSync(join(DOCS_ROOT, 'docs.json'), 'utf8')) as {
+    redirects?: Redirect[];
+  };
+  const configured = config.redirects ?? [];
+  return requiredRedirects(ids)
+    .filter((need) => !configured.some((r) => r.source === need.source && r.destination === need.destination))
+    .map((need) => `docs.json 缺少重定向 ${need.source} → ${need.destination}`);
+}
+
 function main(): void {
   const ids = pageIds();
-  const errors: string[] = [];
+  const errors: string[] = missingRedirects(ids);
   let checked = 0;
 
   for (const file of collectMdx(DOCS_DIR)) {

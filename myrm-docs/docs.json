@@ -500,5 +500,43 @@
   },
   "feedback": {
     "thumbsRating": true
-  }
+  },
+  "redirects": [
+    {
+      "source": "/api-reference/:slug*",
+      "destination": "/docs/api-reference/:slug*"
+    },
+    {
+      "source": "/contributing/:slug*",
+      "destination": "/docs/contributing/:slug*"
+    },
+    {
+      "source": "/core-concepts/:slug*",
+      "destination": "/docs/core-concepts/:slug*"
+    },
+    {
+      "source": "/getting-started/:slug*",
+      "destination": "/docs/getting-started/:slug*"
+    },
+    {
+      "source": "/guides/:slug*",
+      "destination": "/docs/guides/:slug*"
+    },
+    {
+      "source": "/ja/:slug*",
+      "destination": "/docs/ja/:slug*"
+    },
+    {
+      "source": "/self-hosting/:slug*",
+      "destination": "/docs/self-hosting/:slug*"
+    },
+    {
+      "source": "/tutorials/:slug*",
+      "destination": "/docs/tutorials/:slug*"
+    },
+    {
+      "source": "/zh/:slug*",
+      "destination": "/docs/zh/:slug*"
+    }
+  ]
 }

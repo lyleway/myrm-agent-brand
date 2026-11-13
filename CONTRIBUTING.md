@@ -10,7 +10,7 @@ This **closed-source** repository hosts the public marketing website and product
 ## Before you open a PR
 
 1. Read [ARCHITECTURE.md](ARCHITECTURE.md) and [_ARCH.md](_ARCH.md) for repo layout, deploy flow, and cross-package contracts.
-2. For product behavior or API docs, also read the main repo guides linked from [docs.myrmagent.ai](https://docs.myrmagent.ai/contributing/development-setup).
+2. For product behavior or API docs, also read the main repo guides linked from [docs.myrmagent.ai](https://docs.myrmagent.ai/docs/contributing/development-setup).
 3. Run checks from `myrm-website/`:
 
 ```bash
@@ -52,6 +52,6 @@ Pull requests and pushes to `main` that touch `myrm-website/`, `myrm-docs/`, `.g
 
 ## Where to learn more
 
-- [Development setup (docs)](https://docs.myrmagent.ai/contributing/development-setup)
-- [Commit conventions (docs)](https://docs.myrmagent.ai/contributing/commit-conventions)
-- [Architecture overview (docs)](https://docs.myrmagent.ai/contributing/architecture-overview)
+- [Development setup (docs)](https://docs.myrmagent.ai/docs/contributing/development-setup)
+- [Commit conventions (docs)](https://docs.myrmagent.ai/docs/contributing/commit-conventions)
+- [Architecture overview (docs)](https://docs.myrmagent.ai/docs/contributing/architecture-overview)

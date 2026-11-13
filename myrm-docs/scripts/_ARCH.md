@@ -16,7 +16,7 @@ Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 `brand-
 | `check-private-references.test.ts` | 测试 | 匹配形状单测（含贴着中日韩文字的编号）+ 全仓无命中 | — |
 | `check-mdx-syntax.ts` | 核心 | MDX 语法门禁：全部页面用 MDX 编译器（GFM + 行内公式）解析，失败逐页打印「文件:行:列 原因」（PR 里的 docs-check 运行） | ✅ |
 | `check-mdx-syntax.test.ts` | 测试 | 裸 `<5ms` / `<=600` / `<http://…>` 被拒并带位置；转义写法通过；全站页面可解析 | — |
-| `check-docs-links.ts` | 核心 | 站内链接门禁：任意语言页面的站内链接必须落到真实页面；ja 页面指向未翻译页面时须回退英文页并标注「英語」（PR 里的 docs-check 运行） | ✅ |
+| `check-docs-links.ts` | 核心 | 站内链接门禁：任意语言页面的站内链接必须落到真实页面；ja 页面指向未翻译页面时须回退英文页并标注「英語」；`docs.json` 须为每个顶层目录配置 `/x/:slug*` → `/docs/x/:slug*` 重定向（站点把页面发布在 `/docs` 下，站内路径靠它落到真实页面）（PR 里的 docs-check 运行） | ✅ |
 | `check-ja-translation-residue.ts` | 核心 | 日译质检：ja 页面里的韩文与中文专有虚词是硬错误，中日共用词只作警告（PR 里的 docs-check 运行） | ✅ |
 | `check-docs-symbols.ts` | 核心 | 符号门禁：文档与官网文案里每个行内代码标识符（函数、类、工具、环境变量、指标、配置键，含 `*` 通配）、以及「符号 + 代码文件」锚点，必须在并列的 `myrm-agent/` 代码、配置或文档文件名中存在，或在 `external-symbols.ts` 登记 | ✅ |
 | `external-symbols.ts` | 数据 | 不属于 `myrm-agent/` 的标识符白名单（闭源控制面部署项、发行 compose 变量、竞品、第三方 API、示例取值），每一项登记原因 | — |
