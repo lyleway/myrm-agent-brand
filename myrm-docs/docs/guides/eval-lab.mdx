@@ -279,7 +279,7 @@ Large-scale agent evaluations suffer from stochastic variance and wasted compute
    - Completely eliminates single-run flakiness in benchmark and model ranking.
 2. **Deterministic Checkpoint Resume**:
    - Resume from `latest.jsonl` or historical reports with `resume: true`;
-   - Automatically reuses previously passed task results, evaluating only incomplete or failed cases to save 70%+ token costs and execution time.
+   - Automatically reuses previously passed task results, evaluating only incomplete or failed cases to save token costs and execution time.
 3. **Difficulty Tier Sharding**:
    - Filter and schedule runs by `easy` / `medium` / `hard` difficulty tags;
    - Visualizes performance breakdown across difficulty levels to pinpoint agent architectural bottlenecks.

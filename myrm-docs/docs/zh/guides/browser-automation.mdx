@@ -25,7 +25,7 @@ Myrm 注入全方位反检测系统，让自动化浏览与真实用户无法区
 
 - **CDP 泄露修补** — Patchright 从协议层消除 `Runtime.enable`、`Console.enable`、`--enable-automation` 等检测向量
 - **13 项 JS 隐身脚本** — `navigator.webdriver` 隐藏、`window.chrome` 伪造、插件/语言模拟、自动化工件清理、WeakMap `toString()` 伪装、反调试中和、Performance API 清理等
-- **Camoufox 指纹持久化** — 设备指纹（canvas、audio、字体、WebGL、插件）一次生成后持久存盘，后续会话自动复用，网站看到的始终是同一台"回访设备"而非可疑的新设备。双层自愈机制确保指纹文件损坏时 100% 自动恢复
+- **Camoufox 指纹持久化** — 设备指纹（canvas、audio、字体、WebGL、插件）一次生成后持久存盘，后续会话自动复用，网站看到的始终是同一台"回访设备"而非可疑的新设备。双层自愈机制确保指纹文件损坏时自动恢复
 - **拟人化交互** — 随机打字延迟（30-100ms/字符）+ 随机点击延迟（50-150ms）+ Bézier 鼠标轨迹 + **真实滚轮惯性滚动**（加速→匀速→减速的滚轮节奏，绝不使用一眼可识别的 JS `scrollBy` 跳转）+ 动态超时自适应
 - **代理智能轮换与自愈** — 坏代理自动隔离、上下文热替换获取新 IP、跨引擎状态无缝迁移（Cookie + localStorage 在引擎切换时完整保留）
 
@@ -47,7 +47,7 @@ Myrm 使用**语义无障碍树**而非原始 DOM 来理解页面。Agent 像屏
 
 | 路径 | 使用场景 | 速度 | 方法 |
 |------|---------|------|------|
-| **快速路径** | 90% 页面 | 5-10ms | Playwright 原生 `ariaSnapshot()` — 零 JS 注入 |
+| **快速路径** | 默认 | 5-10ms | Playwright 原生 `ariaSnapshot()` — 零 JS 注入 |
 | **自定义路径** | 复杂边缘场景 | 20-50ms | JavaScript 遍历，支持深度控制 |
 
 ### Agent 看到什么
@@ -66,7 +66,7 @@ Myrm 使用**语义无障碍树**而非原始 DOM 来理解页面。Agent 像屏
 
 ### 自适应紧凑快照与 ContentVault 防爆落盘
 
-- **导航即就绪（自适应 1500 Tokens 预算）**：在 `browser_navigate` 完成后，系统自动装配 1500 Tokens 预算内的视口核心可交互树（带 `@ref` 标签），Agent 打开网页后无需额外调用快照即可直接发起点击/输入，交互往返轮次降低 50%。
+- **导航即就绪（自适应 1500 Tokens 预算）**：在 `browser_navigate` 完成后，系统自动装配 1500 Tokens 预算内的视口核心可交互树（带 `@ref` 标签），Agent 打开网页后无需额外调用快照即可直接发起点击/输入，省去一轮额外的快照往返。
 - **大文本防爆保护（30,000 字符门限）**：文本提取超过 30,000 字符时自动物化落盘至本地 ContentVault 并返回锚点引用，彻底杜绝超长页面塞爆 LLM 上下文。
 - **Code-as-Action 安全脚本执行**：除 8 大标准语义工具外，支持通过 `browser_execute_script_tool` 编写批量 Python 脚本，内置 AST 特权 API 静态扫描与 HITL 审批，兼顾极致执行效率与沙箱安全。
 
@@ -86,7 +86,7 @@ Myrm 使用**语义无障碍树**而非原始 DOM 来理解页面。Agent 像屏
 3. Playwright 的 `click()` 已内建 actionability 检查，拒绝点击被遮挡元素
 4. 点击失败时，**自愈定位器**以 O(1) 时间修复
 
-最终效果：5-10ms 快照，比 DOM 方案节省 60-80% Token，零精度损失。
+最终效果：5-10ms 快照，Token 远少于 DOM 方案，零精度损失。
 
 ## 拟人化交互
 
@@ -131,7 +131,7 @@ Myrm 发送到真实浏览器的每一个输入，都以物理上真实的人类
 - **准入门槛**：仅在同一页面内存在 $\ge 3$ 个确定性表单字段时才允许启动批处理；
 - **声明式优先**：100% 优先使用 Pydantic 校验的结构化 `steps[]` 数组，杜绝模型自由发挥编写裸 Python/JS 脚本带来的语法错误与沙箱死锁；
 - **执行护栏**：单次批处理严格限制 $\le 8$ 步，且强制携带 `verify_goal` 视觉目标；若遇校验失败立即触发 Fail-fast 单步降级回退；
-- **实测表现**：同页多表单填写耗时由 48s 降低至 6s（提速 **87%**），Token 消耗降低 **83%**。
+- **实际收益**：多字段表单一次脚本批量填完，无需逐字段往返 LLM，同时降低耗时与 Token 消耗。
 
 ### 4. 2FA / MFA / 登录墙安全接管纪律（HITL）
 - **Zero Guessing 铁律**：自动化流程遇到短信验证码、手机令牌或复杂滑动验证码时，严禁任何撞库或盲猜行为；
@@ -148,7 +148,7 @@ Myrm 的 `scroll_to_bottom` 动作用**一次调用**完成：
 3. 当页面高度连续 3 次无变化时自动停止
 4. 返回摘要：滚动步数、耗时、高度变化和完成状态
 
-**效果**：一次工具调用替代 10-20 次 LLM 往返 — 每个无限滚动页面节省约 90% Token 成本。
+**效果**：一次工具调用替代 10-20 次 LLM 往返 — 无限滚动页面不再按滚动步数消耗 Token。
 
 可通过参数配置：`max_steps`（最大滚动次数）、`delay_ms`（每次滚动间隔）、`stable_count`（判断到底的稳定次数）。
 
@@ -320,7 +320,7 @@ Myrm 的 **ConsentDismisser** 在每次页面导航后自动运行——零配�
 ### 实际效果
 
 - 每页约 **50ms**，零 LLM 成本
-- 每次导航到 EU/CCPA 网站节省 1 次 LLM 调用（约 300 token）
+- 每次导航到 EU/CCPA 网站节省 1 次 LLM 调用
 - 100 页爬取：节省约 100 次 LLM 调用和 30K token
 - Agent 看到干净的页面快照——没有 Cookie 横幅干扰
 
@@ -396,7 +396,7 @@ Agent 使用 `verify_goal="购物车数量显示为 2"`。点击后，系统自�
 
 - **Grok @Bot click-to-control VM**：采用云端全量 VM 裸露 VNC/WebRTC 视频流，带宽占用巨大（5~15MB/s）、公网延迟高（100~300ms+），纯像素画面无 DOM/ARIA 结构化元数据，用户只能盲目抢鼠标，无法点选元素向智能体输入精准纠偏指令。
 - **Skyvern**：采用 CDP `Page.startScreencast()` 连续推送 JPEG 帧——提供"视频流"体验，但**只能看不能交互**（无元素数据、无 BBox、无 Inspector 模式）。且需要 WebSocket 长连接和持续 CPU/带宽消耗。
-- **我方方案（SandboxAgentLivePeekPanel）**：专为 AI Agent 离散操作设计——事件驱动 300ms 智能消抖节流推流（带宽较纯 VNC 骤降 90%，仅 ~120KB/s 无损画质）+ 可交互 ARIA/DOM `ElementOverlay` 叠加 + 句柄注入自然语言纠偏（`InspectorInstructionInput`）+ 多会话强隔离（`ChatWindowSatellites` + `useClosePanelOnChatSwitch` 切换瞬间确定性清理）+ 桌面 Micro Peek 悬停微缩透视。
+- **我方方案（SandboxAgentLivePeekPanel）**：专为 AI Agent 离散操作设计——事件驱动 300ms 智能消抖节流推流（带宽远低于纯 VNC 推流，仍保持无损画质）+ 可交互 ARIA/DOM `ElementOverlay` 叠加 + 句柄注入自然语言纠偏（`InspectorInstructionInput`）+ 多会话强隔离（`ChatWindowSatellites` + `useClosePanelOnChatSwitch` 切换瞬间确定性清理）+ 桌面 Micro Peek 悬停微缩透视。
 - **其他主流竞品（Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi）**：Hermes、Codex、DeepSeek-Harness 仅为无头黑盒 CLI 或落盘静态图片；OpenClaw 缺乏内嵌分屏与流式节流；Pi 缺乏沙箱 GUI——均无法提供任何实时流式视口或人机元素级指控。
 
 ## Schema 驱动结构化提取
@@ -598,7 +598,7 @@ Agent 每次浏览网站都在学习。**站点经验库**自动捕获域名级�
 | 没有站点经验 | 有站点经验 |
 |------------|-----------|
 | 每次从零探索网站 | 已知陷阱自动规避，成功流程直接复用 |
-| 复杂站点多花 3-10 次 LLM 调用 | 重复访问减少 30-50% 探索步骤 |
+| 复杂站点多花 3-10 次 LLM 调用 | 重复访问减少探索步骤 |
 | 相同错误跨会话反复犯 | 错误自动记忆并规避 |
 
 配合**引擎亲和记忆**（记住哪些站需要隐身浏览）和**会话保险箱**（保持登录状态），Agent 构建了一套完整的域名级记忆体系，越用越强。

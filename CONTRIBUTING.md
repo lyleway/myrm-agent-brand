@@ -21,7 +21,7 @@ bun run validate:locales
 bun run validate:docs-slugs
 bun run test
 bun run validate:fractal-docs  # also covered by test; explicit for doc-only PRs
-bun run validate:claims        # marketing claims vs product code; needs myrm-agent/ checked out next to this repo (CI does that for you)
+bun run validate:claims        # marketing claims vs product code, plus the unmeasured-percentage scan of the app locales; needs myrm-agent/ checked out next to this repo (CI does that for you)
 ```
 
 4. For docs-only changes in `myrm-docs/`, run:

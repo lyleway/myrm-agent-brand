@@ -2,27 +2,34 @@
  * [INPUT]
  * - myrm-website/locales/{zh,en,ko}.json（落地页对比表与轮播磁贴）
  * - myrm-agent / myrm-agent-harness 仓库内的代码锚点（数量型宣称的 SSOT）
+ * - myrm-agent/myrm-agent-frontend/locales/*.json（公开仓库的应用内文案）
  *
  * [OUTPUT]
- * - 校验：官网上的**数量型宣称**必须与代码 SSOT 一致；轮播磁贴不得出现
- *   「100%」这类读起来像统计结论的绝对表述；官网不得出现未交付能力的宣称；ko 页面不得残留中文
+ * - 校验：官网上的**数量型宣称**必须与代码 SSOT 一致；轮播磁贴的 stat 不得是百分比
+ *   （读起来就是实测结论）；官网不得出现未交付能力的宣称；ko 页面不得残留中文；
+ *   应用内文案不得含未实测百分比宣称
  *
  * [POS]
  * 营销数字守门人：把「数量 → 代码锚点 → 期望值」写成注册表，由本脚本逐项断言：
  * ① 锚点里仍能复现期望值（注册表自身不能过期）；② 各语种官网每一处对应数字都与期望值一致，且已登记的句式仍能命中；
- * ③ 轮播没有 100% 磁贴、没有归属拔高措辞；④ 官网不含未交付能力词；⑤ ko 页面没有漏翻的中文。
+ * ③ 轮播没有百分比磁贴、没有归属拔高措辞；④ 官网不含未交付能力词；⑤ ko 页面没有漏翻的中文；
+ * ⑥ 应用内 locales 没有未实测百分比宣称（官网与文档的同一门禁随 build 在 validate 脚本里运行）。
  * 锚点在 monorepo 布局的 `myrm-agent/` 里：由 brand-check（并列检出公开仓库）与本地发布 preflight（`release:website`）运行。
  */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COUNT_CLAIMS } from './marketing-claim-registry';
+import { appendUnmeasuredPercentViolations } from './unmeasured-percent-claims';
 
 const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 const WEBSITE_ROOT = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-website');
 
-/** 轮播磁贴不得出现的绝对表述。 */
-const FORBIDDEN_STATS = ['100%'];
+/** 轮播磁贴的 stat 不得是百分比：百分数读起来就是实测结论，磁贴只放计数、规格或机制短语。 */
+const STAT_PERCENT = /^\s*\d+(?:\.\d+)?\s?[%％]\+?\s*$/;
+
+/** 公开仓库的应用内文案（前端 locales，每个语种一个 JSON）。 */
+const OSS_LOCALES_DIR = join(REPO_ROOT, 'myrm-agent', 'myrm-agent-frontend', 'locales');
 
 /**
  * 归属拔高词：把**我方内部对照实验**说成竞品实测的措辞。
@@ -130,8 +137,6 @@ function main(): void {
         const slide: { stat?: string } | undefined = data.marketing?.highlightsCarousel?.slides?.[claim.slide];
         if (!slide) continue;
         const stat: string = String(slide.stat ?? '');
-        // 部分语言的轮播磁贴是另写的（内容不同），只有形态匹配时才断言
-        if ('slideOnlyIf' in claim && claim.slideOnlyIf && !new RegExp(claim.slideOnlyIf).test(stat)) continue;
         const digits: RegExpMatchArray | null = stat.match(/\d+/);
         if (!digits) continue;
         if (Number(digits[0]) !== claim.expect) {
@@ -159,12 +164,12 @@ function main(): void {
     }
   }
 
-  // ③ 轮播磁贴不得出现 100%
+  // ③ 轮播磁贴的 stat 不得是百分比
   for (const [loc, data] of Object.entries(locales)) {
     const slides = data.marketing?.highlightsCarousel?.slides ?? {};
     for (const [key, slide] of Object.entries(slides)) {
-      for (const bad of FORBIDDEN_STATS) {
-        if (slide.stat === bad) errors.push(`[stat] ${loc} 轮播磁贴 ${key} 的 stat 仍是 ${bad}，请改为机制表述`);
+      if (STAT_PERCENT.test(String(slide.stat ?? ''))) {
+        errors.push(`[stat] ${loc} 轮播磁贴 ${key} 的 stat 是百分比 ${slide.stat}，请改为计数、规格或机制表述`);
       }
     }
   }
@@ -196,12 +201,25 @@ function main(): void {
     }
   }
 
+  // ⑥ 公开仓库的应用内文案与官网、文档同一套未实测百分比门禁
+  const ossLocaleFiles = existsSync(OSS_LOCALES_DIR)
+    ? readdirSync(OSS_LOCALES_DIR).filter((name) => name.endsWith('.json')).sort()
+    : [];
+  if (ossLocaleFiles.length === 0) errors.push(`[percent] 应用内 locales 不存在或为空: ${OSS_LOCALES_DIR}`);
+  for (const name of ossLocaleFiles) {
+    const relPath = `myrm-agent/myrm-agent-frontend/locales/${name}`;
+    appendUnmeasuredPercentViolations(readFileSync(join(OSS_LOCALES_DIR, name), 'utf8'), relPath, errors);
+  }
+
   if (errors.length) {
     console.error(`[error] 营销宣称守门失败，共 ${errors.length} 条:`);
     for (const e of errors) console.error(`  ${e}`);
     process.exit(1);
   }
-  console.log(`Marketing claims check OK (${COUNT_CLAIMS.length} count claims, ${FORBIDDEN_STATS.length} forbidden stat, ${MISATTRIBUTED_PHRASES.length} attribution phrases, ${UNDELIVERED_WORDS.length} undelivered words)`);
+  console.log(
+    `Marketing claims check OK (${COUNT_CLAIMS.length} count claims, ${MISATTRIBUTED_PHRASES.length} attribution phrases, ` +
+      `${UNDELIVERED_WORDS.length} undelivered words, ${ossLocaleFiles.length} app locale files percent-scanned)`,
+  );
 }
 
 main();

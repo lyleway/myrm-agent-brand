@@ -54,6 +54,6 @@ bun run build-zh-nav             # 新增 EN 页面后同步 zh 路径
 ## 模块依赖
 
 - `docs.json`（POS: Mintlify 站点配置与导航 SSOT）
-- `myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX、legacy URL 与已撤回宣称门禁）
+- `myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX、legacy URL、已撤回宣称与未实测百分比门禁）
 - `myrm-website/package.json`（`check-doc-references.ts` 用其 scripts 核对文档里的脚本名）与 `myrm-website/locales/*.json`（`check-docs-symbols.ts` 读取官网文案）
 - `myrm-agent/` 的 server / frontend / harness 源码、配置与文档文件名（仅 `check-docs-symbols.ts`，由它建成标识符词表；本地 monorepo 或 docs-check 的浅克隆）

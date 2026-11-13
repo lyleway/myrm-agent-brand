@@ -4,7 +4,7 @@
  * - myrm-docs/docs.json, myrm-docs/docs 下全部 .mdx
  *
  * [OUTPUT]
- * - CI 校验：营销外链 slug 存在、MDX 文件存在、磁盘 MDX 无 orphan、禁止 legacy 域名与已撤回数字宣称、zh 关键页英文句门禁
+ * - CI 校验：营销外链 slug 存在、MDX 文件存在、磁盘 MDX 无 orphan、禁止 legacy 域名、已撤回数字宣称与未实测百分比宣称、zh 关键页英文句门禁
  *
  * [POS]
  * 营销站与 Mintlify 文档导航一致性校验脚本；`bun run build` 前自动执行。
@@ -20,6 +20,7 @@ import {
 import { getMobileHubDocsUrl } from '../src/lib/deploy-paths';
 import { appendLegacyUrlViolations } from './brand-url-patterns';
 import { appendRetiredClaimViolations } from './retired-claim-patterns';
+import { appendUnmeasuredPercentViolations } from './unmeasured-percent-claims';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const WEBSITE_ROOT = join(SCRIPT_DIR, '..');
@@ -200,6 +201,7 @@ function scanForbiddenContent(docsRoot: string, errors: string[]): void {
     const content = readFileSync(filePath, 'utf8');
     appendLegacyUrlViolations(content, relPath, errors);
     appendRetiredClaimViolations(content, relPath, errors);
+    appendUnmeasuredPercentViolations(content, relPath, errors);
   }
 }
 

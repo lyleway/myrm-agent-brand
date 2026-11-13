@@ -27,7 +27,7 @@ OK → WARNING（80%）→ FINALIZATION（85%）→ EXCEEDED（100%）
 
 ### 工作机制
 
-1. **WARNING** — Agent 通过 cache-safe 提示注入收到预算提示；Eco 模式激活（压缩阈值降低 20%）
+1. **WARNING** — Agent 通过 cache-safe 提示注入收到预算提示；Eco 模式激活（压缩阈值乘以 0.8）
 2. **FINALIZATION** — Agent 被指示立即输出最终结果；模型输出中的工具调用会被剥离
 3. **EXCEEDED** — 硬阻断，预算重置或扩容前不再发起 LLM 调用
 

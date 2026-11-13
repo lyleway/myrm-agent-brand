@@ -119,7 +119,7 @@ WeChatもWhatsAppも同じ`AsyncLoginProtocol`——チャネルをまたいで�
 - 転送時に「expense this」「translate to English」と書くだけ——エージェントは指示と元メール全文の両方を見て正確に実行
 - フルCJKメールクライアント対応、適応文字コード復号（gb2312/GBK/UTF-8）
 
-**賢いHTMLクリーニング**：メールがHTMLのみの場合（Amazon注文・Jira通知・Outlookリッチテキスト等）、自動でクリーンMarkdownに変換——表・リンク・箇条を保持しつつ容量65–74%削減（実測）。エージェント理解が速く正確に。
+**賢いHTMLクリーニング**：メールがHTMLのみの場合（Amazon注文・Jira通知・Outlookリッチテキスト等）、自動でクリーンMarkdownに変換——表・リンク・箇条を保持しつつ容量を大幅に削減。エージェント理解が速く正確に。
 
 **マルチエージェントメール振分**：複数Agent設定時はメール本文先頭のスラッシュコマンドで宛先エージェント指定：
 
@@ -920,7 +920,7 @@ WeComは二統合式：
 
 モバイルIMアプリから複雑長時間デプロイや運用フロー開始時：
 
-1. **高エントロピー端末ログ蒸留（`TerminalLogDistiller`）**：ANSI noise と復帰 animation を剥離、要点診断署名（`HTTP 403`・`EADDRINUSE`・traceback）を特定、尾文脈を保持して数千行を50高信号行以内に圧縮（**96%+トークン削減**）
+1. **高エントロピー端末ログ蒸留（`TerminalLogDistiller`）**：ANSI noise と復帰 animation を剥離、要点診断署名（`HTTP 403`・`EADDRINUSE`・traceback）を特定、尾文脈を保持して数千行を50高信号行以内に圧縮
 2. **破壊的操作の承認ゲート**：高リスク操作（例`rm -rf /`）は破壊的コマンドのハードストップに掛かり、即座に対話承認カードへ昇格
 
 ### WeChat個人二重チャネル

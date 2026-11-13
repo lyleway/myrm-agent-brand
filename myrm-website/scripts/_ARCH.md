@@ -6,17 +6,18 @@
 |------|------|------|-------|
 | `brand-url-patterns.ts` | 核心 | 禁止 legacy 域名/org 的正则；validate 脚本共用 | ✅ |
 | `retired-claim-patterns.ts` | 核心 | 禁止已撤回的未实测数字宣称（首轮 86% 降本、97% 缓存命中、~7× 任务量、Myrm/Hermes/OpenClaw 首轮提示词 token 数、PTC 耗时与 token 节省百分比、编排执行省约一半输入、Tokenomics Lite 节省区间、Prompt Cache 命中/锁定率 95%+·99%+·100%·90%+、由其推出的账单与任务成本节省 60%~80%、手脑配方 4x Token 经济学、极简配方 Token 成本降 85%、预压缩 70%~90%、端侧图片速压 98%）的正则；validate 脚本共用 | ✅ |
+| `unmeasured-percent-claims.ts` | 核心 | 未实测百分比宣称的通用门禁：「效果词 + 百分数」（省/降/提速/命中率/覆盖率/暴跌/「N% 的页面」及中日韩对应句式）一律拒绝，改写成机制表述；阈值与配置默认值、置信度等统计术语、比较式放行；有公开出处或由配置推出的数字登记在 `PERCENT_CLAIM_ALLOWANCES`（片段 + 来源理由，只放行该片段自己的数字）；与 `retired-claim-patterns.ts` 互补（后者按具体已撤回数字，本门禁按句式）；validate 脚本与 `check-marketing-claims.ts` 共用 | ✅ |
 | `emphasis-markers.ts` | 核心 | locale 里 `**加粗**` 标记的契约：标记成对（集成列表按 chip 成对），且只出现在经 `<Emphasis>` 渲染的字段（`EMPHASIS_RENDER_SITES`）；给新字段写标记前，先让它的组件走 `Emphasis` 再登记路径；validate 脚本共用 | ✅ |
 | `cp-billing-contract.json` | 核心 | 独立仓 CI 云定价回退（对齐 CP catalog/plans） | — |
 | `cloud-pricing-contract.ts` | 核心 | cloud 定价文案（美元价、WU 额度）与 CP `catalog.py`/`plans.py` 数值对账（本地优先读 CP，否则读 contract） | ✅ |
 | `locale-files.ts` | 核心 | locale JSON 读取（`ROOT`/`LOCALES`/loaders）+ 点路径取值与键断言；locale 校验脚本共用 | ✅ |
-| `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en/ko 全量；ja 只校验其覆盖的命名空间）+ legacy URL / 已撤回宣称 / 加粗标记契约扫描；cloud 定价对账委托 `cloud-pricing-contract.ts` | ✅ |
+| `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en/ko 全量；ja 只校验其覆盖的命名空间）+ legacy URL / 已撤回宣称 / 未实测百分比 / 加粗标记契约扫描；cloud 定价对账委托 `cloud-pricing-contract.ts` | ✅ |
 | `i18n-ko-bulk-translate.py` | 辅助 | 从 en SSOT 批量机翻 `locales/ko.json`（Google Translate + placeholder 保护；缓存 `locales/.ko-translate-cache.json`） | ✅ |
-| `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh/ja 三语）+ 文档文本禁止项扫描（legacy URL、已撤回宣称） | ✅ |
+| `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh/ja 三语）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比） | ✅ |
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |
 | `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook） | ✅ |
 | `marketing-claim-registry.ts` | 核心 | 数量型宣称注册表（概念 → 代码锚点 → 期望值 → 三语官网取数正则）；新增或调整一条数量宣称只改这里，由 `check-marketing-claims.ts` 消费 | ✅ |
-| `check-marketing-claims.ts` | 核心 | 营销宣称守门：注册表里的数量型宣称对照并列的 `myrm-agent/…` 代码锚点，三语官网每一处对应数字都要与代码一致、已登记句式必须仍能命中；轮播不得出现 100% 磁贴与归属拔高措辞，官网不得含未交付能力词，ko 页面不得残留中文；锚点不在本仓库里，所以在 `brand-check.yml`（并列检出公开仓库）与 `release:website` 的本地 preflight 运行，不进 `bun run build` | ✅ |
+| `check-marketing-claims.ts` | 核心 | 营销宣称守门：注册表里的数量型宣称对照并列的 `myrm-agent/…` 代码锚点，三语官网每一处对应数字都要与代码一致、已登记句式必须仍能命中；轮播磁贴的 stat 不得是百分比，官网不得含归属拔高措辞与未交付能力词，ko 页面不得残留中文，公开仓库应用内 locales（`myrm-agent-frontend/locales/*.json`）同样过未实测百分比门禁；锚点不在本仓库里，所以在 `brand-check.yml`（并列检出公开仓库）与 `release:website` 的本地 preflight 运行，不进 `bun run build` | ✅ |
 | `check-fractal-docs.ts` | 核心 | 品牌仓 _ARCH 存在 + 核心文件 IOP 门禁 | ✅ |
 | `docs-contract.test.ts` | 辅助 | docs-contract locale 单测 | — |
 | `desktop-release.test.ts` | 辅助 | desktop-release 解析单测 | — |
@@ -26,6 +27,7 @@
 | `check-fractal-docs.test.ts` | 辅助 | fractal 门禁单测 | — |
 | `detect-browser-locale.test.ts` | 辅助 | 首访 navigator 语言检测单测 | — |
 | `retired-claim-patterns.test.ts` | 辅助 | 撤回宣称正则的命中与放行单测 | — |
+| `unmeasured-percent-claims.test.ts` | 辅助 | 句式命中、阈值/比较式/统计术语放行、重叠合并与允许清单契约单测 | — |
 | `emphasis.test.ts` | 辅助 | 加粗标记切分、`Emphasis` 组件渲染与字段登记契约单测 | — |
 
 ## 构建链

@@ -61,9 +61,9 @@ Myrm 将后台子代理生命周期与父流解耦：
 
 不仅能调度 Myrm 内部智能体，主 Agent 还能一键委派 Codex CLI、Claude Code、Gemini CLI 等外部专业编码工具协同作业：
 
-- **双轨架构与零调用歧义**——内部团队任务图采用专属 `delegate_task_tool`（支持 single、batch、race、council 等编排模式），外部独立编码 Agent 采用专属 `invoke_acp_agent_tool`（基于标准 ACP JSON-RPC 规范）。职责 100% 泾渭分明，彻底消灭 LLM 工具选取幻觉与 Schema 参数漂移。
+- **双轨架构与零调用歧义**——内部团队任务图采用专属 `delegate_task_tool`（支持 single、batch、race、council 等编排模式），外部独立编码 Agent 采用专属 `invoke_acp_agent_tool`（基于标准 ACP JSON-RPC 规范）。职责泾渭分明，避免 LLM 工具选取幻觉与 Schema 参数漂移。
 - **动态分层加载与 Token 零闲置**——未配置外部 Agent 时工具完全不注入上下文（0 Token 开销）；配置后挂载至 EXTENDED 扩展层，守护 Prompt Cache 前缀缓存。
-- **终端控制码实时净化（ANSI Strip）**——底层命令行输出的彩色文本、终端进度条及转义符自动经过标准清洗，100% 杜绝脏字符污染前端 UI 与模型上下文，直接节省 ~15% 的无用 Token 开销。
+- **终端控制码实时净化（ANSI Strip）**——底层命令行输出的彩色文本、终端进度条及转义符自动经过标准清洗，杜绝脏字符污染前端 UI 与模型上下文，直接节省无用 Token 开销。
 - **订阅免 Key 模式支持**——复用用户的 ChatGPT Plus / Claude Pro 订阅直接运行外部 CLI，免除额外的 API Key 账单。
 - **防爆有界会话缓存**——底层会话管理自动施加 512 容量上限与 FIFO/LRU 淘汰防护，保障常驻后台 365 天无内存泄漏。
 

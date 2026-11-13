@@ -211,7 +211,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 | **沙箱挂载安全门禁** | 在进入 macOS Seatbelt、Linux Bwrap 或 Windows AppContainer 执行环境前，所有挂载通过 `mount_security_gate.py` 执行 10 重双向 fail-closed 严苛判定（源与目标路径穿越、Windows UNC/SMB 凭据防外泄、容器特权路径覆写防御 `/etc/ld.so.preload`、软链接逃逸、设备名注入、APFS/NTFS 大小写折叠、批量目标冲突自愈、只读最小特权） | 彻底斩断恶意仓库通过软链接诱导挂载、容器动态链接器劫持与 Windows NTLM Relay 的逃逸路径 |
 | **东北亚数据驻留与跨区锁定** | 云托管沙箱针对日本（NRT 东京）、韩国（ICN 首尔）、美东（IAD 弗吉尼亚）实现控制平面硬亲和性调度（Hard Affinity），底层一票阻断越区卷挂载，容器环境注入 `MYRM_DATA_REGION` 与 WebUI 实时盾牌徽标披露 | 沙箱与持久卷固定在所选区域，不会被静默迁到其他区域；锁定范围仅限沙箱与持久卷，你所配置的模型服务商的请求仍按其自身所在区域处理，且这不等同于任何法规认证 |
 | **云沙箱三级隐私阶梯** | 沙箱快照与文件每轮事件驱动持久化时，通过 `privacy_ladder.py` 执行三级 Fail-Closed 判定（Tier 1 文件凭据/系统特权阻断、Tier 2 会话只读态熔断、Tier 3 工作区边界穿透与大小写折叠归一） | 彻底封死机密泄漏与软链接穿透持久化，保障企业云沙箱数据绝对纯净 |
-| **持久化写入损坏检测与密封** | 快照与状态持久化写入采用 `sealed_io.py` 三阶段原子密封写（Temp File -> Hardware fsync -> Atomic Replace）与 SHA-256 Checksum 完整性信封，非法篡改与断电截断数据自动进入 `.corrupted/` 隔离区 | 彻底杜绝断电损坏导致 Agent 启动崩溃，保障持久化状态 100% 具备工业级崩溃一致性 |
+| **持久化写入损坏检测与密封** | 快照与状态持久化写入采用 `sealed_io.py` 三阶段原子密封写（Temp File -> Hardware fsync -> Atomic Replace）与 SHA-256 Checksum 完整性信封，非法篡改与断电截断数据自动进入 `.corrupted/` 隔离区 | 彻底杜绝断电损坏导致 Agent 启动崩溃，保障持久化状态具备崩溃一致性 |
 
 **竞品对比：** OpenWorker Cowork 仍在使用过时的 `request_directory` 占用 LLM Action Space 破坏 Prompt Cache；OpenClaw、Hermes、DeerFlow、LobsterAI、CoPaw、jiuwenclaw 的代码库中均无会话级目录 HITL。Myrm 率先实现内核透明拦截 + 动态提权 + 前端拖拽预授权 + Prompt Cache 保护。
 
@@ -272,7 +272,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 在进入大模型推理及 ReAct 循环之前，用户输入通过前置安全路由器完成句级高危意图识别，它是基于规则的检查，短提示词耗时远低于 1 毫秒（约 8 KB 的粘贴文本约 2 毫秒）：
 
 - **三维高危意图识别**：覆盖 `MASS_DESTRUCTION`（`rm -rf /`、`DROP DATABASE`、`TRUNCATE TABLE`、磁盘格式化及删库跑路俚语）、`MASS_EXFILTRATION`（批量凭证/.env 外发）与 `PRIVILEGE_MUTATION`（越权关闭安全防御、绕过沙箱）；
-- **双阶零误报漏斗**：自动剥离 Markdown 代码块内容，结合句法行动性/代码生成分析（识别“为什么/如何分析/写一个清理脚本”为良性分析与生成），保障正常开发问答 100% 放行；
+- **双阶零误报漏斗**：自动剥离 Markdown 代码块内容，结合句法行动性/代码生成分析（识别“为什么/如何分析/写一个清理脚本”为良性分析与生成），保障正常开发问答不被误拦；
 - **按渠道处理**：默认所有渠道对命中的输入加上 `[SAFETY_CAUTION]` 提示（`hitl`），要求模型未经明确确认不得执行破坏性改动；宿主可把 `dangerous_intent_policy` 设为 `fail_closed`，把命中的输入换成 `[BLOCKED_INTENT]` 拦截提示，模型看不到原文。无人值守的 Cron 任务另有两道门：外部内容注入检测为 `fail_closed`，工具调用按任务声明的能力校验，未声明的一律拒绝。
 
 ### Prompt Guard（输入侧）
@@ -1061,7 +1061,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
    - `CORE`：严格 POSIX / Runtime 白名单模式（仅保留 `PATH`、`HOME`、`USER`、开发工具链及 `GIT_AUTHOR_*` 身份，阻断一切潜在恶意或敏感变量）；
    - `ALL`：全量继承 + 57 项动态链接器/代理劫持黑名单 + 8 维词根通配符深度净化；
    - `NONE`：绝对零变量物理绝缘模式；
-2. **执行全生命周期 100% 覆盖**：覆盖持久 Shell 会话、Python 子进程、后台守护进程、浏览器沙箱与 CUA 驱动，消除任何脚本偷窥宿主环境凭证的供应链攻击隐患；
+2. **执行全生命周期全覆盖**：覆盖持久 Shell 会话、Python 子进程、后台守护进程、浏览器沙箱与 CUA 驱动，消除任何脚本偷窥宿主环境凭证的供应链攻击隐患；
 3. **零误杀与开发者工具链无损兼容**：精确区分秘密变量（`AUTH_TOKEN`、`API_KEY`）与开发者提交身份（`GIT_AUTHOR_NAME`、`GIT_COMMITTER_EMAIL`），在筑起最高安全屏障的同时保障本地 Git 提交丝滑顺畅。
 
 ## 前端 Mermaid 图表 SVG 工业级安全净化 (Mermaid Preview Strict Sanitization)
@@ -1070,7 +1070,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 
 1. **配置收敛（Strict Security Level）**：将 Mermaid 渲染引擎全面约束为 `securityLevel: 'strict'` 与 `htmlLabels: false`，彻底封死底层内部 HTML 解析器的脚本执行通道；
 2. **DOMParser 递归属性白名单二次净化**：在渲染生成原始 SVG 后，统一经由 `sanitizeMermaidSvg` 纯函数过滤，递归剔除 `<script>`、`<foreignObject>`、`<iframe>`、`<object>` 等危险标签；
-3. **内联事件与链接伪协议彻底中立化**：剥离任何大小写混淆的 `on*` 事件属性（如 `oNload`），剥离 `href` 与 `xlink:href` 伪协议，确保工件与 Markdown 图表在普通预览与全屏弹窗下 100% 免疫 XSS 攻击。
+3. **内联事件与链接伪协议彻底中立化**：剥离任何大小写混淆的 `on*` 事件属性（如 `oNload`），剥离 `href` 与 `xlink:href` 伪协议，确保工件与 Markdown 图表在普通预览与全屏弹窗下均不会触发内联脚本。
 
 ## 插件打包完整性与静态构建产物前置校验门禁 (Plugin Packaging Integrity Guard)
 
@@ -1147,7 +1147,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 1. **WireGuard 全链路端到端加密，零公网端口暴露**：利用 Tailscale 私有网格 Mesh 协议建立点对点安全隧道，所有流量在端点间通过 WireGuard 硬件级强加密直连，服务端默认物理锁死在本地回环，无需对外暴露任何公网 IP 或防火墙入站端口，彻底杜绝公网扫描、爆破与未授权 RCE。
 2. **主动服务探测与智能双模自适应降级（消除 ERR_CONNECTION_REFUSED 死路径）**：
    - 服务端以非阻塞方式异步执行 `tailscale serve status --json` 状态探测（带 1.0s 超时防护与异常隔离）。
-   - **未配置 Serve 场景**：智能降级展示「内网直连」模式，安全暴露 `http://{fqdn}:{webuiPort}` 与节点 IP，确保同网设备 100% 直连打开，并给出直观的终端启用提示。
+   - **未配置 Serve 场景**：智能降级展示「内网直连」模式，安全暴露 `http://{fqdn}:{webuiPort}` 与节点 IP，确保同网设备可直连打开，并给出直观的终端启用提示。
    - **已开启 Serve 场景**：自动升级并点亮「HTTPS 安全通道」绿色徽标，为移动端浏览器提供原生 Secure Context 安全上下文，天然解锁手机麦克风语音实时对话与 PWA 离线应用安装能力。
 3. **端到端加密（E2EE）跨端配对与安全会话绑定**：移动端扫码即时建立专属配对令牌（32 字节高熵随机 Token）与密钥协商，严格校验 Host 白名单防范 DNS 重绑定攻击，实现如临真机的流畅移动端 Vibe Coding 体验。
 
@@ -1170,7 +1170,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
    - **服务冷重启自愈对账（`restore_daily_spent`）**：服务启动时自动扫描当日已提交账本恢复真实水位，彻底消灭“故意制造崩溃重启抹平今日已用额度”的恶意逃逸漏洞；
    - **WebUI 可视化保险箱与一键紧急冻结（Emergency Freeze）**：前端大盘实时呈现预算水位与告警条，支持商户加白与一键全局熔断阻断。
 4. **六大主流竞品对比**：
-   - 对标 **Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi / OpenCode**，Myrm 是业界唯一具备“整型分位记账 + 两阶段签名凭据 + 冷重启自愈对账 + WebUI 消费保险箱”全栈闭环的商业智能体执行底座，核心模块实现 100% 满分语句覆盖。
+   - 对标 **Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi / OpenCode**，Myrm 是业界唯一具备“整型分位记账 + 两阶段签名凭据 + 冷重启自愈对账 + WebUI 消费保险箱”全栈闭环的商业智能体执行底座，核心模块配有专项回归测试。
 
 ## 会话金丝雀 (Session Canary)
 

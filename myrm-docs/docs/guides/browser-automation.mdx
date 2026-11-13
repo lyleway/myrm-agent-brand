@@ -47,7 +47,7 @@ Myrm uses a **semantic accessibility tree** instead of raw DOM for page understa
 
 | Path | When Used | Speed | Method |
 |------|-----------|-------|--------|
-| **Fast Path** | 90% of pages | 5-10ms | Playwright native `ariaSnapshot()` — zero JS injection |
+| **Fast Path** | Default | 5-10ms | Playwright native `ariaSnapshot()` — zero JS injection |
 | **Custom Path** | Complex edge cases | 20-50ms | JavaScript traversal with depth control |
 
 ### What the Agent Sees
@@ -80,7 +80,7 @@ Some tools (like OpenCLI) scan every element with `elementFromPoint` to prune oc
 3. Playwright's `click()` already refuses to click covered elements
 4. If a click fails, our **Self-Healing Locator** fixes it in O(1) time
 
-Net result: 5-10ms snapshots that are 60-80% smaller than DOM-based approaches, with zero accuracy trade-offs.
+Net result: 5-10ms snapshots that are far smaller than DOM-based approaches, with zero accuracy trade-offs.
 
 ## Humanized Interaction
 
@@ -125,7 +125,7 @@ Modern collaborative rich text editors maintain internal virtual DOM trees and c
 - **Eligibility Guard**: Only enter batch mode when $\ge 3$ deterministic form fields exist on the same page.
 - **Declarative Standard**: 100% prioritize Pydantic-validated `steps[]` arrays over dynamic raw Python/JS scripts, avoiding code-generation syntax hallucinations.
 - **Guards & Limits**: Cap single batch operations at $\le 8$ steps with mandatory `verify_goal` visual baseline checks. Automatically fail-fast and fall back to single-step interactions upon error.
-- **Real-World Impact**: Form-filling latency slashed from 48s to 6s (**87% speedup**), with token usage reduced by **83%**.
+- **Real-World Impact**: A multi-field form is filled in one scripted batch instead of one LLM round trip per field, cutting both latency and token usage.
 
 ### 4. 2FA / MFA / Login Wall Safe Handoff (HITL)
 - **Zero Guessing Rule**: Never brute-force or guess OTPs, SMS codes, or complex CAPTCHAs.
@@ -142,7 +142,7 @@ Myrm's `scroll_to_bottom` action handles this in **one call**:
 3. When the page height stops growing for 3 consecutive checks, it stops
 4. Returns a summary: steps taken, time elapsed, height change, and completion status
 
-**Result**: One tool call replaces 10-20 LLM roundtrips — saving ~90% token cost per infinite scroll page.
+**Result**: One tool call replaces 10-20 LLM roundtrips, so an infinite-scroll page no longer costs tokens per scroll step.
 
 Configurable via parameters: `max_steps` (how far to scroll), `delay_ms` (wait time between scrolls), `stable_count` (how many stable checks before stopping).
 
@@ -286,7 +286,7 @@ Myrm's **ConsentDismisser** runs automatically after every page navigation — z
 ### Real-World Impact
 
 - **~50ms per page**, zero LLM cost
-- Saves 1 LLM roundtrip (~300 tokens) per page navigation on EU/CCPA sites
+- Saves 1 LLM roundtrip per page navigation on EU/CCPA sites
 - 100-page crawl: saves ~100 LLM calls and ~30K tokens
 - Agent sees a clean page snapshot — no cookie banner clutter
 
@@ -362,7 +362,7 @@ No competing product offers the same combination of interactive visual monitorin
 
 - **Grok @Bot click-to-control VM**: Employs raw pixel VNC/WebRTC streaming from a remote VM, resulting in high network bandwidth (5–15MB/s) and noticeable latency (100–300ms+). Because it streams pure pixels without DOM/ARIA semantic metadata, users are forced to blindly grab the mouse cursor rather than selecting elements to supply natural-language corrections.
 - **Skyvern**: Uses CDP `Page.startScreencast()` to stream continuous JPEG frames — provides a "video" experience but it is **view-only** (no element interaction, no BBox data, no Inspector mode). Also requires WebSocket long connections and continuous CPU/bandwidth consumption.
-- **Myrm (SandboxAgentLivePeekPanel)**: Specifically engineered for AI Agent discrete execution: event-driven 300ms-throttled SSE streaming (cutting bandwidth by 90% to ~120KB/s lossless resolution) + interactive ARIA/DOM `ElementOverlay` + direct handle injection into the instruction prompt (`InspectorInstructionInput`) + strict multi-chat isolation (`ChatWindowSatellites` + `useClosePanelOnChatSwitch` deterministic teardown) + Desktop Micro Peek hover thumbnail preview.
+- **Myrm (SandboxAgentLivePeekPanel)**: Specifically engineered for AI Agent discrete execution: event-driven 300ms-throttled SSE streaming (far less bandwidth than raw VNC streaming, at lossless resolution) + interactive ARIA/DOM `ElementOverlay` + direct handle injection into the instruction prompt (`InspectorInstructionInput`) + strict multi-chat isolation (`ChatWindowSatellites` + `useClosePanelOnChatSwitch` deterministic teardown) + Desktop Micro Peek hover thumbnail preview.
 - **Other Mainstream Competitors (Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi)**: Hermes, Codex, and DeepSeek-Harness are headless CLI blackboxes dumping static images or text; OpenClaw lacks in-chat split-screen live streaming; Pi lacks a sandbox GUI — none offer real-time streaming viewports or element-level human-agent co-piloting.
 
 ## Schema-Driven Structured Extraction
@@ -594,7 +594,7 @@ Every time the agent browses a website, it learns. The **Site Experience Store**
 | Without Site Experience | With Site Experience |
 |------------------------|---------------------|
 | Agent explores every site from scratch | Known traps avoided, proven flows reused |
-| 3-10 extra LLM calls per complex site | 30-50% fewer exploration steps on repeat visits |
+| 3-10 extra LLM calls per complex site | Fewer exploration steps on repeat visits |
 | Same mistakes repeated across sessions | Mistakes remembered and avoided automatically |
 
 Combined with the **Engine Affinity Store** (remembers which sites need stealth browsing) and **Session Vault** (preserves login state), the agent builds a comprehensive per-domain memory that improves with every interaction.
