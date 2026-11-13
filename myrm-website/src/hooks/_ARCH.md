@@ -9,7 +9,7 @@
 | 文件 | 地位 | 职责 | I/O/P |
 |------|------|------|-------|
 | `useDocsLocale.ts` | 核心 | App locale → Mintlify docs locale | ✅ |
-| `useDesktopReleaseState.ts` | 核心 | embedded manifest 优先 + live GitHub 刷新 | ✅ |
+| `useDesktopReleaseState.ts` | 核心 | 平台检测落定后加载 release：embedded manifest 优先 + live GitHub 刷新 | ✅ |
 
 ## 模块依赖
 

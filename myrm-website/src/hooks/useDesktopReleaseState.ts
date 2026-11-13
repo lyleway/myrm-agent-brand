@@ -131,8 +131,16 @@ export function useDesktopReleaseState(): DesktopReleaseState {
   }, [applyRelease, refreshLive, t]);
 
   useEffect(() => {
-    setPlatformDetection(detectUserPlatform());
-    void load();
+    let cancelled = false;
+    // The release loads only after the platform settles, so no consumer renders it against a provisional guess.
+    void detectUserPlatform().then((detection) => {
+      if (cancelled) return;
+      setPlatformDetection(detection);
+      void load();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   const detectedPlatform = platformDetection.platform;

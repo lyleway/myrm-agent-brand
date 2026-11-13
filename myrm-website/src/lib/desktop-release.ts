@@ -322,24 +322,27 @@ function getWebGLRenderer(): string | null {
   }
 }
 
-export function detectUserPlatform(): PlatformDetection {
+/** UA client hints. Chromium keeps the CPU architecture out of the synchronous fields; only `getHighEntropyValues` reveals it. */
+interface UserAgentData {
+  platform?: string;
+  getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string }>;
+}
+
+function getUserAgentData(): UserAgentData | undefined {
+  return (navigator as Navigator & { userAgentData?: UserAgentData }).userAgentData;
+}
+
+function detectPlatformFromUserAgent(): PlatformDetection {
   if (typeof navigator === 'undefined') {
     return { platform: 'unknown', macArchConfirmed: true };
   }
 
   const ua = navigator.userAgent.toLowerCase();
   const platform = (navigator.platform ?? '').toLowerCase();
-  const uaData = (navigator as Navigator & {
-    userAgentData?: { platform?: string; architecture?: string };
-  }).userAgentData;
+  const uaData = getUserAgentData();
 
   if (uaData?.platform === 'macOS') {
-    if (uaData.architecture === 'arm') {
-      return { platform: 'macos-aarch64', macArchConfirmed: true };
-    }
-    if (uaData.architecture === 'x86') {
-      return { platform: 'macos-x86_64', macArchConfirmed: true };
-    }
+    // Chromium: the architecture only arrives through the async hint read in detectUserPlatform.
     return { platform: 'macos-aarch64', macArchConfirmed: false };
   }
 
@@ -380,6 +383,43 @@ export function detectUserPlatform(): PlatformDetection {
   }
 
   return { platform: 'unknown', macArchConfirmed: true };
+}
+
+/** The hint is answered locally and settles at once; the cap keeps a stalled browser from holding the download button back. */
+const ARCHITECTURE_HINT_TIMEOUT_MS = 1_000;
+
+/** Settles with the promise's outcome, or with `undefined` once `ms` pass without one. */
+function capped<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    promise.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
+async function readArchitectureHint(uaData: UserAgentData | undefined): Promise<string | undefined> {
+  if (!uaData?.getHighEntropyValues) return undefined;
+
+  try {
+    const hints = await capped(uaData.getHighEntropyValues(['architecture']), ARCHITECTURE_HINT_TIMEOUT_MS);
+    return hints?.architecture;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Resolves the visitor's platform. Browsers without UA client hints (Safari, Firefox) are read synchronously from the
+ * WebGL renderer; Chromium (Chrome, Edge, ...) only answers the async architecture hint, which is read here so an
+ * Apple Silicon visitor is confirmed instead of being sent to the download page.
+ */
+export async function detectUserPlatform(): Promise<PlatformDetection> {
+  const detection = detectPlatformFromUserAgent();
+  if (detection.macArchConfirmed) return detection;
+
+  const architecture = await readArchitectureHint(getUserAgentData());
+  if (architecture === 'arm') return { platform: 'macos-aarch64', macArchConfirmed: true };
+  if (architecture === 'x86') return { platform: 'macos-x86_64', macArchConfirmed: true };
+  return detection;
 }
 
 /**
