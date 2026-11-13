@@ -171,19 +171,6 @@ Prompt 缓存命中时输入 Token 成本最高可降 90%。
 4. **仅追加策略** — 历史消息就地不改，保持前缀稳定
 5. **技能收窄不破坏缓存** — 加载技能后通过 `tool_choice.allowed_tools` 收窄可选工具；绑定的 tools schema 列表不变，会话中 Prefix Cache 不被打断
 
-### 读取时去重（重复读文件不再破坏缓存）
-
-长会话中 Agent 经常跨轮次反复读取同一文件（配置、文档、代码），每次重读都会向 LLM 发送一条**内容完全相同**的 ToolMessage。这不仅浪费上下文 token，更关键的是——它**改变了消息序列**，导致 Prompt Cache 命中率下降。压缩阶段的事后去重（`deduplicate_tool_results`）只在重复内容已进入上下文、缓存已被破坏后才清理，压缩本身反而进一步打断缓存。
-
-Myrm 的 `ReadDedupGuard` 在**读取前**工作：
-
-- **未变返回 stub** — `file_read_tool` 读取本地文件前，基于 `(path, view_range, mtime)` 判定文件是否未变。未变则返回轻量 stub（"File unchanged since last read"），不重发重复内容，保持消息序列稳定、缓存热。
-- **写后失效** — `file_write_tool` / `file_edit_tool` 写入后自动失效该文件 dedup 状态，刚编辑的文件总是被重新读取。
-- **压缩后重置** — 上下文压缩后全局重置 dedup，被摘要/截断的内容可被重新读取，避免"stub 命中但内容已被压缩掉"的死循环。
-- **硬阻断防循环** — 连续 N 次未变重读后升级为硬阻断（BLOCKED），阻止弱工具遵循的模型陷入反复重读同一文件的循环。
-- **按 executor 隔离** — 每个沙箱独立维护 dedup 状态，子任务完成后自动清理，无内存泄漏、无状态串扰。
-- **env kill-switch** — `MYRM_READ_DEDUP_ENABLED`（默认开启）一键关闭，紧急兜底。
-
 ### 缓存预热与空闲保活（零冷启动）
 
 Myrm 在三个关键时刻自动预热 Anthropic/Qwen 服务端前缀缓存：

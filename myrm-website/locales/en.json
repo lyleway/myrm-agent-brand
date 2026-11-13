@@ -1588,7 +1588,7 @@
         "tokenSmart": {
           "label": "Token smart",
           "title": "More work on the same API budget",
-          "desc": "Ditch the 3× bloat of universal PTC wrappers: 8 core tools run native Direct FC locked in the Golden Prefix with 95%+ persistent cache hits; external skills and heavy MCPs load progressively via sandbox scripts with 0 initial token pollution. Client-side image admission compresses 98% in ms, and 2MB quantum offload buffers lock prefix cache to cut visual token costs by 80%+. The staged context pipeline and zero-LLM compaction prevent multi-turn crashes, and unchanged file reads return lightweight hints without cache busts; pruned tool output keeps an archive pointer, so exact details can be restored without re-running the command. Every call is audited truthfully.",
+          "desc": "Ditch the 3× bloat of universal PTC wrappers: 8 core tools run native Direct FC locked in the Golden Prefix with 95%+ persistent cache hits; external skills and heavy MCPs load progressively via sandbox scripts with 0 initial token pollution. Client-side image admission compresses 98% in ms, and 2MB quantum offload buffers lock prefix cache to cut visual token costs by 80%+. The staged context pipeline and zero-LLM compaction prevent multi-turn crashes; pruned tool output keeps an archive pointer, so exact details can be restored without re-running the command. Every call is audited truthfully.",
           "stat": "Stable prefix",
           "statLabel": "core prefix byte-identical · cache resident",
           "tag1": "Golden Prefix cache lock",

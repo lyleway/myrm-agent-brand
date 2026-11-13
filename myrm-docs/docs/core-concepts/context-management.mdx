@@ -179,19 +179,6 @@ Prompt caching reduces input token costs by up to 90% when cache hits occur.
 4. **Only-Append Policy** — History messages are never modified in-place, preserving prefix stability
 5. **Cache-Safe Skill Attenuation** — After loading a skill, tool access is narrowed via `tool_choice.allowed_tools`; the bound tool schema list stays frozen so Prefix Cache is not invalidated mid-session
 
-### Read-Time Dedup (Re-reading Files Never Breaks the Cache)
-
-Long sessions frequently re-read the same file (config, docs, code) across turns. Each re-read emits a fresh `ToolMessage` with identical content, which wastes context tokens and — more importantly — **shifts the message sequence, lowering the Prompt Cache hit rate**. Post-compression dedup (`deduplicate_tool_results`) only cleans up *after* the fact, when the duplicate content already occupied context and compression itself broke the cache.
-
-Myrm's `ReadDedupGuard` works **before** the read:
-
-- **Stub on unchanged** — Before `file_read_tool` reads a local file, it checks `(path, view_range, mtime)`. If the file is unchanged since the last read of the same key, it returns a lightweight stub ("File unchanged since last read") instead of re-sending the content, keeping the message sequence stable and the cache hot.
-- **Write invalidation** — `file_write_tool` / `file_edit_tool` invalidate the file's dedup state after a write, so a just-edited file is always re-read fresh.
-- **Post-compaction reset** — After context compression, dedup state is reset globally so content that was summarised away can be re-read, avoiding a "stub hit but content already compacted" dead loop.
-- **Hard-block escalation** — After N consecutive unchanged reads, the guard hard-blocks to stop weak tool-followers from looping on the same file.
-- **Per-executor isolation** — Dedup state is isolated per sandbox executor and cleared when a sub-agent task completes (no memory leak, no state contamination).
-- **Env kill-switch** — `MYRM_READ_DEDUP_ENABLED` (default on) for emergencies.
-
 ### Cache Preheat & Idle KeepAlive (Zero Cold-Start)
 
 Myrm automatically pre-warms the Anthropic/Qwen server-side prefix cache at three key moments:
