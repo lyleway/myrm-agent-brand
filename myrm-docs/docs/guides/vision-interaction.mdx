@@ -67,8 +67,8 @@ Enable image models under **Settings → Models** (or your agent’s tool panel)
 
 ## Tips
 
-- **Client-Side Image Admission**: When dragging or pasting multi-megabyte ultra-HD images, the client leverages `OffscreenCanvas` to downsample and lossily convert to WebP in milliseconds (volume reduced by 98% down to ~400KB), completely eliminating gateway `HTTP 413` rejections with zero UI blocking.
-- **Prompt Cache Prefix Lock**: In multi-turn conversations with multiple images, Myrm’s 2MB quantum offload buffer evicts Base64 payloads from older history while injecting structured metadata placeholders (dimensions and sandbox storage paths). This prevents visual amnesia, keeps Prompt Cache hit rates above 90%, and slashes vision token costs by up to 80%.
+- **Client-Side Image Admission**: When dragging or pasting multi-megabyte ultra-HD images, the client leverages `OffscreenCanvas` to downsample and lossily convert to WebP in milliseconds (images over 2048px or 4MB are scaled to a 2048px longest edge and re-encoded at WebP quality 0.82), completely eliminating gateway `HTTP 413` rejections with zero UI blocking.
+- **Prompt Cache Prefix Lock**: In multi-turn conversations with multiple images, Myrm’s 2MB quantum offload buffer evicts Base64 payloads from older history while injecting structured metadata placeholders (dimensions and sandbox storage paths). This prevents visual amnesia, keeps the Prompt Cache prefix stable, and cuts vision token costs.
 - Configure a **fast, cost-effective** model for Vision Fallback (e.g. Gemini 2.5 Flash or GPT-4o-mini) if you send frequent code screenshots.
 - If analysis fails, you get a clear error message; the rest of your message still processes.
 

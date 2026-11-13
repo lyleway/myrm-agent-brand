@@ -47,7 +47,7 @@ The 3-dimensional complexity router automatically selects the optimal model base
 
 **Session Momentum:** Short follow-ups (e.g., "ok", "yes") inherit the session's complexity tier instead of being downgraded to SIMPLE. Message-length-based weight decay ensures long messages are classified independently.
 
-**User Model Preference Memory (Dialectic Derivation):** The Harness memory extraction engine automatically derives user model affinities and task-model associations in background passes (e.g. Claude 3.7 for coding, DeepSeek-R1 for reasoning), persisting structured `model_affinity` profiles. Strictly adhering to the "Explicit Config > Global Default > Preference Suggestion" hierarchy, it delivers transparent personalized recommendations while preserving 100% prompt cache stability.
+**User Model Preference Memory (Dialectic Derivation):** The Harness memory extraction engine automatically derives user model affinities and task-model associations in background passes (e.g. Claude 3.7 for coding, DeepSeek-R1 for reasoning), persisting structured `model_affinity` profiles. Strictly adhering to the "Explicit Config > Global Default > Preference Suggestion" hierarchy, it delivers transparent personalized recommendations while keeping the prompt cache stable.
 
 **Fast Lane:** Tasks classified as SIMPLE skip the heavy middleware pipeline and go directly to the model with minimal overhead. This reduces response latency by ~30-50% for everyday chat, greetings, and short follow-ups — the messages you send most often feel the fastest.
 

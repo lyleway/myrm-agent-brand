@@ -62,7 +62,7 @@ Myrm decouples background sub-agent lifetime from the parent stream:
 In addition to orchestrating internal Myrm agents, the main agent can delegate tasks to external specialized coding tools like Codex CLI, Claude Code, and Gemini CLI:
 
 - **Dual-Track Architecture & Zero Invocation Confusion** — Internal sub-agents use dedicated task-graph orchestration via `delegate_task_tool` (supporting single, batch, race, tournament, and council modes), while external standalone coding agents use the dedicated `invoke_acp_agent_tool` (built on the standardized ACP JSON-RPC specification). Tool responsibilities are 100% segregated, eliminating LLM tool selection confusion and schema drift.
-- **Dynamic Layered Loading & Zero Token Waste** — When external agents are unconfigured, their tools are never injected into the prompt context (0 idle Token cost). Once configured, they mount in the EXTENDED layer to protect the Prompt Prefix Cache (maintaining 95%+ hit rates).
+- **Dynamic Layered Loading & Zero Token Waste** — When external agents are unconfigured, their tools are never injected into the prompt context (0 idle Token cost). Once configured, they mount in the EXTENDED layer to protect the Prompt Prefix Cache.
 - **Real-Time ANSI Sanitation** — Raw terminal escape sequences, ANSI colors, and progress spinners are sanitized on the fly, preventing UI corruption and saving ~15% in redundant context tokens.
 
 ### 9. Ultra-Clean Subagent Tool Prompts & Prompt Cache Protection
