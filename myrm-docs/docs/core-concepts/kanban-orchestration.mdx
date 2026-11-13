@@ -22,7 +22,7 @@ The Kanban board gives you a drag-and-drop interface to manage agent tasks acros
 | **In Review** | Verified task awaiting human approval (`require_approval=true`) — approve → Completed, reject → Ready for rework |
 | **Completed** | Successfully finished and verified |
 | **Failed** | Execution failed (auto-retry or manual review) |
-| **Blocked** | Waiting on external input, a dependency, or a person — for example an action that needs approval while the task runs unattended (no retry; the reason says what to allow, then continue) |
+| **Blocked** | Waiting on external input, a dependency, or a person — for example an action that needs approval, or a browser step only a person can do (a login, a captcha), while the task runs unattended (no retry; the reason says what to do, then continue) |
 | **Archived** | Completed tasks moved out of the active board |
 
 ### Human Approval Gate (IN_REVIEW)
