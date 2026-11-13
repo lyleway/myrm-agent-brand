@@ -176,7 +176,7 @@ Beyond generic web search, Myrm ships a built-in **x-live-search** skill wired d
 
 **Credential handling (the differentiator):** your xAI key is stored in the encrypted credential database and injected into the sandboxed execution environment only for the lifetime of the call (`XAI_API_KEY` / `XAI_BASE_URL`). Scripts, logs, and chat history never see a plaintext key — unlike plaintext `.env` exports required by third-party X-search MCP plugins across competitor harnesses.
 
-**Availability gating:** with zero xAI credentials configured, the skill reports `available: false` (with an `unavailable_reason` linking to Settings → Skills) and is excluded from the prompt entirely — no dead tool signatures, no prompt pollution. Add the provider once in Settings and the skill lights up on the next session.
+**Availability gating:** unless an xAI credential is available — an xAI provider key saved in Settings → Models & Providers, or a SuperGrok subscription connected in Settings → Integrations → Credentials — the skill reports `available: false` (its `unavailable_reason` names both places) and is excluded from the prompt entirely — no dead tool signatures, no prompt pollution. Add either one and the skill lights up on the next session.
 
 ## Web Fetch
 
