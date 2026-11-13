@@ -4,6 +4,7 @@ import {
   formatFileSize,
   getGitHubReleaseByTagApiUrl,
   isOtaOnlyAsset,
+  needsMacDownloadGuidance,
   normalizeDesktopReleaseTag,
   parseDesktopVersionFromWebsiteTag,
   parseGitHubRelease,
@@ -151,6 +152,18 @@ describe('isOtaOnlyAsset', () => {
   });
 });
 
+function installerRelease(...fileNames: string[]) {
+  return parseGitHubRelease({
+    tag_name: 'v0.2.1',
+    published_at: '2026-06-02T00:00:00Z',
+    body: null,
+    assets: fileNames.map((name) => ({
+      name,
+      browser_download_url: `https://example.com/${name}`,
+    })),
+  });
+}
+
 describe('resolveTargetForPlatform', () => {
   test('falls back within the same OS family', () => {
     const release = parseGitHubRelease({
@@ -167,6 +180,45 @@ describe('resolveTargetForPlatform', () => {
 
     const target = resolveTargetForPlatform(release, 'macos-aarch64');
     expect(target?.id).toBe('macos-x86_64');
+  });
+
+  test('never hands an Apple Silicon build to an Intel Mac', () => {
+    const release = installerRelease('MyrmAgent_0.2.1_aarch64.dmg', 'MyrmAgent_0.2.1_x64_en-US.msi');
+
+    expect(resolveTargetForPlatform(release, 'macos-x86_64')).toBeNull();
+    expect(resolveTargetForPlatform(release, 'macos-aarch64')?.fileName).toBe('MyrmAgent_0.2.1_aarch64.dmg');
+  });
+
+  test('serves an Intel Mac its own build once one is published', () => {
+    const release = installerRelease('MyrmAgent_0.2.1_aarch64.dmg', 'MyrmAgent_0.2.1_x64.dmg');
+
+    expect(resolveTargetForPlatform(release, 'macos-x86_64')?.fileName).toBe('MyrmAgent_0.2.1_x64.dmg');
+  });
+
+  test('keeps the Windows ARM fallback to the x64 installer', () => {
+    const release = installerRelease('MyrmAgent_0.2.1_aarch64.dmg', 'MyrmAgent_0.2.1_x64_en-US.msi');
+
+    expect(resolveTargetForPlatform(release, 'windows-aarch64')?.id).toBe('windows-x86_64');
+  });
+});
+
+describe('needsMacDownloadGuidance', () => {
+  test('a confirmed Apple Silicon Mac gets the direct installer', () => {
+    expect(needsMacDownloadGuidance({ platform: 'macos-aarch64', macArchConfirmed: true })).toBe(false);
+  });
+
+  test('a Mac whose architecture cannot be determined needs guidance', () => {
+    expect(needsMacDownloadGuidance({ platform: 'macos-aarch64', macArchConfirmed: false })).toBe(true);
+  });
+
+  test('a confirmed Intel Mac needs guidance because no Intel build ships', () => {
+    expect(needsMacDownloadGuidance({ platform: 'macos-x86_64', macArchConfirmed: true })).toBe(true);
+  });
+
+  test('non-Mac visitors never need Mac guidance', () => {
+    expect(needsMacDownloadGuidance({ platform: 'windows-x86_64', macArchConfirmed: true })).toBe(false);
+    expect(needsMacDownloadGuidance({ platform: 'linux-x86_64', macArchConfirmed: true })).toBe(false);
+    expect(needsMacDownloadGuidance({ platform: 'unknown', macArchConfirmed: true })).toBe(false);
   });
 });
 
@@ -230,5 +282,54 @@ describe('detectUserPlatform', () => {
     const detection = detectUserPlatform();
     expect(detection.platform).toBe('macos-aarch64');
     expect(detection.macArchConfirmed).toBe(true);
+  });
+
+  function stubMacBrowser(renderer: string, userAgentData?: { platform: string }): void {
+    globalThis.navigator = {
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+      platform: 'MacIntel',
+      maxTouchPoints: 0,
+      userAgentData,
+    } as unknown as Navigator;
+    globalThis.document = {
+      createElement: () => ({
+        getContext: () => ({
+          getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 37446 }),
+          getParameter: () => renderer,
+        }),
+      }),
+    } as unknown as Document;
+  }
+
+  test('an Intel GPU renderer is a confirmed Intel Mac, which needs guidance', () => {
+    stubMacBrowser('Intel(R) Iris(TM) Plus Graphics 640');
+
+    const detection = detectUserPlatform();
+    expect(detection).toEqual({ platform: 'macos-x86_64', macArchConfirmed: true });
+    expect(needsMacDownloadGuidance(detection)).toBe(true);
+  });
+
+  test('an AMD Radeon renderer is a confirmed Intel Mac, which needs guidance', () => {
+    stubMacBrowser('AMD Radeon Pro 5500M OpenGL Engine');
+
+    const detection = detectUserPlatform();
+    expect(detection).toEqual({ platform: 'macos-x86_64', macArchConfirmed: true });
+    expect(needsMacDownloadGuidance(detection)).toBe(true);
+  });
+
+  test('an Apple GPU renderer is confirmed Apple Silicon, which gets the direct installer', () => {
+    stubMacBrowser('Apple GPU');
+
+    const detection = detectUserPlatform();
+    expect(detection).toEqual({ platform: 'macos-aarch64', macArchConfirmed: true });
+    expect(needsMacDownloadGuidance(detection)).toBe(false);
+  });
+
+  test('Chromium on macOS exposes no synchronous architecture, so the Mac stays unconfirmed', () => {
+    stubMacBrowser('ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)', { platform: 'macOS' });
+
+    const detection = detectUserPlatform();
+    expect(detection).toEqual({ platform: 'macos-aarch64', macArchConfirmed: false });
+    expect(needsMacDownloadGuidance(detection)).toBe(true);
   });
 });

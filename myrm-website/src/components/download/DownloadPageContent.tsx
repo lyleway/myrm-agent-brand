@@ -100,12 +100,8 @@ function LocalWebuiAlternative({
 export default function DownloadPageContent() {
   const t = useTranslations('marketing');
   const docsLocale = useDocsLocale();
-  const { release, refreshing, macArchConfirmed, detectedPlatform } = useDesktopRelease();
+  const { release, refreshing, useDownloadPage } = useDesktopRelease();
   const hasInstallers = Boolean(release && release.targets.length > 0);
-  const showCompactSmartDownload =
-    hasInstallers && (macArchConfirmed || !detectedPlatform.startsWith('macos-'));
-  const showMacArchHint =
-    hasInstallers && !macArchConfirmed && detectedPlatform.startsWith('macos-');
 
   useEffect(() => {
     document.title = `${t('download.metaTitle')} | MyrmAgent`;
@@ -137,11 +133,11 @@ export default function DownloadPageContent() {
 
       {hasInstallers && (
         <div className="mt-10 flex flex-col items-center gap-3">
-          {showCompactSmartDownload ? (
-            <SmartDownloadButton variant="compact" showMeta showAllPlatformsLink={false} />
-          ) : showMacArchHint ? (
+          {useDownloadPage ? (
             <p className="text-center text-[13px] text-muted-foreground">{t('download.macAppleSiliconOnly')}</p>
-          ) : null}
+          ) : (
+            <SmartDownloadButton variant="compact" showMeta showAllPlatformsLink={false} />
+          )}
         </div>
       )}
 

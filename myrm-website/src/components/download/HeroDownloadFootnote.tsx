@@ -5,7 +5,7 @@
  * - download/platform-display (POS: 平台分组与 i18n 键映射)
  *
  * [OUTPUT]
- * - HeroDownloadFootnote: Hero CTA 下方单行版本与全平台链接
+ * - HeroDownloadFootnote: Hero CTA 下方单行版本与全平台链接；非 Apple Silicon 的 Mac 改为架构说明
  *
  * [POS]
  * Hero 主下载按钮下方的 release 元信息，避免按钮行堆叠 meta。
@@ -26,9 +26,16 @@ export default function HeroDownloadFootnote() {
     return null;
   }
 
-  const platformLabel = t(platformLabelKey(detectedPlatform));
+  if (useDownloadPage) {
+    return (
+      <p className="text-center text-[12px] ed-mono leading-relaxed tracking-wide" style={{ color: 'var(--ed-dim)' }}>
+        {t('download.macAppleSiliconOnly')}
+      </p>
+    );
+  }
 
   if (release) {
+    const platformLabel = t(platformLabelKey(detectedPlatform));
     return (
       <p className="text-center text-[12px] ed-mono leading-relaxed tracking-wide" style={{ color: 'var(--ed-dim)' }}>
         {t('download.versionHint', { version: release.version, platform: platformLabel })}
@@ -40,14 +47,6 @@ export default function HeroDownloadFootnote() {
         >
           {t('download.viewAllPlatforms')}
         </Link>
-      </p>
-    );
-  }
-
-  if (useDownloadPage) {
-    return (
-      <p className="text-center text-[12px] ed-mono leading-relaxed tracking-wide" style={{ color: 'var(--ed-dim)' }}>
-        {t('download.macAppleSiliconOnly')}
       </p>
     );
   }

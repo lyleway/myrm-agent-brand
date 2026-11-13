@@ -382,6 +382,14 @@ export function detectUserPlatform(): PlatformDetection {
   return { platform: 'unknown', macArchConfirmed: true };
 }
 
+/**
+ * The macOS desktop build is Apple Silicon only, so a Mac that is not confirmed to be Apple Silicon
+ * (Intel, or architecture unknown) is sent to the download page for guidance instead of a direct installer.
+ */
+export function needsMacDownloadGuidance({ platform, macArchConfirmed }: PlatformDetection): boolean {
+  return platform.startsWith('macos-') && !(platform === 'macos-aarch64' && macArchConfirmed);
+}
+
 export function resolveTargetForPlatform(
   release: DesktopReleaseInfo,
   platform: DesktopPlatformId | 'unknown',
@@ -390,8 +398,13 @@ export function resolveTargetForPlatform(
   const exact = release.targets.find((target) => target.id === platform);
   if (exact) return exact;
 
-  if (platform.startsWith('macos-')) {
-    return release.targets.find((target) => target.id.startsWith('macos-')) ?? null;
+  if (platform === 'macos-aarch64') {
+    // Rosetta 2 runs Intel builds on Apple Silicon.
+    return release.targets.find((target) => target.id === 'macos-x86_64') ?? null;
+  }
+  if (platform === 'macos-x86_64') {
+    // No OS runs an Apple Silicon build on an Intel Mac.
+    return null;
   }
   if (platform.startsWith('windows-')) {
     return release.targets.find((target) => target.id.startsWith('windows-')) ?? null;

@@ -16,6 +16,7 @@ import {
   detectUserPlatform,
   fetchDesktopRelease,
   fetchEmbeddedDesktopRelease,
+  needsMacDownloadGuidance,
   resolveTargetForPlatform,
   type DesktopDownloadTarget,
   type DesktopPlatformId,
@@ -34,7 +35,6 @@ interface CachedReleasePayload {
 interface DesktopReleaseState {
   release: DesktopReleaseInfo | null;
   detectedPlatform: DesktopPlatformId | 'unknown';
-  macArchConfirmed: boolean;
   primaryTarget: DesktopDownloadTarget | null;
   useDownloadPage: boolean;
   loading: boolean;
@@ -136,8 +136,7 @@ export function useDesktopReleaseState(): DesktopReleaseState {
   }, [load]);
 
   const detectedPlatform = platformDetection.platform;
-  const macArchConfirmed = platformDetection.macArchConfirmed;
-  const useDownloadPage = detectedPlatform.startsWith('macos-') && !macArchConfirmed;
+  const useDownloadPage = needsMacDownloadGuidance(platformDetection);
   const primaryTarget =
     release === null || useDownloadPage
       ? null
@@ -146,7 +145,6 @@ export function useDesktopReleaseState(): DesktopReleaseState {
   return {
     release,
     detectedPlatform,
-    macArchConfirmed,
     primaryTarget,
     useDownloadPage,
     loading,

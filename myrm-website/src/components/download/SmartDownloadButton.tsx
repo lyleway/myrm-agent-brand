@@ -6,7 +6,7 @@
  * - download/PlatformGlyph (POS: Hero 平台识别图标)
  *
  * [OUTPUT]
- * - SmartDownloadButton: OS 智能下载 CTA；Hero 按 release 状态显示直链 / 选型 / 筹备中文案
+ * - SmartDownloadButton: OS 智能下载 CTA；Hero 按 release 状态显示直链 / Mac 架构引导 / 筹备中文案
  *
  * [POS]
  * Landing Hero 桌面下载主 CTA；QuickStart desktop tab 与 `/download` 页复用。

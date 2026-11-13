@@ -13,8 +13,8 @@
 | `DesktopReleaseProvider.tsx` | 核心 | 单页共享 release 状态 | ✅ |
 | `platform-display.ts` | 核心 | 平台分组与 i18n 键映射（CTA + footnote 共用） | ✅ |
 | `PlatformGlyph.tsx` | 核心 | Hero 下载 CTA 平台 SVG 图标 | ✅ |
-| `SmartDownloadButton.tsx` | 核心 | OS 智能下载 CTA；Hero 直链 / Mac 选型 / 筹备中诚实文案 | ✅ |
-| `HeroDownloadFootnote.tsx` | 核心 | Hero CTA 下方 release 元信息与全平台链接 | ✅ |
+| `SmartDownloadButton.tsx` | 核心 | OS 智能下载 CTA；Hero 直链 / Mac 架构引导 / 筹备中诚实文案 | ✅ |
+| `HeroDownloadFootnote.tsx` | 核心 | Hero CTA 下方 release 元信息与全平台链接；Mac 架构引导时改为 Apple Silicon 说明 | ✅ |
 | `CliInstallFallback.tsx` | 核心 | 无桌面包：筹备说明 + localWebui 终端引导（非桌面 App） | ✅ |
 | `PlatformDownloadGrid.tsx` | 核心 | 全平台安装包矩阵 + Recommended + size；无包时 CliInstallFallback | ✅ |
 | `ReleaseNotesSection.tsx` | 辅助 | Release notes 折叠展示 | ✅ |
@@ -44,13 +44,13 @@
 
 ## 测试
 
-- `bun test scripts/desktop-release.test.ts` — 解析、OTA 排除、msi 优先级、平台回退、sha256、file size
+- `bun test scripts/desktop-release.test.ts` — 解析、OTA 排除、msi 优先级、平台回退、Mac 架构引导、sha256、file size
 
 ## 发布数据策略
 
 - **首屏**：同域 `public/desktop-release.json`（`bun run build` 前 bake 生成；未 bake 时 fallback live GitHub API）
 - **安装包 vs OTA**：`parseGitHubRelease` 经 `isOtaOnlyAsset` 排除 OTA 资产，按平台优先级选 `.dmg`/`.msi`/裸 `.AppImage`；`latest.json` 仅服务 Tauri OTA（macOS `.app.tar.gz`、Windows `*-setup.exe`、Linux `.AppImage.tar.gz`）
 - **后台刷新**：GitHub Releases API only（不读 Tauri `latest.json`，避免 OTA URL 误作安装包）
-- **Mac 架构不确定**：Landing/QuickStart → `/download`；download 页展示双 Mac 按钮
+- **Mac 非 Apple Silicon（Intel 或架构不确定）**：桌面包仅 Apple Silicon，`needsMacDownloadGuidance` 为真 → Landing/QuickStart 按钮 → `/download`；Hero 页脚与 download 页显示「仅 Apple Silicon，Intel Mac 用本地 WebUI」说明，不给直链；`resolveTargetForPlatform` 也不会把 Apple Silicon 包交给 Intel
 - **无 release**：Hero → `/download`；页内 localWebui 终端引导（诚实标注非桌面 App），不暴露 GitHub Releases
 - **sessionStorage**：5 分钟 live fetch 缓存
