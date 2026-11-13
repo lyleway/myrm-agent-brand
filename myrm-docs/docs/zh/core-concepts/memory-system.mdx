@@ -95,7 +95,7 @@ if top_score >= high_thresh and not hard_facet_conflict(memory, top_candidate):
 12. **历史会话索引覆盖率与自适应诚实上报** — `ConversationIndexCoverage` 契约让会话检索在索引不完整时告知 Agent：覆盖率低于 95%、仍有会话待索引或索引降级时，检索结果附带一条提示（已索引与总会话数、待索引会话数），覆盖完整时不附加任何内容，避免模型在检索未完时自信断言「用户没说过」。
 13. **会话盲区自动提炼知识补丁与人机协同闭环** — 周期扫描未命中召回、用户纠正反问与显式差评，将知识盲区（Blind Spots）聚类提炼为结构化补丁候选；打通全域人机协同（HITL）审批流，前端多态卡片一键审查对比与采纳入库，实现使用中知识自主沉淀。
 14. **跨任务置信分层** — `EpisodicMemory` 携带 `confidence_tier`（`strong`、`weak`、`shadow`）与 `relation_category`（`same_work_item`、`same_problem`、`reusable_sop`、`shadow_context`），记录一条记忆可在多大范围内跨任务复用；`add_pitfall` 记录避坑经验时可指定该分层。
-15. **单向因果时序护盾（防未来泄漏）** — 存储层全面落地 `created_at <= until.isoformat()` 时间上限硬过滤，在时间旅行、断点重放和基线自动化评测中，严格封死未来记忆逆向穿越，确保评估指标 100% 客观真实。
+15. **单向因果时序护盾（防未来泄漏）** — 存储层全面落地 `created_at <= until.isoformat()` 时间上限硬过滤，在时间旅行、断点重放和基线自动化评测中，严格封死未来记忆逆向穿越，确保评估指标客观真实。
 16. **软件工程四相位标签与失败尝试记录** — 情景记忆结构化记录 `analyze/locate/edit/verify` 四相位元数据（`subtask_phase`）及失败尝试（`is_failure_attempt=True`、`failure_reason`、`negative_lesson`），把一次死胡同连同失败原因与应避免的做法一并留存。
 17. **全格式多源记忆智能逆向导入向导与原子级回滚** — 原生内置 16+ 种主流 AI 工具（ChatGPT、Claude Code、Codex、Cursor、Windsurf、Trae、Hermes、OpenClaw、Gemini、Mem0 等）的逆向解析适配器；粘贴文本与外部会话同步在入库前经 `scrub_sensitive_data` 脱敏敏感凭据，基于 `MemoryExtractor` 将非结构化文本精准分流至画像/语义/规则/经历四桶；支持 3 步可视化 Dry-Run 预检与批次级（Batch ID）一键原子回滚，实现跨平台认知资产零摩擦平替迁移。
 18. **三维正交认知模型与六级作用域隔离** — 架构底层按三个 `MemoryDomain` 分区正交隔离：`USER`（画像、偏好、实体、事件）、`ASSISTANT`（身份、灵魂）与 `TASK`（经验、轨迹、陷阱）；`AgentMemoryPolicy` 指定 Agent 可读取六级 `MemoryScopeLevel` 命名空间（`GLOBAL`、`CLIENT`、`AGENT`、`CHANNEL`、`CONVERSATION`、`TASK`）中的哪几级（`read_scopes`）、新记忆写入哪一级（`write_policy`），以及是否允许后台 LLM 提取（`allow_l3_extraction`），避免多个 Agent 的认知串扰；存储文本在 `<user_memory_context>` 块内经 `defang_markup` 渲染，存储值既不能闭合该块，也不能开启指令块。
@@ -828,7 +828,7 @@ Myrm 采用了**纯确定性本地微秒级统计算子 + 独立事务切片架�
 针对跨时区出差或全球化分布式办公场景，Myrm 消息模型原生携带 `offset_minutes`（客户端显式时区偏移量），统计算子自动根据每条发言当时的本地时间归一化聚合，彻底解决读取服务器运行环境时区导致出差作息画像错乱的顽疾。
 
 ### 3. 独立事务切片机制（防 429 级联报废）
-后台测量与沉淀按 `(facet, 时间窗口)` 细切为独立事务边界。单个切片遇到网络瞬断或局部异常时仅在该切片内局部安全重试，绝不波及其他切片，实现 100% 断点续跑与故障隔离。
+后台测量与沉淀按 `(facet, 时间窗口)` 细切为独立事务边界。单个切片遇到网络瞬断或局部异常时仅在该切片内局部安全重试，绝不波及其他切片，实现断点续跑与故障隔离。
 
 ### 4. 记忆指挥中心看板可视化与 Prompt Cache 绝对防御
 - **WebUI 记忆指挥中心（MCC，Memory Labs 实验功能，默认关闭）**：在 `/settings/memory` 的「理解（Understand）」模块提供双轨直方图、时延胶囊、高频协作者勋章与采样进度提示，支持双色主题自适应与 6 大语系国际化；

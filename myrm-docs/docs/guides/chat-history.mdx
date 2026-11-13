@@ -49,7 +49,7 @@ Enter batch mode to select multiple conversations at once:
 
 | Feature | Description |
 |---------|-------------|
-| **3-concurrent processing** | Exports 3 chats simultaneously, ~3x faster for large batches |
+| **3-concurrent processing** | Exports 3 chats in parallel, so large batches finish sooner |
 | **Auto retry on failure** | Failed exports are retried once automatically |
 | **Date-based folders** | ZIP organizes chats by date, e.g. `2026-07-15/Chat Title.md` |
 | **Real-time progress bar** | Shows current progress and the chat being processed |
@@ -136,7 +136,7 @@ The sidebar uses `IntersectionObserver`-based infinite scrolling — no paginati
 | Feature | Description |
 |---------|-------------|
 | **Inline rename** | Click the title to rename any conversation |
-| **Capture to Eval Pack** | Right-click context menu "Capture as Eval Case": extract real debug conversations into private regression test packs. Automatically filters large Base64 images to lightweight metadata (99.8% size drop), appending to existing or new `.myrm/eval_datasets/{id}.jsonl` for continuous regression testing in Eval Lab |
+| **Capture to Eval Pack** | Right-click context menu "Capture as Eval Case": extract real debug conversations into private regression test packs. Automatically replaces large Base64 images with lightweight metadata, appending to existing or new `.myrm/eval_datasets/{id}.jsonl` for continuous regression testing in Eval Lab |
 | **Handoff** | Transfer a conversation to another agent or channel via HandoffDialog |
 | **Create automation** | Turn a conversation pattern into a scheduled task with CronJobCreateDialog |
 | **Compacted badge** | Visual indicator when a conversation has been context-compressed |

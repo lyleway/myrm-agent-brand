@@ -18,7 +18,7 @@ Local and desktop installs open straight on the home page — there is no setup 
 
 Hosted workspaces keep a first-run wizard with two extra steps:
 
-- **Smart Routing onboarding**: When two or more models are configured, the wizard offers a one-click Smart Routing activation. It auto-classifies your models into quick/standard/reasoning tiers and shows estimated cost savings (40–70%). Enable it to automatically route simple messages to lighter models while reserving powerful models for complex tasks.
+- **Smart Routing onboarding**: When two or more models are configured, the wizard offers a one-click Smart Routing activation. It auto-classifies your models into quick/standard/reasoning tiers and shows the estimated cost savings. Enable it to automatically route simple messages to lighter models while reserving powerful models for complex tasks.
 - **Workspace theme pick**: As the final wizard step, choose one of three curated Theme Profiles (Official Default, Calm Readable, Ocean) or skip to keep the default. Your choice syncs via ConfigSync to chat, kanban, and settings — and Agent HTML widgets inherit the same colors automatically.
 
 All three deployment modes (Local WebUI, Tauri Desktop, Cloud-hosted) share the same configuration UI in **Settings > Models**.
@@ -41,7 +41,7 @@ stores it encrypted in the local data directory — provider credentials are not
 
 The 3-dimensional complexity router automatically selects the optimal model based on task requirements, privacy sensitivity, and provider health:
 
-**Phase 1 — Rule Engine (zero LLM cost):** Multi-dimensional scoring across 6 signal types — keywords (30+ bilingual), code blocks, math/LaTeX, URLs/file paths, images, and message length. 99% of requests resolve instantly.
+**Phase 1 — Rule Engine (zero LLM cost):** Multi-dimensional scoring across 6 signal types — keywords (30+ bilingual), code blocks, math/LaTeX, URLs/file paths, images, and message length. Requests with clear signals resolve here instantly, without an LLM call.
 
 **Phase 2 — LLM Judge (ambiguous only):** For borderline cases, a lightweight judge model classifies the query. Results are SHA-256 cached (5-min TTL, 256-entry LRU) to avoid repeated calls.
 
@@ -49,7 +49,7 @@ The 3-dimensional complexity router automatically selects the optimal model base
 
 **User Model Preference Memory (Dialectic Derivation):** The Harness memory extraction engine automatically derives user model affinities and task-model associations in background passes (e.g. Claude 3.7 for coding, DeepSeek-R1 for reasoning), persisting structured `model_affinity` profiles. Strictly adhering to the "Explicit Config > Global Default > Preference Suggestion" hierarchy, it delivers transparent personalized recommendations while keeping the prompt cache stable.
 
-**Fast Lane:** Tasks classified as SIMPLE skip the heavy middleware pipeline and go directly to the model with minimal overhead. This reduces response latency by ~30-50% for everyday chat, greetings, and short follow-ups — the messages you send most often feel the fastest.
+**Fast Lane:** Tasks classified as SIMPLE skip the heavy middleware pipeline and go directly to the model with minimal overhead. This reduces response latency for everyday chat, greetings, and short follow-ups — the messages you send most often feel the fastest.
 
 ## Model Speed Test
 
@@ -72,7 +72,7 @@ Speed test results reflect your actual network conditions and API key quotas —
 For reasoning-capable models (Claude 3.7+, o1/o3/o4-mini, Gemini 2.5, DeepSeek R1, DeepSeek-Reasoner, Qwen3, etc.), Myrm provides fine-grained control over how deeply the model "thinks" alongside intelligent multi-tier onboarding routing.
 
 **Hybrid Open/Closed-Source Smart Routing (Onboarding):**
-In the Smart Routing step of a hosted workspace's setup wizard, Myrm natively reuses the rigorously tested single source of truth (`isReasoningModelByName`) to accurately identify official `deepseek-reasoner` and front-line thinking models. When both self-hosted local endpoints (Ollama / split-stack LAN) and commercial cloud models are detected, the system heuristically recommends the local model for zero-marginal-cost routine throughput (`lite`) and the cloud frontier model for complex fallback reasoning (`reasoning`), reducing overall API expenses by 75%+ out of the box.
+In the Smart Routing step of a hosted workspace's setup wizard, Myrm natively reuses the rigorously tested single source of truth (`isReasoningModelByName`) to accurately identify official `deepseek-reasoner` and front-line thinking models. When both self-hosted local endpoints (Ollama / split-stack LAN) and commercial cloud models are detected, the system heuristically recommends the local model for zero-marginal-cost routine throughput (`lite`) and the cloud frontier model for complex fallback reasoning (`reasoning`), reducing overall API expenses out of the box.
 
 **6 preset levels:** Off / Low / Medium / High / Extra High / Max — covering everything from quick answers to deep multi-step reasoning.
 

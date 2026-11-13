@@ -450,7 +450,7 @@ Settings **概览** 自动展示三件套就绪状态；无需 CLI。
 - **引用可信度** — 回答卡片展示 claim 文本、evidence 路径与 `snapshot_status`，便于判断引用内容是否仍与 vault 磁盘一致。
 - **证据引用 Drawer（Closure v2）** — Chat 或 Settings 点 citation chip：展示 claim 状态 badge（仅 contested/unsupported 降噪）、**编译置信度百分比**（显式设置时）与 **raw 摘录**；检索侧 fresh supported claim 优先于 stale contested。
 - **Settings 检索路径 trace** — Query 结果下方卡片展示 index 命中、seeds、sidecar 目录与最终概念，便于排障「为何命中这条」。
-- **编译 / 维护** — 增量编译、并发批量摄入（Semaphore 限流并行处理，多文档编译提速约40%）、视觉化指导（编译器自动引导 LLM 在合适位置产出 Mermaid 图表、GFM 表格和代码块，提升信息密度）与 linter 驱动健康修复（断链、漂移、孤立概念/桥接节点知识盲区检测等）。
+- **编译 / 维护** — 增量编译、并发批量摄入（Semaphore 限流并行处理，多文档编译更快）、视觉化指导（编译器自动引导 LLM 在合适位置产出 Mermaid 图表、GFM 表格和代码块，提升信息密度）与 linter 驱动健康修复（断链、漂移、孤立概念/桥接节点知识盲区检测等）。
 - **维护模式（#31）** — Settings **概览 → 维护** 可选 **Structural**（快扫 lint + type 修复 + blocked raw 清理）或 **Full**（额外漂移检测与 backlink 刷新）。Cron 蓝图 **`wiki_maintain`** 经 router `__wiki_maintain__:{mode}` 定时执行相同模式；第二大脑 preset 在稍后读与晨间 delta 之外新增 **周末 03:00 full maintain** 闹钟。此外新增 **`wiki_vault_weekly_health`（知识库每周健康巡检 · 只列不修）** 蓝图（默认周日 18:00），以零修改原则生成分类体检清单（断链/陈旧/格式异常）与 `/settings/knowledge` 治理深链。
 - **结构健康 Stats**（Overview 页）— 零 LLM 扫描：markdown 断链、Obsidian `[[wikilink]]` 断链（路径 + 唯一 title 别名）、缺 frontmatter `type`；amber badge 在编译、导入、词条编辑、待审审批、文件夹删除后即时刷新；Harness CI 跑 4 case 检索回归门。无需 CLI `wiki lint`。
 - **图书馆 / Brain 视图** — 3D 知识图谱与词条探索（因部署而异）。
@@ -587,7 +587,7 @@ Myrm 提供了原生开箱即用的 **Obsidian 开放格式解析与增量同步
 - **强类型 `.canvas` 白板 AST 与 1-Hop 维基链接邻近笔记级联展开**：
   - 原生解析 Obsidian Canvas 白板文件，精准提取空间文本节点、文件引用卡片与拓扑连线，彻底破除大模型在空间视觉知识上的检索盲区；
   - 智能解析 `[[Wikilinks]]` 并提供 1-Hop 邻域笔记级联展开（Linked Notes Context），阅读单篇笔记自动聚合一度关联笔记摘要，保全人类笔记库的知识图谱拓扑；
-  - 具备损坏 JSON、非法 AST 结构与异常编码的 100% 容错护栏。
+  - 具备损坏 JSON、非法 AST 结构与异常编码的容错护栏。
 - **笔记内容直接进入知识库，检索质量高于任何外部扫描**：
   - 增量同步把 Vault 笔记导入 Wiki 语料，Agent 通过带引用的知识库检索直接作答，检索质量由向量索引与重排保证，而非字符串子串匹配；
   - 任何情况下都不会改写用户原笔记——导入是单向只读复制。

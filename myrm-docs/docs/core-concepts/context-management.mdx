@@ -97,7 +97,7 @@ The compression intent from Layer 0 raises results that touch the focus files or
 
 ### Layer 3.5: Reasoning Preservation & Progressive Observation Compaction
 
-In the public ARC-AGI-3 results, preserving the reasoning chain while progressively compacting tool observations cut Token usage about 6-fold and raised task success from 13.3% to 38.3%. Myrm decouples chain-of-thought decisions from historical bloated tool observations:
+In OpenAI's published ARC-AGI-3 results (public task set), retaining private reasoning across turns and replacing rolling truncation with compaction raised GPT-5.6 Sol's score from 13.3% to 38.3% while cutting output tokens about 6-fold. Myrm decouples chain-of-thought decisions from historical bloated tool observations:
 
 - **Immutable Reasoning Anchor Pinning**: Extracts critical deductions, falsified hypotheses, and milestone decisions from the thinking trajectory (CoT/Thinking) and pins them into the protected context head. This permanently eradicates long-session cognitive drift and amnesia ("losing the original goal after 10+ turns").
 - **3-Tier Progressive Observation Lifecycle**:
@@ -111,7 +111,7 @@ In the public ARC-AGI-3 results, preserving the reasoning chain while progressiv
 
 When compression alone isn't sufficient, an LLM generates a structured summary with 14 fields (user goal, active tasks, completed actions, errors, decisions, artifacts, blocked items, next steps, etc.) to replace the compressed history. A SummaryAuditor validates quality, and incremental merge ensures new information is folded into existing summaries without loss. Before persistence, all summary fields undergo dual redaction (credential leak detection + PII redaction) to ensure sensitive data from raw messages never survives into compressed history.
 
-**Task continuity fields**: The summary includes dedicated `blocked_items` (up to 3 current blockers) and `next_steps` (up to 5 planned actions). These are rendered in the U-curve tail zone of the summary message — the high-attention region (~80% recall) identified by Lost-in-Middle research — ensuring the agent precisely remembers "what's blocking progress" and "what to do next" after compaction.
+**Task continuity fields**: The summary includes dedicated `blocked_items` (up to 3 current blockers) and `next_steps` (up to 5 planned actions). These are rendered in the U-curve tail zone of the summary message — the high-attention region identified by Lost-in-Middle research — ensuring the agent precisely remembers "what's blocking progress" and "what to do next" after compaction.
 
 **Incremental merge intelligence**: When a new summary is merged with an existing one, resolved blockers are automatically removed and completed steps are discarded, keeping the handoff context current without manual intervention.
 
@@ -169,7 +169,7 @@ The rules are fixed text and never change during a session — fully KV Cache sa
 
 ## Prompt Cache Optimization
 
-Prompt caching reduces input token costs by up to 90% when cache hits occur.
+Prompt caching bills cache-hit input tokens at the provider's discounted cache-read price instead of the full input price.
 
 ### Design Principles
 
@@ -183,7 +183,7 @@ Prompt caching reduces input token costs by up to 90% when cache hits occur.
 
 Myrm automatically pre-warms the Anthropic/Qwen server-side prefix cache at three key moments:
 
-1. **Agent initialization** — Right after the system prompt is built, a fire-and-forget `max_tokens=0` request seeds the cache while the user is still typing. The first real message hits a warm cache, reducing TTFT by up to 52%.
+1. **Agent initialization** — Right after the system prompt is built, a fire-and-forget `max_tokens=0` request seeds the cache while the user is still typing. The first real message hits a warm cache, so the cached prefix is not reprocessed and time-to-first-token drops.
 2. **Post-compaction** — After context compaction rewrites the message list, the new prefix is immediately preheated to avoid a cache miss on the next message.
 3. **Idle keep-alive** — When the agent is idle for more than 4 minutes, a background `CacheKeepAliveManager` sends lightweight probes (10 input tokens, 0 output) every 4 minutes to prevent the provider's 5-minute TTL from evicting the prefix cache. This ensures consistent 0.5-1s TTFT when users resume after thinking breaks, instead of 2-5s cold restarts. Cost: ~$0.09/day/session. The manager automatically pauses during active conversations and correctly replaces itself during LLM failover.
 
@@ -265,7 +265,6 @@ Your existing rule files work out of the box:
 | Progressive discovery | Yes (tracker) | No (IDE-layer) | Yes (per-dir AGENTS.md) | No |
 | KV Cache safe | Yes (tool result append) | N/A (IDE) | Unknown | No |
 | Injection safety scan | Yes | Unknown | No | No |
-| Unit test coverage | **115 tests, 96%** | Unknown | Unknown | Unknown |
 
 ## Thinking Content Management
 
@@ -275,7 +274,7 @@ When using reasoning/thinking models (DeepSeek, MiMo, Kimi, Anthropic Claude), t
 - **DeepSeek/MiMo/Kimi** — Historical `reasoning_content` from older turns (before the last user message) is selectively removed, **except** on messages that carry `tool_calls` (API requirement). Current-turn reasoning is always preserved
 - **Model switching** — When switching from a non-thinking model to a thinking model mid-session, empty `reasoning_content` fields are automatically back-filled on historical assistant messages to prevent 400 errors
 
-In a typical 20-turn DeepSeek session, this saves ~8,000–20,000 reasoning tokens (~50% of reasoning overhead).
+Over a multi-turn session, this stops stale reasoning from being re-sent with every request.
 
 ## Extreme Scenario Anti-Explosion
 
@@ -625,16 +624,16 @@ Myrm extracts those facts deterministically, without an LLM, and pins them above
 
 **Exact Anchor Table**:
 - Bypasses LLM summarization by applying deterministic parsing and AST traversal to mechanically extract **file paths**, **code identifiers** (functions, classes, critical variables), **Git Commit SHAs**, **verbatim exception errors** (`[A-Za-z0-9_.]*(?:Error|Exception|Fault|Failure)` with traceback boundaries), and **key config values**;
-- Formats extracted symbols into an immutable, top-pinned anchor table, guaranteeing 100% engineering fact retention across any compaction cycle.
+- Formats extracted symbols into an immutable, top-pinned anchor table, so every extracted engineering fact survives any compaction cycle.
 
 ### 6-Competitor Comprehensive Benchmark Matrix
 
 | Capability Dimension | Myrm | Hermes | OpenClaw | Codex | DeepSeek-Harness | Pi / OpenCode |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Deterministic Symbol Extraction** | ✅ Rule + AST, 100% zero-loss | ❌ Relies on LLM summary, prone to loss | ❌ Crude truncation, no symbols | ⚠️ Tracks files only, drops errors | ❌ Scripted one-size-fits-all truncation | ❌ Plain text truncation |
+| **Deterministic Symbol Extraction** | ✅ Rule + AST, no LLM in the loop | ❌ Relies on LLM summary, prone to loss | ❌ Crude truncation, no symbols | ⚠️ Tracks files only, drops errors | ❌ Scripted one-size-fits-all truncation | ❌ Plain text truncation |
 | **Verbatim Error Preservation** | ✅ Physical exception stack pinned | ❌ Errors rewritten or ignored | ❌ Keeps exit code only | ⚠️ Relies on limited retries | ❌ Errors truncated | ❌ No protection |
 | **Prompt Cache Protection** | ✅ Strict monotonic order, 0 mutation | ❌ Rebuild often breaks prefixes | ❌ Dynamic updates reset cache to 0 | ⚠️ Session affinity without order | ❌ No cache awareness | ❌ No cache mechanism |
-| **Real LLM E2E Verification** | ✅ Commercial LLM + Chrome E2E 100% | ⚠️ CLI unit tests only | ⚠️ Basic integration | ⚠️ Benchmark eval only | ⚠️ Offline benchmarks | ❌ No complete E2E |
+| **Real LLM E2E Verification** | ✅ Commercial LLM + Chrome E2E | ⚠️ CLI unit tests only | ⚠️ Basic integration | ⚠️ Benchmark eval only | ⚠️ Offline benchmarks | ❌ No complete E2E |
 
 ## Zero-Friction Universal Session & Skill Migration
 

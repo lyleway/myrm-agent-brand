@@ -33,7 +33,7 @@ OpenAI's GPT-5.6 Sol introduced "Ultra Mode" — a one-click toggle that runs 4 
 |---|---|---|
 | **Orchestration** | Fixed 4 parallel agents | LLM dynamically decides parallelism and strategy |
 | **Persistence** | None | 4-layer persistence (SQLite + Checkpoint + Chat DB + JSONL) with breakpoint resume |
-| **Cost safety** | None (3-5x cost, no controls) | Budget fuse-breaker + auto-reset after send |
+| **Cost safety** | None (no cost controls) | Budget fuse-breaker + auto-reset after send |
 | **Progress visibility** | Black box | 4 SSE event types + categorized progress bars |
 | **Result synthesis** | Simple merge | 4-level confidence classification (✅/⚠️/❌/💥) |
 | **Orchestration modes** | 1 (fixed parallel) | 4 primitives (delegate/batch/swarm/workflow) |
@@ -117,7 +117,7 @@ MyRM delivers an industrial-grade adversarial verification library:
 In complex multi-agent handoffs, sub-agents often dump massive, multi-thousand-token raw conversation transcripts onto parent and downstream agents. This quickly triggers prompt context explosion and obscures critical facts.
 
 MyRM establishes an immutable, frozen data contract (`AgentHandoverState` SSOT):
-- **85%+ Reduction in Parent Notification Tokens**: Freezes handover states into compact summaries, completed checklists, and pending items, replacing raw chat dumps.
+- **Compact Parent Notifications**: Freezes handover states into compact summaries, completed checklists, and pending items, replacing raw chat dumps.
 - **Atomic Findings with Normalized Evidence**: Every finding must include concrete proof (e.g. `test_proof.py:42`) and normalized confidence levels (`HIGH` / `MEDIUM` / `LOW`), eliminating AI hallucinations.
 - **Parallel Aggregation with Full Evidence Lineage**: Automatically collects and deduplicates all external citations (`all_citations`) while injecting `source_task_id` and `agent_type` into every single finding across parallel batch summaries, preserving end-to-end provenance.
 - **Leaf-Node Privilege Hard Guardrails & Full UI Disclosure**: Blocks leaf sub-agents from executing privileged meta-tools (like cron scheduling); fully visualized in the Subagent Detail Drawer with dedicated badges, citation copy buttons, and code evidence previews.

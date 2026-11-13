@@ -16,7 +16,7 @@ Query → multi-engine search → merge + dedup (round-robin across questions) �
 URL   → 3-tier fetch → DOM prune → (optional) BM25+vector+Reranker → clean text
 ```
 
-**Result:** ~40–50% fewer tokens when reading pages (DOM pruning in `web_fetch`), $0/month local operation.
+**Result:** Fewer tokens when reading pages (DOM pruning in `web_fetch`), $0/month local operation.
 
 :::note Honest comparison
 Hermes, OpenClaw, OpenCode, and Claude Code all have basic web search/fetch tools. Myrm's advantage is the **full local filter pipeline** — not merely having the tools, but cleaning content before it hits the LLM.

@@ -107,7 +107,7 @@ When migrating from **Claude Code**, **OpenAI Codex CLI**, or **Cursor** to Myrm
 | **Session Continuity** | Context lost on tool switch, forcing user to restart and re-explain background | High-fidelity Session Lane preserves multi-turn user prompts, thinking traces, and tool arguments/outputs | `runtime/context/transcripts/` + `SessionMigrationService` |
 | **Protocol Normalization** | Claude Code JSONL stream vs Codex chunked JSON format mismatch | `ClaudeTranscriptParser` / `CodexTranscriptParser` extract clean turns and strip Claude Code `<system-reminder>` artifacts | `claude_parser.py` · `codex_parser.py` |
 | **Sandbox Workspace Re-anchoring** | Hardcoded host paths (e.g. `/Users/dev/...`) cause `FileNotFoundError` in sandbox | `SandboxPathRemapper` detects `host_root` and recursively normalizes all tool paths to container `/workspace` | `path_remapper.py` |
-| **Context Window Preservation** | Massive raw compile or installation logs flood prompt and overflow context | `ToolOutputCompactor` two-stage compaction keeps head/tail 25/15 lines and collapses middle logs, saving 90%+ tokens | `tool_compactor.py` |
+| **Context Window Preservation** | Massive raw compile or installation logs flood prompt and overflow context | `ToolOutputCompactor` two-stage compaction keeps head/tail 25/15 lines and collapses middle logs, saving history tokens | `tool_compactor.py` |
 | **Instant Handoff Loop** | Unclear where imported sessions go or how to resume work | Preview Step renders `SessionPreviewCard`; Result Step provides instant **Go to Session & Resume** button | `memory-migration-wizard/` |
 
 **Honest Boundaries:**

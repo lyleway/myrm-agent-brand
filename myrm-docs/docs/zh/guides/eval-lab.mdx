@@ -271,7 +271,7 @@ Semantic（LLM 裁判）断言从不硬编码某家判分模型。判分模型�
 
 ## 评测舰队分片并行、方差置信区间与断点续跑 (Fleet Evaluation Runner)
 
-在大规模基准评测（如 WBBench 260 题或 SWE-bench）中，大模型的随机温度会导致单次运行评测产生高达 10%~20% 的结果方差，且长任务意外中断需从头重跑。Myrm Eval Lab 引入工业级舰队评测体系：
+在大规模基准评测（如 WBBench 260 题或 SWE-bench）中，大模型的随机温度会导致单次运行评测产生明显的结果方差，且长任务意外中断需从头重跑。Myrm Eval Lab 引入工业级舰队评测体系：
 
 1. **多次独立采样与方差置信区间（$N$ Attempts Variance & Pass@k）**：
    - 支持配置 `n_attempts`（默认 3 次独立会话采样）；
@@ -279,7 +279,7 @@ Semantic（LLM 裁判）断言从不硬编码某家判分模型。判分模型�
    - 准确计算 Pass@1 与 Pass@k 任务级解决率，彻底消除单次运行随机性偏差。
 2. **用例级检查点与智能断点续跑（Checkpoint Resume）**：
    - 评测服务支持基于 `latest.jsonl` 或指定报告的 `resume: true` 快速断点续跑；
-   - 自动识别并跳过已验证通过的历史用例（Pre-filled results），仅对未完成或失败用例分配算力重跑，节省 70%+ 的 Token 与评测耗时。
+   - 自动识别并跳过已验证通过的历史用例（Pre-filled results），仅对未完成或失败用例分配算力重跑，节省 Token 与评测耗时。
 3. **难度分级分片调度（Difficulty Tier Sharding）**：
    - 支持按 `easy` / `medium` / `hard` 难度分片过滤与报告统计；
    - WebUI 报告直观展示不同难度分片的通过率阶梯与样本分布，帮助快速定位模型能力瓶颈。

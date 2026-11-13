@@ -27,7 +27,7 @@ OK → WARNING (80%) → FINALIZATION (85%) → EXCEEDED (100%)
 
 ### How It Works
 
-1. **WARNING** — Agent receives a budget hint via cache-safe prompt injection. Eco mode activates (compression threshold lowered 20%)
+1. **WARNING** — Agent receives a budget hint via cache-safe prompt injection. Eco mode activates (compression threshold multiplied by 0.8)
 2. **FINALIZATION** — Agent is instructed to output final results immediately. Tool calls are stripped from model output
 3. **EXCEEDED** — Hard block. No further LLM calls until budget is reset or expanded
 
