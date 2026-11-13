@@ -35,9 +35,9 @@ const UNDELIVERED_WORDS = [
   '外设状态总线', 'Peripheral State Bus', '开放 Vault', '热词', 'YoooClaw', '无损迁移',
   '环回内录', 'mDNS', 'UPnP', '出厂订阅', 'factory-subscribed', '출고 시 구독',
   'Org Marketplace', 'Enterprise Marketplace', '企业级Marketplace', '组织集市',
-  // 已从代码中移除的能力：正交双审评审器、发布审计回执
+  // 代码里没有的能力：正交双审评审器、发布审计回执
   '正交双审', '正交盲审', 'Dual orthogonal review', 'Reviewer B', '不可篡改审计回执', 'immutable audit receipt', '변조 불가 감사 기록',
-  // 已从代码中移除的能力：摄像头视觉输入（语音会话只保留按住说话时的自动截屏）
+  // 代码里没有摄像头视觉输入：语音会话只在按住说话时自动截屏
   'Camera+PTT', 'sees camera', '摄像头+PTT', '能看摄像头', '카메라+PTT', '카메라와 화면',
   // 无生产调用方的能力：已安装技能的供应链重扫与自动隔离、技能 SHA-256 哈希锁
   '技能供应链投毒秒级重扫', 'supply chain malicious package rescan', 'AdvisoryAck', 'SHA-256 Lockfile', 'SHA-256 跨平台哈希锁',
