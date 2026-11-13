@@ -4,7 +4,7 @@
       "badge": "デスクトップクライアント",
       "metaTitle": "デスクトップ版をダウンロード",
       "metaDescription": "MyrmAgentをmacOS・Windows・Linuxにダウンロード。ローカルバックエンド、BYOK、永久無料。",
-      "macChooseArch": "ダウンロードページでApple SiliconかIntelかを選択してください。",
+      "macAppleSiliconOnly": "macOSデスクトップ版はApple Siliconのみ対応です。IntelのMacではローカルWebUIをご利用ください。",
       "title": "MyrmAgent デスクトップ版をダウンロード",
       "subtitle": "ローカルバックエンド内蔵のネイティブアプリ。BYOKで永久無料——データはあなたのデバイスに残ります。",
       "latestVersion": "最新リリース: v{version}",

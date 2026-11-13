@@ -1243,7 +1243,7 @@
       "badge": "桌面客户端",
       "metaTitle": "下载桌面版",
       "metaDescription": "下载 MyrmAgent macOS / Windows / Linux 桌面客户端。本地后端，永久免费 BYOK。",
-      "macChooseArch": "请在下载页选择 Apple Silicon 或 Intel 版本。",
+      "macAppleSiliconOnly": "macOS 桌面版仅支持 Apple Silicon（M 系列芯片）；Intel Mac 请使用本地 WebUI。",
       "title": "下载 MyrmAgent 桌面版",
       "subtitle": "原生客户端内嵌本地后端，永久免费 BYOK，数据留在你的设备上。",
       "latestVersion": "最新版本：v{version}",

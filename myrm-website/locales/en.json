@@ -1243,7 +1243,7 @@
       "badge": "Desktop Client",
       "metaTitle": "Download Desktop",
       "metaDescription": "Download MyrmAgent for macOS, Windows, and Linux. Local backend, BYOK, forever free.",
-      "macChooseArch": "Choose Apple Silicon or Intel on the download page.",
+      "macAppleSiliconOnly": "The macOS desktop app runs on Apple Silicon only. On an Intel Mac, use the local WebUI.",
       "title": "Download MyrmAgent for desktop",
       "subtitle": "Native app with embedded local backend. Forever free with BYOK — your data stays on your device.",
       "latestVersion": "Latest release: v{version}",

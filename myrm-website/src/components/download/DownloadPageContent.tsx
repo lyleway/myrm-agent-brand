@@ -140,7 +140,7 @@ export default function DownloadPageContent() {
           {showCompactSmartDownload ? (
             <SmartDownloadButton variant="compact" showMeta showAllPlatformsLink={false} />
           ) : showMacArchHint ? (
-            <p className="text-[13px] text-muted-foreground">{t('download.macChooseArch')}</p>
+            <p className="text-center text-[13px] text-muted-foreground">{t('download.macAppleSiliconOnly')}</p>
           ) : null}
         </div>
       )}

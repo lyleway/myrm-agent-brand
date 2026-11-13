@@ -1243,7 +1243,7 @@
       "badge": "데스크톱 클라이언트",
       "metaTitle": "데스크탑 다운로드",
       "metaDescription": "macOS, Windows 및 Linux용 MyrmAgent를 다운로드하세요. 로컬 백엔드 BYOK는 영원히 무료입니다.",
-      "macChooseArch": "다운로드 페이지에서 Apple Silicon 또는 Intel을 선택하세요.",
+      "macAppleSiliconOnly": "macOS 데스크톱 앱은 Apple Silicon 전용입니다. Intel Mac에서는 로컬 WebUI를 사용하세요.",
       "title": "데스크톱용 MyrmAgent 다운로드",
       "subtitle": "로컬 백엔드가 내장된 네이티브 앱입니다. BYOK를 사용하면 영원히 무료입니다. 데이터는 기기에 그대로 유지됩니다.",
       "latestVersion": "최신 릴리스: v{version}",

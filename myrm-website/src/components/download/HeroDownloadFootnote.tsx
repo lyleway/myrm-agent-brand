@@ -47,7 +47,7 @@ export default function HeroDownloadFootnote() {
   if (useDownloadPage) {
     return (
       <p className="text-center text-[12px] ed-mono leading-relaxed tracking-wide" style={{ color: 'var(--ed-dim)' }}>
-        {t('download.macChooseArch')}
+        {t('download.macAppleSiliconOnly')}
       </p>
     );
   }

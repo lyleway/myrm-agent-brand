@@ -185,7 +185,7 @@ export default function SmartDownloadButton({
         {showMeta && metaLine}
         {showAllPlatformsLink && !onDownloadPage && shouldLinkToDownloadPage && (
           <p className="text-[12px] ed-mono text-center" style={{ color: 'var(--ed-dim)' }}>
-            {t('download.macChooseArch')}
+            {t('download.macAppleSiliconOnly')}
           </p>
         )}
         {showAllPlatformsLink && !onDownloadPage && !shouldLinkToDownloadPage && primaryTarget && (

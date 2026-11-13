@@ -100,10 +100,14 @@ jobs:
             exit 1
           fi
           echo "[post-deploy] desktop manifest v${version} (website tag desktop_version=${DESKTOP_VERSION})"
-          if [[ "$target_count" -lt 4 ]]; then
-            echo "[post-deploy] expected >= 4 install targets, got ${target_count}" >&2
-            exit 1
-          fi
+          # The desktop pipeline ships exactly these installers (macOS is Apple Silicon only).
+          for required_id in macos-aarch64 windows-x86_64 linux-x86_64; do
+            present="$(jq --arg id "$required_id" '[.targets[] | select(.id == $id and (.url // "") != "")] | length' <<<"$payload")"
+            if [[ "$present" -eq 0 ]]; then
+              echo "[post-deploy] missing install target: ${required_id}" >&2
+              exit 1
+            fi
+          done
           win_file="$(jq -r '.targets[] | select(.id == "windows-x86_64") | .fileName // empty' <<<"$payload" | head -1)"
           case "$win_file" in
             *.msi) ;;
