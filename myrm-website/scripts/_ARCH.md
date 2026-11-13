@@ -5,7 +5,7 @@
 | 文件 | 地位 | 职责 | I/O/P |
 |------|------|------|-------|
 | `brand-url-patterns.ts` | 核心 | 禁止 legacy 域名/org 的正则；validate 脚本共用 | ✅ |
-| `retired-claim-patterns.ts` | 核心 | 禁止已撤回的未实测数字宣称（首轮 86% 降本、97% 缓存命中、~7× 任务量、Myrm/Hermes/OpenClaw 首轮提示词 token 数、PTC 耗时与 token 节省百分比、编排执行省约一半输入、Tokenomics Lite 节省区间、Prompt Cache 命中/锁定率 95%+·99%+·100%·90%+、由其推出的账单与任务成本节省 60%~80%、手脑配方 4x Token 经济学、预压缩 70%~90%、端侧图片速压 98%）的正则；validate 脚本共用 | ✅ |
+| `retired-claim-patterns.ts` | 核心 | 禁止已撤回的未实测数字宣称（首轮 86% 降本、97% 缓存命中、~7× 任务量、Myrm/Hermes/OpenClaw 首轮提示词 token 数、PTC 耗时与 token 节省百分比、编排执行省约一半输入、Tokenomics Lite 节省区间、Prompt Cache 命中/锁定率 95%+·99%+·100%·90%+、由其推出的账单与任务成本节省 60%~80%、手脑配方 4x Token 经济学、极简配方 Token 成本降 85%、预压缩 70%~90%、端侧图片速压 98%）的正则；validate 脚本共用 | ✅ |
 | `emphasis-markers.ts` | 核心 | locale 里 `**加粗**` 标记的契约：标记成对（集成列表按 chip 成对），且只出现在经 `<Emphasis>` 渲染的字段（`EMPHASIS_RENDER_SITES`）；给新字段写标记前，先让它的组件走 `Emphasis` 再登记路径；validate 脚本共用 | ✅ |
 | `cp-billing-contract.json` | 核心 | 独立仓 CI 云定价回退（对齐 CP catalog/plans） | — |
 | `cloud-pricing-contract.ts` | 核心 | cloud 定价文案（美元价、WU 额度）与 CP `catalog.py`/`plans.py` 数值对账（本地优先读 CP，否则读 contract） | ✅ |

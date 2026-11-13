@@ -63,6 +63,12 @@ describe('retired claim patterns', () => {
     ['兼顾顶级推理能力与 4x 经济学优势', '4x token-economics advantage'],
     ['Delegating routine tasks to Hands models cuts token bills by 4x', '4x token-economics advantage'],
     ['总体 Token 账单节省高达 4 倍', '4x token-economics advantage'],
+    ['Balanced（4x 经济优势）', '4x token-economics advantage'],
+    ['Balanced (4x economic advantage)', '4x token-economics advantage'],
+    ['Cuts token spend by ~85% with lightning-fast latency', 'Frugal recipe token-spend cut'],
+    ['Frugal: lightweight models, reducing token costs by 85%+;', 'Frugal recipe token-spend cut'],
+    ['Token 账单立降 ~85%，执行毫秒级响应', 'Frugal recipe token-spend cut'],
+    ['极简轻量，Token 成本降低 85%+；', 'Frugal recipe token-spend cut'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -75,7 +81,7 @@ describe('retired claim patterns', () => {
     'about 18,000 users and 118,000 stars',
     'a 190% faster build with a 2s timeout',
     '85%+ Reduction in Parent Notification Tokens',
-    'Token 账单立降 ~85%',
+    'Keeps token spend and latency low for routine work.',
     'Tokenomics Lite is a closed-source engine',
     'reduces input token costs by up to 90% when cache hits occur',
     'Prompt 缓存命中时输入 Token 成本最高可降 90%',

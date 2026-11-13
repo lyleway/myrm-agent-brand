@@ -30,8 +30,9 @@
  * Prompt-cache hit and lock rates (95%+, 99%+, 100%, "90%+ hit rate"), the savings
  * credited to them (80% of token bills, visual-token or debugging costs, 60%~80% of
  * long-horizon task cost, 60% of retrieval tokens), the 4x token-economics
- * advantage of Brain and Hands, the 70%~90% pre-compaction ratio and the 98%
- * client-side image compression are not measured either. The hit
+ * advantage of Brain and Hands, the ~85% token-spend cut of the Frugal recipe, the
+ * 70%~90% pre-compaction ratio and the 98% client-side image compression are not
+ * measured either. The hit
  * rate a session really got is shown in the chat context panel, so copy describes
  * prefix stability and the rule the code applies (2048px, 4MB, WebP quality 0.82)
  * instead of numbers. Provider-published discounts (90% on a cache hit) and
@@ -88,8 +89,13 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<{ pattern: RegExp; label: str
   },
   {
     pattern:
-      /(?:token bills?|token economic(?:s| advantage)?)[^\n;；。]{0,20}?(?<![\d.])4\s*[x×](?![\w])|(?<![\d.])4\s*[x×](?![\w])[^\n;；。]{0,16}?(?:token economic|经济学)|Token\s*(?:账单|帳單)[^\n;；。]{0,10}?4\s*倍/i,
+      /(?:token bills?|token economic(?:s| advantage)?)[^\n;；。]{0,20}?(?<![\d.])4\s*[x×](?![\w])|(?<![\d.])4\s*[x×](?![\w])[^\n;；。]{0,16}?(?:token economic|经济学|经济优势|economic advantage)|Token\s*(?:账单|帳單)[^\n;；。]{0,10}?4\s*倍/i,
     label: '4x token-economics advantage of Brain and Hands',
+  },
+  {
+    pattern:
+      /(?:cuts?|reduc(?:es?|ing)|lowers?|saves?)\s+(?:the\s+)?token\s+(?:spend|costs?|bills?)\s+by\s+(?:~|about\s+|up to\s+)?85\s*[%％]|Token\s*(?:账单|帳單|成本|费用|費用)[^\n;；。，,]{0,6}?(?:立降|降低|直降)\s*~?\s*85\s*[%％]/i,
+    label: 'Frugal recipe token-spend cut of 85%',
   },
 ];
 

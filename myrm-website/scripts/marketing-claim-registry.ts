@@ -117,22 +117,13 @@ export const COUNT_CLAIMS = [
     slide: 'functionHooks',
     locales: { zh: [/(\d+)\+?\s*生命周期钩点/], en: [/(\d+)\+?\s*lifecycle hooks/], ko: [] },
   },
-  // 以下两条百分比没有可复现的公开测量依据：锚点是站点或产品自己的文案，只防轮播磁贴与文案互相漂移，不构成性能证据。
+  // 以下百分比没有可复现的公开测量依据：锚点是站点自己的文案，只防轮播磁贴与文案互相漂移，不构成性能证据。
   {
     id: 'sandboxPeekBandwidth',
     anchor: 'myrm-agent-brand/myrm-website/locales/zh.json',
     expect: 90,
     literal: '带宽消耗较纯 VNC 骤降 90%',
     slide: 'agentSandbox',
-    slideOnlyIf: '%',
-    locales: { zh: [], en: [], ko: [] },
-  },
-  {
-    id: 'subagentTokenSaving',
-    anchor: 'myrm-agent/myrm-agent-frontend/locales/zh.json',
-    expect: 85,
-    literal: 'Token 账单立降 ~85%',
-    slide: 'multiAgent',
     slideOnlyIf: '%',
     locales: { zh: [], en: [], ko: [] },
   },
