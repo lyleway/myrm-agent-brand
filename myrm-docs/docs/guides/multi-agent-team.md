@@ -74,17 +74,7 @@ Tool prompts for LLMs should guide action without noise. Myrm's sub-agent tool s
 - **Precise Waiting vs Inspection Guidance (`wait` vs `list`)** — Clear instructions direct LLMs to use `subagent_control_tool(action='wait')` for synchronous background completion (preventing wasteful token-burning poll loops) and `action='list'` for global status inspection.
 - **Enforced P2P Communication Boundaries** — Clarified that `send_teammate_message_tool` is strictly active only when executing within a sub-agent with a populated `<active_teammates>` roster.
 
-### 10. Agent Responsibility Governance: More Assistants, Zero Mess
-
-Agent fleets rot: overlapping roles, zombie assistants nobody dares delete (fear of breaking schedules and channel bindings). Myrm is currently the only GUI assistant with **responsibility-unit governance**:
-
-1. Open the **Agents** page and fill in each assistant's **responsibility scope** and **acceptance checklist** (owner is optional on your own device).
-2. When the **Agent Health Check** panel appears, review idle and overlapping assistants.
-3. Click **Merge**: preview the diff → type the kept assistant's name to confirm → migrate skills and bindings in one click → **restore** anytime to roll back.
-
-Inspection costs zero model fees; merging is 100% GUI, no command line. Verified: Claude Code, Cursor and Codex offer no equivalent governance.
-
-### 11. Async Review on Deliverables: Comment, Send Back, Done
+### 10. Async Review on Deliverables: Comment, Send Back, Done
 
 Stop babysitting the agent while it works. Let it deliver a complete artifact first, then review on your own schedule:
 
@@ -94,7 +84,7 @@ Stop babysitting the agent while it works. Let it deliver a complete artifact fi
 
 Verified: Codex inline comments live only in code diffs; Hermes, OpenClaw, pi, opencode and DeepSeek-Harness offer no equivalent loop (compared 2026-09-24).
 
-### 12. Trunk Workflows: Pin a Ready-Made Flow, Done
+### 11. Trunk Workflows: Pin a Ready-Made Flow, Done
 
 Stop dictating every process from scratch. For the five highest-frequency chains — triage, delivery, dev, bugfix, consolidation — Myrm ships ready-made trunk flows:
 
@@ -104,7 +94,7 @@ Stop dictating every process from scratch. For the five highest-frequency chains
 
 Verified: none of Codex, OpenClaw, Hermes, pi, opencode or DeepSeek-Harness ships prebuilt business trunk flows with typed handoff and admission gates (compared 2026-09-26).
 
-### 13. Reviewed Team Deliverables: Contract, Independent Review, Shareable Output
+### 12. Reviewed Team Deliverables: Contract, Independent Review, Shareable Output
 
 A team is only useful if what it ships can be checked. Myrm makes three things explicit:
 
@@ -114,7 +104,7 @@ A team is only useful if what it ships can be checked. Myrm makes three things e
 
 Verified: Hermes' multi-agent game demo relies on an `ENGINE_CONTRACT` plus a critic agent, yet shipped no playable deployment and no runtime record of which contract version each agent followed (compared 2026-10-27). Myrm keeps the contract in the workspace rules, makes review a separate role, and keeps every deliverable openable.
 
-### 15. Coordination Layers Compared: BAND and Friends
+### 13. Coordination Layers Compared: BAND and Friends
 
 Tools like BAND put a shared room around local coding agents (Claude Code, Codex, Hermes): shared context, task ownership, handoffs, and human approvals. That is a good idea, and Myrm covers the same ground differently — plus a few things a coordination layer cannot.
 

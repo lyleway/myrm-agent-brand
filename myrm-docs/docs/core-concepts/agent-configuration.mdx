@@ -9,7 +9,7 @@ Agents are the core unit of work in Myrm. Each agent can be independently config
 
 ## Creating an Agent
 
-1. Navigate to **Agents > New Agent**
+1. Navigate to **Settings → Agents → Create Agent**
 2. Choose a name and description
 3. Select a model (or let smart routing decide)
 4. Configure tools, skills, and permissions
@@ -24,7 +24,7 @@ Myrm embeds the Agent configuration panel directly inside the chat page, enablin
 - **Inline config panel**: Click the Agent indicator button next to the input box to expand the config panel. Changes to System Prompt, skills, and MCP tools take effect on the very next message
 - **Smart collapse**: The panel auto-collapses after sending a message so it never obstructs the conversation; expand it again with one click
 - **Auto-save on navigate**: Clicking "Start Chat" from the editor page automatically saves unsaved changes before navigating to the chat page
-- **Consistent navigation**: All entry points (sidebar, settings, template market) navigate within the same tab — never opens a new browser tab
+- **Consistent navigation**: All entry points (sidebar, settings) navigate within the same tab — never opens a new browser tab
 
 ## Per-Turn Capability Chips (Skill/MCP)
 
@@ -353,7 +353,7 @@ When triggered, all SOPs are merged and injected into a single LLM turn with aut
 
 ### How It Works
 
-1. **Configure** — In the Agent editor, select multiple skills from a dropdown, optionally add an instruction
+1. **Configure** — Open the agent in **Settings → Agents**, go to **Capabilities → Slash commands** and click **Add command**: name it, select one or more skills, and optionally add a description, aliases and a bundle instruction (save a new agent first)
 2. **Trigger** — Type `/daily-report` in the slash palette (WebUI), desktop app, or any IM channel
 3. **Execute** — The harness loads all SOPs, enforces the token budget, and runs them as one coordinated turn
 
