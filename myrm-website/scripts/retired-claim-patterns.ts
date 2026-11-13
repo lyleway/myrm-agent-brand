@@ -26,6 +26,17 @@
  * mechanism wording stays, the figures must not come back. The percentage forms
  * need the unit word right behind them, so 190% faster or 85%+ Reduction in
  * another metric do not trip them.
+ *
+ * Prompt-cache hit and lock rates (95%+, 99%+, 100%, "90%+ hit rate"), the savings
+ * credited to them (80% of token bills, visual-token or debugging costs, 60%~80% of
+ * long-horizon task cost, 60% of retrieval tokens), the 70%~90% pre-compaction
+ * ratio and the 98% client-side image compression are not measured either. The hit
+ * rate a session really got is shown in the chat context panel, so copy describes
+ * prefix stability and the rule the code applies (2048px, 4MB, WebP quality 0.82)
+ * instead of numbers. Provider-published discounts (90% on a cache hit) and
+ * thresholds (compaction starts at 50%, the safety net at 90%) are not covered: the
+ * hit-rate forms need a cache or hit-rate word in the same clause, and the saving
+ * forms need a bill, task-cost, token or cost noun right next to the figure.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<{ pattern: RegExp; label: string }> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -48,6 +59,31 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<{ pattern: RegExp; label: str
   {
     pattern: /Tokenomics(?: Lite)?[^\n]{0,60}?\d+\s*(?:[–-]\s*\d+\s*)?[%％]/i,
     label: 'Tokenomics Lite savings range',
+  },
+  {
+    pattern:
+      /(?<![\d.])(?:95|99|100)\s*[%％]\+?[^\n;；。]{0,28}?(?:cache|缓存|캐시|キャッシュ)|(?:cache|缓存|캐시|キャッシュ)[^\n;；。]{0,28}?(?<![\d.])(?:95|99|100)\s*[%％]/i,
+    label: 'prompt-cache hit or lock rate of 95%+, 99%+ or 100%',
+  },
+  {
+    pattern:
+      /(?:hit rates?|命中率|적중률|ヒット率)[^\n;；。]{0,20}?(?<![\d.])(?:80|90)\s*[%％]|(?<![\d.])(?:80|90)\s*[%％]\+?[^\n;；。]{0,28}?(?:hit rates?|命中率|적중률|ヒット率)|(?<![\d.])(?:80|90)\s*[%％]\+[^\n;；。]{0,24}?(?:cache|缓存|캐시|キャッシュ)/i,
+    label: 'prompt-cache hit rate of 80%+ or 90%+',
+  },
+  {
+    pattern:
+      /(?:token bills?|task costs?|visual token costs?|vision token costs?|iteration costs?)\s[^\n;；。]{0,14}?(?<![\d.])(?:70|80)\s*[%％]|\b(?:saving|saves|cutting|cuts|reducing|reduces)\s(?:up to\s)?(?:60|70|80)\s*[%％]\+?\s[^\n;；。]{0,24}?tokens?\b|(?:降本|省下|立省|成本降低|成本暴降|成本压降|成本直降|支出直降|直降|暴降)[^\n;；。]{0,10}?(?<![\d.])(?:60|70|80)\s*[%％]|(?<![\d.])80\s*[%％]\+?\s*(?:이상\s*)?(?:절감|줄입니다)|(?<![\d.])80\s*[%％]\s*まで下げ/i,
+    label: 'token-bill or task-cost saving of 60%-80%',
+  },
+  {
+    pattern:
+      /(?:pre-?compact|预压缩|compress(?:es|ed|ing)?|压缩)[^\n;；。]{0,30}?(?<![\d.])70\s*[%％]\s*[~～–-]\s*90\s*[%％]/i,
+    label: 'pre-compaction ratio of 70%~90%',
+  },
+  {
+    pattern:
+      /(?:compress(?:es|ed|ion)?|压缩|速压|圧縮)[^\n;；。]{0,16}?(?<![\d.])98\s*[%％]|(?<![\d.])98\s*[%％][^\n;；。]{0,10}?압축/i,
+    label: '98% client-side image compression',
   },
 ];
 
