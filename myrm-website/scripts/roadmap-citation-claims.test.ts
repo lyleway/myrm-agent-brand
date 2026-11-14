@@ -9,19 +9,23 @@ function violations(content: string): string[] {
 
 describe('roadmap citation claims', () => {
   test.each([
-    '| **Gap** | pain | **Named Agent 命名空间分桶隔离（#251）** | gain |',
-    '| **Gap** | pain | **Hop-by-hop recursive SSRF guard (#559)** | gain |',
-    '动态执行租约心跳（Execution Lease Heartbeat，#326）',
-    'with cascade resource draining (#324) |',
+    '| **Gap** | pain | **A capability (#251)** | gain |',
+    '| **缺口** | 痛点 | **一项能力（#420）** | 收益 |',
+    'a capability (with detail, #326) |',
+    'both are on the roadmap (#123 / #456 / #78) and not shipped',
+    '回滚入口都在路线图上（#123 / #456 / #78），在那之前请自行备份',
+    'これらはロードマップ（#123 / #456 / #78）にあり、出荷前は主張しません',
   ])('flags "%s"', (content) => {
     expect(violations(content)).toHaveLength(1);
   });
 
   test.each([
-    '门禁与回滚入口都在路线图上（#167 / #215 / #478），在那之前请自行备份',
-    'both are on the roadmap (#496 / #497 / #498 / #89) and not shipped',
-    'これらはロードマップ（#496 / #497 / #498 / #89）にあり、出荷前は主張しません',
+    'both are on the roadmap and not shipped',
+    '回滚入口都在路线图上，在那之前请自行备份',
+    'これらはロードマップにあり、出荷前は主張しません',
     'see issue #7 and the #12 follow-up',
+    'a single-digit reference (#7)',
+    'a four-digit reference (#1234)',
     'build #1234) finished',
     'no citation at all',
   ])('keeps "%s"', (content) => {

@@ -192,11 +192,11 @@ GBrain (Oct 2026) sells a hosted Postgres + pgvector memory that any agent can p
 
 OpenClaw's patch release is entirely about update failures: rollbacks that preserve local edits, recovery from stale indexes, and restarts that no longer leave the gateway stopped. Credit where due — that is the right priority.
 
-We are candid about where we stand: our **data layer is stronger** (page-level salvage, checksummed backups, reversible state swaps), while our source/CLI updater is still a plain git pull with no staged validation or rollback. Staged upgrades, a cross-version regression gate and a rollback entry point are on the roadmap (#167 / #215 / #478); we do not claim them until they ship.
+We are candid about where we stand: our **data layer is stronger** (page-level salvage, checksummed backups, reversible state swaps), while our source/CLI updater is still a plain git pull with no staged validation or rollback. Staged upgrades, a cross-version regression gate and a rollback entry point are on the roadmap; we do not claim them until they ship.
 
 ## Personal Agent era: Myrm vs Muse / Today / GrokBot / Instinct / Dots
 
-Closed Personal Agents (Meta Muse, Today, xAI GrokBot, Instinct, OpenAI Dots) are optimized for emotional polish and zero-config onboarding. Myrm is optimized for **ownership, control, and extensibility**. We are explicit about the trade-off: if you want the most polished consumer companion today, those products are ahead on 3D avatar, calm replies, message reactions, naming rituals, and single-assistant presentation. Those details are on our roadmap (#496 / #497 / #498 / #89) — we do not claim them as shipped.
+Closed Personal Agents (Meta Muse, Today, xAI GrokBot, Instinct, OpenAI Dots) are optimized for emotional polish and zero-config onboarding. Myrm is optimized for **ownership, control, and extensibility**. We are explicit about the trade-off: if you want the most polished consumer companion today, those products are ahead on 3D avatar, calm replies, message reactions, naming rituals, and single-assistant presentation. Those details are on our roadmap — we do not claim them as shipped.
 
 | Dimension | Myrm Agent | Closed Personal Agents |
 |---|---|---|
@@ -224,7 +224,7 @@ Closed Personal Agents (Meta Muse, Today, xAI GrokBot, Instinct, OpenAI Dots) ar
 
 ## 2026-11 Architecture Resilience: Why Migrating to Myrm is More Stable
 
-Cross-repo inspection across 50 active competitor codebases shows that modern AI agents frequently suffer from second-generation architectural bottlenecks: multi-agent memory bleeding, SSE connection hanging, premature background worker reaping, and redirect SSRF probing cloud metadata. The table below lists only the mechanisms Myrm already ships; anything not shipped is not claimed here:
+The table below compares failure modes that AI agents commonly hit in production: opaque subagent invocations, redirect-based SSRF probing of cloud metadata, SSE streams that hang on flaky networks, and repeated desktop launches that collide on ports. It lists only the mechanisms Myrm already ships; anything not shipped is not claimed here:
 
 | Dimension | Common Competitor Failure Mode | Myrm Production Solution | User Migration Benefit |
 |---|---|---|---|

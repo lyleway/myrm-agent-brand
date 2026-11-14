@@ -8,14 +8,14 @@
 | `retired-claim-patterns.ts` | 核心 | 禁止已撤回的宣称：未实测数字宣称（首轮 86% 降本、97% 缓存命中、~7× 任务量、Myrm/Hermes/OpenClaw 首轮提示词 token 数、PTC 耗时与 token 节省百分比、编排执行省约一半输入、Tokenomics Lite 节省区间、Prompt Cache 命中/锁定率 95%+·99%+·100%·90%+、由其推出的账单与任务成本节省 60%~80%、手脑配方 4x Token 经济学、极简配方 Token 成本降 85%、预压缩 70%~90%、端侧图片速压 98%）与代码里不存在的能力说法（动态执行租约心跳、Guarded-Finally 状态释放协议、子代理独立 Plans 树、Preflight API Key 清洗、智能体中心页、助手治理（闲置/重叠巡检与合并向导）、Fleet KPI 看板与 Pending 卡片、痛点装配向导）的正则，报错区分「缺测量」与「缺机制」；机制落地的那次提交里删掉对应条目；validate 脚本共用 | ✅ |
 | `unmeasured-percent-claims.ts` | 核心 | 未实测百分比宣称的通用门禁：「效果词 + 百分数」（省/降/提速/命中率/覆盖率/可用性·uptime/暴跌/「N% 的页面」/「N% increase·boost·uplift·accurate」及中日韩对应句式）一律拒绝，改写成机制表述；阈值与配置默认值、置信度等统计术语、比较式放行，裸 100% 只在断言覆盖率、准确率、可靠性或可用性时才算宣称；效果词的作用域只在句末的句号处截断，版本号与小数里的点不截断；有公开出处或由配置推出的数字登记在 `PERCENT_CLAIM_ALLOWANCES`（片段 + 来源理由，只放行该片段自己的数字）；`findRawPercentClaims` 给出放行前的原始命中；与 `retired-claim-patterns.ts` 互补（后者按具体已撤回数字，本门禁按句式）；validate 脚本与 `check-marketing-claims.ts` 共用 | ✅ |
 | `unmeasured-performance-claims.ts` | 核心 | 未实测性能宣称的通用门禁（百分比之外的另一半）：毫秒/微秒数字、带估计/区间/上界的秒数、「sub-second」类无数字上界、「under a second」「一秒内」类带数字的上界、紧挨提速/降本/压缩词的「N 倍」、不带「×」的倍数说法（3 times faster、several-fold、twice as fast、doubles/halves、in half、an order of magnitude、翻倍/成倍/减半/数倍/半減/절반；紧挨提速降本或效率转化类结果词才算）、「零误杀 / 0 误报」类绝对准确率宣称与「零延迟 / zero latency」「零停机 / zero downtime」「零数据丢失 / zero data loss」类绝对时延、可用性与持久性宣称一律拒绝，改写成机制表述；超时/去抖/重试/TTL/轮询/档位倍率等配置值、按设计加倍的退避/重试/间隔、围栏代码块与无标记的纯秒数放行；有公开出处、由配置常量推出或写明测量方法的数字登记在 `PERFORMANCE_CLAIM_ALLOWANCES`（片段 + 来源理由，只放行该片段自己的数字）；「毫秒级」「秒级」这类不带数字的量级俗语、「零等待」与单个机制的保证（「消息零丢失」「数值参数零丢失」）不在范围内；validate 脚本与 `check-marketing-claims.ts` 共用 | ✅ |
-| `roadmap-citation-claims.ts` | 核心 | 竞品对比页的路线图条目号门禁：`(#251)` 这类括号内的两三位条目号只能出现在明说「路线图 / ロードマップ / roadmap」的句子里，贴在能力描述旁等于把待分析的草案当成现货；单位数与四位数不算条目号；`validate-docs-slugs.ts` 只对各语言的 `competitor-comparison.mdx` 调用 | ✅ |
+| `roadmap-citation-claims.ts` | 核心 | 竞品对比页的路线图条目号门禁：`(#251)`、`（#167 / #215 / #478）` 这类括号内的两三位条目号一律拒绝；条目号属于私有规划，贴在能力描述旁等于把待分析的草案当成现货，放在别处则暴露内部路线图的规模与进度，对比页只写「在路线图上」；单位数与四位数不算条目号；`validate-docs-slugs.ts` 只对各语言的 `competitor-comparison.mdx` 调用 | ✅ |
 | `emphasis-markers.ts` | 核心 | locale 里 `**加粗**` 标记的契约：标记成对（集成列表按 chip 成对），且只出现在经 `<Emphasis>` 渲染的字段（`EMPHASIS_RENDER_SITES`）；给新字段写标记前，先让它的组件走 `Emphasis` 再登记路径；validate 脚本共用 | ✅ |
 | `cp-billing-contract.json` | 核心 | 独立仓 CI 云定价回退（对齐 CP catalog/plans） | — |
 | `cloud-pricing-contract.ts` | 核心 | cloud 定价文案（美元价、WU 额度）与 CP `catalog.py`/`plans.py` 数值对账（本地优先读 CP，否则读 contract） | ✅ |
 | `locale-files.ts` | 核心 | locale JSON 读取（`ROOT`/`LOCALES`/loaders）+ 点路径取值与键断言；locale 校验脚本共用 | ✅ |
 | `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en/ko 全量；ja 只校验其覆盖的命名空间）+ legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 / 加粗标记契约扫描；cloud 定价对账委托 `cloud-pricing-contract.ts` | ✅ |
 | `i18n-ko-bulk-translate.py` | 辅助 | 从 en SSOT 批量机翻 `locales/ko.json`（Google Translate + placeholder 保护；缓存 `locales/.ko-translate-cache.json`） | ✅ |
-| `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh/ja 三语）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数；竞品对比页另扫路线图条目号，只能出现在明说「路线图」的句子里） | ✅ |
+| `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh/ja 三语）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数；竞品对比页另扫括号内的路线图条目号，一律拒绝） | ✅ |
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |
 | `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook） | ✅ |
 | `marketing-claim-registry.ts` | 核心 | 数量型宣称注册表（概念 → 代码锚点 → 期望值 → 三语官网取数正则）；新增或调整一条数量宣称只改这里，由 `check-marketing-claims.ts` 消费 | ✅ |
@@ -29,7 +29,7 @@
 | `check-fractal-docs.test.ts` | 辅助 | fractal 门禁单测 | — |
 | `detect-browser-locale.test.ts` | 辅助 | 首访 navigator 语言检测单测 | — |
 | `retired-claim-patterns.test.ts` | 辅助 | 撤回宣称正则的命中与放行、「缺测量」与「缺机制」报错区分单测 | — |
-| `roadmap-citation-claims.test.ts` | 辅助 | 条目号命中、「路线图」句放行、单位数/四位数放行与按行报错单测 | — |
+| `roadmap-citation-claims.test.ts` | 辅助 | 括号内条目号（单个与列表、中英日措辞）命中；不带编号的路线图句、单位数、四位数与无括号引用放行；按行报错单测 | — |
 | `unmeasured-percent-claims.test.ts` | 辅助 | 句式命中（含可用性/准确率/增幅词）、阈值/比较式/统计术语/「100% 离线可用」放行、重叠合并与允许清单契约单测 | — |
 | `unmeasured-performance-claims.test.ts` | 辅助 | 中英日韩句式命中（含不带「×」的倍数、带数字的上界、零停机与零数据丢失）、配置值/档位倍率/按设计加倍的退避/纯秒数/UI 手势与计数用语放行、围栏跳过、重叠计数与允许清单契约（每条都是真实宣称句式、能放行自身、写明理由）单测 | — |
 | `unmeasured-percent-vocabulary.test.ts` | 辅助 | 百分比门禁词表契约：每个效果动词/名词、速率名词、比较词与排除词各一条样例（删词即失败），「降至 / 少量」类设置语放行、引用跨度与句末截断（版本号与小数里的点不截断）单测 | — |

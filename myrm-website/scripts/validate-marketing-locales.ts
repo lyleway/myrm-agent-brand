@@ -3,7 +3,10 @@
  * - src/components/marketing/landing/marketing-keys.ts (POS: 落地页 i18n 键清单)
  * - scripts/locale-files.ts (POS: locale 读取与键断言)
  * - scripts/cloud-pricing-contract.ts (POS: 云定价与控制面计费目录对账)
- * - scripts/brand-url-patterns.ts, scripts/retired-claim-patterns.ts, scripts/unmeasured-percent-claims.ts, scripts/unmeasured-performance-claims.ts (POS: locale 原文禁止项)
+ * - scripts/brand-url-patterns.ts::appendLegacyUrlViolations (POS: 品牌仓对外 URL 禁止项)
+ * - scripts/retired-claim-patterns.ts::appendRetiredClaimViolations (POS: 已撤回宣称禁止项（未实测的数字、代码里不存在的能力说法）)
+ * - scripts/unmeasured-percent-claims.ts::appendUnmeasuredPercentViolations (POS: 未实测百分比宣称的通用门禁)
+ * - scripts/unmeasured-performance-claims.ts::appendUnmeasuredPerformanceViolations (POS: 未实测性能宣称的通用门禁)
  * - scripts/emphasis-markers.ts (POS: `**加粗**` 标记契约)
  *
  * [OUTPUT]

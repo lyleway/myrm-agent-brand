@@ -3,7 +3,8 @@
  * - 无运行时依赖（纯常量与校验 helper）
  *
  * [OUTPUT]
- * - RETIRED_CLAIM_PATTERNS, appendRetiredClaimViolations
+ * - RETIRED_CLAIM_PATTERNS: 已撤回宣称的正则清单，每条带 label；能力类另带 reason，缺省按「缺测量」报错
+ * - appendRetiredClaimViolations: 每条规则取内容中的首个命中，连同行号与原因写入 errors
  *
  * [POS]
  * 已撤回宣称禁止项（未实测的数字、代码里不存在的能力说法）；validate-docs-slugs.ts 与 validate-marketing-locales.ts 共用。
@@ -22,9 +23,9 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
 /**
  * First-turn 86% fewer tokens, 97% cache hit and ~7x task throughput have no
  * reproducible measurement behind them, and neither have the first-turn
- * prompt-token counts once published for Myrm, Hermes Agent and OpenClaw. Feature
- * names (prompt caching, layered compression) stay; only these figures must not
- * come back.
+ * prompt-token counts quoted for Myrm, Hermes Agent and OpenClaw. Feature names
+ * (prompt caching, layered compression) are allowed; only these figures are
+ * rejected.
  *
  * `(?<![\d.%])` skips longer numbers such as 186% or 0.86%; the `x` form needs
  * the tilde so range wording like "2×–7×" is not flagged. The token counts match
@@ -33,7 +34,7 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * The programmatic-tool-calling speed and token-saving percentages, the "about
  * half the input tokens" saving of orchestrated execution and the savings range
  * of a third-party engine (Tokenomics Lite) are not reproducible either; the
- * mechanism wording stays, the figures must not come back. The percentage forms
+ * mechanism wording is allowed, the figures are rejected. The percentage forms
  * need the unit word right behind them, so 190% faster or 85%+ Reduction in
  * another metric do not trip them.
  *

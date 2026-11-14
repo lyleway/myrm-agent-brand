@@ -1,10 +1,16 @@
 /**
  * [INPUT]
- * - src/lib/docs-contract.ts::MARKETING_DOC_PATHS (POS: 营销站 → Mintlify slug 契约)
+ * - src/lib/docs-contract.ts::MARKETING_DOC_PATHS, localizedDocsPath (POS: 营销站 → Mintlify slug 契约)
+ * - src/lib/deploy-paths.ts::getMobileHubDocsUrl (POS: Tauri / Local WebUI 部署路径单一来源)
+ * - scripts/brand-url-patterns.ts::appendLegacyUrlViolations (POS: 品牌仓对外 URL 禁止项)
+ * - scripts/retired-claim-patterns.ts::appendRetiredClaimViolations (POS: 已撤回宣称禁止项（未实测的数字、代码里不存在的能力说法）)
+ * - scripts/roadmap-citation-claims.ts::appendRoadmapCitationViolations (POS: 竞品对比页的路线图条目号门禁)
+ * - scripts/unmeasured-percent-claims.ts::appendUnmeasuredPercentViolations (POS: 未实测百分比宣称的通用门禁)
+ * - scripts/unmeasured-performance-claims.ts::appendUnmeasuredPerformanceViolations (POS: 未实测性能宣称的通用门禁)
  * - myrm-docs/docs.json, myrm-docs/docs 下全部 .mdx
  *
  * [OUTPUT]
- * - CI 校验：营销外链 slug 存在、MDX 文件存在、磁盘 MDX 无 orphan、禁止 legacy 域名、已撤回宣称（数字与代码里不存在的能力）与未实测百分比宣称、竞品对比页的路线图条目号、zh 关键页英文句门禁
+ * - CI 校验：营销外链 slug 存在、MDX 文件存在、磁盘 MDX 无 orphan、禁止 legacy 域名、已撤回宣称（数字与代码里不存在的能力）、未实测百分比 / 耗时 / 倍数 / 绝对宣称、竞品对比页的括号内路线图条目号、zh 关键页英文句门禁
  *
  * [POS]
  * 营销站与 Mintlify 文档导航一致性校验脚本；`bun run build` 前自动执行。

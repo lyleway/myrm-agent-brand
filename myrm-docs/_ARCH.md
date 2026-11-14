@@ -22,7 +22,7 @@ Mintlify 文档站源码；导航与主题由 `docs.json` 定义。对外域名 
 
 - 官网外链：`myrm-agent-brand/myrm-website/src/lib/deploy-mode.ts`（`myrmagent.ai` / `app.myrmagent.ai` / `docs.myrmagent.ai`）
 - GitHub：`Pursue-LLL/myrm-agent`（与 desktop-release、development-setup 一致）
-- orphan MDX 检测 + legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 grep + zh 关键页英文句门禁：`myrm-website/scripts/validate-docs-slugs.ts`（禁止 `myrm.ai`、`app.myrm.ai`、`github.com/myrm-ai` 与已撤回的未实测数字；`competitor-comparison` zh 零容忍）
+- orphan MDX 检测 + legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 grep + 竞品对比页路线图条目号 + zh 关键页英文句门禁：`myrm-website/scripts/validate-docs-slugs.ts`（禁止 `myrm.ai`、`app.myrm.ai`、`github.com/myrm-ai` 与已撤回的宣称——未实测的数字、代码里不存在的能力；`competitor-comparison` 不出现括号内的路线图条目号，zh 页英文句零容忍）
 - 分形 `_ARCH` 门禁：`scripts/check-fractal-docs.ts`（`bun run validate:fractal-docs`）
 - MDX 语法门禁：`scripts/check-mdx-syntax.ts`（`bun run validate:mdx`）；任何页面解析失败，托管站整次推送都不部署
 - 私有引用门禁：`scripts/check-private-references.ts`（`bun run validate:private-refs`）
