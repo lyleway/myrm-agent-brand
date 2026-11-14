@@ -72,6 +72,18 @@ describe('retired claim patterns', () => {
     ['0ms Fast UI instant restore', 'literal 0ms latency'],
     ['fails in **0ms** instead of retrying', 'literal 0ms latency'],
     ['终端挑战记忆，0 毫秒 快速失败', 'literal 0ms latency'],
+    ['background durable queues maintain dynamic lease heartbeats', 'dynamic execution-lease heartbeat'],
+    ['后台长任务动态租约心跳防误杀', 'dynamic execution-lease heartbeat'],
+    ['动态执行租约心跳（Execution Lease Heartbeat）', 'dynamic execution-lease heartbeat'],
+    ['Durable execution lease heartbeats for long-running workflows', 'dynamic execution-lease heartbeat'],
+    ['实行 Guarded-Finally 绝对释放', 'Guarded-Finally busy-state release'],
+    ['guarded-finally busy state release protocol', 'Guarded-Finally busy-state release'],
+    ['各专职 Agent 拥有分域 Plans 树', 'per-agent Plans tree'],
+    ['子代理拓扑透明化 + 独立 Plans 树', 'per-agent Plans tree'],
+    ['memory buckets and scoped Plans trees', 'per-agent Plans tree'],
+    ['Subagent Topology Transparency + Scoped Plan Trees', 'per-agent Plans tree'],
+    ['模型路由 Preflight API Key 严格清洗', 'preflight API-key sanitization'],
+    ['Preflight API Key sanitization before routing', 'preflight API-key sanitization'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -100,8 +112,18 @@ describe('retired claim patterns', () => {
     '| DEGRADED_2 | 4× | Noticeable delay, still responsive |',
     'a 100ms debounce and a 50ms render wait',
     'throttled to 10ms with 0.5ms jitter, see 20ms and 300ms limits',
+    'a lease expires after the configured TTL',
+    'each run keeps its own Plans panel',
+    'Plans 面板按步骤列出进度',
+    'the finally block releases the busy flag',
+    'API keys are trimmed when pasted into the form',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
+  });
+
+  test('tells a retired number from a retired capability', () => {
+    expect(violations('Cuts first-turn tokens by 86%')).toContain('drop the number');
+    expect(violations('后台长任务动态租约心跳防误杀')).toContain('no such mechanism');
   });
 
   test('reports the line of the first match', () => {

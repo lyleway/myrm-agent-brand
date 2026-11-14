@@ -6,8 +6,18 @@
  * - RETIRED_CLAIM_PATTERNS, appendRetiredClaimViolations
  *
  * [POS]
- * 已撤回的未实测数字宣称禁止项；validate-docs-slugs.ts 与 validate-marketing-locales.ts 共用。
+ * 已撤回宣称禁止项（未实测的数字、代码里不存在的能力说法）；validate-docs-slugs.ts 与 validate-marketing-locales.ts 共用。
  */
+
+interface RetiredClaim {
+  pattern: RegExp;
+  label: string;
+  /** Why the claim is retired; defaults to the missing measurement. */
+  reason?: string;
+}
+
+const NO_MEASUREMENT = 'it has no reproducible measurement, drop the number';
+const NO_MECHANISM = 'the code has no such mechanism, describe what exists instead';
 
 /**
  * First-turn 86% fewer tokens, 97% cache hit and ~7x task throughput have no
@@ -42,8 +52,15 @@
  *
  * A literal "0ms" (instant restore, fast-fail) is never a measured latency; copy
  * says "immediately" instead. The lookbehind skips 10ms, 100ms and 0.5ms.
+ *
+ * Capabilities the code does not ship are retired the same way: the dynamic
+ * execution-lease heartbeat of background queues, the Guarded-Finally busy-state
+ * release protocol, a Plans tree per subagent and the preflight sanitizing of API
+ * keys. Copy describes the mechanism that exists instead. The heartbeat form needs
+ * "dynamic" or the feature's own name, so ordinary lease or TTL wording is not
+ * flagged. An entry is deleted in the commit that ships its mechanism.
  */
-export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<{ pattern: RegExp; label: string }> = [
+export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
   { pattern: /(?<![\d.%])97\s*[%％]/, label: '97% cache hit or savings' },
   { pattern: /~\s*7\s*[x×]/i, label: '~7x tasks' },
@@ -104,6 +121,26 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<{ pattern: RegExp; label: str
     pattern: /(?<![\d.,])0\s?(?:ms|毫秒|ミリ秒|밀리초)(?![a-z])/i,
     label: 'literal 0ms latency',
   },
+  {
+    pattern: /Execution Lease Heartbeat|动态(?:执行)?租约心跳|dynamic (?:execution )?lease heartbeats?/i,
+    label: 'dynamic execution-lease heartbeat of background queues',
+    reason: NO_MECHANISM,
+  },
+  {
+    pattern: /Guarded[-\s]Finally/i,
+    label: 'Guarded-Finally busy-state release protocol',
+    reason: NO_MECHANISM,
+  },
+  {
+    pattern: /(?:分域|独立|专属)\s*Plans\s*树|(?:scoped|dedicated|independent)\s+Plans?\s+trees?/i,
+    label: 'per-agent Plans tree',
+    reason: NO_MECHANISM,
+  },
+  {
+    pattern: /Preflight\s+API\s*Key\s*(?:严格清洗|sanitiz)/i,
+    label: 'preflight API-key sanitization',
+    reason: NO_MECHANISM,
+  },
 ];
 
 export function appendRetiredClaimViolations(
@@ -111,13 +148,11 @@ export function appendRetiredClaimViolations(
   relPath: string,
   errors: string[],
 ): void {
-  for (const { pattern, label } of RETIRED_CLAIM_PATTERNS) {
+  for (const { pattern, label, reason = NO_MEASUREMENT } of RETIRED_CLAIM_PATTERNS) {
     const match = pattern.exec(content);
     if (match) {
       const line = content.slice(0, match.index).split('\n').length;
-      errors.push(
-        `Retired claim (${label}) in ${relPath}:${line}; it has no reproducible measurement, drop the number`,
-      );
+      errors.push(`Retired claim (${label}) in ${relPath}:${line}; ${reason}`);
     }
   }
 }
