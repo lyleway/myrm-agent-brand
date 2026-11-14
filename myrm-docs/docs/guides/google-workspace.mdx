@@ -38,6 +38,7 @@ The agent reads the prebuilt skill instructions and runs the bundled helper scri
 | Symptom | Fix |
 |---------|-----|
 | Skill shows unavailable (amber badge) | Reconnect Google in Settings → Credentials |
+| Skill missing in a group topic bound to a shared team identity | Expected: shared topics run on shared credentials that never include your personal ones — use the skill in your direct chats or the WebUI |
 | OAuth button disabled | Ask your admin to configure `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` on the server |
 | Empty calendar | Check timezone in user settings — day bounds follow `MYRM_USER_TIMEZONE` |
 
