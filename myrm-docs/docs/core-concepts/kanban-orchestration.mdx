@@ -55,7 +55,7 @@ No competitor (Hermes, OpenClaw, Codex, DeepSeek-Harness, Pi, OpenCode) offers a
     Cancel a task and the LLM execution stops within milliseconds — no wasted tokens. Works for both running and queued tasks.
   </Card>
   <Card title="Instant Crash Recovery" icon="power">
-    On server restart, orphaned tasks are reclaimed in under 1 second — no waiting for timeout cycles. Combined with persistent storage, long-running tasks survive crashes with zero data loss.
+    On server restart, tasks that were running when the process exited are reset to ready at boot — no waiting for timeout cycles. Combined with persistent storage, long-running tasks survive crashes.
   </Card>
   <Card title="Goal Mode" icon="bullseye">
     Enable Goal Mode on any task card for autonomous multi-turn execution. The agent works iteratively toward the task objective with 4D budget control, semantic verification, and 14-layer dead-loop protection — identical to chat goals. See [Goal Management](/guides/goal-management#kanban-goal-mode).

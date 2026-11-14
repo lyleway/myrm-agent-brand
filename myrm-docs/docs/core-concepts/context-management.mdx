@@ -409,7 +409,7 @@ Myrm solves this through **correct-by-construction architecture** rather than ru
 
 ## 7-Layer Oversized Output Deep Defense
 
-When tool outputs exceed the context window budget (e.g., a 200KB JSON response, a 50K-line test log), Myrm applies a **7-layer defense-in-depth** strategy. Each layer operates independently with its own fallback, ensuring zero data loss and full recoverability:
+When tool outputs exceed the context window budget (e.g., a 200KB JSON response, a 50K-line test log), Myrm applies a **7-layer defense-in-depth** strategy. Each layer operates independently with its own fallback, so truncated output stays recoverable:
 
 | Layer | Component | Trigger | Strategy |
 |-------|-----------|---------|----------|

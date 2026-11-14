@@ -48,12 +48,12 @@ Myrm takes a different path: **identity stays local, the budget stays local, app
 
 ## Breaking Free from Weekly Quota Lockouts: BYOK & Anti-Bloat Governance
 
-Centralized commercial agents (such as Grok Bot and Dots) constrain users within rigid weekly quotas. Businesses frequently exhaust their limits by Tuesday and face a forced 5-day shutdown waiting for resets. Furthermore, when single-chat context exceeds 200k tokens without active compaction, every subsequent round doubles consumption by re-processing the entire uncompressed history.
+Centralized commercial agents (such as Grok Bot and Dots) constrain users within rigid weekly quotas. Businesses frequently exhaust their limits by Tuesday and face a forced 5-day shutdown waiting for resets. Furthermore, when single-chat context exceeds 200k tokens without active compaction, every subsequent round re-processes the entire uncompressed history, so consumption keeps climbing.
 
 Myrm resolves these systemic industry bottlenecks:
 
 - **Elastic BYOK Direct Connect (Zero Business Downtime)**: The local WebUI and Tauri desktop app are free and open source. Users bring their own API keys to directly access OpenAI, Anthropic, DeepSeek, and Google. Extra runs cost pennies directly to providers, keeping production pipelines operating 24/7 without quota blockades;
-- **Deterministic Pre-compact Compression**: Before session context reaches danger levels, Myrm extracts core facts and artifact references, archiving history in-place to compress the context, eliminating the 200k+ exponential token-burn phenomenon;
+- **Deterministic Pre-compact Compression**: Before session context reaches danger levels, Myrm extracts core facts and artifact references, archiving history in-place to compress the context, so later rounds stop re-processing the full history;
 - **Prompt Cache Locking**: Direct FC and task-oriented PTC ensure lightweight tools resolve in a single round-trip, preventing trigger-happy agent loops and keeping complex task costs down.
 
 **No bundle required.** You do not need to buy a social + model + agent subscription stack. Myrm's local WebUI and desktop app are free; cloud hosting is optional; with BYOK you pay your model provider directly. Each assistant can also be capped by a token/USD budget policy, so giving it more permissions does not mean giving it an unlimited bill.

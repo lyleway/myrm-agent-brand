@@ -179,7 +179,7 @@
         },
         "commerceSupport": {
           "question": "MyrmAgent 支持销售线索促成、电商导购与商业变现等赚钱场景吗？",
-          "answer": "原生支持，让 Agent 真正成为替你赚钱的营收中心（Revenue Center）。普通助手只能被动打字闲聊，一旦涉及报价容易幻觉失控。\n\nMyrmAgent 打造了端到端的商业转化与交易闭环：\n- **Speed-to-Lead 极速商机促成**：新客户咨询流入 15 分钟内自动起草个性化回复；基于表单深读提取定制首句，开门见山直击痛点，转化率提升数倍；\n- **严格的梯度跟进与持久状态机**：安静客户在第 2 天、第 5 天、第 10 天自动定时唤醒跟进（长周期大单不在第 3 天流失），先答疑后推销，报价与链接单次陈述不骚扰；\n- **物理级外发人机审批门禁（Approve-Before-Send）**：以你的口吻起草，但发给外部客户前必须经你在手机端点“批准”，网络层强制拦截，彻底消除冒犯客户与错报价格的风险；\n- **金融级受控微预算代付（坚决杜绝拍信用卡裸奔）**：代买代订绝不让模型直接读取银行卡 CVV；整型美分记账、预占-核销-释放三态、商户白名单与单日硬限额（如日限 $5），超额即刻硬熔断，一键紧急冻结；自适应品牌官网与多渠道比价，反爬受阻自动降级为带券直达链接绝不死磕；\n- **电商加车与回款追讨对账**：买家导购加车与商家后台运营物理隔离；成交后自动跟进发票与回款对账，实现从线索流入一直到现金入账的全链路闭环。"
+          "answer": "原生支持，让 Agent 真正成为替你赚钱的营收中心（Revenue Center）。普通助手只能被动打字闲聊，一旦涉及报价容易幻觉失控。\n\nMyrmAgent 打造了端到端的商业转化与交易闭环：\n- **Speed-to-Lead 极速商机促成**：新客户咨询流入 15 分钟内自动起草个性化回复；基于表单深读提取定制首句，开门见山直击痛点；\n- **严格的梯度跟进与持久状态机**：安静客户在第 2 天、第 5 天、第 10 天自动定时唤醒跟进（长周期大单不在第 3 天流失），先答疑后推销，报价与链接单次陈述不骚扰；\n- **物理级外发人机审批门禁（Approve-Before-Send）**：以你的口吻起草，但发给外部客户前必须经你在手机端点“批准”，网络层强制拦截，彻底消除冒犯客户与错报价格的风险；\n- **金融级受控微预算代付（坚决杜绝拍信用卡裸奔）**：代买代订绝不让模型直接读取银行卡 CVV；整型美分记账、预占-核销-释放三态、商户白名单与单日硬限额（如日限 $5），超额即刻硬熔断，一键紧急冻结；自适应品牌官网与多渠道比价，反爬受阻自动降级为带券直达链接绝不死磕；\n- **电商加车与回款追讨对账**：买家导购加车与商家后台运营物理隔离；成交后自动跟进发票与回款对账，实现从线索流入一直到现金入账的全链路闭环。"
         },
         "migrate": {
           "question": "从 WorkBuddy / OpenClaw / Hermes 迁过来能得到什么？",
@@ -340,7 +340,7 @@
           "name": "Alex C.",
           "role": "独立开发者",
           "platform": "twitter",
-          "content": "终于有个 Agent 能记住我的项目上下文了。不用每次都重复交代背景，效率翻倍。"
+          "content": "终于有个 Agent 能记住我的项目上下文了。不用每次都重复交代背景。"
         },
         {
           "name": "Sarah K.",
@@ -605,7 +605,7 @@
           "feature": "会话历史管理 · Sidebar 搜索+日期分组+导出+回收站+拖拽置顶+消息队列排序+一键淬炼为评测用例",
           "hermes": "独立页面，无搜索/导出/日期分组",
           "openclaw": "带未读标记、置顶与归档的会话列表",
-          "myrmAgent": "Cmd+K FTS 全文搜索+时间范围过滤+4种导出格式+回收站+拖拽置顶+项目文件夹+批量操作（3并发ZIP导出+失败重试+进度条+可取消+按日期分文件夹+打印）+侧栏右键一键淬炼为评测用例（自动将 Base64 图片替换为轻量元数据，沉淀私有回归集）+CatchupInbox 收件箱（未读活动摘要含状态/文件/工具，SSE 实时徽章推送）+全量Archive备份/恢复（对话+记忆+SharedContext，section可选恢复）+跨部署迁移（Local↔Cloud Volume复制零丢失）+Agent配置JSON导出导入（竞品Hermes仅export无import，Pi仅CLI JSONL）+对话只读分享链接（HMAC+TTL签名URL+一键撤回+Agent身份卡片+CSP安全头，竞品Hermes/OpenClaw/Pi均无此能力）+导出含Agent身份卡片+逐条Tool Call诊断（参数/耗时/成功状态+敏感脱敏，竞品均无此透明度）+消息队列DnD拖拽排序（排队中的消息可自由调整发送顺序，竞品均无此能力）"
+          "myrmAgent": "Cmd+K FTS 全文搜索+时间范围过滤+4种导出格式+回收站+拖拽置顶+项目文件夹+批量操作（3并发ZIP导出+失败重试+进度条+可取消+按日期分文件夹+打印）+侧栏右键一键淬炼为评测用例（自动将 Base64 图片替换为轻量元数据，沉淀私有回归集）+CatchupInbox 收件箱（未读活动摘要含状态/文件/工具，SSE 实时徽章推送）+全量Archive备份/恢复（对话+记忆+SharedContext，section可选恢复）+跨部署迁移（Local↔Cloud Volume复制）+Agent配置JSON导出导入（竞品Hermes仅export无import，Pi仅CLI JSONL）+对话只读分享链接（HMAC+TTL签名URL+一键撤回+Agent身份卡片+CSP安全头，竞品Hermes/OpenClaw/Pi均无此能力）+导出含Agent身份卡片+逐条Tool Call诊断（参数/耗时/成功状态+敏感脱敏，竞品均无此透明度）+消息队列DnD拖拽排序（排队中的消息可自由调整发送顺序，竞品均无此能力）"
         },
         "multimodel": {
           "feature": "多模型 · 不被供应商锁定 · 原生思考模型支持",
@@ -755,7 +755,7 @@
           "feature": "多模型顾问与自适应风控破局 · 会话级 opt-in，主 Agent 不变",
           "hermes": "MoA preset 作会话模型（CLI/TOML 切 provider · 参谋无截断易暴涨账单 · 缺乏深度脱敏 · 遇死循环机械重试直至崩溃）",
           "openclaw": "_no",
-          "myrmAgent": "**GUI 模型选择器四档 preset（标准/深度审查/快速/自适应风控触发 risk_triggered）+ Settings 顾问叠加** · **AdvisorRiskTriggerRouter 自适应风控破局**：连续 2 次工具失败或 LoopGuard 循环异常毫秒级唤醒异构高阶参谋，401/403 快速旁路，3 轮冷却 + 3 次会话硬限，顾问建议写一次、整次运行内原位不动，不改写已缓存的前缀 · **40+ 凭据模式深度脱敏过滤（leak_detector）** 彻底消除跨厂商敏感数据泄露 · **参谋输出 600 tokens 物理截断 + low 推理档位** 杜绝数倍账单暴涨 · **构建期根智能体专属特权物理剔除** 严禁子 Agent 弹窗骚扰且省掉这部分架构 Token · 未选 preset 不跑 ref（无 silent 计费）· 主模型不变 · **chat DB + PATCH 失败自动回滚** · **云 org-policy 覆盖 MoA ref 模型** · 无痕不持久化 · Hermes Wizard 自动导入 default preset refs · SSE ConsensusThinkingPanel · **Lane-A/B/C 全栈真机 E2E 满分全绿 PASS**"
+          "myrmAgent": "**GUI 模型选择器四档 preset（标准/深度审查/快速/自适应风控触发 risk_triggered）+ Settings 顾问叠加** · **AdvisorRiskTriggerRouter 自适应风控破局**：连续 2 次工具失败或 LoopGuard 循环异常毫秒级唤醒异构高阶参谋，401/403 快速旁路，3 轮冷却 + 3 次会话硬限，顾问建议写一次、整次运行内原位不动，不改写已缓存的前缀 · **40+ 凭据模式深度脱敏过滤（leak_detector）** 彻底消除跨厂商敏感数据泄露 · **参谋输出 600 tokens 物理截断 + low 推理档位** 防止账单失控 · **构建期根智能体专属特权物理剔除** 严禁子 Agent 弹窗骚扰且省掉这部分架构 Token · 未选 preset 不跑 ref（无 silent 计费）· 主模型不变 · **chat DB + PATCH 失败自动回滚** · **云 org-policy 覆盖 MoA ref 模型** · 无痕不持久化 · Hermes Wizard 自动导入 default preset refs · SSE ConsensusThinkingPanel · **Lane-A/B/C 全栈真机 E2E 满分全绿 PASS**"
         },
         "fileEditSafety": {
           "feature": "文件系统智能 · 19 种原生操作、11 模块解析引擎、5 层自动观察者、6 层多代理文件保护",
@@ -1025,7 +1025,7 @@
           "feature": "发布前并行质量签收 · 真机不造假绿",
           "hermes": "_no",
           "openclaw": "_no",
-          "myrmAgent": "每次发版前自动跑 **多路真实 Chrome 并行 E2E 质量签收（DGEP Phase C）**：真实浏览器 + 真实登录态 + 后台调度器并行 · 机械签收 JSON（bootstrap worst≤45s SLO · quality_rc 判定 · unobserved fail-closed）· 实测 **8-lane 8/8 全绿 · bootstrap 40s≤45s · 零排队等待 · operation_wait=0.0s** · 任何 lane 超 SLO 或指标未观测 → 自动降级标注，绝不「全绿假象」——竞品 Playwright 无头流水线既无真实登录态、也无 SLO 签收证据平面"
+          "myrmAgent": "每次发版前自动跑 **多路真实 Chrome 并行 E2E 质量签收（DGEP Phase C）**：真实浏览器 + 真实登录态 + 后台调度器并行 · 机械签收 JSON（bootstrap worst≤45s SLO · quality_rc 判定 · unobserved fail-closed）· 任何 lane 超 SLO 或指标未观测 → 自动降级标注，绝不「全绿假象」——竞品 Playwright 无头流水线既无真实登录态、也无 SLO 签收证据平面"
         },
         "perAgentIterationBudget": {
           "feature": "每智能体独立迭代预算 · 各自干活轮数单独设",
@@ -1888,7 +1888,7 @@
         "contextDoctor": {
           "label": "上下文体检医生",
           "title": "会话四色开销拆解与 Token 烧钱热点秒级透视",
-          "desc": "当智能体任务越来越长，Token 账单就像一笔糊涂账——你根本不知道是系统准则太长、工具吐了上万行 JSON，还是某次文件读取悄悄吞噬了上万 Token。很多工具给出的建议居然是让你手动删除历史，结果彻底击穿模型的前缀缓存，导致后续每轮交互的成本直接翻倍。Myrm 内置 Context Doctor：四色进度条直观呈现系统、对话、工具与文件的实时消耗比例，秒级自动抓出 Top 3 烧钱工具热点与健康评分；底层依托自动安全裁剪引擎静默瘦身，既让你对每一分算力明明白白，又保护前缀缓存的命中率。",
+          "desc": "当智能体任务越来越长，Token 账单就像一笔糊涂账——你根本不知道是系统准则太长、工具吐了上万行 JSON，还是某次文件读取悄悄吞噬了上万 Token。很多工具给出的建议居然是让你手动删除历史，结果让模型的前缀缓存失效，紧随其后的一轮要为重新发送的整段上下文按未命中缓存的价格付费。Myrm 内置 Context Doctor：四色进度条直观呈现系统、对话、工具与文件的实时消耗比例，秒级自动抓出 Top 3 烧钱工具热点与健康评分；底层依托自动安全裁剪引擎静默瘦身，既让你对每一分算力明明白白，又保护前缀缓存的命中率。",
           "stat": "四色",
           "statLabel": "前缀缓存保护 · 四色开销与 Top 热点秒级透视",
           "tag1": "四色 Token 构成比例（系统/会话/工具/文件）",

@@ -62,6 +62,18 @@ describe('unmeasured percentage claims', () => {
     '97% accuracy on the held-out set',
     'delivers an 85% hit rate',
     '92% 的命中率',
+    '99.9% uptime guaranteed',
+    'with 99.99% availability',
+    'an uptime of 99.9% across regions',
+    '95% accurate on real tasks',
+    '50% more accurate than before',
+    'a 30% increase in productivity',
+    'delivers a 40% boost',
+    '35% uplift in retention',
+    '可用性达到 99.9%',
+    '100% accurate on real tasks',
+    '100% reliable in production',
+    '100% uptime across regions',
   ])('flags "%s"', (content) => {
     expect(violations(content)).toContain('Unmeasured percentage claim in sample:1');
   });
@@ -104,6 +116,8 @@ describe('unmeasured percentage claims', () => {
     'a skill needs at least 70% success rate to be shared',
     '技能需满足最低阈值（如 ≥3 次执行、≥70% 成功率）才可共享',
     '至少 70% 成功率才可共享',
+    '100% available offline',
+    '| **Size Guard** | Maximum 120% growth ratio | Code bloat and complexity creep |',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

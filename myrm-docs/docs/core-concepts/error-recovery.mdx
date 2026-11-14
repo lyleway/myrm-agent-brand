@@ -218,7 +218,7 @@ Compaction and pruning rewrite the message list the model reads; they never touc
 
 ### Post-Compaction Memory Protection
 
-After context compaction, the agent's memory retrieval remains fully intact with no data loss, thanks to a 4-layer memory protection architecture:
+After context compaction, the agent's memory retrieval stays intact, protected by a 4-layer memory protection architecture:
 
 1. **SystemMessage Immune to Compaction**: User profile and rules are injected as a SystemMessage after the system prompt and rebuilt on every model call. They are never written into the conversation history, so compaction has no copy of them to rewrite
 2. **PreCompactProcessor Proactive Recall**: Before compaction, the system automatically triggers vector database semantic search and injects relevant memories as standalone message blocks, ensuring the LLM retains access to critical memories after compaction
@@ -321,7 +321,7 @@ When a sub-agent fails mid-execution (LLM error, budget exceeded, timeout, or ru
 
 ### Why This Matters
 
-Without partial progress preservation, a sub-agent that completed 80% of a complex task before hitting a rate limit would lose **all** its work. The parent agent would have to start from scratch — wasting the tokens already consumed and doubling the cost.
+Without partial progress preservation, a sub-agent that completed 80% of a complex task before hitting a rate limit would lose **all** its work. The parent agent would have to start from scratch — wasting the tokens already consumed.
 
 With Myrm's approach:
 - Parent receives all completed work as structured output

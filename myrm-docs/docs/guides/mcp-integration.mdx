@@ -463,7 +463,7 @@ mcp__{server}__{tool}
 
 When an MCP server adds, removes, or updates its tools at runtime, Myrm detects the change automatically via the standard `notifications/tools/list_changed` notification:
 
-- **Zero-downtime refresh** — The session actor re-fetches the tool list and updates the execution layer without interrupting in-flight calls (serialized through the internal queue, no locks)
+- **Refresh without interruption** — The session actor re-fetches the tool list and updates the execution layer without interrupting in-flight calls (serialized through the internal queue, no locks)
 - **Prompt cache stability** — The prompt-facing proxy tools remain frozen; only the internal execution map is updated, so prompt prefix cache hits are never compromised
 - **Timeout protection** — The refresh re-fetch is bounded by the same connect timeout as session initialization, so a hung MCP server cannot deadlock the owner task
 - **Change logging** — Added and removed tools are logged at WARNING level for visibility; no-op refreshes are logged at INFO level

@@ -100,7 +100,7 @@ File checkpoints are just one layer of Myrm's comprehensive interruption recover
 | **File Snapshots** | Workspace file modifications | Shadow Git with selective restore + Agent auto-awareness |
 | **Stream Recovery** | Network interruptions during LLM streaming | 4 strategies: oneshot, continuation, truncation, overflow failover |
 
-No matter the interruption — process crash, network drop, user pause, or budget exhaustion — Myrm recovers from the exact point of interruption with zero data loss.
+Each component above has its own recovery path for a process crash, network drop, user pause or budget exhaustion, so work resumes from saved state instead of starting over.
 
 ## Real-Time Diff Visualization
 

@@ -6,8 +6,8 @@
 |------|------|------|-------|
 | `brand-url-patterns.ts` | 核心 | 禁止 legacy 域名/org 的正则；validate 脚本共用 | ✅ |
 | `retired-claim-patterns.ts` | 核心 | 禁止已撤回的宣称：未实测数字宣称（首轮 86% 降本、97% 缓存命中、~7× 任务量、Myrm/Hermes/OpenClaw 首轮提示词 token 数、PTC 耗时与 token 节省百分比、编排执行省约一半输入、Tokenomics Lite 节省区间、Prompt Cache 命中/锁定率 95%+·99%+·100%·90%+、由其推出的账单与任务成本节省 60%~80%、手脑配方 4x Token 经济学、极简配方 Token 成本降 85%、预压缩 70%~90%、端侧图片速压 98%）与代码里不存在的能力说法（动态执行租约心跳、Guarded-Finally 状态释放协议、子代理独立 Plans 树、Preflight API Key 清洗）的正则，报错区分「缺测量」与「缺机制」；机制落地的那次提交里删掉对应条目；validate 脚本共用 | ✅ |
-| `unmeasured-percent-claims.ts` | 核心 | 未实测百分比宣称的通用门禁：「效果词 + 百分数」（省/降/提速/命中率/覆盖率/暴跌/「N% 的页面」及中日韩对应句式）一律拒绝，改写成机制表述；阈值与配置默认值、置信度等统计术语、比较式放行；有公开出处或由配置推出的数字登记在 `PERCENT_CLAIM_ALLOWANCES`（片段 + 来源理由，只放行该片段自己的数字）；与 `retired-claim-patterns.ts` 互补（后者按具体已撤回数字，本门禁按句式）；validate 脚本与 `check-marketing-claims.ts` 共用 | ✅ |
-| `unmeasured-performance-claims.ts` | 核心 | 未实测性能宣称的通用门禁（百分比之外的另一半）：毫秒/微秒数字、带估计/区间/上界的秒数、「sub-second」类无数字上界、紧挨提速/降本/压缩词的「N 倍」、「零误杀 / 0 误报」类绝对准确率宣称与「零延迟 / zero latency」类绝对时延宣称一律拒绝，改写成机制表述；超时/去抖/重试/TTL/轮询/档位倍率等配置值、围栏代码块与无标记的纯秒数放行；有公开出处、由配置常量推出或写明测量方法的数字登记在 `PERFORMANCE_CLAIM_ALLOWANCES`（片段 + 来源理由，只放行该片段自己的数字）；「毫秒级」「秒级」这类不带数字的量级俗语与「零等待」不在范围内；validate 脚本与 `check-marketing-claims.ts` 共用 | ✅ |
+| `unmeasured-percent-claims.ts` | 核心 | 未实测百分比宣称的通用门禁：「效果词 + 百分数」（省/降/提速/命中率/覆盖率/可用性·uptime/暴跌/「N% 的页面」/「N% increase·boost·uplift·accurate」及中日韩对应句式）一律拒绝，改写成机制表述；阈值与配置默认值、置信度等统计术语、比较式放行，裸 100% 只在断言覆盖率、准确率、可靠性或可用性时才算宣称；有公开出处或由配置推出的数字登记在 `PERCENT_CLAIM_ALLOWANCES`（片段 + 来源理由，只放行该片段自己的数字）；与 `retired-claim-patterns.ts` 互补（后者按具体已撤回数字，本门禁按句式）；validate 脚本与 `check-marketing-claims.ts` 共用 | ✅ |
+| `unmeasured-performance-claims.ts` | 核心 | 未实测性能宣称的通用门禁（百分比之外的另一半）：毫秒/微秒数字、带估计/区间/上界的秒数、「sub-second」类无数字上界、「under a second」「一秒内」类带数字的上界、紧挨提速/降本/压缩词的「N 倍」、不带「×」的倍数说法（3 times faster、several-fold、twice as fast、doubles/halves、in half、an order of magnitude、翻倍/成倍/减半/数倍/半減/절반；紧挨提速降本或效率转化类结果词才算）、「零误杀 / 0 误报」类绝对准确率宣称与「零延迟 / zero latency」「零停机 / zero downtime」「零数据丢失 / zero data loss」类绝对时延、可用性与持久性宣称一律拒绝，改写成机制表述；超时/去抖/重试/TTL/轮询/档位倍率等配置值、按设计加倍的退避/重试/间隔、围栏代码块与无标记的纯秒数放行；有公开出处、由配置常量推出或写明测量方法的数字登记在 `PERFORMANCE_CLAIM_ALLOWANCES`（片段 + 来源理由，只放行该片段自己的数字）；「毫秒级」「秒级」这类不带数字的量级俗语、「零等待」与单个机制的保证（「消息零丢失」「数值参数零丢失」）不在范围内；validate 脚本与 `check-marketing-claims.ts` 共用 | ✅ |
 | `roadmap-citation-claims.ts` | 核心 | 竞品对比页的路线图条目号门禁：`(#251)` 这类括号内的两三位条目号只能出现在明说「路线图 / ロードマップ / roadmap」的句子里，贴在能力描述旁等于把待分析的草案当成现货；单位数与四位数不算条目号；`validate-docs-slugs.ts` 只对各语言的 `competitor-comparison.mdx` 调用 | ✅ |
 | `emphasis-markers.ts` | 核心 | locale 里 `**加粗**` 标记的契约：标记成对（集成列表按 chip 成对），且只出现在经 `<Emphasis>` 渲染的字段（`EMPHASIS_RENDER_SITES`）；给新字段写标记前，先让它的组件走 `Emphasis` 再登记路径；validate 脚本共用 | ✅ |
 | `cp-billing-contract.json` | 核心 | 独立仓 CI 云定价回退（对齐 CP catalog/plans） | — |
@@ -30,8 +30,10 @@
 | `detect-browser-locale.test.ts` | 辅助 | 首访 navigator 语言检测单测 | — |
 | `retired-claim-patterns.test.ts` | 辅助 | 撤回宣称正则的命中与放行、「缺测量」与「缺机制」报错区分单测 | — |
 | `roadmap-citation-claims.test.ts` | 辅助 | 条目号命中、「路线图」句放行、单位数/四位数放行与按行报错单测 | — |
-| `unmeasured-percent-claims.test.ts` | 辅助 | 句式命中、阈值/比较式/统计术语放行、重叠合并与允许清单契约单测 | — |
-| `unmeasured-performance-claims.test.ts` | 辅助 | 中英日韩句式命中、配置值/档位倍率/纯秒数放行、围栏跳过、重叠计数与允许清单契约（每条都是真实宣称句式、能放行自身、写明理由）单测 | — |
+| `unmeasured-percent-claims.test.ts` | 辅助 | 句式命中（含可用性/准确率/增幅词）、阈值/比较式/统计术语/「100% 离线可用」放行、重叠合并与允许清单契约单测 | — |
+| `unmeasured-performance-claims.test.ts` | 辅助 | 中英日韩句式命中（含不带「×」的倍数、带数字的上界、零停机与零数据丢失）、配置值/档位倍率/按设计加倍的退避/纯秒数/UI 手势与计数用语放行、围栏跳过、重叠计数与允许清单契约（每条都是真实宣称句式、能放行自身、写明理由）单测 | — |
+| `unmeasured-percent-vocabulary.test.ts` | 辅助 | 百分比门禁词表契约：每个效果动词/名词、速率名词、比较词与排除词各一条样例（删词即失败），「降至 / 少量」类设置语放行与引用跨度单测 | — |
+| `unmeasured-performance-vocabulary.test.ts` | 辅助 | 性能门禁词表契约：时长单位与上界、带符号与不带符号的倍数、配置词与默认值、按设计加倍的退避、绝对宣称与围栏跳过逐词样例单测 | — |
 | `emphasis.test.ts` | 辅助 | 加粗标记切分、`Emphasis` 组件渲染与字段登记契约单测 | — |
 
 ## 构建链

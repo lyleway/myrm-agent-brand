@@ -566,7 +566,7 @@ Myrm provides **instant session-level multi-vault mounting and federated hybrid 
 | **Mounting UX** | Must leave conversation to edit global agent config, or paste long texts | **Inline Popover in Input Area**: search filter, instant Switch toggle, full mobile parity |
 | **Context Visibility** | Black box or whole text dumps that overwhelm context window | **Violet ContextChip Capsule**: clear display of mounted vault names with one-click unbind |
 | **Multi-Vault Retrieval** | Serial network round-trips or single-track cosine vector search | **Native SQLite ATTACH Federation**: zero-IPC unified FTS5 BM25 + RRF ranking, all in-process |
-| **Latency & Cost** | Mandatory main model invocation with multiplied latency | **Quick Lane**: zero-LLM streaming of high-confidence snippets & human-readable citations |
+| **Latency & Cost** | Mandatory main model invocation; latency adds up with every library queried | **Quick Lane**: zero-LLM streaming of high-confidence snippets & human-readable citations |
 | **Prompt Cache Protection** | Raw document dumps invalidate Prompt Cache | **Precise Segment Citations**: static system prompt stays untouched, **KV Cache hit rate $\ge 95\%$** |
 
 **How to use:**

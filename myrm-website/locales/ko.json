@@ -605,7 +605,7 @@
           "feature": "채팅 기록 · 사이드바 검색 + 날짜 그룹 + 내보내기 + 휴지통 + 핀 끌기 + 대기열 재정렬",
           "hermes": "별도의 페이지, 검색/내보내기/날짜 그룹 없음",
           "openclaw": "읽지 않음 표시·고정·보관이 있는 세션 목록",
-          "myrmAgent": "Cmd+K FTS 검색+시간 필터+4개 내보내기 형식+휴지통+DnD 핀+프로젝트 폴더+배치 작업(3개 동시 ZIP 내보내기+자동 재시도+진행률 표시줄+취소 가능+날짜 폴더+인쇄)+CatchupInbox(상태/파일/도구가 포함된 읽지 않은 활동 요약, SSE 기반 실시간 배지)+전체 아카이브 백업/복원(대화+메모리+SharedContext, 섹션 선택) 복원+교차 배포 마이그레이션(로컬←Cloud 볼륨 복사, 데이터 손실 없음)+에이전트 구성 JSON 내보내기/가져오기(Hermes: 내보내기 전용 가져오기 없음, Pi: CLI JSONL만 해당)+대화 읽기 전용 공유 링크(HMAC+TTL 서명된 URL+원클릭 취소+에이전트 ID 카드+CSP 보안 헤더, Hermes/OpenClaw/Pi에는 이것이 없음)+내보내기에는 에이전트 ID 카드+도구 호출별 진단이 포함됩니다. (인수/기간/성공 상태+민감한 매개변수 수정; 경쟁업체에서는 이 투명성을 제공하지 않음)+Message Queue DnD 재정렬(보내기 전에 대기열에 있는 프롬프트를 재정렬합니다. 경쟁업체에는 없습니다.)"
+          "myrmAgent": "Cmd+K FTS 검색+시간 필터+4개 내보내기 형식+휴지통+DnD 핀+프로젝트 폴더+배치 작업(3개 동시 ZIP 내보내기+자동 재시도+진행률 표시줄+취소 가능+날짜 폴더+인쇄)+CatchupInbox(상태/파일/도구가 포함된 읽지 않은 활동 요약, SSE 기반 실시간 배지)+전체 아카이브 백업/복원(대화+메모리+SharedContext, 섹션 선택) 복원+교차 배포 마이그레이션(로컬←Cloud 볼륨 복사)+에이전트 구성 JSON 내보내기/가져오기(Hermes: 내보내기 전용 가져오기 없음, Pi: CLI JSONL만 해당)+대화 읽기 전용 공유 링크(HMAC+TTL 서명된 URL+원클릭 취소+에이전트 ID 카드+CSP 보안 헤더, Hermes/OpenClaw/Pi에는 이것이 없음)+내보내기에는 에이전트 ID 카드+도구 호출별 진단이 포함됩니다. (인수/기간/성공 상태+민감한 매개변수 수정; 경쟁업체에서는 이 투명성을 제공하지 않음)+Message Queue DnD 재정렬(보내기 전에 대기열에 있는 프롬프트를 재정렬합니다. 경쟁업체에는 없습니다.)"
         },
         "multimodel": {
           "feature": "다중 모델 · 벤더 종속 없음 · 기본 사고 모델 지원",
@@ -1025,7 +1025,7 @@
           "feature": "출시 전 병렬 품질 서명 · 진짜 Chrome 녹색",
           "hermes": "_no",
           "openclaw": "_no",
-          "myrmAgent": "출시 전 자동으로 **다중 lane 실제 Chrome 병렬 E2E 품질 서명(DGEP Phase C)** 실행: 실제 브라우저 + 실제 로그인 상태 + 백그라운드 오케스트레이터 병렬 · 기계적 서명 JSON(bootstrap worst≤45s SLO · quality_rc 판정 · unobserved fail-closed) · 실측 **8-lane 8/8 전부 녹색 · bootstrap 40s≤45s · 대기 제로 · operation_wait=0.0s** · lane 초과 SLO 또는 미관측 지표 → 자동 다운그레이드, 절대 '가짜 전체 녹색' 없음 — 경쟁사 Playwright 무헤드 파이프라인은 실제 로그인 상태도 SLO 서명 증거 평면도 없음"
+          "myrmAgent": "출시 전 자동으로 **다중 lane 실제 Chrome 병렬 E2E 품질 서명(DGEP Phase C)** 실행: 실제 브라우저 + 실제 로그인 상태 + 백그라운드 오케스트레이터 병렬 · 기계적 서명 JSON(bootstrap worst≤45s SLO · quality_rc 판정 · unobserved fail-closed) · lane 초과 SLO 또는 미관측 지표 → 자동 다운그레이드, 절대 '가짜 전체 녹색' 없음 — 경쟁사 Playwright 무헤드 파이프라인은 실제 로그인 상태도 SLO 서명 증거 평면도 없음"
         },
         "perAgentIterationBudget": {
           "feature": "에이전트별 반복 예산 · 각자 작업 라운드 따로 설정",
