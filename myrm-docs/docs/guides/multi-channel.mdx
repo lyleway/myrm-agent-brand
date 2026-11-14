@@ -301,9 +301,9 @@ This works automatically with no additional configuration. The cost data is extr
 
 Long messages are automatically split at natural boundaries:
 
-- Code fence state machine ensures code blocks are properly closed and reopened across chunks
+- Code fences (three to ten backticks, or tildes) are closed at the end of a chunk and reopened with the same opening line in the next, so every message holds a whole code block
 - Intelligent line splitting at whitespace and punctuation boundaries
-- Configurable overflow tolerance for semantic preservation
+- A code line longer than one chunk is cut at whitespace or punctuation, and every piece stays fenced
 - Per-channel length limits (e.g., Discord 2000 chars, Telegram 4096 HTML / 32000 Rich Message)
 
 ### Telegram Rich Message (Bot API 10.1)
