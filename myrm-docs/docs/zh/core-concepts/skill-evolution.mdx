@@ -228,7 +228,7 @@ Agent 捕获行为模式时，不会盲目创建技能，而是在**同一次 LL
 
 ### 零往返技能注入
 
-显式调用技能（如「用 code-review」）时，完整 SOP 直接注入上下文 — 比「请求→LLM 调 select→加载 SOP」省 2–5 秒与 500–2000 tokens。
+显式调用技能（如「用 code-review」）时，完整 SOP 直接注入上下文 — 省去传统「请求→LLM 调 select→加载 SOP」流程中的那次 select 调用。
 
 ### 三方 Hash 保护
 

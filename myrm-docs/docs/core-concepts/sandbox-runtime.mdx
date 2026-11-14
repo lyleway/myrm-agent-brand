@@ -66,7 +66,7 @@ The sandbox provider is auto-detected at startup — no configuration needed. If
 
 **Key advantages over Docker-based approaches:**
 - No Docker Desktop dependency (reduces install friction on Windows/macOS)
-- Sub-millisecond startup (no container image pull)
+- Startup without a container image pull
 - Native OS security primitives (kernel-enforced, not userspace emulation)
 - Works identically in Local WebUI, Tauri Desktop, and Cloud modes
 
@@ -79,12 +79,12 @@ Long-running agent workflows and multi-turn sessions require deterministic clean
 3. **OS-Level ACL Revocation**: `SandboxProvider.cleanup()` automatically revokes platform security tokens (e.g., Windows AppContainer SID permissions), preventing resource and descriptor leaks across long-running sessions.
 4. **Session Stash Auto-Eviction**: Lifecycle hooks in `run_lifecycle` automatically evict and close cached executor instances in session `finally` blocks upon completion or failure.
 
-### Zero-Latency Agent Startup
+### Fast Agent Startup
 
-Agent runs start producing tokens in under 30ms from request receipt:
+An agent run does as little work as possible before it starts producing tokens:
 
-- **Local/Desktop**: Workspace setup (mkdir + executor bind) takes &lt;15ms — within LLM RTT measurement error
-- **Cloud**: Pre-warmed sandbox pool ensures containers are ready before user requests arrive — zero cold-start delay
+- **Local/Desktop**: Workspace setup is a directory create plus an executor bind — there is no container or VM to boot
+- **Cloud**: A pre-warmed sandbox pool keeps containers ready before user requests arrive, so a run does not wait for a cold start
 - **Tool initialization**: Cached after first run (`_tools_initialized` flag) — subsequent messages skip entirely
 - **MCP connections**: Global singleton persistent connection pool — no reconnection overhead between messages
 - **TTFT monitoring**: Built-in `time_to_first_action_seconds` histogram for continuous performance validation

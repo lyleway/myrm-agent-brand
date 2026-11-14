@@ -185,7 +185,7 @@ Myrm automatically pre-warms the Anthropic/Qwen server-side prefix cache at thre
 
 1. **Agent initialization** — Right after the system prompt is built, a fire-and-forget `max_tokens=0` request seeds the cache while the user is still typing. The first real message hits a warm cache, so the cached prefix is not reprocessed and time-to-first-token drops.
 2. **Post-compaction** — After context compaction rewrites the message list, the new prefix is immediately preheated to avoid a cache miss on the next message.
-3. **Idle keep-alive** — When the agent is idle for more than 4 minutes, a background `CacheKeepAliveManager` sends lightweight probes (10 input tokens, 0 output) every 4 minutes to prevent the provider's 5-minute TTL from evicting the prefix cache. This ensures consistent 0.5-1s TTFT when users resume after thinking breaks, instead of 2-5s cold restarts. Cost: ~$0.09/day/session. The manager automatically pauses during active conversations and correctly replaces itself during LLM failover.
+3. **Idle keep-alive** — When the agent is idle for more than 4 minutes, a background `CacheKeepAliveManager` sends a zero-output probe of the cached prefix every 4 minutes to prevent the provider's 5-minute TTL from evicting it. Users who resume after a thinking break avoid a cold restart, and each probe is billed at the cache-read price. The manager automatically pauses during active conversations and correctly replaces itself during LLM failover.
 
 This is an exclusive capability — no competing framework implements prompt cache pre-warming or idle keep-alive.
 
@@ -311,7 +311,7 @@ When sub-agents execute tasks (e.g., running test suites, researching codebases)
 | **Tier 1** | `truncate_result` | Hard limit by `max_result_tokens` (last line of defense) |
 | **Tier 2** | `_auto_vault_or_truncate` | Outputs exceeding 8,000 chars are stored in ArtifactVault; parent receives a compact summary (head + tail), a `vault://` pointer, and an explicit **`file_read_tool(paths=["vault://…"])` recovery hint** |
 | **Tier 3** | `AgentHandoverState` | Structured handover (completed tasks, pending todos, risks, relevant files) is extracted and separated from the raw result |
-| **Tier 4** | **Branch-Scoped Merge** | During parent compaction, `branch_scoped_compaction.py` deterministically collects child `ArtifactTracker` physical file records and Handover states in &lt;0.2ms with zero extra LLM cost |
+| **Tier 4** | **Branch-Scoped Merge** | During parent compaction, `branch_scoped_compaction.py` deterministically collects child `ArtifactTracker` physical file records and Handover states with zero extra LLM cost |
 
 Additionally, sub-agents **inherit the full context pipeline** via `enable_context_compression`, so their internal execution already benefits from the same compression, pruning, and summarization layers — preventing bloated results from forming in the first place.
 
@@ -497,7 +497,7 @@ When compression takes longer than 3 seconds, users see a real-time progress bar
 | `fallback` | "Compression degraded, using fast fallback" | LLM error |
 | `completed` | "Context compressed successfully" (green) + tokens saved | Normal completion |
 
-The progress bar uses **upsert logic** — heartbeat updates overwrite the same entry (never stacking), and the 3-second debounce ensures API-model users (who compress in 1-2s) never see the indicator at all.
+The progress bar uses **upsert logic** — heartbeat updates overwrite the same entry (never stacking), and the 3-second debounce ensures API-model users whose compression finishes quickly never see the indicator at all.
 
 ### vs. Competitors
 

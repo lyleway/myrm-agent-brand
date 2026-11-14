@@ -42,12 +42,12 @@ Tauri 桌面客户端同样支持音频上传，原生文件对话框覆盖 30+ 
 
 Myrm Agent 支持 **4 种语音交互模式**，在设置 > 语音中可选：
 
-| 模式 | 延迟 | 工具调用 | 说明 |
-|------|------|---------|------|
-| Audio Only | ~1-2s | 通过 Agent Bridge | 标准 STT → Agent → TTS 管道 |
-| Agent Bridge | ~1-2s | 全量 Agent 工具 | 服务端 Agent 全能力闭环对话 |
-| OpenAI Realtime | ~200ms | 原生 Function Calling | WebRTC 直连 OpenAI，从 Agent Profile 动态注入工具声明 |
-| Gemini Live | ~200ms | 原生 Function Calling | WebSocket 连 Google Gemini，支持工具声明 |
+| 模式 | 延迟特征 | 工具调用 | 说明 |
+|------|---------|---------|------|
+| Audio Only | 串行（STT → Agent → TTS） | 通过 Agent Bridge | 标准 STT → Agent → TTS 管道 |
+| Agent Bridge | 串行（STT → Agent → TTS） | 全量 Agent 工具 | 服务端 Agent 全能力闭环对话 |
+| OpenAI Realtime | 直连（语音到语音） | 原生 Function Calling | WebRTC 直连 OpenAI，从 Agent Profile 动态注入工具声明 |
+| Gemini Live | 直连（语音到语音） | 原生 Function Calling | WebSocket 连 Google Gemini，支持工具声明 |
 
 ### 原生 Function Calling（Realtime 与 Gemini Live）
 

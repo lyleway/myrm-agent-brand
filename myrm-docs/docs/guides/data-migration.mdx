@@ -216,8 +216,8 @@ As projects accumulate over long operational cycles, session memory, vector inde
 3. **Running Background Task Awareness & Exclusive Write Lock**:
    - Dynamically monitors active background long-running tasks (e.g., persistent shell scripts, evaluation runs). If tasks are running, immediately rejects the migration with dynamic active task count feedback (HTTP 409 Conflict), preventing mid-task write tearing;
    - Acquires an exclusive write lock during migration and triggers WAL TRUNCATE flushing to ensure seamless database cutover.
-4. **Sub-Second Atomic Rollback**:
-   - Employs granular transactional compensation. If interrupted by cross-filesystem (EXDEV) copying errors or unexpected power failure, the system rolls back source directory state and removes partial destination artifacts in sub-seconds (zero corruption, zero leftovers).
+4. **Atomic Rollback**:
+   - Employs granular transactional compensation. If interrupted by cross-filesystem (EXDEV) copying errors or unexpected power failure, the system rolls back source directory state and removes partial destination artifacts (zero corruption, zero leftovers).
 5. **Storage Profiling & Online Compaction**:
    - Breaks storage down by category (chat and settings database, conversation state, agent workspaces, search index, long-term memory, activity logs, database backups, snapshots, and everything else); a background job drops superseded conversation checkpoints and shrinks the checkpoint database once enough space is free, and the chat database can be compacted on demand while the app keeps running.
 
@@ -233,7 +233,7 @@ Comparison targets: **Hermes**, **OpenClaw**, **Codex**, **DeepSeek-Harness**, *
 | **Triple Safeguards (Anti-Nesting + 1.2x Space)** | ✅ Strict Preflight | ❌ No space preflight | ❌ Fills disk | ❌ Broken symlinks | ❌ No validation | ❌ Collision hazard | ❌ Recursion risk |
 | **Two-Phase Sensitive Action Ticket** | ✅ Single-use signed ticket | ❌ No security ticket | ❌ No tickets | ❌ CLI direct write | ❌ Script direct write | ❌ No auth guard | ❌ No guard |
 | **Background Task Awareness (Anti-409 Tearing)** | ✅ Dynamic detection | ❌ Corrupts in-flight | ❌ Table locking | ❌ Kills processes | ❌ Write tearing | ❌ No detection | ❌ No detection |
-| **Sub-Second Atomic Rollback & 0-Remnant Cleanup** | ✅ Transactional rollback | ❌ Corrupt debris left | ❌ Manual repair | ❌ Requires recloning | ❌ Pollutes disk | ❌ Data loss | ❌ Data loss |
+| **Atomic Rollback & 0-Remnant Cleanup** | ✅ Transactional rollback | ❌ Corrupt debris left | ❌ Manual repair | ❌ Requires recloning | ❌ Pollutes disk | ❌ Data loss | ❌ Data loss |
 | **Storage Profiling & Online Compaction** | ✅ Built in | ❌ Unbounded GB growth | ❌ Orphan FTS rows | ❌ Blackbox growth | ❌ Unmanaged outputs | ❌ No compaction | ❌ No compaction |
 | **Multi-Source Discovery** | ✅ (5 auto-discovered local sources; 18 import source formats) | ❌ (1 source) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Dry-Run Deterministic Preview** | ✅ Full structured preview | ✅ (plain text) | ❌ | ❌ | ❌ | ❌ | ❌ |

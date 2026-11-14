@@ -256,7 +256,7 @@ Skills automatically adapt to your deployment environment. Each skill can declar
 
 ### Zero-Roundtrip Skill Injection
 
-When you explicitly invoke a skill (e.g., "use code-review"), Myrm injects the full SOP directly into context — no extra LLM tool call needed. This saves 2-5 seconds and 500-2000 tokens per invocation compared to the traditional "request → LLM calls select tool → load SOP" flow.
+When you explicitly invoke a skill (e.g., "use code-review"), Myrm injects the full SOP directly into context — no extra LLM tool call needed. This skips the LLM select call of the traditional "request → LLM calls select tool → load SOP" flow.
 
 The injected payload includes:
 - Full SOP content with `${SKILL_DIR}` template variables resolved

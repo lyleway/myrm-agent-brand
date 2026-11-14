@@ -47,8 +47,8 @@ Myrm 使用**语义无障碍树**而非原始 DOM 来理解页面。Agent 像屏
 
 | 路径 | 使用场景 | 速度 | 方法 |
 |------|---------|------|------|
-| **快速路径** | 默认 | 5-10ms | Playwright 原生 `ariaSnapshot()` — 零 JS 注入 |
-| **自定义路径** | 复杂边缘场景 | 20-50ms | JavaScript 遍历，支持深度控制 |
+| **快速路径** | 默认 | 较快 | Playwright 原生 `ariaSnapshot()` — 零 JS 注入 |
+| **自定义路径** | 复杂边缘场景 | 较慢 | JavaScript 遍历，支持深度控制 |
 
 ### Agent 看到什么
 
@@ -81,12 +81,12 @@ Myrm 使用**语义无障碍树**而非原始 DOM 来理解页面。Agent 像屏
 
 某些工具（如 OpenCLI）用 `elementFromPoint` 逐个扫描元素来剪枝被遮挡节点。我们刻意不做，因为：
 
-1. 每次快照增加 100-500ms（每个元素触发 reflow）
+1. 每次快照都会变慢（每个元素触发 reflow）
 2. 可能误剪有效元素（下拉菜单、提示框）
 3. Playwright 的 `click()` 已内建 actionability 检查，拒绝点击被遮挡元素
 4. 点击失败时，**自愈定位器**以 O(1) 时间修复
 
-最终效果：5-10ms 快照，Token 远少于 DOM 方案，零精度损失。
+最终效果：快照速度快，Token 远少于 DOM 方案，且没有剪枝带来的精度损失。
 
 ## 拟人化交互
 
@@ -319,9 +319,9 @@ Myrm 的 **ConsentDismisser** 在每次页面导航后自动运行——零配�
 
 ### 实际效果
 
-- 每页约 **50ms**，零 LLM 成本
+- 每页**零 LLM 成本**
 - 每次导航到 EU/CCPA 网站节省 1 次 LLM 调用
-- 100 页爬取：节省约 100 次 LLM 调用和 30K token
+- 100 页爬取：节省约 100 次 LLM 调用
 - Agent 看到干净的页面快照——没有 Cookie 横幅干扰
 
 ### 配置
@@ -344,7 +344,7 @@ Myrm 的 **ConsentDismisser** 在每次页面导航后自动运行——零配�
 
 操作时传入 `verify_goal` 参数，Myrm 的 **3 层验证漏斗** 自动启动：
 
-1. **dHash 检测**（~2ms）— 感知哈希快速判断页面是否变化。无变化则跳过 LLM 调用，节省 Token。
+1. **dHash 检测** — 感知哈希快速判断页面是否变化。无变化则跳过 LLM 调用，节省 Token。
 2. **像素级 Diff** — Canvas API 对比 + YIQ 色彩空间 + 抗锯齿检测，精准定位变化区域。
 3. **Vision LLM 评分** — 多模态 AI 对结果打分 1-5 并给出理由，确认目标是否达成。
 
@@ -394,7 +394,7 @@ Agent 使用 `verify_goal="购物车数量显示为 2"`。点击后，系统自�
 
 无竞品提供同等水平的交互式可视化监控与结构化指控能力：
 
-- **Grok @Bot click-to-control VM**：采用云端全量 VM 裸露 VNC/WebRTC 视频流，带宽占用巨大（5~15MB/s）、公网延迟高（100~300ms+），纯像素画面无 DOM/ARIA 结构化元数据，用户只能盲目抢鼠标，无法点选元素向智能体输入精准纠偏指令。
+- **Grok @Bot click-to-control VM**：采用云端全量 VM 裸露 VNC/WebRTC 视频流，带宽占用巨大、公网延迟高，纯像素画面无 DOM/ARIA 结构化元数据，用户只能盲目抢鼠标，无法点选元素向智能体输入精准纠偏指令。
 - **Skyvern**：采用 CDP `Page.startScreencast()` 连续推送 JPEG 帧——提供"视频流"体验，但**只能看不能交互**（无元素数据、无 BBox、无 Inspector 模式）。且需要 WebSocket 长连接和持续 CPU/带宽消耗。
 - **我方方案（SandboxAgentLivePeekPanel）**：专为 AI Agent 离散操作设计——事件驱动 300ms 智能消抖节流推流（带宽远低于纯 VNC 推流，仍保持无损画质）+ 可交互 ARIA/DOM `ElementOverlay` 叠加 + 句柄注入自然语言纠偏（`InspectorInstructionInput`）+ 多会话强隔离（`ChatWindowSatellites` + `useClosePanelOnChatSwitch` 切换瞬间确定性清理）+ 桌面 Micro Peek 悬停微缩透视。
 - **其他主流竞品（Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi）**：Hermes、Codex、DeepSeek-Harness 仅为无头黑盒 CLI 或落盘静态图片；OpenClaw 缺乏内嵌分屏与流式节流；Pi 缺乏沙箱 GUI——均无法提供任何实时流式视口或人机元素级指控。
@@ -707,7 +707,7 @@ Myrm 的浏览器系统经过优化，可在 $5/月云容器到低配笔记本�
 | 优化手段 | 功能说明 | 效果 |
 |:---------|:---------|:-----|
 | **自适应路由** | 先走轻量 HTTP；仅当 HTTP 结果不可用（空壳 JS 页面、反爬拦截）时才启动浏览器 | 纯 HTTP 即可渲染的页面不占用浏览器内存 |
-| **双引擎** | Camoufox（Firefox，空闲 ~40MB，可选安装）可替代 Chromium（~200MB+） | 隐身任务内存降低 5 倍 |
+| **双引擎** | Camoufox（Firefox，可选安装）可与 Chromium 并存 | 为隐身任务提供第二套引擎 |
 | **MemoryGuard** | 监控系统内存；超过 85% 时阻止新建浏览器页面 | 防止容器 OOM 崩溃 |
 | **资源拦截** | 拦截图片/样式/脚本/字体/媒体 + 3500 广告域名 | 减少网络请求和内存占用 |
 | **四层网络纵深防御** | CSP 策略 + 路由拦截 + WebRTC/WebTransport 加固 + CDP 审计监控 | 全通道封锁追踪器（HTTP、WebSocket、EventSource、sendBeacon、WebRTC） |

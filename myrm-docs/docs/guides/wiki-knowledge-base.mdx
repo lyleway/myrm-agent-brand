@@ -25,7 +25,7 @@ When ingesting large books, complex documents, or hundreds of research files, ra
 | **HITL Approval** | `WikiPendingEdits` queue | User audits and approves all synthesized concepts before permanent disk commit. |
 | **Sandbox Git Snapshot** | `vault_git.py` SSOT hook | 13 mutation points automatically commit local Git snapshots for complete time-travel auditing without remote credential risks. |
 | **Proactive Knowledge Pack Turn Injection** | `KnowledgePackSelector` + `ProactivePackMiddleware` | Retrieved concurrently at the start of each WebUI or desktop chat turn from that turn's question, relevance floor (blocks most questions the vault cannot answer), Jaccard dedup, &lt;=600 chars hard budget, 150ms lookup timeout (a slower lookup is dropped and the turn runs without snippets). Snippets are appended only to the end of the current question, so the system prompt and earlier messages stay unchanged. A run that continues after an approval or a clarification, workflow runs, the zero-LLM Quick Lane, and requests that arrive through IM channels, scheduled tasks, voice or the OpenAI-compatible API carry no snippets. Only published pages are read: pages marked draft or blocked never reach the model, and a folder of plain Markdown notes whose index is missing or unreadable is read from its files. Incognito chats and chats with memory off carry no snippets. |
-| **Session-Level Instant Knowledge Mount** | `KnowledgePickerPopover` + SQLite ATTACH Federation | Ad-hoc multi-vault binding in message input, zero-IPC federated FTS5 search, sub-second zero-LLM Quick Lane streaming. |
+| **Session-Level Instant Knowledge Mount** | `KnowledgePickerPopover` + SQLite ATTACH Federation | Ad-hoc multi-vault binding in message input, zero-IPC federated FTS5 search, zero-LLM Quick Lane streaming. |
 
 
 ## Monaco & MarkdownContent Dual-Mode Collaborative Editor
@@ -45,7 +45,7 @@ For scientific research, architectural exploration, and multi-domain engineering
 - **Inbound & Outbound Backlinks**: Built directly into the harness memory engine (`get_concept_links`), any concept card dynamically extracts both outbound references (`[[Target Concept]]`) and inbound backlinks (which other articles or tasks reference this concept).
 - **Contextual Mention Snippet Extraction**: Automatically captures the exact paragraph and surrounding sentence (`_extract_mention_record`) where the concept was referenced, allowing instant contextual preview without opening the full document.
 - **Concept Folder Tree**: Concepts are organized as a folder tree (`WikiConceptTree`) that you can search, drag to reorganize, rename and delete.
-- **Zero-Token Sandbox Roaming**: Graph exploration, tree expanding, and backlink traversal execute locally in the standalone sandbox using SQLite and AST parsing, achieving sub-millisecond responsiveness with 0 additional LLM token costs.
+- **Zero-Token Sandbox Roaming**: Graph exploration, tree expanding, and backlink traversal execute locally in the standalone sandbox using SQLite and AST parsing, with 0 additional LLM token costs.
 
 ## Consumption loop
 
@@ -78,11 +78,11 @@ In addition to statically configuring an agent's dedicated knowledge base in Set
 
 | Capability | Architecture Design | User Benefit |
 |---|---|---|
-| **In-chat popover picker** | Click the book icon in the input toolbar to trigger `KnowledgePickerPopover` with sub-millisecond fuzzy search and switch toggles | Zero context switching; attach and detach knowledge bases on the fly without leaving the chat |
+| **In-chat popover picker** | Click the book icon in the input toolbar to trigger `KnowledgePickerPopover` with fuzzy search and switch toggles | Zero context switching; attach and detach knowledge bases on the fly without leaving the chat |
 | **Context chip strip** | Mounted vaults render as purple `knowledge` chips in `ComposerContextChipStrip` with a one-click remove (`×`) button | Immediate visibility over active authoritative sources; effortless management |
 | **6-vault safety guard** | Strict cap of at most 6 mounted vaults per conversation, enforcing switch disabling and toast warnings | Aligns with SQLite single-process file attachment limits, eliminating system overload |
 | **Deferred binding & incognito isolation** | Draft sessions defer backend persistence until the first message is sent; incognito mode keeps bindings in memory only and never writes them to the backend | Eliminates race conditions; an incognito session leaves no knowledge-base binding records on the server |
-| **Native SQLite ATTACH federated search** | In-process `ATTACH DATABASE ? AS pub_{idx}` read-only federation with FTS5 BM25 and 0.9 decay RRF rank fusion | Zero IPC overhead; cross-source hybrid search latency under 50ms |
+| **Native SQLite ATTACH federated search** | In-process `ATTACH DATABASE ? AS pub_{idx}` read-only federation with FTS5 BM25 and 0.9 decay RRF rank fusion | Zero IPC overhead for cross-source hybrid search |
 | **Instant zero-LLM Quick Lane streaming** | `knowledge_query_service.py` streams `SourceSnippet` citations before model inference begins | Instant authoritative verification without waiting for expensive multi-turn LLM tool calls |
 
 ## Knowledge Lifecycle Governance Workbench (WikiGovernanceWorkbench)
@@ -565,8 +565,8 @@ Myrm provides **instant session-level multi-vault mounting and federated hybrid 
 |-----------|--------------------------------------------------|------------------------------------|
 | **Mounting UX** | Must leave conversation to edit global agent config, or paste long texts | **Inline Popover in Input Area**: search filter, instant Switch toggle, full mobile parity |
 | **Context Visibility** | Black box or whole text dumps that overwhelm context window | **Violet ContextChip Capsule**: clear display of mounted vault names with one-click unbind |
-| **Multi-Vault Retrieval** | Serial network round-trips or single-track cosine vector search | **Native SQLite ATTACH Federation**: zero-IPC unified FTS5 BM25 + RRF ranking in < 50ms |
-| **Latency & Cost** | Mandatory main model invocation with multiplied latency | **Sub-Second Quick Lane**: zero-LLM streaming of high-confidence snippets & human-readable citations |
+| **Multi-Vault Retrieval** | Serial network round-trips or single-track cosine vector search | **Native SQLite ATTACH Federation**: zero-IPC unified FTS5 BM25 + RRF ranking, all in-process |
+| **Latency & Cost** | Mandatory main model invocation with multiplied latency | **Quick Lane**: zero-LLM streaming of high-confidence snippets & human-readable citations |
 | **Prompt Cache Protection** | Raw document dumps invalidate Prompt Cache | **Precise Segment Citations**: static system prompt stays untouched, **KV Cache hit rate $\ge 95\%$** |
 
 **How to use:**

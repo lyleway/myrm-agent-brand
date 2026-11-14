@@ -81,7 +81,7 @@
 ## 模块依赖
 
 - 官网桌面下载元数据：`myrm-website/src/lib/desktop-release.ts` → GitHub Releases `Pursue-LLL/myrm-agent`；无 release 时 `/download` SaaS 优先、`CliInstallFallback` 诚实标注 localWebui 终端路径（非桌面 App），主 CTA 不暴露 GitHub Releases
-- 营销 ↔ 文档 slug 契约：`myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX + 文本禁止项 grep：legacy URL `myrm.ai`、`app.myrm.ai`、`github.com/myrm-ai`，已撤回的未实测数字宣称，以及「效果词 + 百分数」形态的未实测百分比宣称——通用句式门禁 `unmeasured-percent-claims.ts`，有公开出处的数字登记在它的允许清单）
+- 营销 ↔ 文档 slug 契约：`myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX + 文本禁止项 grep：legacy URL `myrm.ai`、`app.myrm.ai`、`github.com/myrm-ai`，已撤回的未实测数字宣称，以及「效果词 + 百分数」形态的未实测百分比宣称——通用句式门禁 `unmeasured-percent-claims.ts`，有公开出处的数字登记在它的允许清单；耗时（毫秒/微秒/带估计的秒数）、「N 倍」提速降本与「零误杀」类绝对准确率宣称由同类门禁 `unmeasured-performance-claims.ts` 拦截，配置常量与写明测量方法的数字登记在它的允许清单）
 - 分形文档门禁：`myrm-website/scripts/check-fractal-docs.ts`（`bun run test` / `validate:fractal-docs`）；`myrm-docs/scripts/check-fractal-docs.ts`（`cd myrm-docs && bun run validate:fractal-docs` / `bun run test`）
 - 架构文档引用门禁：`myrm-docs/scripts/check-doc-references.ts`（`validate:doc-refs`）——`ARCHITECTURE.md` / `README.md` / `CONTRIBUTING.md` / `*_SYSTEM.md` / 各 `_ARCH.md` 里引用的文件路径与 `bun run` 脚本名必须真实存在，每个 `_ARCH.md` 必须登记所在目录的全部条目
 - 文档 ↔ 代码事实门禁：`myrm-docs/scripts/check-docs-symbols.ts`（`validate:symbols`）——文档与官网文案里的指标名、工具名、`符号 in 路径` 锚点必须能在 `myrm-agent/` 代码里找到，需要 `myrm-agent/` 与 `myrm-agent-brand/` 并列的布局（本地 monorepo；`brand-check.yml` 把公开仓库浅克隆到检出目录旁）；`check-docs-links.ts`（`validate:links`）——站内链接必须可达，ja 页面指向未翻译页面时须回退英文页并标注「英語」；`check-ja-translation-residue.ts`（`validate:ja-translation`）——ja 页面不得混入韩文与中文专有虚词

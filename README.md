@@ -16,9 +16,9 @@
 ```bash
 bun run dev:3002          # 本地营销站（端口 3002，与 App :3000 分离）
 bun run build             # validate → bake release → next export
-bun run validate:locales  # i18n 键契约 + legacy URL / 已撤回宣称 / 未实测百分比扫描
+bun run validate:locales  # i18n 键契约 + legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数扫描
 bun run validate:docs-slugs  # 营销 slug ↔ Mintlify nav ↔ MDX orphan
-bun run validate:claims   # 营销宣称 ↔ 代码事实 + 应用内 locales 的未实测百分比扫描（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
+bun run validate:claims   # 营销宣称 ↔ 代码事实 + 应用内 locales 的未实测百分比 / 耗时 / 倍数扫描（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
 bun run test              # scripts 契约单测（desktop-release / baked-manifest / deploy-paths / docs-contract / locale 检测 / release-website / fractal-docs）
 bun run validate:fractal-docs  # 分形 _ARCH + 核心 IOP 门禁
 ```

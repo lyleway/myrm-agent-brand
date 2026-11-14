@@ -47,8 +47,8 @@ Myrm uses a **semantic accessibility tree** instead of raw DOM for page understa
 
 | Path | When Used | Speed | Method |
 |------|-----------|-------|--------|
-| **Fast Path** | Default | 5-10ms | Playwright native `ariaSnapshot()` — zero JS injection |
-| **Custom Path** | Complex edge cases | 20-50ms | JavaScript traversal with depth control |
+| **Fast Path** | Default | Faster | Playwright native `ariaSnapshot()` — zero JS injection |
+| **Custom Path** | Complex edge cases | Slower | JavaScript traversal with depth control |
 
 ### What the Agent Sees
 
@@ -75,12 +75,12 @@ Every interactive element gets a stable **ref ID** that the agent uses for preci
 
 Some tools (like OpenCLI) scan every element with `elementFromPoint` to prune occluded elements. We deliberately don't do this because:
 
-1. It adds 100-500ms per snapshot (reflow for every element)
+1. It slows every snapshot (reflow for every element)
 2. It can accidentally prune valid elements (dropdown menus, tooltips)
 3. Playwright's `click()` already refuses to click covered elements
 4. If a click fails, our **Self-Healing Locator** fixes it in O(1) time
 
-Net result: 5-10ms snapshots that are far smaller than DOM-based approaches, with zero accuracy trade-offs.
+Net result: fast snapshots that are far smaller than DOM-based approaches, without the accuracy trade-offs of pruning.
 
 ## Humanized Interaction
 
@@ -285,9 +285,9 @@ Myrm's **ConsentDismisser** runs automatically after every page navigation — z
 
 ### Real-World Impact
 
-- **~50ms per page**, zero LLM cost
+- **Zero LLM cost** per page
 - Saves 1 LLM roundtrip per page navigation on EU/CCPA sites
-- 100-page crawl: saves ~100 LLM calls and ~30K tokens
+- 100-page crawl: saves about 100 LLM calls
 - Agent sees a clean page snapshot — no cookie banner clutter
 
 ### Configuration
@@ -310,7 +310,7 @@ Every browser action can be automatically verified — no manual inspection need
 
 Pass a `verify_goal` parameter when clicking or navigating, and Myrm's **3-layer verification funnel** kicks in:
 
-1. **dHash Check** (~2ms) — Perceptual hash detects if the screen changed at all. Skips the LLM call if nothing changed, saving tokens.
+1. **dHash Check** — Perceptual hash detects if the screen changed at all. Skips the LLM call if nothing changed, saving tokens.
 2. **Pixel-Level Diff** — Canvas API comparison with YIQ color space and anti-aliasing detection for precise change localization.
 3. **Vision LLM Scoring** — Multimodal AI scores the result 1–5 with reasoning, confirming if your goal was met.
 
@@ -360,7 +360,7 @@ When Agent operates browsers or desktop apps, you never have to guess what it's 
 
 No competing product offers the same combination of interactive visual monitoring and structured steering:
 
-- **Grok @Bot click-to-control VM**: Employs raw pixel VNC/WebRTC streaming from a remote VM, resulting in high network bandwidth (5–15MB/s) and noticeable latency (100–300ms+). Because it streams pure pixels without DOM/ARIA semantic metadata, users are forced to blindly grab the mouse cursor rather than selecting elements to supply natural-language corrections.
+- **Grok @Bot click-to-control VM**: Employs raw pixel VNC/WebRTC streaming from a remote VM, resulting in high network bandwidth and noticeable latency. Because it streams pure pixels without DOM/ARIA semantic metadata, users are forced to blindly grab the mouse cursor rather than selecting elements to supply natural-language corrections.
 - **Skyvern**: Uses CDP `Page.startScreencast()` to stream continuous JPEG frames — provides a "video" experience but it is **view-only** (no element interaction, no BBox data, no Inspector mode). Also requires WebSocket long connections and continuous CPU/bandwidth consumption.
 - **Myrm (SandboxAgentLivePeekPanel)**: Specifically engineered for AI Agent discrete execution: event-driven 300ms-throttled SSE streaming (far less bandwidth than raw VNC streaming, at lossless resolution) + interactive ARIA/DOM `ElementOverlay` + direct handle injection into the instruction prompt (`InspectorInstructionInput`) + strict multi-chat isolation (`ChatWindowSatellites` + `useClosePanelOnChatSwitch` deterministic teardown) + Desktop Micro Peek hover thumbnail preview.
 - **Other Mainstream Competitors (Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi)**: Hermes, Codex, and DeepSeek-Harness are headless CLI blackboxes dumping static images or text; OpenClaw lacks in-chat split-screen live streaming; Pi lacks a sandbox GUI — none offer real-time streaming viewports or element-level human-agent co-piloting.
@@ -706,7 +706,7 @@ Myrm's browser system is designed to run efficiently on everything from $5/month
 | Optimization | What It Does | Impact |
 |:-------------|:-------------|:-------|
 | **Adaptive Routing** | Fetches over lightweight HTTP first; a browser is launched only when the HTTP result is unusable (empty JavaScript shell, anti-bot block) | No browser memory spent on pages that render over plain HTTP |
-| **Dual Engine** | Camoufox (Firefox, ~40MB idle, optional install) available alongside Chromium (~200MB+) | 5x memory reduction for stealth tasks |
+| **Dual Engine** | Camoufox (Firefox, optional install) available alongside Chromium | A second engine for stealth-sensitive tasks |
 | **MemoryGuard** | Monitors system memory; blocks new browser pages above 85% usage | Prevents OOM crashes in containers |
 | **Resource Blocking** | Blocks images, stylesheets, scripts, fonts, media + 3500 ad domains | Fewer network requests, less memory per page |
 | **4-Layer Network Defense** | CSP policy + route interception + WebRTC/WebTransport hardening + CDP audit monitoring | Trackers blocked across all channels (HTTP, WebSocket, EventSource, sendBeacon, WebRTC) |

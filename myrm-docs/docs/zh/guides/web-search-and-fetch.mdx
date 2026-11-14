@@ -184,9 +184,9 @@ Agent 可通过 `web_search_tool` 的 `time_range` 显式限制结果时间窗�
 
 | 级 | 速度 | 场景 |
 |------|-------|----------|
-| L1 HTTP | ~100ms | 静态页、API |
-| L2 Browser | ~1–3s | JS 渲染页 |
-| L3 Stealth | ~3–5s | Cloudflare、反爬站 |
+| L1 HTTP | 最快 | 静态页、API |
+| L2 Browser | 较慢（需启动浏览器页面） | JS 渲染页 |
+| L3 Stealth | 最慢（隐身浏览器会话） | Cloudflare、反爬站 |
 
 按域名的**层级熔断**：某站点的低层级反复失败、更高层级又能成功时，之后直接从更高层级起步，并定期回探低层级。
 

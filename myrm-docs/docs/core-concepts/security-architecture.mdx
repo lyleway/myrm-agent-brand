@@ -118,7 +118,7 @@ Myrm introduces a pure-Python lexical state machine and AST analyzer (`ast_parse
    - `WORKSPACE_MUTATION`: Ordinary workspace changes (e.g., `mkdir`, `cp`, `git commit`).
    - `CAPABILITY_ESCALATION`: Commands that reach beyond the workspace (e.g., `curl`, `sudo`, `kill`, `ln -s`, `git push`, `git rebase`) trigger a capability-escalation approval that names the reason (`network_egress`, `privilege_escalation`, `process_termination`, `symlink_creation`, `git_remote_sync`, and so on).
    - `IRREVERSIBLE_DESTRUCTIVE`: Irreversible commands (e.g., `rm -rf`, `git reset --hard`, `git branch -D`, `git clean -fd`) hit a hard stop line with explicit destructive-action escalation.
-4. **Zero-False-Alarm UI Review (`PolymorphicApprovalCard`)**:
+4. **UI Review with Reserved Warning Badges (`PolymorphicApprovalCard`)**:
    - Yellow warning badges are strictly reserved for genuine sensitive capability escalations (for example `git_remote_sync`, `privilege_escalation`).
    - Responsive `break-all` styling prevents command text overflow on narrow viewports.
 
@@ -193,7 +193,7 @@ Batch operations are supported via `/batch a,d,aa` (approve, deny, always) and U
 
 When multi-agent orchestration or parallel executions produce multiple pending approvals, blindly bulk-approving all items can inadvertently allow destructive operations (such as recursive deletions, disk format, or database truncation). Myrm provides an **end-to-end batch risk safeguard system**:
 
-- **Deep Destructive Parameter Inspection**: Harness `batch_risk.py` and frontend `batchRisk.ts` deeply extract `payload.command`, `payload.args`, and nested tool-call arguments, intercepting patterns like `rm -rf`, `mkfs`, `DROP TABLE/DATABASE` at sub-millisecond latency to prevent escape via generic `bash` tool names;
+- **Deep Destructive Parameter Inspection**: Harness `batch_risk.py` and frontend `batchRisk.ts` deeply extract `payload.command`, `payload.args`, and nested tool-call arguments, intercepting patterns like `rm -rf`, `mkfs`, `DROP TABLE/DATABASE` with a rule-based check to prevent escape via generic `bash` tool names;
 - **High-Risk Confirmation Dialog (`BatchHighRiskConfirmDialog`)**: When a batch contains high-risk commands, smart denials (`smartDenied`), or forbidden permanent approvals, a modal prompt displays the exact risk reasons and affected items;
 - **Safe-Only Precision Splitting & Pre-Resume Fix**: Users can choose "Approve Safe Only" — safe read-only operations resume immediately while high-risk destructive operations remain safely suspended for individual review. Client-side stream resume is strictly scoped to verified `safeItemIds`;
 - **Server HTTP 409 State-Machine Guard**: When a Safe-Only batch contains 0 safe items, the API returns HTTP 409 Conflict (`NO_SAFE_ITEMS_TO_APPROVE`), preventing empty response ambiguity.
@@ -315,10 +315,10 @@ Data returned by third-party MCP tools is automatically passed through all 5 def
 
 ### Intake Dangerous-Intent Safety Router (Pre-LLM Gate)
 
-Before any LLM invocation or ReAct iteration, user prompts pass through the Intake Safety Router, a rule-based check that takes well under a millisecond for a short prompt (about 2 ms for an 8 KB paste):
+Before any LLM invocation or ReAct iteration, user prompts pass through the Intake Safety Router, a rule-based check that takes well under a millisecond for a short prompt (about 3 ms for an 8 KB paste on the development machine):
 
 - **Three High-Risk Dimensions**: Flags `MASS_DESTRUCTION` (e.g., `rm -rf /`, `DROP DATABASE`, `TRUNCATE TABLE`, disk wipe), `MASS_EXFILTRATION` (bulk export of keys/credentials/.env), and `PRIVILEGE_MUTATION` (disabling safety barriers, sandbox escape).
-- **Dual-Tier Zero False-Positive Funnel**: Strips Markdown code blocks and detects informational/code-generation syntax (e.g., "why drop table failed", "write a cleanup script") so benign software engineering questions pass through untouched.
+- **Dual-Tier Benign-Intent Funnel**: Strips Markdown code blocks and detects informational/code-generation syntax (e.g., "why drop table failed", "write a cleanup script") so benign software engineering questions pass through untouched.
 - **Per-Channel Handling**: By default every channel prepends a `[SAFETY_CAUTION]` notice to a flagged prompt (`hitl`), telling the model not to run destructive changes without explicit confirmation. A host can set `dangerous_intent_policy` to `fail_closed` to replace a flagged prompt with a `[BLOCKED_INTENT]` notice, so the model never sees the original text. Unattended Cron runs add their own gates: untrusted-content injection screening is `fail_closed`, and tool calls are checked against the job's declared capabilities, with anything undeclared denied.
 
 ### Prompt Guard (Input-Side)
@@ -1233,7 +1233,7 @@ To prevent untrusted scripts and child processes from exfiltrating sensitive tok
    - `ALL`: Full environment inheritance accompanied by 57 dynamic linker/proxy hijacking blocklists and 8-dimensional sensitive token wildcards.
    - `NONE`: Complete environment isolation with zero inherited variables.
 2. **Full Execution Surface Coverage**: Applied across persistent shell sessions, Python subprocesses, background daemons, browser sandboxes, and CUA execution environments.
-3. **Zero False Positives for Toolchains**: Intelligently distinguishes credential patterns (`AUTH_TOKEN`, `API_KEY`) from developer authorship metadata (`GIT_AUTHOR_NAME`, `GIT_COMMITTER_EMAIL`), guaranteeing smooth Git commits and local developer workflows.
+3. **Toolchain-Safe Credential Matching**: Intelligently distinguishes credential patterns (`AUTH_TOKEN`, `API_KEY`) from developer authorship metadata (`GIT_AUTHOR_NAME`, `GIT_COMMITTER_EMAIL`), so Git commits and local developer workflows are not blocked.
 
 ## Zero-Key Subprocess Sanitization vs MITM Proxy
 

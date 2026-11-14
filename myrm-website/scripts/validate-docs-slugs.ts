@@ -21,6 +21,7 @@ import { getMobileHubDocsUrl } from '../src/lib/deploy-paths';
 import { appendLegacyUrlViolations } from './brand-url-patterns';
 import { appendRetiredClaimViolations } from './retired-claim-patterns';
 import { appendUnmeasuredPercentViolations } from './unmeasured-percent-claims';
+import { appendUnmeasuredPerformanceViolations } from './unmeasured-performance-claims';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const WEBSITE_ROOT = join(SCRIPT_DIR, '..');
@@ -202,6 +203,7 @@ function scanForbiddenContent(docsRoot: string, errors: string[]): void {
     appendLegacyUrlViolations(content, relPath, errors);
     appendRetiredClaimViolations(content, relPath, errors);
     appendUnmeasuredPercentViolations(content, relPath, errors);
+    appendUnmeasuredPerformanceViolations(content, relPath, errors);
   }
 }
 

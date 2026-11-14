@@ -7,13 +7,13 @@
  * [OUTPUT]
  * - 校验：官网上的**数量型宣称**必须与代码 SSOT 一致；轮播磁贴的 stat 不得是百分比
  *   （读起来就是实测结论）；官网不得出现未交付能力的宣称；ko 页面不得残留中文；
- *   应用内文案不得含未实测百分比宣称
+ *   应用内文案不得含未实测百分比、耗时、倍数与绝对准确率宣称
  *
  * [POS]
  * 营销数字守门人：把「数量 → 代码锚点 → 期望值」写成注册表，由本脚本逐项断言：
  * ① 锚点里仍能复现期望值（注册表自身不能过期）；② 各语种官网每一处对应数字都与期望值一致，且已登记的句式仍能命中；
  * ③ 轮播没有百分比磁贴、没有归属拔高措辞；④ 官网不含未交付能力词；⑤ ko 页面没有漏翻的中文；
- * ⑥ 应用内 locales 没有未实测百分比宣称（官网与文档的同一门禁随 build 在 validate 脚本里运行）。
+ * ⑥ 应用内 locales 没有未实测百分比/耗时/倍数/绝对准确率宣称（官网与文档的同一组门禁随 build 在 validate 脚本里运行）。
  * 锚点在 monorepo 布局的 `myrm-agent/` 里：由 brand-check（并列检出公开仓库）与本地发布 preflight（`release:website`）运行。
  */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -21,6 +21,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COUNT_CLAIMS } from './marketing-claim-registry';
 import { appendUnmeasuredPercentViolations } from './unmeasured-percent-claims';
+import { appendUnmeasuredPerformanceViolations } from './unmeasured-performance-claims';
 
 const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 const WEBSITE_ROOT = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-website');
@@ -201,14 +202,16 @@ function main(): void {
     }
   }
 
-  // ⑥ 公开仓库的应用内文案与官网、文档同一套未实测百分比门禁
+  // ⑥ 公开仓库的应用内文案与官网、文档同一组未实测宣称门禁
   const ossLocaleFiles = existsSync(OSS_LOCALES_DIR)
     ? readdirSync(OSS_LOCALES_DIR).filter((name) => name.endsWith('.json')).sort()
     : [];
-  if (ossLocaleFiles.length === 0) errors.push(`[percent] 应用内 locales 不存在或为空: ${OSS_LOCALES_DIR}`);
+  if (ossLocaleFiles.length === 0) errors.push(`[claims] 应用内 locales 不存在或为空: ${OSS_LOCALES_DIR}`);
   for (const name of ossLocaleFiles) {
     const relPath = `myrm-agent/myrm-agent-frontend/locales/${name}`;
-    appendUnmeasuredPercentViolations(readFileSync(join(OSS_LOCALES_DIR, name), 'utf8'), relPath, errors);
+    const raw = readFileSync(join(OSS_LOCALES_DIR, name), 'utf8');
+    appendUnmeasuredPercentViolations(raw, relPath, errors);
+    appendUnmeasuredPerformanceViolations(raw, relPath, errors);
   }
 
   if (errors.length) {
@@ -218,7 +221,7 @@ function main(): void {
   }
   console.log(
     `Marketing claims check OK (${COUNT_CLAIMS.length} count claims, ${MISATTRIBUTED_PHRASES.length} attribution phrases, ` +
-      `${UNDELIVERED_WORDS.length} undelivered words, ${ossLocaleFiles.length} app locale files percent-scanned)`,
+      `${UNDELIVERED_WORDS.length} undelivered words, ${ossLocaleFiles.length} app locale files claim-scanned)`,
   );
 }
 

@@ -3,11 +3,11 @@
  * - src/components/marketing/landing/marketing-keys.ts (POS: 落地页 i18n 键清单)
  * - scripts/locale-files.ts (POS: locale 读取与键断言)
  * - scripts/cloud-pricing-contract.ts (POS: 云定价与控制面计费目录对账)
- * - scripts/brand-url-patterns.ts, scripts/retired-claim-patterns.ts, scripts/unmeasured-percent-claims.ts (POS: locale 原文禁止项)
+ * - scripts/brand-url-patterns.ts, scripts/retired-claim-patterns.ts, scripts/unmeasured-percent-claims.ts, scripts/unmeasured-performance-claims.ts (POS: locale 原文禁止项)
  * - scripts/emphasis-markers.ts (POS: `**加粗**` 标记契约)
  *
  * [OUTPUT]
- * - CI 校验：manifest 键存在、Bento/对比/轮播/用例/FAQ/集成键完整、integration chip 长度、legal 法务键、cloud 全键契约与 CP catalog/plans 对齐、notFound 键、locales 无 legacy URL、已撤回数字宣称与未实测百分比宣称、加粗标记成对且只出现在经 Emphasis 渲染的字段
+ * - CI 校验：manifest 键存在、Bento/对比/轮播/用例/FAQ/集成键完整、integration chip 长度、legal 法务键、cloud 全键契约与 CP catalog/plans 对齐、notFound 键、locales 无 legacy URL、已撤回数字宣称与未实测百分比/耗时/倍数/绝对准确率宣称、加粗标记成对且只出现在经 Emphasis 渲染的字段
  *
  * [POS]
  * 营销文案 locale 契约校验；`bun run build` 前自动执行。
@@ -40,6 +40,7 @@ import { appendEmphasisViolations } from './emphasis-markers';
 import { LOCALES, ROOT, assertKey, getAt, loadCloud, loadMarketing, loadNotFound } from './locale-files';
 import { appendRetiredClaimViolations } from './retired-claim-patterns';
 import { appendUnmeasuredPercentViolations } from './unmeasured-percent-claims';
+import { appendUnmeasuredPerformanceViolations } from './unmeasured-performance-claims';
 
 /**
  * Tier-1 scoped locales (JA GTM pack): only download + metadata + notFound are
@@ -77,6 +78,7 @@ function appendLocaleTextViolations(locale: string, raw: string, errors: string[
   appendLegacyUrlViolations(raw, relPath, errors);
   appendRetiredClaimViolations(raw, relPath, errors);
   appendUnmeasuredPercentViolations(raw, relPath, errors);
+  appendUnmeasuredPerformanceViolations(raw, relPath, errors);
   appendEmphasisViolations(raw, relPath, errors);
 }
 

@@ -54,7 +54,7 @@ Identical images in the same session are **cached by content hash** — repeat u
 
 ## Async Image Generation
 
-When your agent has the **image generation** tool enabled and credentials are ready, saying “draw a banner” does **not** block the chat for 30–120 seconds.
+When your agent has the **image generation** tool enabled and credentials are ready, saying “draw a banner” does **not** block the chat while the image renders.
 
 1. The agent enqueues a background task and returns a `task_id` immediately.
 2. An **ImageTaskCard** appears in the message thread with live progress (SSE, with polling fallback).

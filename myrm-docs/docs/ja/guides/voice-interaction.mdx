@@ -42,12 +42,12 @@ Tauri デスクトップクライアントも音声アップロードに対応�
 
 Myrm Agent は **4 種類の音声対話モード**に対応し、**設定 > 音声** で選べます。
 
-| モード | レイテンシ | ツール呼び出し | 説明 |
-|--------|-----------|----------------|------|
-| Audio Only | 約 1〜2 秒 | Agent ブリッジ経由 | 標準の STT → Agent → TTS パイプライン |
-| Agent Bridge | 約 1〜2 秒 | Agent の全ツール | サーバー側 Agent による全機能クローズドループ |
-| OpenAI Realtime | 約 200 ミリ秒 | ネイティブ Function Calling | WebRTC で OpenAI へ直接、ツール宣言は Agent Profile から動的注入 |
-| Gemini Live | 約 200 ミリ秒 | ネイティブ Function Calling | WebSocket で Google Gemini へ、ツール宣言に対応 |
+| モード | レイテンシの特性 | ツール呼び出し | 説明 |
+|--------|-----------------|----------------|------|
+| Audio Only | 直列（STT → Agent → TTS） | Agent ブリッジ経由 | 標準の STT → Agent → TTS パイプライン |
+| Agent Bridge | 直列（STT → Agent → TTS） | Agent の全ツール | サーバー側 Agent による全機能クローズドループ |
+| OpenAI Realtime | 直結（音声から音声） | ネイティブ Function Calling | WebRTC で OpenAI へ直接、ツール宣言は Agent Profile から動的注入 |
+| Gemini Live | 直結（音声から音声） | ネイティブ Function Calling | WebSocket で Google Gemini へ、ツール宣言に対応 |
 
 ### ネイティブ Function Calling（Realtime と Gemini Live）
 

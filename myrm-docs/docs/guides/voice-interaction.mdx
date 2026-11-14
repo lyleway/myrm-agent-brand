@@ -42,16 +42,16 @@ The Tauri desktop client also supports audio upload with a native file dialog co
 
 Myrm Agent supports **4 voice interaction modes**, selectable in Settings > Voice:
 
-| Mode | Latency | Tool Calling | Description |
-|------|---------|--------------|-------------|
-| Audio Only | ~1-2s | Via Agent Bridge | Standard STT → Agent → TTS pipeline |
-| Agent Bridge | ~1-2s | Full Agent tools | Server-side Agent handles the conversation with all capabilities |
-| OpenAI Realtime | ~200ms | Native Function Calling | WebRTC direct connection to OpenAI with tool declarations from Agent Profile |
-| Gemini Live | ~200ms | Native Function Calling | WebSocket to Google Gemini with tool declarations |
+| Mode | Latency profile | Tool Calling | Description |
+|------|-----------------|--------------|-------------|
+| Audio Only | Sequential (STT → Agent → TTS) | Via Agent Bridge | Standard STT → Agent → TTS pipeline |
+| Agent Bridge | Sequential (STT → Agent → TTS) | Full Agent tools | Server-side Agent handles the conversation with all capabilities |
+| OpenAI Realtime | Direct (speech-to-speech) | Native Function Calling | WebRTC direct connection to OpenAI with tool declarations from Agent Profile |
+| Gemini Live | Direct (speech-to-speech) | Native Function Calling | WebSocket to Google Gemini with tool declarations |
 
 ### Native Function Calling (Realtime & Gemini Live)
 
-In Realtime and Gemini Live modes, tool declarations are dynamically injected from the selected Agent Profile. The AI can call tools (web search, memory, file ops, code execution, browser, kanban, background tasks) directly during the voice conversation — without server-side Agent relay. This enables sub-300ms tool-augmented voice interactions.
+In Realtime and Gemini Live modes, tool declarations are dynamically injected from the selected Agent Profile. The AI can call tools (web search, memory, file ops, code execution, browser, kanban, background tasks) directly during the voice conversation — without server-side Agent relay. Tool calls stay on the low-latency speech-to-speech path.
 
 ### Voice and text are one conversation
 
