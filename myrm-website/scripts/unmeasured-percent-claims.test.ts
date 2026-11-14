@@ -3,6 +3,7 @@ import {
   PERCENT_CLAIM_ALLOWANCES,
   appendUnmeasuredPercentViolations,
   findPercentClaims,
+  findRawPercentClaims,
 } from './unmeasured-percent-claims';
 
 function violations(content: string): string {
@@ -147,7 +148,16 @@ describe('unmeasured percentage claims', () => {
   });
 
   test('an allowance only excuses its own figure', () => {
-    const line = 'OpenAI reports from ~60% to ~87%, and our engine saves 70% tokens';
-    expect(findPercentClaims(line).map((c) => c.text)).toEqual(['saves 70%']);
+    for (const { snippet } of PERCENT_CLAIM_ALLOWANCES) {
+      const line = `our engine saves 70% tokens; ${snippet}`;
+      expect(findPercentClaims(line).map((c) => c.text)).toEqual(['saves 70%']);
+    }
+  });
+
+  test('the raw finder reports what the ledger then excuses', () => {
+    const line = 'It raised the score from 13.3% to 38.3%';
+    expect(findRawPercentClaims(line)).toHaveLength(1);
+    expect(findRawPercentClaims('no figure here')).toEqual([]);
+    expect(findRawPercentClaims('a 100% offline bundle')).toEqual([]);
   });
 });

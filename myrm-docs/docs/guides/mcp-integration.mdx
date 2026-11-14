@@ -640,7 +640,7 @@ For enterprise customers whose MCP servers run on private networks (behind firew
 | **Zero inbound exposure** | Enterprise network only makes outbound connections — no firewall ports, no VPN, no public IP needed |
 | **HTTPS + Token auth** | TLS (HTTPS) between tunnel-agent and control plane, plus `X-Tunnel-Token` header |
 | **Token rotation** | Authentication tokens can be rotated at any time without service interruption |
-| **Heartbeat monitoring** | 60-second stale threshold with 30-second scan interval — offline tunnels are detected and marked within 90 seconds |
+| **Heartbeat monitoring** | A tunnel whose last heartbeat is older than 60 seconds is marked offline by the next scan, which runs every 30 seconds |
 | **Instant revocation** | IT administrators can revoke tunnel access immediately via the org admin panel |
 
 ### Architecture

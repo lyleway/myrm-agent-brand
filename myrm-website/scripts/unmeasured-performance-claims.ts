@@ -147,18 +147,17 @@ const RENDER_FRAME_DELAY =
 const COMPRESSION_INDICATOR_DEBOUNCE =
   'the compression progress indicator debounce (_DEBOUNCE_SECONDS = 3.0 in myrm-agent-harness summarize_processor/guard.py)';
 const INTENT_ROUTER_MEASURED =
-  'measured on the development machine: scan_dangerous_intent takes about 0.03 ms for a short prompt and 2.7 to 3.1 ms for an 8 KB paste (five runs each)';
-const CAPABILITY_GUARD_MEASURED =
-  'measured on the development machine; the sentence states the method (range of four runs of 20,000 calls)';
-const METRIC_DEFINITION = 'describes what the metric counts (only tool calls that were invoked), not a detector accuracy';
-const TUNNEL_STALE_SCAN = 'derived from the two values in the same row: a 60-second stale threshold plus a 30-second scan interval';
+  'measured on the development machine: scan_dangerous_intent takes about 0.03 ms for a short prompt and 2.3 to 3.1 ms for an 8 KB paste (two sessions of five runs each)';
+const METRIC_DEFINITION =
+  'describes what the metric counts (memory_tool_calls counts only tools_called entries named memory_* in myrm-agent-server app/core/eval/layered.py), not a detector accuracy';
 const VOICE_HANDOFF =
   'the voice supervisor hand-off timeout (_VOICE_SUPERVISOR_TIMEOUT_S = 15.0 in myrm-agent-server app/api/voice/agent_bridge/common.py)';
 const WIKI_POLL =
   'the wiki ingest event bus poll interval (poll_interval_seconds = 5.0 in myrm-agent-server app/services/wiki/ingest_events.py)';
 const STOP_THINKING_ABORT =
   'the stop-thinking request abort timeout (10_000 ms in myrm-agent-frontend ReasoningProcessAccordion.tsx)';
-const EVAL_LAYERS = 'the benchmark re-runs the same sampled tasks in four layers, so the cost is four times the task count by construction';
+const EVAL_LAYERS =
+  'the benchmark re-runs the same sampled tasks across four layers (DEFAULT_LAYER_SPECS in myrm-agent-server app/core/eval/layered.py: bare, core, skills, memory), so the cost is four times the task count by construction';
 
 export const PERFORMANCE_CLAIM_ALLOWANCES: readonly PerformanceClaimAllowance[] = [
   { snippet: 'about 4x physical memory compression', reason: INT8_RATIO },
@@ -182,13 +181,7 @@ export const PERFORMANCE_CLAIM_ALLOWANCES: readonly PerformanceClaimAllowance[] 
   { snippet: '| (隐藏) | 无——快速压缩静默完成 | &lt;3s |', reason: COMPRESSION_INDICATOR_DEBOUNCE },
   { snippet: 'under a millisecond for a short prompt (about 3 ms for an 8 KB paste on the development machine)', reason: INTENT_ROUTER_MEASURED },
   { snippet: '短提示词耗时远低于 1 毫秒（在开发机上，约 8 KB 的粘贴文本约 3 毫秒）', reason: INTENT_ROUTER_MEASURED },
-  {
-    snippet:
-      'costs about 8–16 μs for a path that does not exist yet and about 50–60 μs when the path exists and must be resolved (range of four runs of 20,000 calls on the development machine)',
-    reason: CAPABILITY_GUARD_MEASURED,
-  },
   { snippet: 'no false positives from "enabled but never used" memory', reason: METRIC_DEFINITION },
-  { snippet: 'offline tunnels are detected and marked within 90 seconds', reason: TUNNEL_STALE_SCAN },
   { snippet: 'a voice turn that runs past ~15 seconds is handed to a background task', reason: VOICE_HANDOFF },
   { snippet: '单次语音回合超过约 15 秒会自动移交后台任务继续执行', reason: VOICE_HANDOFF },
   { snippet: 'compile circuit state (~5s)', reason: WIKI_POLL },

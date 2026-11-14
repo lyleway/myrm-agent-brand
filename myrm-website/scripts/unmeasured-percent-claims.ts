@@ -3,7 +3,7 @@
  * - 无运行时依赖（纯常量与校验 helper）
  *
  * [OUTPUT]
- * - PERCENT_CLAIM_ALLOWANCES, findPercentClaims, appendUnmeasuredPercentViolations
+ * - PERCENT_CLAIM_ALLOWANCES, findRawPercentClaims, findPercentClaims, appendUnmeasuredPercentViolations
  *
  * [POS]
  * 未实测百分比宣称的通用门禁：retired-claim-patterns.ts 禁止已撤回的具体数字，本模块禁止这类宣称的句式本身
@@ -41,26 +41,28 @@ const RATE_NOUN_CJK = String.raw`(?:成功率|命中率|准确率|準確率|精�
 // A comparator between a rate and its percentage turns the figure into a threshold ("success rate below 30%").
 // "≥70% success rate" and "at least 70% success rate" set a bar; they do not report a result.
 const NOT_AFTER_COMPARATOR = String.raw`(?<![<>≥≤]\s?)(?<!\b(?:at least|at most|below|above|under|over|more than|less than)\s)(?<!(?:至少|至多|低于|高于|超过|不足)\s?)`;
-const EN_RATE_GAP = String.raw`(?:(?!\b(?:below|above|under|over|exceeds?|at least|at most|less than|more than|threshold|default)\b|[<>≥≤])[^\n;.。；]){0,40}?`;
+// A period ends the scope of a phrase only at a sentence end; the dots in "5.6", "v1.2" and "e.g" stay inside it.
+const SCOPE_CHAR = String.raw`(?!\.\s)[^\n;。；]`;
+const EN_RATE_GAP = String.raw`(?:(?!\b(?:below|above|under|over|exceeds?|at least|at most|less than|more than|threshold|default)\b|[<>≥≤])${SCOPE_CHAR}){0,40}?`;
 const CJK_RATE_GAP = String.raw`(?:(?!低于|低於|高于|高於|少于|少於|多于|多於|大于|大於|小于|小於|不足|不到|不满|不滿|超过|超過|至少|至多|阈值|閾值|门槛|門檻|上限|下限|默认|預設|초과|[<>≥≤])[^\n;。；]){0,14}?`;
 // "30% 未満" / "30% 이하" put the comparator after the figure.
 const CJK_RATE_TAIL = String.raw`(?!\s*(?:未満|以下|以上|以内|以內|미만|이하|이상|이내))`;
 
 const PATTERN_SOURCES: readonly { source: string; flags: string }[] = [
   // English: effect verb, then the percentage ("cutting bandwidth by 90%", "saves up to 85%").
-  { source: String.raw`\b${EN_EFFECT_VERB}\b[^\n;.。；]{0,40}?${PCT}`, flags: 'gi' },
+  { source: String.raw`\b${EN_EFFECT_VERB}\b(?:${SCOPE_CHAR}){0,40}?${PCT}`, flags: 'gi' },
   // English: the percentage, then the effect noun ("30-50% faster", "99.8% size drop").
   { source: String.raw`${PCT}\s*(?:${EN_EFFECT_FILLER}\s+){0,2}${EN_EFFECT_NOUN}\b`, flags: 'gi' },
   { source: String.raw`${PCT}\s+of\s+(?:all\s+)?(?:pages|requests|cases|sites|queries|messages|calls|sessions)\b`, flags: 'gi' },
   { source: String.raw`${PCT}\s+(?:more\s+)?(?:accurate|precise|reliable|efficient|effective|productive)\b`, flags: 'gi' },
   { source: String.raw`\b(?:up to|as much as|as high as)\s*~?${PCT}`, flags: 'gi' },
-  { source: String.raw`\b(?:drop(?:s|ped)?|fell|falls?|plung\w+|collaps\w+)\b(?:(?!\b(?:below|under|beneath|less than)\b)[^\n;.。；]){0,40}?${PCT}`, flags: 'gi' },
+  { source: String.raw`\b(?:drop(?:s|ped)?|fell|falls?|plung\w+|collaps\w+)\b(?:(?!\b(?:below|under|beneath|less than)\b)${SCOPE_CHAR}){0,40}?${PCT}`, flags: 'gi' },
   // A named rate with its value ("hit rate of 85%", "成功率从 ~40% 飙升至 90%+").
   { source: String.raw`${RATE_NOUN_EN}\b${EN_RATE_GAP}${PCT}`, flags: 'gi' },
   { source: String.raw`${NOT_AFTER_COMPARATOR}${PCT}\s+(?:[\w-]+\s+){0,2}${RATE_NOUN_EN}\b`, flags: 'gi' },
   // Coverage: "95.9% Coverage", "92% line coverage", "coverage of 92%", but not "coverage is below 95%".
   { source: String.raw`${PCT}\s*(?:[\w-]+\s+){0,3}coverage\b`, flags: 'gi' },
-  { source: String.raw`\bcoverage(?!\s*${EN_COVERAGE_COMPARATOR})[^\n;.。；]{0,24}${PCT}`, flags: 'gi' },
+  { source: String.raw`\bcoverage(?!\s*${EN_COVERAGE_COMPARATOR})(?:${SCOPE_CHAR}){0,24}${PCT}`, flags: 'gi' },
   // Chinese.
   { source: String.raw`${ZH_EFFECT_VERB}[^\n;。；]{0,19}?${PCT}`, flags: 'g' },
   { source: String.raw`${PCT}\s*[^\n;。；]{0,18}?${ZH_EFFECT_NOUN}`, flags: 'g' },
@@ -92,12 +94,12 @@ export interface PercentClaimAllowance {
   readonly reason: string;
 }
 
-const OPENAI_CACHE_FIGURES = "OpenAI's documented prompt-caching hit rates";
 const ARC_AGI_3_RESULT = "OpenAI's published ARC-AGI-3 result (https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/)";
 const INT8_RATIO = 'float32 to int8 is a fixed 4-to-1 byte ratio';
-const TEAM_BOT_POST = 'attributed in the sentence to the Grok Bot Team Bot post';
+const TEAM_BOT_POST = 'attributed in the sentence to the Grok Bot Team Bot post of 2026-11-02';
 const VERDICT_THRESHOLD = 'the efficiency-breakthrough verdict threshold (token_diff_pct < -0.15 in harness eval/significance.py)';
-const COMPRESSION_START = 'the 50% marker is the configured compression-start threshold of the context budget';
+const COMPRESSION_START =
+  'the 50% marker equals the default compression-start threshold (compress_threshold = max_context_tokens * 0.5 in harness ContextConfig)';
 
 export const PERCENT_CLAIM_ALLOWANCES: readonly PercentClaimAllowance[] = [
   { snippet: '>=15% reduction in token usage', reason: VERDICT_THRESHOLD },
@@ -107,8 +109,6 @@ export const PERCENT_CLAIM_ALLOWANCES: readonly PercentClaimAllowance[] = [
   { snippet: '确定性降低超过 15% 的 Token 消耗', reason: VERDICT_THRESHOLD },
   { snippet: '上下文低於 50% 時模型推理品質最佳且成本最低', reason: COMPRESSION_START },
   { snippet: '上下文低于 50% 时模型推理质量最佳且成本最低', reason: COMPRESSION_START },
-  { snippet: 'from ~60% to ~87%', reason: OPENAI_CACHE_FIGURES },
-  { snippet: '从约 60% 提升至约 87%', reason: OPENAI_CACHE_FIGURES },
   { snippet: 'from 13.3% to 38.3%', reason: ARC_AGI_3_RESULT },
   { snippet: '从 13.3% 提升到 38.3%', reason: ARC_AGI_3_RESULT },
   { snippet: 'by roughly 75% (e.g. a 1024-dim vector', reason: INT8_RATIO },
@@ -140,21 +140,28 @@ function allowedSpans(line: string): [number, number][] {
   return spans;
 }
 
-/** Claims on one line, minus allowed figures; overlapping matches collapse to the earliest one. */
-export function findPercentClaims(line: string): PercentClaim[] {
+/** Every claim shape on the line, before the allowance ledger is applied. */
+export function findRawPercentClaims(line: string): PercentClaim[] {
   if (!PERCENT_ON_LINE.test(line)) return [];
-  const allowed = allowedSpans(line);
   const found: PercentClaim[] = [];
   for (const pattern of PATTERNS) {
     for (const match of line.matchAll(pattern)) {
-      const start = match.index ?? 0;
-      const end = start + match[0].length;
       if (isDesignProperty(match[0])) continue;
-      if (allowed.some(([from, to]) => start < to && from < end)) continue;
-      found.push({ text: match[0].trim(), start, end });
+      const start = match.index ?? 0;
+      found.push({ text: match[0].trim(), start, end: start + match[0].length });
     }
   }
-  found.sort((a, b) => a.start - b.start);
+  return found;
+}
+
+/** Claims on one line, minus allowed figures; overlapping matches collapse to the earliest one. */
+export function findPercentClaims(line: string): PercentClaim[] {
+  const raw = findRawPercentClaims(line);
+  if (raw.length === 0) return [];
+  const allowed = allowedSpans(line);
+  const found = raw
+    .filter(({ start, end }) => !allowed.some(([from, to]) => start < to && from < end))
+    .sort((a, b) => a.start - b.start);
   return found.filter((claim, i) => i === 0 || claim.start >= found[i - 1].end);
 }
 

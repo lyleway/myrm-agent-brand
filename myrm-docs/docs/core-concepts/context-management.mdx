@@ -212,7 +212,7 @@ This eliminates the `Tool message must follow tool_calls` API rejection that pla
 
 ### Session-Affinity Routing
 
-Every model request carries the session ID as a routing key, so all calls of a session reach the cache server that already holds its prompt prefix, which maximizes the provider's prefix cache hit rate. How the key travels depends on the endpoint:
+Every model request carries the session ID as a routing key, which helps the provider route a session's calls to the cache that already holds its prompt prefix. How the key travels depends on the endpoint:
 
 | Endpoint | How the key is sent |
 |----------|---------------------|
@@ -223,7 +223,7 @@ Every model request carries the session ID as a routing key, so all calls of a s
 - **Automatic detection** — The key is attached only for the endpoints above; every other provider is untouched
 - **Zero configuration** — Uses the existing session ID, no user action needed
 - **Subagent propagation** — Child agents inherit the routing key via Python ContextVar
-- **Effect** — On OpenAI, cache hit rate improves from ~60% to ~87% (OpenAI documented figures)
+- **Effect** — The key influences routing; it does not pin a request to a machine or guarantee a cache hit. OpenAI recommends it for models before GPT-5.6 and routes automatically from GPT-5.6 on
 
 ## Workspace Rules (Project-Level Context)
 

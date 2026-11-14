@@ -237,3 +237,26 @@ describe('the quoted claim spans the whole phrase', () => {
     expect(findPercentClaims(line).map((claim) => claim.text)).toEqual([quoted]);
   });
 });
+
+describe('a phrase ends at a sentence end, not at a dot inside a token', () => {
+  test.each([
+    ['verb', 'raised the GPT-5.6 score by 30%'],
+    ['verb', 'cuts api.example.com round trips by 30%'],
+    ['verb', 'v1.2 reduces startup work by 30%'],
+    ['rate noun', 'the error rate on v1.2 was 85%'],
+    ['drop', 'quality dropped on v1.2 by 40%'],
+    ['coverage', 'coverage on v1.2 reached 92%'],
+  ])('flags the %s phrase "%s"', (_shape, line) => {
+    expect(flagged(line)).toBe(true);
+  });
+
+  test.each([
+    ['verb', 'It reduces cost. Compress at 50% of the window'],
+    ['verb', 'It reduces cost... Compress at 50% of the window'],
+    ['rate noun', 'Track the hit rate. Compress at 85%'],
+    ['drop', 'The cache dropped. Compress at 50%'],
+    ['coverage', 'See the coverage report. Compress at 50%'],
+  ])('keeps the %s phrase "%s": the next sentence is another claim scope', (_shape, line) => {
+    expect(flagged(line)).toBe(false);
+  });
+});
