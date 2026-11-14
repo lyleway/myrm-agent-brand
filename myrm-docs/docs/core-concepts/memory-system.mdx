@@ -196,15 +196,14 @@ Hermes splits semantic memory and session search into separate tools; CoPaw auto
 
 ## Persistent BM25 Sparse Index (keywords never silently forgotten)
 
-Hybrid retrieval is industry consensus, but competitor BM25 channels typically die three ways: full in-memory corpus re-scoring on every query, silent 500–5000 entry ceilings (overflow is dropped without a word), and CJK tokenizers that never split Chinese. Myrm makes the keyword channel a first-class persistent index:
+Hybrid retrieval is industry consensus, but a keyword channel that rebuilds its BM25 statistics from the stored corpus has three weak points: the whole corpus is re-scored on every query, the corpus has to be capped (the overflow is dropped without a word), and a tokenizer that does not split Chinese cannot match CJK keywords. Myrm makes the keyword channel a first-class persistent index:
 
 - **Same-store persistence** — BM25 term frequencies live as a `bm25` named vector inside the same Qdrant collections as the memories themselves: incremental `upsert` on write, direct index lookup on search, zero per-query rebuilds, zero silent ceilings.
 - **Delete cascade mirror** — deleting or permanently purging memories synchronously prunes the sparse index points (`delete_by_filter`), so purged keywords never ghost back into recall.
 - **One-shot lazy backfill** — existing stores build the sparse index on first keyword query (single execution, idempotent), never blocking service startup; writes landing mid-backfill mirror immediately.
 - **Fail-open degradation** — channel failures degrade to `degraded` with a trace and never block the dense retrieval path.
 - **Full jieba CJK tokenization** — two-character Chinese words (names, codenames) tokenize on both write and search.
-
-**How we compare (honest, Oct 2026)**: on a 600-memory corpus (past a typical 500-entry ceiling), a capped channel matched **0 hits** while Myrm's persistent sparse index matched **50** — you search everything you stored.
+- **Fallback path** — Backends without sparse-index support, and the time before the index has warmed up, use a corpus-scroll BM25 path. It stops answering once the store holds more than `bm25_max_corpus_size` memories (default 5,000) and records that overflow as a `corpus_overflow` degradation with a warning, never as an unexplained empty result.
 
 ## Brand Style Memory Board (Brand Studio)
 

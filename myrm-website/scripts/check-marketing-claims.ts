@@ -1,5 +1,8 @@
 /**
  * [INPUT]
+ * - scripts/marketing-claim-registry.ts::COUNT_CLAIMS (POS: 数量型宣称注册表，概念 → 代码锚点 → 期望值)
+ * - scripts/unmeasured-percent-claims.ts::appendUnmeasuredPercentViolations (POS: 未实测百分比宣称的通用门禁)
+ * - scripts/unmeasured-performance-claims.ts::appendUnmeasuredPerformanceViolations (POS: 未实测性能宣称的通用门禁)
  * - myrm-website/locales/{zh,en,ko}.json（落地页对比表与轮播磁贴）
  * - myrm-agent / myrm-agent-harness 仓库内的代码锚点（数量型宣称的 SSOT）
  * - myrm-agent/myrm-agent-frontend/locales/*.json（公开仓库的应用内文案）
