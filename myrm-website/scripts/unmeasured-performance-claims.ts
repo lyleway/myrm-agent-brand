@@ -7,12 +7,13 @@
  *
  * [POS]
  * 未实测性能宣称的通用门禁：unmeasured-percent-claims.ts 管百分比，本模块管耗时数字（毫秒/微秒、
- * 带估计或区间的秒数）、「N 倍」式提速/降本/压缩倍数，以及「零误杀」这类绝对准确率宣称；
+ * 带估计或区间的秒数）、「N 倍」式提速/降本/压缩倍数，以及「零误杀」「零延迟」这类绝对准确率与绝对时延宣称；
  * validate-docs-slugs.ts、validate-marketing-locales.ts 与 check-marketing-claims.ts 共用。
  */
 
 /**
- * A latency, a speed-up multiple or a "zero false positives" statement is a measurement claim.
+ * A latency, a speed-up multiple or an absolute such as "zero false positives" or "zero latency" is a
+ * measurement claim.
  * Public copy may only carry one when a reproducible measurement or a named source stands behind
  * it, so the gate flags the claim shape and the author either words the mechanism instead or
  * registers the sourced figure in PERFORMANCE_CLAIM_ALLOWANCES.
@@ -73,12 +74,16 @@ const DEFAULT_NEAR_NUMBER = new RegExp(
   'iu',
 );
 
-/** Absolute accuracy statements cannot be measured, so they are claims in any wording. */
-const ABSOLUTE_ACCURACY: readonly RegExp[] = [
+/** Absolutes (no false positives, no latency) cannot be measured, so they are claims in any wording. */
+const ABSOLUTE_CLAIMS: readonly RegExp[] = [
   /\b(?:zero|0|no)[- ]false[- ](?:positives?|kills?|alarms?|negatives?)\b/gi,
   /(?:零|0 ?)(?:误杀|誤殺|误报|誤報|误伤|誤傷)/g,
   /(?:0|零|zero) ?(?:语法错误|syntax errors?)/gi,
   /誤(?:検知|検出|報)ゼロ|오탐 ?(?:0|제로|없)/g,
+  /\b(?:zero|0|null)[- ](?:latency|delay|lag)\b|\bkeine (?:Latenz|Verzögerung)\b/gi,
+  /零(?:延迟|延遲|时延|時延|延时|延時|卡顿|卡頓)/g,
+  /遅延ゼロ|レイテンシゼロ|ゼロレイテンシ|ゼロ遅延/g,
+  /제로 ?레이턴시|지연 ?제로|지연 시간 ?(?:0|제로|없)/g,
 ];
 
 const CONTEXT_RADIUS = 48;
@@ -197,7 +202,7 @@ export function findRawPerformanceClaims(line: string): PerformanceClaim[] {
     const context = line.slice(Math.max(0, start - CONTEXT_RADIUS), start + match[0].length + CONTEXT_RADIUS);
     if (EFFECT.test(context) && !isConfigured(line, start, start + match[0].length)) add(match);
   }
-  for (const pattern of ABSOLUTE_ACCURACY) {
+  for (const pattern of ABSOLUTE_CLAIMS) {
     for (const match of line.matchAll(pattern)) add(match);
   }
   return found;
@@ -225,7 +230,7 @@ export function appendUnmeasuredPerformanceViolations(content: string, relPath: 
     for (const claim of findPerformanceClaims(line)) {
       errors.push(
         `Unmeasured performance claim in ${relPath}:${index + 1} ("${claim.text}"); ` +
-          'word the mechanism instead of a number, or register a sourced figure in PERFORMANCE_CLAIM_ALLOWANCES',
+          'word the mechanism instead of a figure or an absolute, or register a sourced figure in PERFORMANCE_CLAIM_ALLOWANCES',
       );
     }
   });

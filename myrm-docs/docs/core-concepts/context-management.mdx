@@ -458,7 +458,7 @@ When emergency context recovery occurs (overflow, model failure), users never ex
 
 ### Deterministic Fallback
 
-If the LLM-based summarizer fails (network error, timeout, auth failure), a **deterministic fallback** immediately produces a non-LLM truncation summary. The user's conversation is never blocked — the reply continues with slightly less compression quality but zero delay.
+If the LLM-based summarizer fails (network error, timeout, auth failure), a **deterministic fallback** immediately produces a non-LLM truncation summary. The user's conversation is never blocked — the reply continues right away with slightly less compression quality.
 
 ### Circuit Breaker
 

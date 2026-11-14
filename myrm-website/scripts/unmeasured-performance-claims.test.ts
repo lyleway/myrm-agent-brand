@@ -52,7 +52,7 @@ describe('unmeasured performance claims', () => {
     '执行速度提升 100 倍',
     '実行コストを 10 倍から 60 倍まで削減します',
     '비용을 3배 절감합니다',
-    // Absolute accuracy statements.
+    // Absolute accuracy and latency statements.
     'Zero False Positives for Toolchains',
     'a Dual-Tier Zero False-Positive Funnel',
     'ensures 0 false positives on large tables',
@@ -62,6 +62,19 @@ describe('unmeasured performance claims', () => {
     '双阶零误报漏斗',
     '毫秒响应+0语法错误',
     '誤検知ゼロの承認カード',
+    '| **Direct** | Under budget | Full tool schemas loaded upfront | Zero-latency tool calls |',
+    'at **zero LLM cost, zero latency, and without touching the prompt cache**',
+    'memory retrieval remains intact with zero lag or data loss',
+    'the reply continues with slightly less compression quality but zero delay',
+    'typing is decoupled from parsing for silky-smooth, 0-latency input',
+    '完整 schema 预加载 | 零延迟调用',
+    '且零 LLM 成本、零时延、不触碰提示词缓存',
+    '使用瀏覽器原生語音合成，零成本零延遲',
+    '本文は遅延ゼロで透過',
+    'ブラウザ標準の音声合成を使用します。コストゼロ・レイテンシゼロです',
+    '기본 브라우저 음성 합성 사용, 제로 레이턴시',
+    '무료이며 지연 시간 없음',
+    'Verwendet native Browser-Sprachsynthese, keine Kosten und keine Latenz',
   ])('flags "%s"', (content) => {
     expect(violations(content)).toContain('Unmeasured performance claim');
   });
@@ -98,9 +111,13 @@ describe('unmeasured performance claims', () => {
     'archive items expire after 30 seconds',
     'sends a probe every 4 minutes against the 5-minute TTL',
     'a 600s total wall clock',
-    // Numberless idioms stay out of scope.
+    // Numberless idioms stay out of scope; "wait" and "overhead" are not latency figures.
     '毫秒级唤醒与秒级回滚',
     'instant restore with zero-flash cold start',
+    '"stat": "Zero wait", "statLabel": "No TLD wait · derived from the domain you already have"',
+    '快捷命令零等待，/stop 瞬间生效',
+    'zero LLM cost and zero IPC overhead for hybrid search',
+    'Zero-LLM direct output of quota diagnostics',
     // Accuracy wording that names a mechanism instead of an absolute.
     'native dev toolchains and wildcard bindings pass through',
     'keeps large SQL tables from being mistaken for repetition',

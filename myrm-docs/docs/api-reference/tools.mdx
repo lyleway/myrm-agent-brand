@@ -42,7 +42,7 @@ When you connect MCP servers with many tools, Myrm automatically selects the opt
 
 | Route | Condition | Behavior | User Experience |
 |-------|-----------|----------|-----------------|
-| **Direct** | Server tools ≤ threshold AND within aggregate budget | Full tool schemas loaded upfront | Zero-latency tool calls |
+| **Direct** | Server tools ≤ threshold AND within aggregate budget | Full tool schemas loaded upfront | No discovery step before a call |
 | **PTC / Skill** | Server tools > threshold OR aggregate budget exceeded | Wrapped as a Skill (`skill_search` → `skill_select` → PTC) | On-demand discovery via skill search |
 
 Connecting a 50-tool MCP server does not inflate your Turn1 prompt — large servers are demoted to Skills and discovered on demand. Direct MCP tools show their real names in the UI.

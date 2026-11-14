@@ -977,7 +977,7 @@ Long jobs and quiet threads get closed without babysitting:
 
 ## Channel Quota Diagnostics & Group RBAC Zero-LLM Direct Output
 
-Managing token usage, rate limits, and member permissions across messaging channels requires zero-latency transparency without consuming LLM inference budgets:
+Managing token usage, rate limits, and member permissions across messaging channels requires transparency that does not consume LLM inference budgets:
 
 1. **Zero-LLM Token Direct Output**:
    - When a user sends `/quota` (or `@bot /quota` in groups), the router intercepts the request in the Inbound Pipeline and immediately aggregates usage records from local SQLite;
