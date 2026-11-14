@@ -58,8 +58,9 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * execution-lease heartbeat of background queues, the Guarded-Finally busy-state
  * release protocol, a Plans tree per subagent, the preflight sanitizing of API
  * keys, the Agents Hub page, agent governance (idle and overlap checks, merge
- * wizard), the Fleet KPI board with its Pending card and the pain-point assembly
- * wizard of the skill gateway. Copy describes the mechanism that exists instead.
+ * wizard), the Fleet KPI board with its Pending card, the agent template
+ * marketplace and the pain-point assembly wizard of the skill gateway. Copy
+ * describes the mechanism that exists instead.
  * The heartbeat form needs "dynamic" or the feature's own name, so ordinary lease
  * or TTL wording is not flagged. An entry is deleted in the commit that ships its
  * mechanism.
@@ -158,6 +159,11 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   {
     pattern: /Fleet\s+(?:KPI|Pending)|Fleet\s*概览|舰队概览|플리트\s*개요|フリート概要/i,
     label: 'Fleet KPI board or Pending card',
+    reason: NO_MECHANISM,
+  },
+  {
+    pattern: /Template\s+Marketplace|模板市场|템플릿\s*마켓|テンプレート(?:マーケット|市場)/i,
+    label: 'agent template marketplace',
     reason: NO_MECHANISM,
   },
   {

@@ -99,6 +99,10 @@ describe('retired claim patterns', () => {
     ['导航与舰队概览的全局待审数字', 'Fleet KPI board or Pending card'],
     ['Fleet 概览的 Pending 卡片', 'Fleet KPI board or Pending card'],
     ['내비게이션과 플리트 개요의 카운터', 'Fleet KPI board or Pending card'],
+    ['Agent/Team Template Marketplace', 'agent template marketplace'],
+    ['Agent/Team 模板市场', 'agent template marketplace'],
+    ['Agent/Team 템플릿 마켓', 'agent template marketplace'],
+    ['テンプレートマーケットから選ぶ', 'agent template marketplace'],
     ['Pain-Point-Driven 3-Step Wizard', 'pain-point agent assembly wizard'],
     ['3-Step Bottleneck Alignment Wizard', 'pain-point agent assembly wizard'],
     ['痛点驱动 3 步极简装配', 'pain-point agent assembly wizard'],
@@ -144,6 +148,9 @@ describe('retired claim patterns', () => {
     'Pain points of the competitor stack, and the bottleneck of one reviewer',
     'tool governance, approval gates and skill lifecycle governance',
     '技能生命周期治理与安全卸载',
+    'a skill marketplace with a scan before every install',
+    '技能市场里安装前先扫描',
+    'Agent/Team Templates summoned from the composer',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

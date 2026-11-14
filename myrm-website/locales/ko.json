@@ -329,7 +329,7 @@
         "tools": "도구 및 기능"
       },
       "llmList": "OpenAI · Anthropic · Google Gemini · DeepSeek · Qwen · Kimi (Moonshot) · MiniMax · 01.AI · Zhipu · Baichuan · SiliconFlow · xAI · Groq · Mistral · OpenRouter · Vercel AI Gateway · Ollama · LM Studio · vLLM 등 28+",
-      "toolsList": "MCP 프로토콜 · 실시간 4D 토큰 경제학 및 Net ROI 워크로드 측정기 · 스트림 네이티브 추론 스크러버 및 의사결정 앵커 원장 · 24/7 무인 루프 물리적 서킷 브레이커 · 기업 3대 가치 사슬 주간 보고서 SOP · IM 채팅 결정 Wiki 자동 추출 · 고엔트로피 터미널 로그 증류 · 자가 치유 상태 머신 · 산업 등급 OpenTelemetry 원격 측정 및 SRE 자세 · Second Brain 프리셋 및 유지보수 Cron 블루프린트 · 다중 소스 지식 동기화 (Gmail/GDrive/Feishu/RSS) · 세션 단위 통합 지식베이스 선택기(다중 DB 즉시 사용 + SQLite 연합 검색) · 매 턴 규칙 주입(매 턴 해당 턴의 질문으로 검색, 검색이 150ms를 넘으면 해당 턴의 주입을 포기) · MCP 설정 GUI · MCP 대화형 확인(HITL) · 시간 제한 Scoped 권한 상승과 자동 물리 회수 · 비밀번호 관리자와 명령 수준 평문 키 없는 관리 · Agent/Team 템플릿 마켓 · Mermaid 다이어그램 · 구조화된 명확화 폼 · 역방향 MCP Server · 휴대폰 한 문장으로 비동기 배정과 결과 직접 전송 · 채널 인바운드 데이터 평면과 사전 민감어 세정 · 물리적 손상 페이지 초 단위 점프 구조와 3단계 파열 방지 종료 · 이중 트랙 연쇄 물리 기억 분쇄와 캐시 축출 · 긴 Query 고판별도 IDF 필터링 · 대형 모델 비용 없는 결정론적 행동 특징 측정 · 전 체인 증거 추적과 즉석 컨텍스트 재생 서랍 · 자기 강화 붕괴 방지와 진짜 증거 체인 감시 · 초장 스크린샷 자동 기하 슬라이싱과 무손실 파싱 · OpenAI 호환 프록시 · 통합 기억 · OpenAPI · Google Workspace OAuth · xAI SuperGrok OAuth · Gitee/GitHub/GitLab 원클릭 통합 · WeChat 공개 계정 초안(HITL) · 워크스페이스 스마트 정리(HITL) · 워크스페이스 테마와 배경화면 · **테마 스튜디오** · **최초 설치 스킨** · **Agent Widget 테마 동기화** · **데스크 펫 accent 테마 동기화** · **커뮤니티 테마 마켓** · 동기화 디렉터리 마운트 + OpenClaw 마이그레이션 · 브라우저 · 파일 시스템 · 터미널 · 정기 작업과 네이티브 /loop 주기 스케줄링 · 코드 실행 · @codebase 개요 · Web Search + Fetch · X (Twitter) 검색 · 데이터베이스 · Claude Code 외부 에이전트 · Codex CLI 외부 에이전트 · 전문가 팀 탐색과 원클릭 소환",
+      "toolsList": "MCP 프로토콜 · 실시간 4D 토큰 경제학 및 Net ROI 워크로드 측정기 · 스트림 네이티브 추론 스크러버 및 의사결정 앵커 원장 · 24/7 무인 루프 물리적 서킷 브레이커 · 기업 3대 가치 사슬 주간 보고서 SOP · IM 채팅 결정 Wiki 자동 추출 · 고엔트로피 터미널 로그 증류 · 자가 치유 상태 머신 · 산업 등급 OpenTelemetry 원격 측정 및 SRE 자세 · Second Brain 프리셋 및 유지보수 Cron 블루프린트 · 다중 소스 지식 동기화 (Gmail/GDrive/Feishu/RSS) · 세션 단위 통합 지식베이스 선택기(다중 DB 즉시 사용 + SQLite 연합 검색) · 매 턴 규칙 주입(매 턴 해당 턴의 질문으로 검색, 검색이 150ms를 넘으면 해당 턴의 주입을 포기) · MCP 설정 GUI · MCP 대화형 확인(HITL) · 시간 제한 Scoped 권한 상승과 자동 물리 회수 · 비밀번호 관리자와 명령 수준 평문 키 없는 관리 · Agent/Team 템플릿 · Mermaid 다이어그램 · 구조화된 명확화 폼 · 역방향 MCP Server · 휴대폰 한 문장으로 비동기 배정과 결과 직접 전송 · 채널 인바운드 데이터 평면과 사전 민감어 세정 · 물리적 손상 페이지 초 단위 점프 구조와 3단계 파열 방지 종료 · 이중 트랙 연쇄 물리 기억 분쇄와 캐시 축출 · 긴 Query 고판별도 IDF 필터링 · 대형 모델 비용 없는 결정론적 행동 특징 측정 · 전 체인 증거 추적과 즉석 컨텍스트 재생 서랍 · 자기 강화 붕괴 방지와 진짜 증거 체인 감시 · 초장 스크린샷 자동 기하 슬라이싱과 무손실 파싱 · OpenAI 호환 프록시 · 통합 기억 · OpenAPI · Google Workspace OAuth · xAI SuperGrok OAuth · Gitee/GitHub/GitLab 원클릭 통합 · WeChat 공개 계정 초안(HITL) · 워크스페이스 스마트 정리(HITL) · 워크스페이스 테마와 배경화면 · **테마 스튜디오** · **최초 설치 스킨** · **Agent Widget 테마 동기화** · **데스크 펫 accent 테마 동기화** · **커뮤니티 테마 마켓** · 동기화 디렉터리 마운트 + OpenClaw 마이그레이션 · 브라우저 · 파일 시스템 · 터미널 · 정기 작업과 네이티브 /loop 주기 스케줄링 · 코드 실행 · @codebase 개요 · Web Search + Fetch · X (Twitter) 검색 · 데이터베이스 · Claude Code 외부 에이전트 · Codex CLI 외부 에이전트 · 전문가 팀 탐색과 원클릭 소환",
       "more": "More integrations coming soon"
     },
     "testimonials": {
@@ -1142,8 +1142,8 @@
           "myrmAgent": "쓰기·삭제·패치·명령 실행 전에 자동으로 스냅샷하며, 대화만 또는 대화와 파일을 함께 메시지 단위로 되돌릴 수 있습니다. git 저장소가 아니어도 되고, 모드를 켤 필요도 없습니다"
         },
         "taskWorkspaceRow": {
-          "feature": "작업이 실행되는 곳 · 입력창 아래 폴더 한 줄, 카드도 모드 탭도 없음",
-          "hermes": "CLI는 현재 폴더에서 동작하고, 데스크톱은 나중에 대화의 폴더를 바꿀 수 있음",
+          "feature": "작업이 실행되는 곳 · 입력창 아래 폴더 한 줄",
+          "hermes": "CLI는 현재 폴더에서 동작하고, 데스크톱은 프로젝트 단위로 구성되며 나중에 대화의 폴더를 바꿀 수 있음",
           "openclaw": "새 세션 화면에서 프로젝트, 폴더, 워크트리 또는 저장소를 선택",
           "myrmAgent": "입력창 아래 한 줄이 현재 작업 폴더(선택하지 않으면 세션 폴더)를 보여줌 · 폴더 선택을 기다리지 않고 바로 입력 · 첫 메시지부터 선택한 폴더에서 실행 · 데스크톱은 OS 기본 폴더 선택창, 웹은 최근 폴더를 기억하는 선택기 · 빠진 표준 사무용 폴더 4개를 한 번에 생성 · 격리 사본은 사용자 선택이 아님: 모든 파일 변경을 자동 스냅샷하고 메시지 단위로 되돌릴 수 있음"
         }
