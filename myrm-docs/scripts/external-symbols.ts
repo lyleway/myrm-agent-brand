@@ -63,6 +63,7 @@ export const EXTERNAL_SYMBOLS: ReadonlyMap<string, string> = new Map<string, str
     'hygiene_timeout_seconds',
     'kanban_create',
     'multi_agent',
+    'profile_routes',
     'protect_last_n',
     'request_directory',
     'sessions_spawn',
