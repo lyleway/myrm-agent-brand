@@ -538,8 +538,8 @@
         "subAgent": {
           "feature": "多 Agent 协作 · DAG 编排 · 对抗式验证 · 结构化证据交接",
           "hermes": "Kanban + Batch Tasks（无证据链绑定，长对话 Dump 易爆炸）",
-          "openclaw": "展示型看板 · JiuwenSwarm：workflow.py 静态 DAG + CLI/TUI",
-          "myrmAgent": "**默认干净的子代理目录**：不绑定就不挂隐藏专家；内置 6 个精选专家（Office 3 个 + 浏览器 + 代码探索 + cron 专用审查）+ 22 个双语 Agent/团队模板 + 4 个按会话临时工；Office 3 个在 Agent 设置页可见，浏览器专家需先开启 Browser；8种编排（链式/批量/DAG/竞速/验证/蜂群/多方案竞争/委员会辩论）+ 批量/委员会/多方案三种多Agent模式均有成本预检（≥$0.50自动审批卡），非浅层 LLM fan-out + **结构化交接协议（`AgentHandoverState` SSOT）**：冻结契约收敛几万字无序对话，父通知 Token 压缩 85%+；每个事实发现强绑定代码/文档证据与归一化置信度（HIGH/MEDIUM/LOW），消除脑补；批量聚合自动去重全量引文并注入 `source_task_id` 与 `agent_type` 证据谱系标签，100% 责任追溯；叶子节点硬封禁计划任务等特权工具，防止越权；SubagentDetailDrawer 专属面板可视化呈现 + 按需注入 6 个 LLM 委派工具（默认 0 tok 不占 Prompt Cache）+ 双轨 Agent 协作（内部 Sub-Agent 专属任务图 `delegate_task_tool` + 外部标准化 ACP 编码器专属 `invoke_acp_agent_tool` 彻底消除多模型调用歧义与 Schema 漂移）+ 双控制面：Agent 工具 + REST Dashboard（cancel/steer/list/session pause/token+model）+ Session 级委派暂停（优于 Hermes 全局 spawn_paused）+ Fork 子代理 + **子 agent bash HITL → 父对话审批卡**（共享 checkpointer 恢复；**Chrome LIVE E2E 5/5** 含多轮 WebUI Approve；Claude Code/OpenClaw 子任务 HITL dead-end）+ Auto Vault（vault:// 协议 + SSE 前端推送）+ 级联取消 + 对抗验证（**代码级角色分离**：Expert→CouncilOpinion + Chair→CouncilResult 含交叉辩论——竞品仅靠 Prompt 指示角色分工，LLM 可违反；**防伪验证**：未实际执行代码声称 PASS → 自动 FAIL，系统级执行证据追踪）+ 10+ GUI + 12 态生命周期 + ACP + 默认无墙钟超时 + 四层安全网（max_turns/停滞检测/budget_tokens/max_cost_usd）+ 可选双层超时（非致命wait + 3x硬安全网，输入校验≤0→禁用，最小30s下限）+ 前端 isNodeOvertime 多策略卡死检测 + 事件驱动**停滞探测**（零额外开销，工具执行中 4x 容忍，Dashboard 告警 + IM 推送 + 桌面通知）+ **实时工作证明**（SUBAGENT_LOG 工具流 + FILE_DIFF 含完整 diff + SUBAGENT_PROGRESS token/成本/ETA + ARTIFACT_CONTENT——全程实时推送，非竞品事后提取）+ **Dashboard 高级可视化**（HeaderSummary 总代理/成本/模型分布 + SortFilterBar 4排序×4过滤 + AggregateBadge 子树成本/tokens/后代数 + MiniGantt CSS 时间线——GUI 原生，碾压 Hermes CLI TUI）+ 4层模型解析链 + **失败时保留部分进展**（4条失败路径全覆盖：LLM错误/预算耗尽/超时/运行时异常均返回已完成工作，父Agent可复用80%结果仅补做剩余——竞品子Agent失败后工作全部丢失） + **SCIP 2026-07：核心 preset SSOT fail-fast + L3 父工具集合并 session browser 工具（开 Browser 即可委派，无 Not in parent toolkit）+ browser/analysis YAML 对齐 canonical 工具**（API Live E2E · 10864 项编排+安全+恢复+UI+多路复用+共识+协议+预算+可视化+Goal引擎+Webhook全链路测试通过 0 失败 · 核心模块覆盖率受 CI 门禁约束 · **Dashboard Chrome LIVE E2E 3/3（2026-07-20）**）"
+          "openclaw": "Workboard（卡片 + Agent 工具）· JiuwenSwarm：workflow.py 静态 DAG + CLI/TUI",
+          "myrmAgent": "**默认干净的子代理目录**：不绑定就不挂隐藏专家；内置 6 个精选专家（Office 3 个 + 浏览器 + 代码探索 + cron 专用审查）+ 20 个双语 Agent/团队模板 + 4 个按会话临时工；Office 3 个在 Agent 设置页可见，浏览器专家需先开启 Browser；8种编排（链式/批量/DAG/竞速/验证/蜂群/多方案竞争/委员会辩论）+ 批量/委员会/多方案三种多Agent模式均有成本预检（≥$0.50自动审批卡），非浅层 LLM fan-out + **结构化交接协议（`AgentHandoverState` SSOT）**：冻结契约收敛几万字无序对话，父通知 Token 压缩 85%+；每个事实发现强绑定代码/文档证据与归一化置信度（HIGH/MEDIUM/LOW），消除脑补；批量聚合自动去重全量引文并注入 `source_task_id` 与 `agent_type` 证据谱系标签，100% 责任追溯；叶子节点硬封禁计划任务等特权工具，防止越权；SubagentDetailDrawer 专属面板可视化呈现 + 按需注入 6 个 LLM 委派工具（默认 0 tok 不占 Prompt Cache）+ 双轨 Agent 协作（内部 Sub-Agent 专属任务图 `delegate_task_tool` + 外部标准化 ACP 编码器专属 `invoke_acp_agent_tool` 彻底消除多模型调用歧义与 Schema 漂移）+ 双控制面：Agent 工具 + REST Dashboard（cancel/steer/list/session pause/token+model）+ Session 级委派暂停（优于 Hermes 全局 spawn_paused）+ Fork 子代理 + **子 agent bash HITL → 父对话审批卡**（共享 checkpointer 恢复；**Chrome LIVE E2E 5/5** 含多轮 WebUI Approve；Claude Code/OpenClaw 子任务 HITL dead-end）+ Auto Vault（vault:// 协议 + SSE 前端推送）+ 级联取消 + 对抗验证（**代码级角色分离**：Expert→CouncilOpinion + Chair→CouncilResult 含交叉辩论——竞品仅靠 Prompt 指示角色分工，LLM 可违反；**防伪验证**：未实际执行代码声称 PASS → 自动 FAIL，系统级执行证据追踪）+ 10+ GUI + 12 态生命周期 + ACP + 默认无墙钟超时 + 四层安全网（max_turns/停滞检测/budget_tokens/max_cost_usd）+ 可选双层超时（非致命wait + 3x硬安全网，输入校验≤0→禁用，最小30s下限）+ 前端 isNodeOvertime 多策略卡死检测 + 事件驱动**停滞探测**（零额外开销，工具执行中 4x 容忍，Dashboard 告警 + IM 推送 + 桌面通知）+ **实时工作证明**（SUBAGENT_LOG 工具流 + FILE_DIFF 含完整 diff + SUBAGENT_PROGRESS token/成本/ETA + ARTIFACT_CONTENT——全程实时推送，非竞品事后提取）+ **Dashboard 高级可视化**（HeaderSummary 总代理/成本/模型分布 + SortFilterBar 4排序×4过滤 + AggregateBadge 子树成本/tokens/后代数 + MiniGantt CSS 时间线——GUI 原生，碾压 Hermes CLI TUI）+ 4层模型解析链 + **失败时保留部分进展**（4条失败路径全覆盖：LLM错误/预算耗尽/超时/运行时异常均返回已完成工作，父Agent可复用80%结果仅补做剩余——竞品子Agent失败后工作全部丢失） + **SCIP 2026-07：核心 preset SSOT fail-fast + L3 父工具集合并 session browser 工具（开 Browser 即可委派，无 Not in parent toolkit）+ browser/analysis YAML 对齐 canonical 工具**（API Live E2E · 10864 项编排+安全+恢复+UI+多路复用+共识+协议+预算+可视化+Goal引擎+Webhook全链路测试通过 0 失败 · 核心模块覆盖率受 CI 门禁约束 · **Dashboard Chrome LIVE E2E 3/3（2026-07-20）**）"
         },
         "dynamicWorkflow": {
           "feature": "动态工作流 · 运行时 DAG，无需重新部署",
@@ -556,7 +556,7 @@
         "multiChannel": {
           "feature": "全渠道触达 · 26渠道+端内Agent切换+三级绑定+双模式路由+身份隔离+Agent主动推送+IM文件Revert",
           "hermes": "~19平台, 无Topic级Agent绑定；send_message_tool 无 GUI 白名单收件人选择",
-          "openclaw": "易断连, 无审批通知；无 Agent 跨渠道推送 GUI",
+          "openclaw": "审批提示可转发到 Slack、Discord、Telegram",
           "myrmAgent": "26 渠道原生深度集成（Telegram/Slack/Discord/飞书/iMessage/WeChat/企微/WhatsApp/LINE/Matrix/Signal 等），端内 InlineKeyboard 一键切换 Agent（竞品均无），双模式路由：`/cc fix bug` 临时用 Claude 回复而不改变绑定、`/cc` 持久绑定。三级 Topic Binding（Thread→Chat→Channel）+ 五维 Agent 隔离（Prompt/Model/Tools/MCP/Memory）+ 完整 GUI（ChannelRoutingSection：话题发现 + Agent 绑定 + 高风险工具警告）。**企业 IM 内网直连（今天可用）**：钉钉 Stream WebSocket + 企微 AI Bot 长连接 + 自建加密 Webhook，WebUI 配凭据即启，零公网 IP——无需再包一层 Unified Gateway。**Topic→Vault/Project 工作区绑定**：每话题 Project 下拉或 IM `/bind workspace=project:uuid|/path`，执行前 sync 到 chat SSOT——远程 IM 不再落入空 JIT 沙箱（OpenClaw 仅 Agent 级 workspaceDir；Hermes 无）；解绑双向清空 + 解析失败 fail-loud；**（2026-07-28）**。**Obsidian vault 写入保真**：file_edit 自动补回 YAML frontmatter + vault 内 `.md` 不跑 prettier。**Universal render 多 chunk 出站 SSOT**（CJK 全角标点 + fence 保真 · 全 provider send/placeholder 对齐 · **3 Chrome E2E 2026-08-22** · 竞品部分渠道硬截断或 [i/n] spam）。Per-channel 独立预算隔离（防止单频道耗尽全局配额，SSE 实时告警+DB 持久化重启恢复）+ **IM `/status` 一站式诊断**（session 信息/累计费用/调用次数/渠道每日预算用量/Agent 运行态——竞品 /usage 仅显示 token，无费用无预算）。Agent 主动 `channel_notify_tool`：**动态 running 渠道下拉** + pairing 收件人白名单 + **附件 workspace 边界** + send_tracked 可靠投递 + **应用内 chat 收件箱真实落库**；**sync 失败 WebUI toast + DLQ 告警链；子 Agent 默认无法越权发 IM**（**live MiniMax-M2.7 E2E + + Chrome round42 全流程**2026-07-07 深度审计）。IM 实时工具进度透出（如「🔍 Searching: AI 编程工具」而非笼统的「Searching...」）——通用 fallback 覆盖所有工具含自定义 MCP，竞品仅支持硬编码工具。IM `/new` 会话边界清理：级联取消所有子代理+清空排队消息+重置安全设置+审批残留清理——竞品仅单层取消且不处理审批。**Outbound HITL 草稿审核**：per-topic `draft_review` 模式拦截 AI 回复为待审草稿，WebUI Drawer + IM 按钮双通道审批，可配超时策略（auto_send/auto_reject），销售/客服合规刚需（竞品仅停留在概念层面）。**IM `/undo` `/retry` 联动文件快照 Revert**：在微信/Telegram/飞书等 IM 中发送 `/undo` 不仅撤销消息，还自动还原 Agent 修改过的文件（独家，竞品仅桌面 GUI 支持文件 revert，IM 渠道无此能力），`message_id` 全链路一致保证 + i18n 本地化反馈 +。全通过（2026-07-14 实测）。**飞书深度 SDK 集成**：不止收发消息——原生支持飞书文档(Docx blocks)读写 + 评论事件驱动回复 + Wiki 知识库检索 + Bitable 多维表格 CRUD（5 大模块，全市场独家；竞品仅基础消息）；**企微加密验签** + 消息去重 + 事件循环隔离保障大规模部署稳定性。**全通过**。**5 层确定性 LLM 前置拦截**（行业首创）：每条消息在到达 LLM 前经过 5 层零 Token 开销的确定性处理——消息去重（TTL）、斜杠命令分发（21 系统指令+动态 Skill）、Risk Detection（编译正则引擎）、FAQ 语义缓存（embedding+双校验）、策略+会话门控（debounce+合并+并发控制），常见问题直接回复，不消耗任何 LLM Token。。**多应用并发实例 + 凭据热编辑（2026-08-16）**：飞书/微信支持同类型多应用**同时在线**（默认 5 实例/类型），非竞品「切换」模型（lark-cli 仅 profile 切换、同时只激活一个）——自建应用 + 多租户应用消息独立收发互不干扰；每实例独立凭据**加密持久化**（同一个 `channel_credentials_config_key` 解析器为写、读、删提供同一个键）；凭据过期在设置页**直接编辑保存即热生效**（`ChannelGateway.swap_channel` 原子替换，失败自动回滚旧实例），无需重启服务；QR 扫码即可添加新应用；删除实例二次确认（不可逆防护）+ 失败时对话框保持打开可重试。**全渠道 /quota 零 Token 极速直出与群聊 RBAC 免死锁（2026-09-27）**：沙箱本地直出，ASCII 10 格动态进度条 + 00:00 UTC 相对倒计时（约 X 小时 Y 分后刷新），0 LLM Token 浪费且保护 Prompt Cache；独创群聊 Sender-Scoped RBAC 与只读命令免阻断放行（/status, /quota, /help），即便成员今日发言超额限流仍可自查配额，彻底杜绝权限死锁；WebUI 移动端自适应管理；26 项单元+集成+真实 Chrome E2E 全绿。 · **本项相关测试 6,700+ 项**（server + harness，2026-10-21 实测口径：按测试函数计数，参数化用例更多）"
         },
         "voiceInteraction": {
@@ -735,15 +735,15 @@
         },
         "mobileRemote": {
           "feature": "手机指挥台 · 离席也能看进度、点批准、改指令",
-          "hermes": "_no",
-          "openclaw": "macOS 远程模式(SSH+CLI)",
+          "hermes": "聊天软件与 ntfy 推送；其仓库里没有找到手机端 App",
+          "openclaw": "原生 iOS / Android App；审批走 Web Push",
           "myrmAgent": "完整 PWA（Serwist 离线缓存+安装引导+版本自动更新）· E2EE 加密配对令牌 Hub · 实时 Status Board（SSE 进度·视觉审批·语音 push-to-talk·中途 steer 纠正·紧急停止·**Browser/Desktop Live Preview** — Agent 操作画面实时截图预览，Lightbox 全屏放大，浏览器/桌面 Tab 切换，可折叠卡片，零新 API）· **Remote Spawn 远程派活**（手机上直接新建任务：选 Agent + Project + 初始消息 → 自动建会话+签发 scoped token+autoStart 首消息，30次/分限流）· **Mobile Artifact 交付物**（手机直接查看 AI 生成的文件——图标+文件名+大小+预览+下载，16 种类型全覆盖，零后端改动）· **Web Push VAPID 离线推送**（8 类事件——审批/目标/健康/预算/任务/渠道/系统/OAuth；关闭浏览器仍通过 Push Service 收到告警；**点审批推送一键打开 ApprovalDrawer，聊天 Tab 已开也不漏**；iOS PWA 引导安装；过期订阅自动清理）· 远程节点事件触发（iOS Shortcuts/Tasker→Agent 自动化，零保活零耗电）· （2026-10-21 实测口径） · 零安装浏览器即用——碾压 OpenClaw CLI-first 远程模式和 Orca Tailscale"
         },
         "agentTemplates": {
           "feature": "智能体 · 模板+导出导入",
           "hermes": "仅~15预设",
           "openclaw": "_no",
-          "myrmAgent": "28预设（每个预设配备专属场景引导提示，即选即用）+ 10+ 模板（个人+团队原子创建含回滚，新增企业财务与关账审计专家模板）+ 一键克隆完整Agent配置 + Profile Time Machine（10版本历史回溯，业界独有）+ 17种沟通风格 + 导出导入"
+          "myrmAgent": "26预设（每个预设配备专属场景引导提示，即选即用）+ 20 个模板（16 个个人 + 4 个团队，原子创建含回滚，含财务经营与对账分析专员模板）+ 一键克隆完整Agent配置 + Profile Time Machine（10版本历史回溯）+ 17种沟通风格 + 导出导入"
         },
         "companion": {
           "feature": "AI 伴侣 · 15 物种 + Hermes 7 态 Petdex + HITL waiting + 游戏化进化",
@@ -940,13 +940,13 @@
         "evalFramework": {
           "feature": "智能评估 · 私有回归用例 + 防污染隔离 + 统计置信区间",
           "hermes": "开发者专属离线 Python 脚本（仅终端可用，无 GUI、无私有用例沉淀）",
-          "openclaw": "_no（ClawEval 是 CLI 选型工具，不是回归评测）",
+          "openclaw": "无：ClawEval 是 CLI 选型工具，不是回归评测",
           "myrmAgent": "GUI 集成评测引擎 — 7 维断言（工具 / 状态 / 沙箱与任务原生测试 / 语义 LLM 判官 / 检索质量 / 压缩续接 / 后置验收，判官模型与提示词可自定义）· **私有回归用例**：会话右键「淬炼为评测用例」，一次调通的业务场景立刻变成防倒退资产；换模型、改提示词后一键复跑对比通过率（竞品要么只有开发者脚本、要么只能跑公开数据集，你的私有踩坑谁也测不出来）· **防作弊防污染四件套**：金丝雀隔离（对齐 SWE-bench / BIG-bench 口径）、隐藏测试只读挂载（Agent 跑的时候根本看不到答案）、轨迹级作弊审计、提案器与测试集物理隔离（Train/Val/Test 三分法 + 稳定哈希分层，不按分数挑用例）· **统计不靠感觉**：McNemar 配对检验 + 1000 次配对 Bootstrap 置信区间，回归结论带区间而不是一个好看的百分比 · **失败会分锅**：9 类失败模式归因 + Pareto 分布，告诉你 30% 到底败在哪而不是只给一个通过率 · **报告诚实**：模型、判官模型、harness 版本、抽样、中止、预算上限、去污染状态全部写在报告里，不用「跑通了」掩盖「只跑了一半」"
         },
         "kanbanUI": {
           "feature": "任务分发看板 (Kanban) · 告别日志刷屏，多智能体进度清晰可见",
-          "hermes": "文本打印",
-          "openclaw": "展示看板",
+          "hermes": "控制台 Kanban 标签页（含 Review 列），另有 CLI 与斜杠命令",
+          "openclaw": "Workboard 插件：卡片看板加会话看板，Agent 可用工具创建、认领、完成卡片",
           "myrmAgent": "Worker 自治认领—Lead 只建任务、无需人肉分配 · DAG 完成自动解锁下游 · 每任务 Git Worktree 并行改码 · 共享工作区智能写串行（Per-Workspace Lock 规范化真实路径排队，心跳实时进度提示，彻底防止同目录并发覆盖）· 31 组件 GUI + 活动流实时 promoted/completed · Chat `kanban_add_task` 成功卡 +「在看板查看」深链过滤（竞品无 GUI 闭环）· Agent 挂附件后看板 📎 一点开 Drawer 即下载（SSRF 安全 kanban_attach）· 毫秒事件驱动（非 5s 轮询）· 架构级防谎（Worker/Orchestrator 工具面分离——Worker 无法谎称创建子任务，优于 Hermes 运行时 DB 验证）+ CompletionVerifier 双层质量闸 · 9 态生命周期 + IN_REVIEW 人工审批门（已验证任务须操作员 approve/reject 后才能完成——审批不可被 LLM 工具绕过，竞品无任务级审批）· 任务级技能配置闭环：GUI 技能选择器（与 agent 面板同源技能库，搜索多选）+ API 存在性校验（无效技能 id 400 + 可用技能提示，杜绝「配了不生效」静默失败）+ 运行中任务编辑「下次运行生效」提示 · Chrome E2E 4/4 · 1002 项 Kanban 测试全绿 · Hermes 概念兼容 · OpenClaw 仅展示我们可编可验可深链"
         },
         "kanbanConcurrentQueue": {

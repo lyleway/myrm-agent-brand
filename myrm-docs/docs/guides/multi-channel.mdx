@@ -498,7 +498,8 @@ On iOS, the card automatically detects whether the app is running in standalone 
 Tapping a push notification opens the exact chat and **approval drawer** — not just the homepage.
 
 - **Approval requests** navigate to `/{chat_id}?approval={id}`; the WebUI opens the global ApprovalDrawer and strips the query param for a clean URL
-- **Service Worker routing** sanitizes same-origin paths and, when your chat tab is already open, calls `navigate()` instead of focus-only — so a new approval on an open tab still opens the drawer (OpenClaw's SW only compares pathname and misses this)
+- **Tasks awaiting review** navigate to `/settings/kanban?board_id={id}&status=in_review`; the Kanban settings page opens that board with the In Review status filter on
+- **Service Worker routing** sanitizes same-origin paths and, when your chat tab is already open, calls `navigate()` instead of focus-only — so a new approval on an open tab still opens the drawer
 
 ## Background Task Auto-Reply
 
@@ -758,7 +759,7 @@ The **Webhook Channel** can deliver results to any external system by POSTing st
 
 ## Remote Approval (HITL)
 
-When controlling your agent remotely via IM channels, high-risk tool calls (file edits, shell commands) trigger an **in-channel approval prompt** — the industry's only IM-native HITL system.
+When controlling your agent remotely via IM channels, high-risk tool calls (file edits, shell commands) trigger an **in-channel approval prompt**; however you answer, the decision lands in the same persistent record as a WebUI approval.
 
 ### How It Works
 

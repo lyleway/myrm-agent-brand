@@ -10,10 +10,11 @@
 | `unmeasured-performance-claims.ts` | 核心 | 未实测性能宣称的通用门禁（百分比之外的另一半）：毫秒/微秒数字、带估计/区间/上界的秒数、「sub-second」类无数字上界、「under a second」「一秒内」类带数字的上界、紧挨提速/降本/压缩词的「N 倍」、不带「×」的倍数说法（3 times faster、several-fold、twice as fast、doubles/halves、in half、an order of magnitude、翻倍/成倍/减半/数倍/半減/절반；紧挨提速降本或效率转化类结果词才算）、「零误杀 / 0 误报」类绝对准确率宣称与「零延迟 / zero latency」「零停机 / zero downtime」「零数据丢失 / zero data loss」类绝对时延、可用性与持久性宣称一律拒绝，改写成机制表述；超时/去抖/重试/TTL/轮询/档位倍率等配置值、按设计加倍的退避/重试/间隔、围栏代码块与无标记的纯秒数放行；有公开出处、由配置常量推出或写明测量方法的数字登记在 `PERFORMANCE_CLAIM_ALLOWANCES`（片段 + 来源理由，只放行该片段自己的数字）；「毫秒级」「秒级」这类不带数字的量级俗语、「零等待」与单个机制的保证（「消息零丢失」「数值参数零丢失」）不在范围内；validate 脚本与 `check-marketing-claims.ts` 共用 | ✅ |
 | `roadmap-citation-claims.ts` | 核心 | 竞品对比页的路线图条目号门禁：`(#251)`、`（#167 / #215 / #478）` 这类括号内的两三位条目号一律拒绝；条目号属于私有规划，贴在能力描述旁等于把待分析的草案当成现货，放在别处则暴露内部路线图的规模与进度，对比页只写「在路线图上」；单位数与四位数不算条目号；`validate-docs-slugs.ts` 只对各语言的 `competitor-comparison.mdx` 调用 | ✅ |
 | `emphasis-markers.ts` | 核心 | locale 里 `**加粗**` 标记的契约：标记成对（集成列表按 chip 成对），且只出现在经 `<Emphasis>` 渲染的字段（`EMPHASIS_RENDER_SITES`）；给新字段写标记前，先让它的组件走 `Emphasis` 再登记路径；validate 脚本共用 | ✅ |
+| `compare-cell-markers.ts` | 核心 | 对比表竞品格的 `_no` / `_yes` 标记契约：组件只把这两个整串值渲染成图标，其余带下划线前缀的文案（译成别的语言的标记、`_no` 后面跟说明）会原样印在页面上，因此一律拒绝；只检查竞品列，行标题与 Myrm 列不检查；validate 脚本共用 | ✅ |
 | `cp-billing-contract.json` | 核心 | 独立仓 CI 云定价回退（对齐 CP catalog/plans） | — |
 | `cloud-pricing-contract.ts` | 核心 | cloud 定价文案（美元价、WU 额度）与 CP `catalog.py`/`plans.py` 数值对账（本地优先读 CP，否则读 contract） | ✅ |
 | `locale-files.ts` | 核心 | locale JSON 读取（`ROOT`/`LOCALES`/loaders）+ 点路径取值与键断言；locale 校验脚本共用 | ✅ |
-| `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en/ko 全量；ja 只校验其覆盖的命名空间）+ legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 / 加粗标记契约扫描；cloud 定价对账委托 `cloud-pricing-contract.ts` | ✅ |
+| `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en/ko 全量；ja 只校验其覆盖的命名空间）+ legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 / 加粗标记 / 竞品格标记契约扫描；cloud 定价对账委托 `cloud-pricing-contract.ts` | ✅ |
 | `i18n-ko-bulk-translate.py` | 辅助 | 从 en SSOT 批量机翻 `locales/ko.json`（Google Translate + placeholder 保护；缓存 `locales/.ko-translate-cache.json`） | ✅ |
 | `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh/ja 三语）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数；竞品对比页另扫括号内的路线图条目号，一律拒绝） | ✅ |
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |
@@ -36,6 +37,7 @@
 | `unmeasured-performance-vocabulary.test.ts` | 辅助 | 性能门禁词表契约：时长单位与上界、带符号与不带符号的倍数、配置词与默认值、按设计加倍的退避、绝对宣称与围栏跳过逐词样例单测 | — |
 | `claim-allowances-live.test.ts` | 辅助 | 允许清单保鲜：百分比与性能两张清单的每一条都必须仍在官网文案、文档站或并列检出的应用内 locales 里放行一条真实宣称句式，句子改写或删除后留下的陈旧条目会失败；应用内 locales 缺席时只校验其余条目 | — |
 | `emphasis.test.ts` | 辅助 | 加粗标记切分、`Emphasis` 组件渲染与字段登记契约单测 | — |
+| `compare-cell-markers.test.ts` | 辅助 | 竞品格标记契约单测：整串 `_no` / `_yes` 与普通文案放行，译成别的语言的标记与带说明的 `_no` 被拒绝，只检查竞品列，缺失或畸形行忽略，三种全量 locale 的现有文案全部可渲染 | — |
 
 ## 构建链
 

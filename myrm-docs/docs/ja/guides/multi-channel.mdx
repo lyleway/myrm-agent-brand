@@ -488,7 +488,8 @@ iOSではPWA standalone動作中かをカードが自動検知し、必要時は
 push通知タップで正確 chat と**承認ドロワー**を開く——ホーム頁でなく。
 
 - **承認要求**は`/{chat_id}?approval={id}`へ。WebUIが全体承認ドロワーを開き、クリーンURL用にクエリ除去
-- **Service Worker振分**は同一起源パスを消毒。 chat タブ既開時はfocusのみでなく`navigate()`呼出——開タブの新規承認もドロワーが開く（OpenClawのSWはpathname比較のみで取逃し）
+- **レビュー待ちタスク**は`/settings/kanban?board_id={id}&status=in_review`へ。カンバン設定ページがそのボードを In Review ステータスフィルター付きで開く
+- **Service Worker振分**は同一起源パスを消毒。 chat タブ既開時はfocusのみでなく`navigate()`呼出——開タブの新規承認もドロワーが開く
 
 ## バックグラウンドタスク自動返信
 
@@ -748,7 +749,7 @@ curl -X POST https://your-server/v1/chat/completions \
 
 ## リモート承認（HITL）
 
-IMチャネル経由リモート操作時、高リスクツール呼び出し（ファイル編集・シェル命令）は**in-channel承認プロンプト**発火——業界唯一のIMネイティブHITL系。
+IMチャネル経由リモート操作時、高リスクツール呼び出し（ファイル編集・シェル命令）は**in-channel承認プロンプト**を発火。どこで回答しても、決定は WebUI の承認と同じ永続レコードに残る。
 
 ### 仕組み
 

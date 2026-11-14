@@ -8,9 +8,10 @@
  * - scripts/unmeasured-percent-claims.ts::appendUnmeasuredPercentViolations (POS: 未实测百分比宣称的通用门禁)
  * - scripts/unmeasured-performance-claims.ts::appendUnmeasuredPerformanceViolations (POS: 未实测性能宣称的通用门禁)
  * - scripts/emphasis-markers.ts (POS: `**加粗**` 标记契约)
+ * - scripts/compare-cell-markers.ts (POS: 对比表竞品格 `_no` / `_yes` 标记契约)
  *
  * [OUTPUT]
- * - CI 校验：manifest 键存在、Bento/对比/轮播/用例/FAQ/集成键完整、integration chip 长度、legal 法务键、cloud 全键契约与 CP catalog/plans 对齐、notFound 键、locales 无 legacy URL、已撤回宣称（数字与代码里不存在的能力）与未实测百分比/耗时/倍数/绝对准确率宣称、加粗标记成对且只出现在经 Emphasis 渲染的字段
+ * - CI 校验：manifest 键存在、Bento/对比/轮播/用例/FAQ/集成键完整、integration chip 长度、legal 法务键、cloud 全键契约与 CP catalog/plans 对齐、notFound 键、locales 无 legacy URL、已撤回宣称（数字与代码里不存在的能力）与未实测百分比/耗时/倍数/绝对准确率宣称、加粗标记成对且只出现在经 Emphasis 渲染的字段、对比表竞品格的下划线前缀只允许整串 `_no` / `_yes`
  *
  * [POS]
  * 营销文案 locale 契约校验；`bun run build` 前自动执行。
@@ -39,6 +40,7 @@ import {
 } from '../src/components/marketing/cloud/cloud-marketing-keys';
 import { appendLegacyUrlViolations } from './brand-url-patterns';
 import { validateCloudPricingAgainstCp } from './cloud-pricing-contract';
+import { appendCompareCellMarkerViolations } from './compare-cell-markers';
 import { appendEmphasisViolations } from './emphasis-markers';
 import { LOCALES, ROOT, assertKey, getAt, loadCloud, loadMarketing, loadNotFound } from './locale-files';
 import { appendRetiredClaimViolations } from './retired-claim-patterns';
@@ -188,6 +190,7 @@ for (const locale of LOCALES) {
       }
     }
   }
+  appendCompareCellMarkerViolations(locale, localeRows, errors);
 
   assertKey(locale, marketing, 'marketing', 'highlightsCarousel.eyebrow', errors);
   assertKey(locale, marketing, 'marketing', 'highlightsCarousel.title', errors);

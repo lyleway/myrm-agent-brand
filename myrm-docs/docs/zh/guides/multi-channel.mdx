@@ -440,7 +440,8 @@ Agent 可主动向配置渠道推送 — 无需轮询。
 点击推送通知会直达对应会话并**弹出审批抽屉**——不是只打开首页。
 
 - **审批请求**跳转到 `/{chat_id}?approval={id}`；WebUI 打开全局 ApprovalDrawer 并剥离 query，保持 URL 干净
-- **Service Worker 路由**校验同源路径；若聊天 Tab 已打开，在 query 变化时调用 `navigate()` 而非仅 focus——新审批不会漏开抽屉（OpenClaw 的 SW 只比 pathname，存在此缺陷）
+- **待审任务**跳转到 `/settings/kanban?board_id={id}&status=in_review`；看板设置页会打开该看板并带上 In Review 状态过滤
+- **Service Worker 路由**校验同源路径；若聊天 Tab 已打开，在 query 变化时调用 `navigate()` 而非仅 focus——新审批不会漏开抽屉
 
 ## 后台任务自动回复
 
@@ -687,7 +688,7 @@ curl -X POST https://your-server/v1/chat/completions \
 
 ## 远程审批（HITL）
 
-通过 IM 渠道远程控制 Agent 时，高危工具调用（文件编辑、Shell 命令）会触发**渠道内审批提示** —— 行业唯一的 IM 原生 HITL 系统。
+通过 IM 渠道远程控制 Agent 时，高危工具调用（文件编辑、Shell 命令）会触发**渠道内审批提示**；无论你在哪里作答，决定都会写入与 WebUI 审批相同的持久记录。
 
 ### 工作流程
 

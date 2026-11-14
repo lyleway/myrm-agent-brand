@@ -34,16 +34,18 @@ Myrm 提供可视化看板跟踪复杂多步任务，以及强大的子 Agent �
 - **可通知**：`REVIEW_REQUESTED` 经 `BACKGROUND_TASK_DONE` 路由到源会话
 - **可追溯**：reject reason + review history 出现在 worker 上下文中
 
-竞品（Hermes / OpenClaw / deer-flow / LobsterAI / CoPaw / jiuwenclaw）均无任务级人工审批门。Kanban 生命周期现为 **9 态 + 27 种事件**。
+「待审」列并非 Myrm 独有：Hermes 的 Kanban 同样有 Review 列（由 worker 申请评审，纯人工评审看板是一项配置），OpenClaw 的 Sessions 看板则按运行状态与 PR 状态给会话分列。Myrm 的审批门多出来的是：要求属于任务本身——`require_approval=true` 在创建任务时设定，验证通过的任务由 Dispatcher 自己停在 In Review，唯一的出口是 approve 或 reject。在 2026-11-15 读到的 Hermes 源码里，卡片可以创建成 `blocked`（CLI 说明里是给需要人立即处理的卡片用的），但没有找到「创建时设定、做完后必须等人评审」的标记。Kanban 生命周期现为 **9 态 + 27 种事件**。
 
 ### 待审可见与直达
 
-任务进入 **In Review** 后，无需任何寻找成本：
+任务进入 **In Review** 后，找到它不需要任何额外步骤：
 
-- **全局待审聚合**——所有等待你审批的任务（跨项目）聚合进导航栏徽标的全局数字（另含失败的定时任务），随时知道有几件事等你拍板，绝无遗漏。
-- **一点直达**——点击 Web Push 待审通知，直接落到对应看板的 **In Review** 列。即使任务属于当前筛选项目之外，深链也能自动定位目标板。
-- **状态过滤**——任意看板可一键只看 in-review 任务。
-- **抽屉内审批**——approve 完成并自动推进依赖；reject 回写 reason 返回 Ready，计数实时回落。
+- **全局计数**——跨项目所有等你审批的任务，与其他待处理的审批、近 24 小时失败的定时任务一起，合计进导航栏「项目」标签的徽标。
+- **一点直达**——点击待审任务的 Web Push 通知，会打开对应看板并自动带上 **In Review** 状态过滤；任务即使属于当前筛选项目之外，深链也能定位到目标看板。
+- **状态过滤**——任意看板可一键只看待审任务。
+- **抽屉内审批**——approve 完成任务并推进依赖；reject 回写 reason 并退回 Ready；计数随即回落。
+
+徽标只是计数，点击不会直达待审列；IM 渠道里的提醒只含任务标题与结果，不带看板链接。
 
 ### 关键特性
 

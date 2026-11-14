@@ -34,7 +34,18 @@ For tasks created with `require_approval=true`, the dispatcher parks a successfu
 - **Notified**: `REVIEW_REQUESTED` routes to the source chat via `BACKGROUND_TASK_DONE`
 - **Traceable**: rejected reason + review history appear in the worker's context
 
-No competitor (Hermes, OpenClaw, Codex, DeepSeek-Harness, Pi, OpenCode) offers a task-level human approval gate integrated into an active visual DAG execution board. Kanban lifecycle spans **9 states + 27 events**.
+A review column is not unique to Myrm: Hermes' Kanban also has a Review column (a worker asks for review, and human-only review boards are a setting), and OpenClaw's Sessions board groups sessions by run state and pull-request state. What Myrm's gate adds is that the requirement belongs to the task: `require_approval=true` is set when the task is created, the dispatcher itself parks the verified task in In Review, and the only way out is approve or reject. In the Hermes sources read on 2026-11-15, a card can be created as `blocked` (the CLI describes it as for cards that need human operations right away), but we found no creation-time flag that makes a finished task wait for review. Kanban lifecycle spans **9 states + 27 events**.
+
+### Pending visibility and direct access
+
+Once a task is **In Review**, finding it takes no extra steps:
+
+- **One global count**: tasks waiting for your approval, across all projects, add up in the badge on the navigation bar's Projects tab, together with other pending approvals and scheduled runs that failed in the last 24 hours.
+- **One-click landing**: tapping the Web Push for a task awaiting review opens its board with the **In Review** status filter on. The link finds the board even when it belongs to a project other than the one currently filtered.
+- **Status filter**: any board can be filtered to show only the tasks in review.
+- **Approve in the drawer**: approve completes the task and moves its dependents forward; reject writes the reason back and returns the task to Ready; the count drops right away.
+
+The badge is a count, not a link: it does not jump to the review column. Reminders in IM channels carry the task title and result, not a board link.
 
 ### Key Features
 
