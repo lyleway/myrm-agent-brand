@@ -23,7 +23,6 @@ Persistence is only useful if the data survives a crash intact. Myrm writes ever
 This guarantee covers the state that matters most:
 
 - **Context snapshots** — conversation snapshots written before each compression cycle survive restarts intact, so long sessions recover their full context
-- **Teammate mailbox JSONL** — inter-agent message history never corrupts mid-write, keeping multi-agent collaboration state consistent
 - **Skill instance & state files** — skill configuration and runtime state round-trip atomically
 - **Encryption keys** — written atomically with `0o600` permissions, so keys are never truncated (which would make all historical data undecryptable) and never exposed
 - **Usage ledger** — append-only writes guarded by a lock, so concurrent appends never interleave into a corrupt ledger

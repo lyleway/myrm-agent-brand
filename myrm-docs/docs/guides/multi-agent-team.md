@@ -72,7 +72,6 @@ Tool prompts for LLMs should guide action without noise. Myrm's sub-agent tool s
 - **Elimination of Internal Implementation Noise** — The schemas carry no in-memory TTLs, cache pointers, or non-actionable code comments, which frees up precious context space.
 - **Strict Parameter Schemas across 5 Modes** — Explicitly enforce required parameters for `single`, `batch`, `parallel`, `council`, and `alternatives` modes, preventing parameter misalignments on lightweight open models.
 - **Precise Waiting vs Inspection Guidance (`wait` vs `list`)** — Clear instructions direct LLMs to use `subagent_control_tool(action='wait')` for synchronous background completion (preventing wasteful token-burning poll loops) and `action='list'` for global status inspection.
-- **Enforced P2P Communication Boundaries** — Clarified that `send_teammate_message_tool` is strictly active only when executing within a sub-agent with a populated `<active_teammates>` roster.
 
 ### 10. Async Review on Deliverables: Comment, Send Back, Done
 

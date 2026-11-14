@@ -74,7 +74,6 @@ Myrm 将后台子代理生命周期与父流解耦：
 - **剔除实现细节噪音**——彻底剥离内存缓存 TTL、底层锁指针等对模型无正向引导作用的代码细节，释放宝贵的上下文窗口。
 - **严格收口 5 种编排模式入参**——针对 `single`、`batch`、`parallel`、`council`、`alternatives` 明确参数约束（如 Council 强制要求提供 ≥2 个专家类型与目标），从根源杜绝弱模型的参数错传与幻觉。
 - **精准的执行与巡检指引（wait vs list）**——大模型使用 `subagent_control_tool(action='wait')` 自动同步等待后台异步任务，彻底告别消耗大量上下文与计费轮数的死循环轮询；使用 `action='list'` 进行全局状态巡检。
-- **P2P 点对点通信边界守卫**——明确 `send_teammate_message_tool` 仅在子智能体拥有兄弟名册（`<active_teammates>`）时被激活，主智能体与单机上下文零误用。
 
 ### 10. 专家团队发现与输入框「+」一键召唤闭环 (Productized Discoverability & Summon Closure)
 

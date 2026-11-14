@@ -247,7 +247,6 @@ Sub-agents operate under strict budget and logic limits:
 When multiple agents collaborate on related tasks, they can communicate directly without going through a parent coordinator:
 
 - **`kanban_comment`** — Any worker can leave comments on any task's thread (not just their own), sharing intermediate findings, flagging issues, or coordinating with sibling tasks. Comments support Markdown and are displayed with author identity in the Event Timeline.
-- **`TeammateMailbox` P2P** — Session-scoped mailbox with JSONL persistence for direct agent-to-agent messaging. Messages survive process restarts. Built-in rate limiting (30 messages per sender per 60 seconds) prevents agent communication storms.
 - **Agent Identity** — Each task card in the Kanban UI displays the assigned agent's name and avatar. The task drawer includes a full agent assignment dropdown with avatar preview, making team composition visible at a glance.
 - **Multimodal Context** — Tasks support file attachments via `TaskAttachment`, and the context builder automatically assembles multimodal queries (text + images) for vision-capable models.
 - **One-click attachments on the board** — When a worker attaches files, the task card shows a paperclip badge; one click opens the Task Drawer to preview or download—no hidden double-click shortcuts required.
