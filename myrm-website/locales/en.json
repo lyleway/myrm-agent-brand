@@ -310,7 +310,7 @@
         "team": {
           "tag": "Team",
           "title": "A teammate in every group chat",
-          "description": "Create real AI employees for your company: prebuilt specialists across finance, legal, and coding with persistent sandbox seats and dedicated email addresses, working 24/7. Give the group a named shared identity so everyone talks to the same Ariel: it remembers the thread, recalls past decisions, and keeps working across handoffs. Group chats run on shared credentials that never touch your private data; DMs stay personal. Freeze or audit anytime with one click. Completion receipts land in-thread when long jobs finish; stall nudges @mention quiet threads with open items (opt-in).",
+          "description": "Create real AI employees for your company: prebuilt specialists across finance, legal, and coding with persistent sandbox seats and dedicated email addresses, working 24/7. Give the group a named shared identity so everyone talks to the same Ariel: it remembers the thread, recalls past decisions, and keeps working across handoffs. A group on a shared identity runs on shared credentials, so your connected accounts are never used there; DMs stay personal. Freeze or audit anytime with one click. Completion receipts land in-thread when long jobs finish; stall nudges @mention quiet threads with open items (opt-in).",
           "prompt": "\"@Helper, research how to build this, estimate the timeline, and file it to our topic library as pending\""
         },
         "office": {
