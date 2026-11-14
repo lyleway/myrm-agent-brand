@@ -74,13 +74,15 @@ For reasoning-capable models (Claude 3.7+, o1/o3/o4-mini, Gemini 2.5, DeepSeek R
 **Hybrid Open/Closed-Source Smart Routing (Onboarding):**
 In the Smart Routing step of a hosted workspace's setup wizard, Myrm natively reuses the rigorously tested single source of truth (`isReasoningModelByName`) to accurately identify official `deepseek-reasoner` and front-line thinking models. When both self-hosted local endpoints (Ollama / split-stack LAN) and commercial cloud models are detected, the system heuristically recommends the local model for zero-marginal-cost routine throughput (`lite`) and the cloud frontier model for complex fallback reasoning (`reasoning`), reducing overall API expenses out of the box.
 
-**6 preset levels:** Off / Low / Medium / High / Extra High / Max — covering everything from quick answers to deep multi-step reasoning.
+**Auto by default, plus 6 levels:** Auto / Off / Low / Medium / High / Extra High / Max — covering everything from quick answers to deep multi-step reasoning. **Auto** asks nothing of the model: it keeps its own default depth, and any depth configured on the model stays in effect. **Off** is a separate, explicit request for no thinking. The other levels ask for that depth.
 
 **Custom token budget:** Enter any value (e.g. `16384`) to set a precise thinking budget for providers that support it (like Claude's `budget_tokens`).
 
-**Per-model memory:** Your intensity preference is automatically saved per model. Switch between Claude and GPT — each remembers its own last setting. No re-configuration needed.
+**Per-model memory:** Your intensity preference is automatically saved per model. Switch between Claude and GPT — each remembers its own last setting. No re-configuration needed. A model you never touched starts on Auto, and choosing Auto again clears what was saved.
 
 **Auto-detection:** The thinking intensity button only appears when the current model supports reasoning. Non-reasoning models (e.g. GPT-4o-mini) show no button — zero clutter. Detection uses a dual-layer approach: API-reported capability takes priority, with regex fallback covering 25+ model families.
+
+**Models behind gateways:** SiliconFlow, OpenCode Go, NVIDIA and custom endpoints carry other vendors' models over the OpenAI wire protocol. Myrm reads the model name and whether the endpoint is the vendor's own, so a DeepSeek-family model behind a gateway receives DeepSeek's depth controls, and a non-reasoning OpenAI model on the same gateway never receives a depth. When a gateway rejects a reasoning control, Myrm retries without it and remembers the rejection for that model for an hour, so the next turn is not refused again. On endpoints where Myrm has no way to translate Off (for example OpenRouter and SiliconFlow), choosing Off sends no reasoning control instead of an invalid level, so it has no effect there.
 
 The selected intensity is passed through the full pipeline — frontend `model_kwargs` → server passthrough → harness `extra_body` → model transport → provider API — with zero framework coupling.
 
