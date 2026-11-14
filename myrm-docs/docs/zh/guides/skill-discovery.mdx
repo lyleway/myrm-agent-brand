@@ -70,9 +70,7 @@ description: 搜索 ClawHub 兼容注册表、切换国内/国际镜像，一键
 3. **CWE-22 路径穿越防线**：全链路阻断包含 `..` 相对跳转的恶意路径输入，保障文件系统与沙箱环境的绝对安全。
 4. **运行时健康状态透出与一键复制**：在设置界面中，每个配置的本地路径卡片均实时呈现健康徽章（已发现技能数、路径不存在等状态），并提供一键复制路径到剪贴板功能，便于终端与沙箱协同开发。
 5. **前置系统依赖嗅探与一键自愈 (Prerequisites & Remediation)**：在预览与安装技能时，系统毫秒级嗅探宿主环境是否缺失 `ffmpeg`、`pandoc`、`poppler` 等二进制 CLI 工具或 Python 依赖包；若缺失则直接展示红黄状态指示并自动生成当前系统专属的自愈命令（如 `brew install ffmpeg` / `winget install Gyan.FFmpeg`），用户复制执行后技能即可稳定运行，彻底告别运行时 `command not found` 崩溃。
-6. **三级渐进式暴露机制与痛点向导 (Three-Level Progressive Disclosure & Bottleneck Alignment)**：
-   - **拒绝上下文爆炸**：系统采用三级渐进式加载（Level 1 启动时仅加载轻量元数据，Level 2 任务调度时按需生成标准 `SKILL.md`，Level 3 工具真正执行时按需读取函数入参并安全调用），杜绝一次性灌入几十个工具导致的 Token 浪费与模型工具混淆（Tool Confusion）；
-   - **痛点驱动 3 步极简装配**：在智能体中心提供“选痛点 ➔ 智能推荐 2~3 个核心技能 ➔ 1 秒实例化”的向导，告别阅读数十门冗长课程的手工配置门槛，让新手 10 秒开启专业工作流。
+6. **三级渐进式暴露机制，拒绝上下文爆炸 (Three-Level Progressive Disclosure)**：系统采用三级渐进式加载（Level 1 启动时仅加载轻量元数据，Level 2 任务调度时按需生成标准 `SKILL.md`，Level 3 工具真正执行时按需读取函数入参并安全调用），杜绝一次性灌入几十个工具导致的 Token 浪费与模型工具混淆（Tool Confusion）。
 
 ## 技能生命周期治理与安全卸载 (Skill Lifecycle Curation & Forensic Uninstall)
 

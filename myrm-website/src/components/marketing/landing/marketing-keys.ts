@@ -30,7 +30,6 @@ export const HIGHLIGHT_SLIDE_KEYS = [
   'memoryStorageResilience',
   'desktopComputerUse',
   'multiAgent',
-  'agentGovernance',
   'asyncReview',
   'omniChannel',
   'tokenSmart',

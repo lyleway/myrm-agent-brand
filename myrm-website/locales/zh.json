@@ -692,10 +692,10 @@
           "myrmAgent": "前后端+DB 单源真相：15 canonical ID（14 UI 可切换 + 2 Agent 基线无开关）；CAPABILITY_GAP_REGISTRY 覆盖全部 14 可切换项（含 cron）；legacy 写路径 422；每条消息 preflight SSE 预检 + discover miss 双路径；loading 中点开启 → pendingGapRetry 于流结束自动重发；wrench 面板 SSE 展示本会话 Turn1 工具 · **37 项 capability_gap 后端测试 + 14 项 server 集成测试 + 6 项 gapEvents 前端测试全通过**"
         },
         "unifiedToolGateway": {
-          "feature": "统一工具网关 · 渐进暴露与三步痛点装配",
+          "feature": "统一工具网关 · 渐进暴露",
           "hermes": "硬切换 (易报错)",
           "openclaw": "无",
-          "myrmAgent": "四合一网关 + 双技能路径：discover_capability（已绑定库） vs skill_discovery（外部市场安装）+ 全局共享技能池（Cross-Agent HotSync，一次安装全员共享，双轨分发+卸载孤儿自动清理+安装溯源渠道感知）+ **MCP 与技能三级渐进暴露（Level 1 极简元数据 ➔ Level 2 按需 SKILL.md ➔ Level 3 参数文档，按层级加载参数文档，省下大量 Token 并根治 Tool Confusion）** + **痛点对齐 3 步极简装配向导（选职业痛点 ➔ 自动推荐核心技能组合 ➔ 1 秒实例化上岗）** + **Per-Agent 技能实例绑定**（工作/私人等多套凭据 — Chat 与 Settings 下拉选择，服务端拒绝无效实例）+ **三层信任衰减**（信任基线→27类117种威胁安全扫描→allowed_tools限制）+ 7种运行时权限（文件读/写/删、Shell、代码解释器、网络、环境变量）+ per-Agent per-MCP per-Tool 三级粒度控制 + 自动蓬忘策略（active→stale→archived）+ 弹性 BYOK · Chrome LIVE 市场 E2E 全绿"
+          "myrmAgent": "四合一网关 + 双技能路径：discover_capability（已绑定库） vs skill_discovery（外部市场安装）+ 全局共享技能池（Cross-Agent HotSync，一次安装全员共享，双轨分发+卸载孤儿自动清理+安装溯源渠道感知）+ **MCP 与技能三级渐进暴露（Level 1 极简元数据 ➔ Level 2 按需 SKILL.md ➔ Level 3 参数文档，按层级加载参数文档，省下大量 Token 并根治 Tool Confusion）** + **Per-Agent 技能实例绑定**（工作/私人等多套凭据 — Chat 与 Settings 下拉选择，服务端拒绝无效实例）+ **三层信任衰减**（信任基线→27类117种威胁安全扫描→allowed_tools限制）+ 7种运行时权限（文件读/写/删、Shell、代码解释器、网络、环境变量）+ per-Agent per-MCP per-Tool 三级粒度控制 + 自动蓬忘策略（active→stale→archived）+ 弹性 BYOK · Chrome LIVE 市场 E2E 全绿"
         },
         "computerUse": {
           "feature": "桌面操控 · SDC 语义优先与标准化 MCP Server 输出",
@@ -740,10 +740,10 @@
           "myrmAgent": "完整 PWA（Serwist 离线缓存+安装引导+版本自动更新）· E2EE 加密配对令牌 Hub · 实时 Status Board（SSE 进度·视觉审批·语音 push-to-talk·中途 steer 纠正·紧急停止·**Browser/Desktop Live Preview** — Agent 操作画面实时截图预览，Lightbox 全屏放大，浏览器/桌面 Tab 切换，可折叠卡片，零新 API）· **Remote Spawn 远程派活**（手机上直接新建任务：选 Agent + Project + 初始消息 → 自动建会话+签发 scoped token+autoStart 首消息，30次/分限流）· **Mobile Artifact 交付物**（手机直接查看 AI 生成的文件——图标+文件名+大小+预览+下载，16 种类型全覆盖，零后端改动）· **Web Push VAPID 离线推送**（8 类事件——审批/目标/健康/预算/任务/渠道/系统/OAuth；关闭浏览器仍通过 Push Service 收到告警；**点审批推送一键打开 ApprovalDrawer，聊天 Tab 已开也不漏**；iOS PWA 引导安装；过期订阅自动清理）· 远程节点事件触发（iOS Shortcuts/Tasker→Agent 自动化，零保活零耗电）· （2026-10-21 实测口径） · 零安装浏览器即用——碾压 OpenClaw CLI-first 远程模式和 Orca Tailscale"
         },
         "agentTemplates": {
-          "feature": "Agent Hub · 模板+导出导入",
+          "feature": "智能体 · 模板+导出导入",
           "hermes": "仅~15预设",
           "openclaw": "_no",
-          "myrmAgent": "27预设（每个预设配备专属场景引导提示，即选即用）+ 10+ 模板（个人+团队原子创建含回滚，新增企业财务与关账审计专家模板）+ 一键克隆完整Agent配置 + Profile Time Machine（10版本历史回溯，业界独有）+ 17种沟通风格 + 导出导入"
+          "myrmAgent": "28预设（每个预设配备专属场景引导提示，即选即用）+ 10+ 模板（个人+团队原子创建含回滚，新增企业财务与关账审计专家模板）+ 一键克隆完整Agent配置 + Profile Time Machine（10版本历史回溯，业界独有）+ 17种沟通风格 + 导出导入"
         },
         "companion": {
           "feature": "AI 伴侣 · 15 物种 + Hermes 7 态 Petdex + HITL waiting + 游戏化进化",
@@ -1183,7 +1183,7 @@
         },
         "liveValidation": {
           "title": "真实浏览器实测验证（Real Chrome）",
-          "desc": "Chrome E2E 真实浏览器测试覆盖 Fleet 待审批 KPI 实时直达看板过滤与任务抽屉通过/驳回全流程闭环。真实 Chrome（CDP 9333）+ 独立沙箱后端是我们的唯一验收红线——绝非伪造无头流水线。"
+          "desc": "Chrome E2E 真实浏览器测试覆盖待审批计数、通知深链直达看板待审列与状态过滤、任务抽屉通过/驳回全流程闭环。真实 Chrome（CDP 9333）+ 独立沙箱后端是我们的唯一验收红线——绝非伪造无头流水线。"
         }
       }
     },
@@ -1555,16 +1555,6 @@
           "tag2": "独立验证者 · 只认 diff 不认自述",
           "tag3": "worktree 隔离 + 审批门 · 可回滚"
         },
-        "agentGovernance": {
-          "label": "助手治理",
-          "title": "助手越多，越整齐",
-          "desc": "智能体建多了必然乱：职责重叠、僵尸助手、无人敢删。Myrm 给每个助手配职责定义与验收清单，健康检查自动揪出闲置与重叠，合并向导预览差异、一键迁移、一键回滚。Claude Code、Cursor、Codex 经实证都没有这套治理。",
-          "stat": "0",
-          "statLabel": "模型费用巡检",
-          "tag1": "闲置重叠自动发现",
-          "tag2": "合并迁移一键回滚",
-          "tag3": "GUI 全程 · 零命令行"
-        },
         "asyncReview": {
           "label": "异步审阅",
           "title": "交付物上直接批注，打回即改",
@@ -1648,9 +1638,9 @@
         "humanReview": {
           "label": "待审直达",
           "title": "任务要过审？全局待审一眼看到，一点直达",
-          "desc": "需要人工确认的任务（后台任务、定时任务、长任务交付物）进入「待审核」状态，绝不自动冒充完成。无论任务属于哪个项目，导航与舰队概览的全局待审数字，随时告诉你还有几件事等你拍板。点击通知或待审数字，直接落到对应看板的待审列表；批准即完成并自动推进后续依赖任务，驳回带原因打回返工，计数实时回落——「数字 → 动作 → 结果」完整闭环，任何一次人工把关都不会被遗漏。",
-          "stat": "3",
-          "statLabel": "个入口直达待审（通知 / 全局数字 / 看板过滤）",
+          "desc": "需要人工确认的任务（后台任务、定时任务、长任务交付物）进入「待审核」状态，绝不自动冒充完成。无论任务属于哪个项目，导航栏徽标的全局数字（另含失败的定时任务），随时告诉你还有几件事等你拍板。点击通知，直接落到对应看板的待审列表；批准即完成并自动推进后续依赖任务，驳回带原因打回返工，计数实时回落——「数字 → 动作 → 结果」完整闭环，任何一次人工把关都不会被遗漏。",
+          "stat": "2",
+          "statLabel": "个入口直达待审（通知 / 看板过滤）",
           "tag1": "全局待审聚合 · 跨项目不遗漏",
           "tag2": "通知点击直达待审列",
           "tag3": "批准即完成 · 驳回带因返工"

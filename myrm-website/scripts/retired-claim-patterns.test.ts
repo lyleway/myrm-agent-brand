@@ -84,6 +84,26 @@ describe('retired claim patterns', () => {
     ['Subagent Topology Transparency + Scoped Plan Trees', 'per-agent Plans tree'],
     ['模型路由 Preflight API Key 严格清洗', 'preflight API-key sanitization'],
     ['Preflight API Key sanitization before routing', 'preflight API-key sanitization'],
+    ['Manage everything in the Agent Hub', 'Agents Hub page'],
+    ['open the Agents Hub from the sidebar', 'Agents Hub page'],
+    ['在智能体中心提供向导', 'Agents Hub page'],
+    ['エージェントセンターに入口を提供', 'Agents Hub page'],
+    ['에이전트 허브에서 관리', 'Agents Hub page'],
+    ['Agent governance: more assistants, zero mess', 'agent governance'],
+    ['助手治理：助手越多，越整齐', 'agent governance'],
+    ['어시스턴트 거버넌스', 'agent governance'],
+    ['preview the diff in the merge wizard', 'agent governance'],
+    ['合并向导预览差异、一键迁移', 'agent governance'],
+    ['a fleet KPI board for approvals', 'Fleet KPI board or Pending card'],
+    ['Fleet Pending Approvals deep linking', 'Fleet KPI board or Pending card'],
+    ['导航与舰队概览的全局待审数字', 'Fleet KPI board or Pending card'],
+    ['Fleet 概览的 Pending 卡片', 'Fleet KPI board or Pending card'],
+    ['내비게이션과 플리트 개요의 카운터', 'Fleet KPI board or Pending card'],
+    ['Pain-Point-Driven 3-Step Wizard', 'pain-point agent assembly wizard'],
+    ['3-Step Bottleneck Alignment Wizard', 'pain-point agent assembly wizard'],
+    ['痛点驱动 3 步极简装配', 'pain-point agent assembly wizard'],
+    ['痛点对齐 3 步极简装配向导', 'pain-point agent assembly wizard'],
+    ['痛点起点の 3 ステップ簡易装配', 'pain-point agent assembly wizard'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -117,6 +137,13 @@ describe('retired claim patterns', () => {
     'Plans 面板按步骤列出进度',
     'the finally block releases the busy flag',
     'API keys are trimmed when pasted into the form',
+    'the Multi-agent Fleet label and the Session Map fleet cockpit',
+    '舰队健康监控与安全审计大盘',
+    'a model hub of open weights and a hub-and-spoke topology',
+    '竞品普遍痛点 | Myrm 生产级解法',
+    'Pain points of the competitor stack, and the bottleneck of one reviewer',
+    'tool governance, approval gates and skill lifecycle governance',
+    '技能生命周期治理与安全卸载',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

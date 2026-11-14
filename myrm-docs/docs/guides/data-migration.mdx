@@ -168,12 +168,13 @@ Hosted workspaces start with a first-run wizard whose first step is the same one
 
 ### Full Archive Backup & Restore
 
-Export your entire Myrm workspace as a structured archive that preserves all data relationships:
+Pack your entire Myrm workspace into one backup file that preserves all data relationships:
 
 - **Conversations**: Full message history including compaction state (compressed summary), session notes, tool usage stats, and token cost summaries
 - **Memory**: All memory types (episodic, semantic, procedural, preferences, shared context)
-- **Agent Configurations**: Complete Agent profiles (model, prompt, skills, MCP bindings) via JSON round-trip export/import
-- **Section-Selective Restore**: Import the full archive or choose specific sections (conversations only, memory only, etc.)
+- **Agents, Skills and Settings**: Agents, installed skills, wiki pages, scheduled tasks and settings travel in the same file
+- **Preview Before Restore**: Picking a backup file shows what it contains next to what this workspace holds now (chats, messages, agents, skills, wiki pages, scheduled tasks); nothing changes until you confirm
+- **Whole-Workspace Restore**: Restoring replaces what the workspace holds with the backup's contents, as a whole rather than by section. It finishes on restart, and the last restore can be undone
 
 This is the recommended path for disaster recovery, cross-instance cloning, or team onboarding.
 
@@ -182,7 +183,6 @@ This is the recommended path for disaster recovery, cross-instance cloning, or t
 Migrating between Local WebUI, Tauri Desktop, and Cloud-hosted goes through a backup:
 
 - **Backup and restore**: Create a backup on one deployment and restore it on another (see above). Settings that describe the machine itself — security rules, approvals, paired channels — stay as they are on the target, and saved secrets that can't be decrypted elsewhere are entered again
-- **Archive Route**: Export a full archive from one deployment, restore on another with section selection
 
 Don't copy individual database files between deployments: your data lives in several databases and files, and part of it is bound to the machine it was created on.
 
@@ -190,7 +190,7 @@ Among the open-source agents we inspected, we did not find an equivalent end-to-
 
 ### Memory Archive Export
 
-Export your Myrm memories as a structured JSON archive (`myrm_memory_archive` format) that can be imported into another Myrm instance or shared.
+Export your Myrm memories as a structured JSON archive (`myrm_memory_archive` format) that can be imported into another Myrm instance or shared. Restoring one lists its sections (memory, shared context, conversations, replay, audit) so you choose which to write; items that already exist are skipped, and a rollback ledger lets you undo the restore.
 
 ### Dataset Export
 
@@ -237,7 +237,7 @@ Comparison targets: **Hermes**, **OpenClaw**, **Codex**, **DeepSeek-Harness**, *
 | **Storage Profiling & Online Compaction** | ✅ Built in | ❌ Unbounded GB growth | ❌ Orphan FTS rows | ❌ Blackbox growth | ❌ Unmanaged outputs | ❌ No compaction | ❌ No compaction |
 | **Multi-Source Discovery** | ✅ (5 auto-discovered local sources; 18 import source formats) | ❌ (1 source) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Dry-Run Deterministic Preview** | ✅ Full structured preview | ✅ (plain text) | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Full Archive Backup / Selective Restore** | ✅ Structured JSON | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Full Backup / Section-Selective Memory Restore** | ✅ One-file backup; memory archive restores by section | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Cross-Deployment Portability (Local ↔ Cloud)** | ✅ 3 modes direct | ❌ Single mode | ❌ Single mode | ❌ CLI only | ❌ Script only | ❌ | ❌ |
 | **Hermes Cron/Skill Import (Pause + Rollback)** | ✅ Deep parsing | ❌ Overwrite only | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Pi 5-Lane Cognitive State Migration** | ✅ Lossless mapping | ❌ | ❌ | ❌ | ❌ | N/A | ❌ |

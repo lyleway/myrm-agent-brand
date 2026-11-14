@@ -692,10 +692,10 @@
           "myrmAgent": "Single SSOT: 15 canonical IDs (14 UI-togglable + 2 agent baseline, no UI toggle); CAPABILITY_GAP_REGISTRY covers all 14 togglable items including cron; legacy write → 422; per-message preflight SSE + discover miss; tap enable during loading → pendingGapRetry auto-resends after stream end; session wrench panel shows live Turn1 tools via SSE · **37 capability_gap backend tests + 14 server integration tests + 6 gapEvents frontend tests passed**"
         },
         "unifiedToolGateway": {
-          "feature": "Unified Tool Gateway · Progressive Disclosure & 3-Step Wizard",
+          "feature": "Unified Tool Gateway · Progressive Disclosure",
           "hermes": "Hard Switch (Error Prone)",
           "openclaw": "N/A",
-          "myrmAgent": "4-in-1 Gateway + dual skill path: discover_capability (bound library) vs skill_discovery (external marketplace install) + Universal Skill Pool (Cross-Agent HotSync, install once & share across agents, dual-track distribution + orphan reference auto-cleanup + full-lifecycle provenance) + **MCP & Skills Three-Level Progressive Disclosure (Level 1 lightweight metadata ➔ Level 2 on-demand SKILL.md ➔ Level 3 tool doc, saves a large share of tokens and eliminates Tool Confusion)3-Step Bottleneck Alignment Wizard (pick pain point ➔ auto-assemble core skills ➔ 1s instant instantiation)per-Agent skill instance binding** (work/personal credentials — GUI dropdown in Chat & Settings, server rejects invalid instances) + **3-layer trust attenuation** (trust ceiling → 27-category/117-pattern security scanner → allowed_tools restriction) + 7 runtime permissions (file R/W/D, shell, code_interpreter, network, env) + per-Agent per-MCP per-Tool granular control + auto-forgetting curator (active→stale→archived) + Elastic BYOK · 534+ skill security tests · Chrome LIVE marketplace E2E green"
+          "myrmAgent": "4-in-1 Gateway + dual skill path: discover_capability (bound library) vs skill_discovery (external marketplace install) + Universal Skill Pool (Cross-Agent HotSync, install once & share across agents, dual-track distribution + orphan reference auto-cleanup + full-lifecycle provenance) + **MCP & Skills Three-Level Progressive Disclosure (Level 1 lightweight metadata ➔ Level 2 on-demand SKILL.md ➔ Level 3 tool doc, saves a large share of tokens and eliminates Tool Confusion)** + **per-Agent skill instance binding** (work/personal credentials — GUI dropdown in Chat & Settings, server rejects invalid instances) + **3-layer trust attenuation** (trust ceiling → 27-category/117-pattern security scanner → allowed_tools restriction) + 7 runtime permissions (file R/W/D, shell, code_interpreter, network, env) + per-Agent per-MCP per-Tool granular control + auto-forgetting curator (active→stale→archived) + Elastic BYOK · 534+ skill security tests · Chrome LIVE marketplace E2E green"
         },
         "computerUse": {
           "feature": "Desktop control · See exactly what it clicks",
@@ -740,7 +740,7 @@
           "myrmAgent": "Full PWA (Serwist offline cache + install prompt + auto-update) · E2EE encrypted pair-token Hub · live Status Board (SSE progress · visual approval · voice push-to-talk · mid-task steer · emergency stop · **Browser/Desktop Live Preview** — real-time agent screen snapshots with Lightbox zoom, tab switching, collapsible card, zero new APIs) · **Remote Spawn** (create new tasks from phone: pick Agent + Project + initial message → auto-creates chat with scoped token + autoStart, 30/min rate limit) · **Mobile Artifact Delivery** (view AI-generated files directly on phone — icon + filename + size + preview + download for all 16 artifact types; zero backend changes) · **Web Push VAPID offline notifications** (8 event types — approval/goal/health/budget/task/channel/system/OAuth; browser closed → still receive alerts via Push Service; **tap approval push → one-click open ApprovalDrawer even when chat tab already open**; iOS PWA guided install; auto-cleanup expired subscriptions) · Remote node event triggers (iOS Shortcuts/Tasker → Agent automation, zero keep-alive zero battery drain) · 120+ remote-access and auth tests (measured 2026-10-21) · zero-install browser-native — outperforms OpenClaw CLI-first remote & Orca Tailscale"
         },
         "agentTemplates": {
-          "feature": "Agent Hub · templates + export/import",
+          "feature": "Agents · templates + export/import",
           "hermes": "~15 presets only",
           "openclaw": "_no",
           "myrmAgent": "28 presets (each with tailored starter prompts for instant onboarding) + 10+ templates (individual + team atomic creation with rollback, including Finance Close & Audit Specialist) + 1-click clone full Agent config + Profile Time Machine (10-version history rollback, industry-exclusive) + 17 comm styles + export/import"
@@ -1183,7 +1183,7 @@
         },
         "liveValidation": {
           "title": "Live Browser Validation (Real Chrome)",
-          "desc": "Live Chrome E2E real-browser test suites cover Fleet Pending Approvals KPI deep linking, auto-targeted Kanban status filtering, and in-drawer approve/reject lifecycle loops. Real Chrome (CDP 9333) with private sandbox backend is our uncompromising delivery baseline."
+          "desc": "Live Chrome E2E real-browser test suites cover pending-approval counting, notification deep links into the Kanban review column, status filtering, and in-drawer approve/reject lifecycle loops. Real Chrome (CDP 9333) with private sandbox backend is our uncompromising delivery baseline."
         }
       }
     },
@@ -1555,16 +1555,6 @@
           "tag2": "Independent verifier · diff over claims",
           "tag3": "Worktree isolation + approval gate"
         },
-        "agentGovernance": {
-          "label": "Agent governance",
-          "title": "More assistants, zero mess",
-          "desc": "Agent fleets rot: overlapping roles, zombie assistants nobody dares delete. Myrm gives every assistant a responsibility definition plus acceptance checklist, auto-detects idle and overlapping agents, and merges with preview, one-click migration and rollback. Verified: Claude Code, Cursor and Codex have no such governance.",
-          "stat": "0",
-          "statLabel": "model cost for inspection",
-          "tag1": "Auto-detect idle & overlap",
-          "tag2": "Merge, migrate, rollback",
-          "tag3": "100% GUI, zero CLI"
-        },
         "asyncReview": {
           "label": "Async review",
           "title": "Comment on the deliverable, send back to fix",
@@ -1648,9 +1638,9 @@
         "humanReview": {
           "label": "Review, one tap away",
           "title": "Tasks waiting for your call? See them globally, reach them instantly",
-          "desc": "Tasks that need a human sign-off (background jobs, cron, long-running deliverables) land in a 'pending review' state instead of pretending to be done. A global pending-review counter in the nav and fleet overview tells you, at a glance, how many items are waiting for your decision — no matter which project they belong to. Tap the notification or the counter and you're dropped straight into the board's in-review column; approve to complete and auto-advance dependents, or reject with a reason to send it back for rework. The count updates in real time — a complete number → action → result loop, so no human gate is ever missed.",
-          "stat": "3",
-          "statLabel": "paths to review (notify / counter / filter)",
+          "desc": "Tasks that need a human sign-off (background jobs, cron, long-running deliverables) land in a 'pending review' state instead of pretending to be done. The nav badge counts, at a glance, how many items are waiting for your decision (plus failed scheduled jobs) — no matter which project they belong to. Tap the notification and you're dropped straight into the board's in-review column; approve to complete and auto-advance dependents, or reject with a reason to send it back for rework. The count updates in real time — a complete number → action → result loop, so no human gate is ever missed.",
+          "stat": "2",
+          "statLabel": "paths to review (notify / filter)",
           "tag1": "Global pending count · cross-project",
           "tag2": "Tap notification to land in review",
           "tag3": "Approve completes · reject sends back with reason"

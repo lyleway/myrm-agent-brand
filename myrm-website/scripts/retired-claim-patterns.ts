@@ -55,10 +55,13 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  *
  * Capabilities the code does not ship are retired the same way: the dynamic
  * execution-lease heartbeat of background queues, the Guarded-Finally busy-state
- * release protocol, a Plans tree per subagent and the preflight sanitizing of API
- * keys. Copy describes the mechanism that exists instead. The heartbeat form needs
- * "dynamic" or the feature's own name, so ordinary lease or TTL wording is not
- * flagged. An entry is deleted in the commit that ships its mechanism.
+ * release protocol, a Plans tree per subagent, the preflight sanitizing of API
+ * keys, the Agents Hub page, agent governance (idle and overlap checks, merge
+ * wizard), the Fleet KPI board with its Pending card and the pain-point assembly
+ * wizard of the skill gateway. Copy describes the mechanism that exists instead.
+ * The heartbeat form needs "dynamic" or the feature's own name, so ordinary lease
+ * or TTL wording is not flagged. An entry is deleted in the commit that ships its
+ * mechanism.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -139,6 +142,26 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   {
     pattern: /Preflight\s+API\s*Key\s*(?:严格清洗|sanitiz)/i,
     label: 'preflight API-key sanitization',
+    reason: NO_MECHANISM,
+  },
+  {
+    pattern: /Agents?\s+Hub\b|智能体中心|エージェントセンター|エージェント管理ハブ|에이전트\s*(?:허브|센터)/i,
+    label: 'Agents Hub page',
+    reason: NO_MECHANISM,
+  },
+  {
+    pattern: /Agent governance|助手治理|어시스턴트 거버넌스|merge wizard|合并向导/i,
+    label: 'agent governance (health check, overlap detection, merge wizard)',
+    reason: NO_MECHANISM,
+  },
+  {
+    pattern: /Fleet\s+(?:KPI|Pending)|Fleet\s*概览|舰队概览|플리트\s*개요|フリート概要/i,
+    label: 'Fleet KPI board or Pending card',
+    reason: NO_MECHANISM,
+  },
+  {
+    pattern: /pain-point[- ](?:driven|wizard)|Bottleneck Alignment|痛点(?:驱动|对齐|向导|装配)|痛点起点/i,
+    label: 'pain-point agent assembly wizard',
     reason: NO_MECHANISM,
   },
 ];
