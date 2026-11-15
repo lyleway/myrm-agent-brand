@@ -587,7 +587,6 @@ Every time the agent browses a website, it learns. The **Site Experience Store**
 1. **Auto-injection on navigation** — When the agent navigates to a previously visited domain, relevant traps and proven flows are injected into the browser snapshot. The agent starts informed instead of exploring blindly.
 2. **Cross-validation** — Experiences are automatically invalidated when a domain's recent failure rate spikes (≥3 failures in 24 hours), preventing outdated knowledge from causing errors.
 3. **Agent-managed** — The agent can save, list, and delete experiences via `browser_manage` tool actions (`save_site_experience`, `list_site_experience`, `delete_site_experience`).
-4. **HTTP/3 learning** — Domains that respond faster over HTTP/3 are remembered and preferred on future requests.
 
 ### Impact
 
