@@ -1258,23 +1258,22 @@ To eliminate cross-talk between multi-user conversations, open-mode superuser pr
 2. **Stranger Privilege Escalation Defense Gate (Anti-Privilege Escalation Gate)**: Closes the critical vulnerability in OPEN policy where unpaired senders automatically fell back to inheriting `default_user_id` (sandbox superuser privileges); unpaired senders are strictly assigned isolated guest identities (`guest_{channel}_{sender_id}`) with zero access to privileged execution tools;
 3. **Long-Term Memory Anti-Poisoning Fence (Anti-Poisoning Fence)**: Directly validates authentication state in the inbound persistence pipeline `record_inbound`; visitor and unpaired messages are strictly stamped with `learning_eligible=False`, physically blocking prompt injection attempts from polluting long-term memory and vector indices.
 
-## Controlled Micro-budget Autonomous Payment & Spending Limit Vault (Commerce)
+## Controlled Micro-budget Spending Limit Gate (Commerce)
 
-To enable agents to autonomously execute micro-payments during long-running workflows (e.g. purchasing third-party CAPTCHA solves, pay-per-call API tokens, ephemeral compute, or temporary proxy bandwidth) without breaking autonomy with constant popups or risking unbounded credit card drainage:
+Myrm ships a deterministic spending limit gate that keeps payment-style actions inside a budget you set. The gate is a pure state machine configured from the Settings page and exposed through a REST API; it holds no card numbers and issues no cards. Payment-like tool calls always pause for your approval, and neither "Always allow" nor YOLO mode can skip it. Today the caps are applied to reservations made through the REST API; the agent's own payment-like tool calls are covered by per-call approval.
 
 1. **Deterministic `SpendGovernor` Pure State Machine (`spend_governor.py`)**:
    - **Zero External I/O**: Designed as a pure state machine decoupled from specific payment providers, ensuring minimal latency and zero vendor lock-in.
    - **Integer Cents Accounting**: Replaces vulnerable floating-point math with exact integer cents (`cents: int`), completely eliminating rounding errors and cumulative precision drifts across concurrent transactions.
-   - **Dual Hard Limits**: Enforces strict `per_action_cap_cents` and `daily_cap_cents` thresholds. Any over-limit attempt is physically blocked with the `LIMIT_EXCEEDED` code.
-   - **Merchant Whitelist**: Restricts payments strictly to approved merchant domains (supporting wildcards like `*.openai.com`), defeating malicious prompt injections attempting to transfer funds to adversary accounts.
+   - **Dual Hard Limits**: Enforces `per_action_cap_cents` and `daily_cap_cents` thresholds. Any over-limit reservation is rejected with the `LIMIT_EXCEEDED` code.
+   - **Merchant Allowlist**: Accepts reservations only for approved merchant domains (wildcards like `*.openai.com` are supported); any other domain is rejected with `UNTRUSTED_MERCHANT`.
    - **UTC Calendar Day Atomic Rolling & 3600s Lease Compaction**: Atomically rolls daily counters at midnight UTC (`YYYY-MM-DD`), preventing 24-hour sliding window deadlocks; automatically evicts finalized `COMMITTED`/`RELEASED` leases older than 3600s to avoid memory leaks.
 2. **Two-Phase Idempotent Lease Commit/Release**:
    - **Idempotency-Key Pre-allocation**: Enforces `idempotency_key` deduplication, allowing safe retries across flaky networks without duplicate holds.
-   - **HMAC-SHA256 Signed Vouchers**: Each approved lease yields a voucher that carries the lease ID, merchant domain, amount, currency and expiry under an HMAC-SHA256 signature. Tampered lease IDs or falsified payment amounts fail verification.
-   - **Hold/Commit/Release Lifecycle**: Pre-allocates funds on hold, records the leased amount against the day's spend on commit, and releases the hold immediately on task cancellation.
+   - **Hold/Commit/Release Lifecycle**: Pre-allocates funds on hold, records the leased amount against the day's spend on commit, and releases the hold on request.
 3. **Offline Persistent Ledger & Crash-Resilient Boot Reconciliation (`spending_ledger.json`)**:
-   - **Cold-Boot Self-Healing (`restore_daily_spent`)**: Upon server boot, `CommerceBudgetService` scans local committed transactions for the current UTC day and restores the exact daily spent watermark into `SpendGovernor`. This eliminates the critical reboot-bypass vulnerability where adversaries induce crashes to reset spending counters.
-   - **WebUI Spending Vault & Emergency Freeze**: Provides real-time budget utilization gauges, merchant allowlist management, and an instant one-click `Emergency Freeze` trigger to halt all active payment channels.
+   - **Cold-Boot Self-Healing (`restore_daily_spent`)**: When the budget service starts, `CommerceBudgetService` scans local committed transactions for the current UTC day and restores the exact daily spent watermark into `SpendGovernor`, so a restart cannot reset the day's spending counter.
+   - **WebUI Spending Limits & Emergency Freeze**: Provides real-time budget utilization gauges, merchant allowlist management, and a one-click `Emergency Freeze` that rejects every new reservation until you unfreeze.
 4. **Regression-Tested**: The commerce spending safety suite is backed by a dedicated regression test suite.
 
 ## Session Canary
