@@ -587,33 +587,40 @@ The chosen folder travels with the first message: a chat that is not persisted y
 
 **Isolation needs no decision from you**: every file write, delete, patch and command execution is snapshotted first, and you can rewind the conversation or the conversation and the files together. It covers any folder, requires no git repository, and needs nothing enabled.
 
-## Dual-Channel Steering & Follow-up Queue
+## Steering and Queueing While the Agent Works
 
-During long-running agent execution, human-agent interaction has traditionally suffered from either single-channel blocking or false interruptions that prematurely kill running jobs. Myrm implements a comprehensive dual-channel input protocol:
+You do not have to wait for a long run to finish before you speak. While the agent works, whatever you send either **steers the current run** or **waits in a queue**, and one key decides which.
 
-1. **Real-time Steering (Enter $\to$ Steering / Redirect)**:
-   - When the agent is busy (`loading=true`), pressing `Enter` initiates immediate steering or redirection, interrupting unnecessary downstream tool calls.
-   - Preserves partial AI reasoning and output while injecting real-time user guidance without restarting from scratch.
-2. **Non-blocking Follow-up Queue (Alt+Enter $\to$ Follow-up Queue)**:
-   - Pressing `Alt+Enter` (`⌥+Enter`) enqueues subsequent directives into dedicated queue cards (`QueuedMessagesList`), immediately clearing the composer.
-   - The current long task continues undisturbed, and queued turns are automatically dispatched sequentially upon completion.
-3. **Late-Instruction Fallback (Refused Instructions Are Kept)**:
-   - A running turn takes a steer or redirect only until it passes its last gate. Once the turn has finished, or when none is running, the server refuses the instruction (an HTTP 200 envelope with `success: false`), and the composer falls back from Redirect to Steer to the follow-up queue, which sends the instruction as the next message at once when the agent is idle. A refused instruction is kept instead of dropped.
-   - A turn that finishes normally reads every instruction it accepted before it ends.
-4. **Newline Priority & IME Guard**:
-   - Strict rule: `Shift` key has the highest priority. Both `Shift+Enter` and accidental `Shift+Alt+Enter` always preserve native textarea multiline breaks.
-   - IME composition guard ensures Chinese/Japanese Pinyin candidates confirmed with Enter never falsely fire submissions.
+1. **Steer the run (`Enter`)**:
+   - `Enter` follows your *busy input* setting: **redirect** (the default: the model's current generation stops at once, what it already produced is kept, and the run continues from your instruction), **steer** (the tool that is running finishes, the step's remaining tool calls are skipped, and the model reads your instruction next) or **queue**.
+   - A message with attachments always goes to the queue, because a steer carries text only.
+2. **Queue the next task (`Alt+Enter`, `⌥+Enter`)**:
+   - Whatever the setting, `Alt+Enter` queues. The composer clears at once, the run keeps going, and queued messages are sent in order when it finishes.
+   - The queue is a card list inside the composer, above the text field: drag to reorder, edit, move to the top, delete. Each card keeps its own attachments and its Skill/MCP scope.
+   - Stop pauses sending until you press Resume. If the agent cannot take the next message (the turn never starts, or it stays busy), the queue marks itself stuck and offers Retry instead of dropping anything.
+   - A page reload keeps the queue; each browser tab has its own queue, and closing the tab discards it.
+3. **An instruction is read or handed back**:
+   - A running turn takes a steer or redirect only until it passes its last gate. Once the turn has finished, or when none is running, the server refuses the instruction (an HTTP 200 envelope with `success: false`), and the composer puts it at the end of the queue, which sends it at once when the agent is idle.
+   - A turn that finishes normally reads every instruction it accepted. If a turn ends on its own before reading one (an unrecoverable error, for example), the instruction comes back: on the web it rejoins the follow-up queue with a notice and is sent once the chat is idle, and in a chat channel it is echoed to the sender.
+   - Stop, `/stop`, `/new` and a disconnect end the run together with the guidance addressed to it; nothing is handed back.
+4. **Screening, line breaks and IME**:
+   - Text typed into a running turn goes through the same risk rules as any message. A held instruction is queued and screened again when it is sent.
+   - `Shift+Enter` and `Shift+Alt+Enter` always add a line break, and an `Enter` that confirms an IME candidate never sends. Both are table stakes across these products, so they are not compared below.
+5. **The same controls everywhere**: web, desktop, the phone status board, and `/steer` and `/queue` in chat channels.
 
-### 6-Competitor Dual-Channel Comparison
+### How It Compares
 
-| Dimension | Myrm | Pi (pi.dev) | Hermes | OpenClaw | Codex | DeepSeek-Harness / OpenCode |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Form Factor** | **Full-stack WebUI + Desktop + Mobile** | CLI only | CLI only | WebUI | WebUI / API | CLI / Scripts only |
-| **Dual-Channel Mental Model** | ✅ **Enter to steer, Alt+Enter to queue** | ✅ Enter to steer, Alt+Enter to queue | ❌ Fully blocked | ❌ No dual-channel protocol | ❌ Turn-based batch | ❌ None |
-| **Non-blocking Follow-up Queue** | ✅ **Visual queue cards + auto dispatch** | ⚠️ Memory queue (no visual cards) | ❌ None | ❌ None | ❌ None | ❌ None |
-| **Late-Instruction Fallback** | ✅ **Redirect $\to$ Steer $\to$ Queue (refused instruction kept)** | ⚠️ Occasional 409 text drop | ❌ None | ❌ Error out | ❌ None | ❌ None |
-| **IME Composition Guard** | ✅ **Strict isComposing protection** | ⚠️ Shell-dependent | ❌ False Enter trigger | ⚠️ Basic | ✅ Good | ❌ None |
-| **Multiline Safety Priority** | ✅ **Shift takes precedence (Shift+Alt+Enter safe)**| ⚠️ Accidental trigger | ❌ None | ⚠️ Accidental trigger | ✅ Good | ❌ None |
+Steering a running agent and queueing follow-ups is common ground: all six reference harnesses have it. The table shows what each one does.
+
+| | Myrm | Hermes | OpenClaw | Codex | DeepSeek-Harness | Pi | OpenCode |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Steer a running agent** | ✅ `Enter` redirects or steers, `⌥+Enter` queues | ✅ `/steer` and busy-input modes | ✅ Queue modes `steer` (default), `followup`, `collect`, `interrupt` | ✅ Pending steers, `Tab` queues | ✅ `steer`, `followup`, `inject` in the core | ✅ `steer` and `followUp`, `Alt+Enter` queues | ✅ Per-message steer or queue |
+| **An instruction the run never read** | ✅ Handed back to you (queue on the web, notice in chat); Stop discards | ✅ Becomes the next message; a hard cancel discards | ✅ Stays queued, in order | ✅ Resubmitted at the end of the turn | ✅ Parked in the inbox; cancel may discard | ✅ Restored to the editor on abort | ✅ Kept in a persistent inbox |
+| **Managing queued messages** | ✅ Drag to reorder, edit, move to top, delete; each keeps its attachments and tool scope | ✅ Edit, turn into a steer; one FIFO, no reorder | ✅ Delivery status per message, Send now | ✅ Pop the last one back to edit; no reorder found | ✅ Steering history from an event-sourced inbox | ✅ Preview in the terminal UI | ✅ Drag to reorder, edit, steer now, delete, move to top |
+
+**What Myrm adds**: the same controls on web, desktop, phone and chat channels; mid-run text screened by the same risk rules as any message; and a queue you can reorder whose messages carry their own attachments and Skill/MCP scope. Hermes has no reorder, Codex edits last-in-first-out, and OpenClaw's iOS app makes a message with attachments wait for the current reply to finish.
+
+**Where others lead**: Hermes, OpenClaw, OpenCode and DeepSeek-Harness keep queued messages in a durable store on the server, so they survive closing the app, while Myrm's queue lives in the browser tab. Hermes, OpenClaw and OpenCode can turn a queued message into a steer in one click, which Myrm cannot yet do. Pi returns queued text to the editor on abort, while Myrm's Stop ends instructions the run had accepted but not yet read.
 
 ## Exact Anchor Index
 

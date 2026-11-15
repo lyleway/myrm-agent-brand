@@ -161,23 +161,42 @@ Edit any previous message to retry with different wording. MyrmAgent ensures ful
 Unlike many competitors that only truncate locally, MyrmAgent's backend-first approach prevents "ghost messages" from polluting agent context — every edit is a clean slate.
 </Tip>
 
-## Mid-Stream Redirect (Busy Input)
+## Talking to a Running Agent (Busy Input)
 
-When the agent is actively generating a response, pressing Enter sends your correction as a **redirect** — interrupting the current generation immediately without waiting for completion:
+You can keep typing while the agent works. Press `Enter` to act on the run now, or `Alt+Enter` (`⌥+Enter`) to line the message up for later.
 
-| Mode | Behavior | When to use |
-|------|----------|-------------|
-| **Redirect** (default) | Interrupts mid-generation, preserves partial output in context, starts fresh turn with your correction | Agent is going in the wrong direction |
-| **Steer** | Waits for current generation/tool to finish, then injects your message for the next turn | Agent is doing something useful but needs a course correction afterward |
-| **Queue** | Adds your message to a queue, sent automatically after the current task completes | You want to line up follow-up work without interrupting |
+| Mode | What happens | When to use |
+|------|--------------|-------------|
+| **Redirect** (default) | The model's current generation stops at once, what it already produced stays in context, and the run continues from your message | The agent is going in the wrong direction |
+| **Steer** | The tool that is running finishes, the step's remaining tool calls are skipped, and the model reads your message next | The agent is doing useful work but needs a course correction |
+| **Queue** | The message waits in the queue and is sent automatically when the current task completes | You want to line up follow-up work without touching the run |
 
-Key benefits of redirect mode:
-- **Zero wasted tokens** — Stops generation the moment you realize the direction is wrong (saves 200–1800 tokens per redirect)
-- **Context consistency** — Partial AI output is preserved as an AIMessage so the LLM sees the same context you saw
-- **Prompt cache friendly** — Preserved partial text maintains the message prefix, improving cache hit rates on the next call
-- **Zero learning curve** — Default Enter behavior, no special key combo needed
+`Enter` uses the mode you set; `Alt+Enter` always queues. A message with attachments always queues, because a redirect or steer carries text only. Change the default in the agent's settings under **Busy Input Behavior**.
 
-Change the default mode in **Settings → Agent → Busy Input Mode** (`redirect` / `steer` / `queue`).
+Why redirect is the default:
+- **Stops early** — generation halts the moment you notice the wrong direction.
+- **Context consistency** — the partial output stays in context as an assistant message, so the model sees what you saw.
+- **Prefix kept** — the preserved text leaves the message prefix intact for the next call.
+- **No special key** — it is plain `Enter`.
+
+### The Queue
+
+Queued messages appear as cards inside the composer, above the text field:
+- Drag a card to reorder it, edit it, move it to the top, or delete it.
+- Each card keeps its own attachments and its own Skill/MCP scope, shown as a badge when the scope differs from the default.
+- Stop pauses sending; press **Resume** to continue. If the agent cannot take the next message (the turn never starts, or it stays busy), the queue marks itself stuck and offers **Retry**. Nothing is dropped.
+- A page reload keeps the queue. Each browser tab has its own queue, so a new tab starts empty and closing a tab discards its queue.
+
+### If the Run Ends Before It Reads Your Instruction
+
+- A running turn takes a steer or redirect only until it passes its last gate. Once the turn has ended, or when none is running, the server refuses the instruction and it goes to the end of the queue, which sends it at once when the agent is idle.
+- If a turn ends on its own before reading an instruction it accepted (an unrecoverable error, for example), the instruction rejoins the queue with a notice, and the queue sends it once the chat is idle.
+- Stop, `/stop`, `/new` and a disconnect end the run together with the guidance addressed to it, so nothing is handed back.
+- Text you type into a running turn goes through the same risk rules as any message. A held instruction is queued and screened again when it is sent.
+
+### In Chat Channels
+
+Send `/steer <instruction>` to guide the running task, or `/queue <task>` to line one up for after it. In a group, only the person who started the run can steer it. With no run to steer, `/steer` sends your text as a new message.
 
 ## Lazy Session Persistence & Self-Purge
 
