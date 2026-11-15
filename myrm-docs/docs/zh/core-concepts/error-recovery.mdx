@@ -401,7 +401,7 @@ Myrm 的 Agent 能从失败中学习并自主进化技能：
 - **限流？** — Key 轮换或退避后重试
 - **API Key 过期？** — 错误卡片中一键跳转设置页更新
 - **Agent 循环？** — 早期检测，避免浪费预算
-- **响应截断？** — 文本截断：无缝 keep+continue 渐进输出提升（2x/3x/4x，上限 65536 且不超过模型自身输出上限）；工具调用截断：被截断的调用绝不执行，丢弃后以更大的输出预算重试 1 次，重试仍失败则上报；完整但格式有误的 JSON 参数本地修复。Output Cap 自适应恢复覆盖 5 种提供商格式（Anthropic/OpenRouter/LM Studio/vLLM/DashScope）。SSE 状态通知支持5种语言。
+- **响应截断？** — 文本截断：无缝 keep+continue 渐进输出提升（2x/3x/4x，上限 65536 且不超过模型自身输出上限）；工具调用截断：被截断的调用绝不执行，丢弃后以更大的输出预算重试 1 次，重试仍失败则上报；完整但格式有误的 JSON 参数本地修复。Output Cap 自适应恢复读取提供商拒绝 `max_tokens` 时印出的上限（Anthropic、OpenAI 与 Azure、OpenRouter、DeepSeek、DashScope、火山方舟、Groq、SiliconFlow、AWS Bedrock、Gemini、LM Studio、vLLM 及 OpenAI 兼容网关），在该上限内重试，请求的其余部分保持不变。SSE 状态通知支持5种语言。
 - **升级中断？** — 迁移前快照自动恢复数据
 - **子Agent崩溃？** — 错误自动压缩，父Agent仅收到精简摘要，推理不受污染
 - **工具调用失败？** — 静默重试 + 心跳计时，你看到的是"执行中 15s"而非报错
