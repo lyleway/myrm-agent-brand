@@ -9,7 +9,7 @@ Myrm includes **web_search** and **web_fetch** as built-in tools. They work toge
 
 ## Why It Matters
 
-Most agents pass raw search snippets or full HTML into the model. That wastes tokens and hurts answer quality. Myrm cleans content locally before it reaches the LLM:
+Passing raw search snippets or full HTML into the model wastes tokens and hurts answer quality. Myrm cleans content locally before it reaches the LLM:
 
 ```
 Query → multi-engine search → merge + dedup (round-robin across questions) → top results

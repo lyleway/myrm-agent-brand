@@ -200,7 +200,7 @@ Send `/steer <instruction>` to guide the running task, or `/queue <task>` to lin
 
 ## Lazy Session Persistence & Self-Purge
 
-In daily high-frequency use, pressing Enter and immediately hitting Escape to cancel, accidental disconnects, or tentative inputs are common. Traditional agent frameworks prematurely insert database records and create physical workspace sandbox folders the moment the user sends the first message, causing the sidebar to be cluttered with empty orphan sessions.
+In daily high-frequency use, pressing Enter and immediately hitting Escape to cancel, accidental disconnects, or tentative inputs are common. Inserting database records and creating physical workspace sandbox folders the moment the user sends the first message clutters the sidebar with empty orphan sessions.
 
 MyrmAgent introduces **Lazy Session Persistence Until First Assistant** and **Lazy Workspace Materialization**:
 

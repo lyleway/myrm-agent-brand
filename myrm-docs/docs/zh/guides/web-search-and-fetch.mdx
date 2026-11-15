@@ -9,7 +9,7 @@ Myrm 内置 **web_search** 与 **web_fetch**，协同工作：搜索找来源，
 
 ## 为何重要
 
-多数 Agent 把原始搜索片段或整页 HTML 塞进模型，浪费 Token 且降低质量。Myrm 在内容进入 LLM 之前先在本地清洗：
+把原始搜索片段或整页 HTML 直接塞进模型，会浪费 Token 且降低质量。Myrm 在内容进入 LLM 之前先在本地清洗：
 
 ```
 查询 → 多引擎搜索 → 合并 + 去重（按问题轮流取）→ 靠前结果
@@ -167,7 +167,7 @@ Agent 可通过 `web_search_tool` 的 `time_range` 显式限制结果时间窗�
 **核心能力：**
 
 - **作者与日期过滤** — 将查询锁定到指定账号（最多 20 个 handle）及 `from_date`/`to_date` 日期区间（YYYY-MM-DD），「某作者本周说了什么」一次调用即得
-- **图像/视频理解** — 含媒体帖子原生理解（`enable_image_understanding` / `enable_video_understanding`，后者为 X Search 独有），无需独立 OCR 管线
+- **图像/视频理解** — 含媒体帖子原生理解（`enable_image_understanding` / `enable_video_understanding`，后者仅用于 X Search），无需独立 OCR 管线
 - **可读引用** — xAI 返回的 `url_citation` 标题是行内裸数字；Myrm 自动改写为可点击的 **@作者 帖子** 标签，答案来源一目了然
 - **引用诚实守卫** — 搜索无引用时，技能明确警告「答案可能基于通用知识」，而不是伪装成每条结论都有真实帖子支撑
 - **协议同步** — 模型 `grok-4.6`、全参数覆盖、180s 超时（为长程 agentic 重试调优）

@@ -100,7 +100,7 @@ Every tool call passes through up to 10 layers of deterministic and intelligent 
 
 ### Bash AST Capability Boundary
 
-In traditional agent systems, shell execution security relies on coarse regular expressions or simple string searching. This creates two fatal flaws:
+Shell execution security that relies on coarse regular expressions or simple string searching has two fatal flaws:
 1. **Security Evasion**: Prepending environment variables (e.g. `GIT_TERMINAL_PROMPT=0 git push`) or passing global flags (`git -C /repo commit`) circumvents simple prefix regexes, allowing dangerous commands to execute unchecked.
 2. **Approval Fatigue**: Harmless read-only commands (like `grep` or `cat`) frequently trigger high-risk yellow warnings, conditioning developers to blindly approve prompts without scrutiny.
 
@@ -1162,7 +1162,7 @@ When external multi-user channels (Feishu, WeCom, Telegram, Discord, Slack) inte
 
 Myrm ships a prebuilt `security-diff-scan` skill that runs an autonomous agentic vulnerability scan on diffs and codebases:
 
-1. **Verify-then-Report Dynamic PoC Validation**: In contrast to traditional SAST tools that flood developers with false positives, the skill requires a minimal Proof-of-Concept (PoC) exploit to run in the sandbox before a Critical or High finding is reported. Candidates whose exploit fails are discarded or downgraded to informational, eliminating alert fatigue.
+1. **Verify-then-Report Dynamic PoC Validation**: To avoid flooding developers with false positives, the skill requires a minimal Proof-of-Concept (PoC) exploit to run in the sandbox before a Critical or High finding is reported. Candidates whose exploit fails are discarded or downgraded to informational, eliminating alert fatigue.
 2. **AST Incremental Slicing**: Slices diff contexts to under 300 lines to maximize prompt cache hit rates.
 
 ## Control UI Surface Error Redaction
@@ -1285,7 +1285,7 @@ Hidden **indirect prompt injections** (text in matching background colors or ins
 
 ## Irreversible Destructive Action Hard Stop Line & Workspace Snapshot Rollback Suite
 
-When autonomous LLM agents generate high-blast-radius or irreversibly destructive shell commands (such as `rm -rf /`, `git reset --hard`, `git clean -fdx`, `find -delete`, `mkfs`, `dd`, or inline destructive scripts via `python -c "import shutil; shutil.rmtree('.')"` / `node -e`), traditional agent architectures suffer from either catastrophic unconfirmed execution in autonomous/YOLO mode or irreversible repository annihilation caused by accidental approval clicks. To eliminate this existential risk, Myrm establishes a four-in-one physical hard-stop and workspace snapshot rollback safety architecture:
+When autonomous LLM agents generate high-blast-radius or irreversibly destructive shell commands (such as `rm -rf /`, `git reset --hard`, `git clean -fdx`, `find -delete`, `mkfs`, `dd`, or inline destructive scripts via `python -c "import shutil; shutil.rmtree('.')"` / `node -e`), the risk is either catastrophic unconfirmed execution in autonomous/YOLO mode or irreversible repository annihilation caused by accidental approval clicks. To eliminate this existential risk, Myrm establishes a four-in-one physical hard-stop and workspace snapshot rollback safety architecture:
 
 ### 1. Bash AST Syntax Tree Hard Stop & Blast Radius Classification
 - **Deep Syntax Tree Semantic Inspection**: The Harness engine parses full command pipelines, compound sequences, and inline scripts using a zero-dependency lexical state machine and AST analyzer (`destructive_rules.py`, 386 lines), preventing evasions via environmental prefixes or nested quotes;
@@ -1311,7 +1311,7 @@ When autonomous LLM agents generate high-blast-radius or irreversibly destructiv
 ## 15. Object-Capability (OCap) Zero-Trust Delegation Mesh & Capability Attenuation Suite
 
 ### 1. The Death of Ambient Authority in Multi-Agent Systems
-Traditional agent architectures suffer from **Ambient Authority**: spawned subagents inherit full environment permissions, allowing malicious prompt injections to pivot horizontally and exfiltrate secrets or corrupt critical databases.
+**Ambient Authority** means spawned subagents inherit full environment permissions, allowing malicious prompt injections to pivot horizontally and exfiltrate secrets or corrupt critical databases.
 - **Hermes / OpenClaw**: Restrict a subagent through tool allow and deny lists (`delegate_tool_toolsets.py`, `delegated-tool-policy.ts`); which paths an allowed tool may touch is not bounded per spawn;
 - **Claude Code / Codex**: A subagent inherits the parent's permission mode or sandbox policy, so the boundary belongs to the session rather than to each spawn;
 - **Myrm**: Employs **Object-Capability (OCap)** delegation, issuing every `delegate_task` subagent (single and batch modes) an unforgeable HMAC-SHA256 capability handle that the local file and shell executors enforce on each operation. Council, alternatives and Dynamic Workflow children do not receive one. Among the products we reviewed, none binds a per-spawn, path-scoped signed capability.

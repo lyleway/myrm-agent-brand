@@ -54,7 +54,7 @@ Agent-level MCP selection is not just a prompt hint:
 - **Skill rollback**: skill versions and batch snapshots live in the server DB (`write_orchestrator` + `skill_optimization` + `mutation_batch_service`), with real UI rollback. The harness does not keep a second JSONL history.
 - **Honest cache boundary**: Myrm does not claim a cross-session MCP schema disk cache. Routing uses the live server catalog.
 
-This is the combination Myrm focuses on: **agent-scoped MCP runtime enforcement + server-side skill version SSOT**. Individual competitors may have one of these pieces; the combination is the differentiator. See the [Competitor Comparison](/getting-started/competitor-comparison) for the honest matrix.
+This is the combination Myrm focuses on: **agent-scoped MCP runtime enforcement + server-side skill version SSOT**. See the [Competitor Comparison](/getting-started/competitor-comparison) for the honest matrix.
 
 ## Response Locale & Formality (SSOT)
 

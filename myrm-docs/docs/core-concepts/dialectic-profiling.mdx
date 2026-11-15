@@ -26,13 +26,13 @@ Precision first: the extractor returns nothing by default and records only clear
 4. **Injection** — `MemoryContextMiddleware` injects the stored profile (with behavioral rules, which include the agent's own saved instructions, and tool guidance) as one `<user_memory_context>` block before each model call. Learned facts are retrieved on demand through `memory_search_tool`, which keeps the prompt prefix stable across turns.
 5. **GUI** — `TasteSummaryCard` in Memory settings shows the summary as badges; users can edit or remove inferred traits in the Memory Command Center (Memory Labs, off by default).
 
-## vs Honcho / Mem0-style SaaS
+## How the profile is built and managed
 
-| Aspect | Typical memory SaaS | Myrm |
-|--------|---------------------|------|
-| Preference extraction | Observation → representation pipelines | **Dialectic reasoning in the extractor**, run after the session |
-| Context assembly | Agent calls a memory tool per turn | **Automatic** middleware injection of the profile |
-| Management | Often CLI-only | **GUI** browse, approve, audit, rollback |
+| Aspect | Myrm |
+|--------|------|
+| Preference extraction | **Dialectic reasoning in the extractor**, run after the session |
+| Context assembly | **Automatic** middleware injection of the profile |
+| Management | **GUI** browse, approve, audit, rollback |
 
 ## Related docs
 

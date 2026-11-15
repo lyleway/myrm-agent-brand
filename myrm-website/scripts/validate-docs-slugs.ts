@@ -7,10 +7,11 @@
  * - scripts/roadmap-citation-claims.ts::appendRoadmapCitationViolations (POS: 竞品对比页的路线图条目号门禁)
  * - scripts/unmeasured-percent-claims.ts::appendUnmeasuredPercentViolations (POS: 未实测百分比宣称的通用门禁)
  * - scripts/unmeasured-performance-claims.ts::appendUnmeasuredPerformanceViolations (POS: 未实测性能宣称的通用门禁)
+ * - scripts/unnamed-competitor-claims.ts::appendUnnamedCompetitorViolations (POS: 无具名竞品断言门禁)
  * - myrm-docs/docs.json, myrm-docs/docs 下全部 .mdx
  *
  * [OUTPUT]
- * - CI 校验：营销外链 slug 存在、MDX 文件存在、磁盘 MDX 无 orphan、禁止 legacy 域名、已撤回宣称（数字与代码里不存在的能力）、未实测百分比 / 耗时 / 倍数 / 绝对宣称、竞品对比页的括号内路线图条目号、zh 关键页英文句门禁
+ * - CI 校验：营销外链 slug 存在、MDX 文件存在、磁盘 MDX 无 orphan、禁止 legacy 域名、已撤回宣称（数字与代码里不存在的能力）、未实测百分比 / 耗时 / 倍数 / 绝对宣称、无具名的竞品断言、竞品对比页的括号内路线图条目号、zh 关键页英文句门禁
  *
  * [POS]
  * 营销站与 Mintlify 文档导航一致性校验脚本；`bun run build` 前自动执行。
@@ -29,6 +30,7 @@ import { appendRetiredClaimViolations } from './retired-claim-patterns';
 import { appendRoadmapCitationViolations } from './roadmap-citation-claims';
 import { appendUnmeasuredPercentViolations } from './unmeasured-percent-claims';
 import { appendUnmeasuredPerformanceViolations } from './unmeasured-performance-claims';
+import { appendUnnamedCompetitorViolations } from './unnamed-competitor-claims';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const WEBSITE_ROOT = join(SCRIPT_DIR, '..');
@@ -213,6 +215,7 @@ function scanForbiddenContent(docsRoot: string, errors: string[]): void {
     appendRetiredClaimViolations(content, relPath, errors);
     appendUnmeasuredPercentViolations(content, relPath, errors);
     appendUnmeasuredPerformanceViolations(content, relPath, errors);
+    appendUnnamedCompetitorViolations(content, relPath, errors);
     if (relPath.endsWith(COMPARISON_PAGE_SUFFIX)) {
       appendRoadmapCitationViolations(content, relPath, errors);
     }

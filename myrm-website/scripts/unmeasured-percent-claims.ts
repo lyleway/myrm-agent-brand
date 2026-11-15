@@ -96,7 +96,6 @@ export interface PercentClaimAllowance {
 
 const ARC_AGI_3_RESULT = "OpenAI's published ARC-AGI-3 result (https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/)";
 const INT8_RATIO = 'float32 to int8 is a fixed 4-to-1 byte ratio';
-const TEAM_BOT_POST = 'attributed in the sentence to the Grok Bot Team Bot post of 2026-11-02';
 const VERDICT_THRESHOLD = 'the efficiency-breakthrough verdict threshold (token_diff_pct < -0.15 in harness eval/significance.py)';
 const COMPRESSION_START =
   'the 50% marker equals the default compression-start threshold (compress_threshold = max_context_tokens * 0.5 in harness ContextConfig)';
@@ -113,7 +112,6 @@ export const PERCENT_CLAIM_ALLOWANCES: readonly PercentClaimAllowance[] = [
   { snippet: '从 13.3% 提升到 38.3%', reason: ARC_AGI_3_RESULT },
   { snippet: 'by roughly 75% (e.g. a 1024-dim vector', reason: INT8_RATIO },
   { snippet: '约节省 75% 内存', reason: INT8_RATIO },
-  { snippet: '60% of messages for', reason: TEAM_BOT_POST },
   { snippet: '剩余空间 50%/20%/10% 分级降低压缩收益线', reason: 'progress-aware compression tiers are configuration, not a gain' },
 ];
 

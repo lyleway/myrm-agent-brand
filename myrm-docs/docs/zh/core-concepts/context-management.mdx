@@ -283,7 +283,7 @@ Myrm 自动发现并注入项目级规则文件，使 Agent 遵循团队约定�
 
 1. **端侧轻量准入速压（Client-Side Image Admission）**：在 WebUI 输入区粘贴、拖拽或选取文件时，`imageAdmission.ts` 借助 `createImageBitmap` 与 `OffscreenCanvas` 在用户提交瞬间完成等比降采样并有损编码为 WebP：超过 2048px 或 4MB 的图片缩放到最长边 2048px，并以 0.82 质量重新编码，零主线程卡顿，彻底杜绝网关 `HTTP 413 Payload Too Large`。
 2. **双轨媒体预算治理（MediaBudgetGovernor）**：设立**滑动证据窗口**（默认保留最近 2~3 条活跃多模态消息）与**会话媒体体积上限**（默认 10MB）双重门限，确保即时推理具备高保真原图，历史消息不过度占载。
-3. **2MB 量子化缓冲淘汰（Quantum Offload Buffer）**：避免传统架构“单图超限立即淘汰前一张”导致历史消息哈希频繁突变；Myrm 引入 `DEFAULT_QUANTUM_OFFLOAD_BYTES = 2MB` 阶梯缓冲区，超额时一次性释放至安全水位以下，固化前缀，让 Anthropic / DeepSeek 的 Prompt Cache / KV Cache 前缀保持稳定。
+3. **2MB 量子化缓冲淘汰（Quantum Offload Buffer）**：避免“单图超限立即淘汰前一张”导致历史消息哈希频繁突变；Myrm 引入 `DEFAULT_QUANTUM_OFFLOAD_BYTES = 2MB` 阶梯缓冲区，超额时一次性释放至安全水位以下，固化前缀，让 Anthropic / DeepSeek 的 Prompt Cache / KV Cache 前缀保持稳定。
 4. **Tier 3 结构化元数据占位符（ImagePayloadEvictor）**：淘汰老旧图片 Base64 载荷时，自动保留包含原始宽高（如 `1920x1080`）、格式与沙箱持久化路径的结构化占位符，彻底消除模型因“图片完全消失”产生的视觉失忆，支持 Agent 随时按需回查。
 5. **解压炸弹物理防护（Decompression Bomb Defense）**：服务端设置 `MAX_DECODE_PIXELS = 80MP`，在 Pillow 打开瞬间进行几何安全核验，0 内存分配拦截恶意超大像素图，保障沙箱生命线安全。
 
@@ -304,7 +304,7 @@ Myrm 自动发现并注入项目级规则文件，使 Agent 遵循团队约定�
 
 此外，子 Agent 通过 `enable_context_compression` **继承完整的上下文流水线**，其内部执行过程就已享受同样的压缩、剪枝和摘要层——从源头防止产出冗长结果。
 
-**分支作用域合并与物理事实对账**：当主会话触发上下文压缩时，传统架构容易遗忘子 Agent 在分支中修改的代码文件与产生的重要交接。Myrm 通过 `merge_subagent_branch_artifacts` 递归收集关联子 Agent 的文件变动，由 `reconcile_summary_execution_state` 实施物理落盘对账，并由 `merge_subagent_handovers_into_summary` 确定性归并关键产物至 `StructuredSummary`，从源头杜绝多智能体任务中的"分支失忆"与重复委派。
+**分支作用域合并与物理事实对账**：当主会话触发上下文压缩时，子 Agent 在分支中修改的代码文件与产生的重要交接容易被遗忘。Myrm 通过 `merge_subagent_branch_artifacts` 递归收集关联子 Agent 的文件变动，由 `reconcile_summary_execution_state` 实施物理落盘对账，并由 `merge_subagent_handovers_into_summary` 确定性归并关键产物至 `StructuredSummary`，从源头杜绝多智能体任务中的"分支失忆"与重复委派。
 
 **子 Agent 压缩安全**：子 Agent 上下文压缩时，同样的流水线保护生效——`extract_protected_head` 保护前导系统消息，摘要以 `HumanMessage`（而非 `SystemMessage`）注入以保护提示词缓存，`ensure_tool_pair_integrity` 验证消息结构完整性。压缩后子 Agent 上下文始终以合法系统消息开头，从架构层面消除了「压缩后 assistant-first 被拒」的失败模式。
 

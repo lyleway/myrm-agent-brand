@@ -90,7 +90,7 @@ The selected intensity is passed through the full pipeline — frontend `model_k
 
 ## Reasoning Model Answer Extraction
 
-DeepSeek-R1, Qwen-QwQ, OpenAI o-series, minimax M3 and other reasoning models put their final answer in `reasoning_content` instead of `content`. For most agent frameworks this is a silent trap — generated scripts, tool results, and UI output end up empty or printing `None`.
+DeepSeek-R1, Qwen-QwQ, OpenAI o-series, minimax M3 and other reasoning models put their final answer in `reasoning_content` instead of `content`. Left unhandled, this is a silent trap — generated scripts, tool results, and UI output end up empty or printing `None`.
 
 Myrm extracts the user-visible answer through a model-agnostic extraction layer that automatically:
 

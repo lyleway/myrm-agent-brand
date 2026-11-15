@@ -722,7 +722,7 @@ When a channel's outbound API encounters repeated failures, two complementary pr
 | DEGRADED_3 | 8× | Significant delay |
 | DEGRADED_4 | 16× | Maximum slowdown, updates still delivered |
 
-The key principle: **users always receive updates** — they may arrive slower during degradation, but never stop completely. This is superior to traditional circuit breakers that create sudden 30-second blackout periods with zero feedback.
+The key principle: **users always receive updates** — they may arrive slower during degradation, but never stop completely. This avoids the sudden 30-second blackout with zero feedback that a hard circuit-breaker trip would cause.
 
 ### What This Means for Users
 
@@ -892,16 +892,14 @@ Either `docs:document.content:read` (Markdown) or `docx:document:readonly` (plai
 
 ### Multi-App Concurrent Instances
 
-Beyond a single default app, Myrm keeps **multiple Feishu apps online at the same time** (up to 5 instances per channel type). Unlike CLI tools that switch between named profiles (only one app active at a time), every app instance sends and receives messages independently:
+Beyond a single default app, Myrm keeps **multiple Feishu apps online at the same time** (up to 5 instances per channel type). Every app instance sends and receives messages independently:
 
-| Capability | Myrm | lark-cli named profiles |
-|------------|:----:|:-----------------------:|
-| Multiple apps online concurrently | ✅ | ❌ (switch model) |
-| Per-instance encrypted credential persistence | ✅ | ⚠️ plaintext profile file |
-| Hot credential edit without restart | ✅ atomic `swap_channel` | ❌ requires restart |
-| Edit-failure auto-rollback to old instance | ✅ | ❌ |
-| QR-scan registration of a new app | ✅ | ❌ |
-| Delete confirmation (irreversible-action guard) | ✅ | ❌ |
+- Multiple apps online concurrently
+- Per-instance encrypted credential persistence
+- Hot credential edit without restart, via atomic `swap_channel`
+- Edit-failure auto-rollback to the old instance
+- QR-scan registration of a new app
+- Delete confirmation (irreversible-action guard)
 
 To add another app instance:
 

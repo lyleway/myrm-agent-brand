@@ -27,7 +27,7 @@ Equipping an Agent with a massive number of skills usually causes the context wi
 
 ## 3. Serverless-Grade Sandbox Hibernation & Wake-on-Demand
 
-Traditional cloud deployments incur exorbitant costs if a resident sandbox instance is maintained for every user. Traditional SaaS architectures sacrifice performance and privacy isolation.
+Keeping a resident sandbox instance running for every user is expensive on a cloud deployment, and sharing instances trades away performance or privacy isolation.
 
 **Our Advantage**:
 The control plane natively supports idle hibernation and wake-on-demand for sandbox environments. When a user is offline, the state of their 100% physically isolated exclusive sandbox is persisted and put to sleep. Upon receiving a new message or a cron trigger, it wakes up instantly. This guarantees absolute privacy while drastically reducing cloud idle costs, making it a true enterprise-grade architecture for large-scale commercialization.
@@ -100,7 +100,7 @@ An agent that can touch your whole machine raises one unavoidable question: "If 
 
 And you do not have to change operating systems to get any of this: cross-app work rides on our own sandbox and computer-control layer, so your current machine stays your machine.
 
-**Competitor reality check (2026-10-22)**: Herald OS — the largest community "agent inside the OS" project — does ship approve-before-change plus a real on-disk audit log, and its permission tiers genuinely are defined in code (we verified this against its source). What it does not have is the third leg: no diff of what changed, and no per-action rollback. That is precisely the gap this section closes.
+**Competitor reality check (source read 2026-10-29)**: Herald OS — the largest community "agent inside the OS" project — ships approve-before-change with a permission tier per command (`docs/DECISIONS.md`, ADR-005: once / session / always / deny, with an audit) and highlights the changed lines of a file edit in its Studio from the diff Hermes attaches (`apps/desktop/src/lib/unified-diff.ts`). The leg this section adds on top is the third one: a shadow Git snapshot taken before the action and a one-click rollback.
 
 
 ## 12. Documents and Spreadsheets That Survive the Edit — Checked After Every Write, Reversible to Any Version
@@ -113,7 +113,7 @@ Handing a .docx or .xlsx to an agent is rarely scary because it refused to edit.
 - **The spreadsheet is editable in the browser**: formulas survive the round trip, a file carrying macros, charts or pivot tables warns you about what would be lost before you touch it, and unsaved drafts are recovered after a crash.
 - **Readable output, not a raw file**: styled Excel exports come from a theme engine (title row, zebra rows, borders, number formats) and slides from a rendering pipeline, so what you hand over opens correctly in any Office app.
 
-**Competitor reality check (2026-10-22)**: Herald OS — the community project that put Word, Excel and PowerPoint inside its own operating system — does genuinely good fidelity work, on the **reading** side: its spreadsheet layer keeps the data validation, filter conditions, links, defined names, theme, charts, pivot tables, slicers and drawings that generic libraries drop, and it validates the Office package itself. But its safety net for a bad rewrite is an editor-level undo stack, and we found no per-write snapshot or diff-to-accept anywhere in its source. We are not stronger at *being* an office suite: it ships resident document and slide editors we do not have, and that box is honestly its own.
+**Competitor reality check (source read 2026-10-29)**: Herald OS — the community project that put Word, Excel and PowerPoint inside its own operating system — does genuinely good fidelity work: its spreadsheet layer tells you what a save would drop and carries charts, pictures, shapes, pivot tables, slicers, tables, sparklines and links to other workbooks into the saved file (`apps/desktop/shared/office/xlsx/fidelity.ts`), has tests that check a saved package for what Excel would repair (`keep/checks.ts`), and copies the original aside the first time it writes over a file in a session (`apps/desktop/electron/office/backups.ts`, kept 30 days up to 2 GB). We are not stronger at *being* an office suite: it ships resident document and slide editors we do not have, and that box is honestly its own.
 
 ## 13. You Can See the Work — and It Cannot Approve Itself
 
@@ -127,10 +127,8 @@ The uncomfortable part of multi-agent and long-running work is not that it is sl
 - **Credentials do not travel with it**: child processes do not inherit credential-bearing environment variables by default (`build_isolated_child_env` in `myrm-agent/myrm-agent-harness/.../core/security/process_env/env_isolation.py`, `scan_content_for_env_leaks` in `shell_bleed.py`), and desktop-only instructions are injected only when desktop control is actually part of the task (`resolve_agent_mount` in `app/ai_agents/general_agent/mount_resolver.py`).
 - **Honest boundary**: "approval must happen outside the agent" and "the executed payload is the approved payload" are still roadmap items. We do not claim tamper-proof approvals.
 
-**Competitor reality check (2026-10-22)**: Hermes Desktop's maintainer publicly asked users whether things had got steadier; among 104 replies the sharpest was that **the sidebar loses its "in progress" state while a subagent runs** — the maintainer replied "you're right, that could be improved on the UX side" — plus messages occasionally rendering twice and credential variables leaking into terminals. The community also carries a screenshot of a coding agent that **published a `.env` to public hosting on its own**, leaking a key and producing a **$90,000 external bill**. Our difference is not "has approvals"; it is that approvals here are visible, stored verbatim, and never expire quietly.
 
-
-## 14. Your Agent Has an Identity Today — No Need to Wait for a $227,000 TLD
+## 14. Your Agent Has an Identity Today — On a Domain You Already Own
 
 The loudest way to give an agent "a place of its own on the internet" is to hand it a top-level domain. Domains, it turns out, have a price and a queue.
 
@@ -139,8 +137,6 @@ The loudest way to give an agent "a place of its own on the internet" is to hand
 - **We did not buy a TLD either**: that is a deliberate trade-off, not an oversight.
 
 **Honest boundary**: a readable *public* address is **designed, not shipped** (the work is still only planned). We can say "we chose not to buy a top-level domain and we designed the alternative"; we cannot yet say "your agent already has a public short address".
-
-**Competitor reality check (2026-10-22)**: the OpenClaw Foundation announced it won the `.claw` application in ICANN's 2026 round. The official notice puts it at **Application ID `OF2656T-T69841`**, still in **`Pre-Evaluation Processing`**, with a reported cost of **$227,000** and a landing window of **late 2027 – early 2028** — and its own repository still contains **not a single line** of top-level-domain or DNS implementation (every `.claw` hit there is a `claw` word-root false positive). The sharpest question in the community thread was: *"tell me the conditions for registering — could I register a .dsb TLD myself?"* For an individual or a small team, the answer is no. **We give you the identity today, on the domain you already own.**
 
 ## 15. Multi-Agent Teams: Roles, Handover, and a Bound on Endless Debate
 
@@ -153,22 +149,20 @@ A team of bots is only useful if work can be handed over without losing context 
 
 **Honest boundary**: we do not ship a single shared bot instance used by several people at once — each user runs an isolated sandbox, which is a deliberate product choice. Administrator one-click fleet upgrades and wall-clock attribution ("how much time was the agent working vs. waiting for you") are planned, not shipped.
 
-**Competitor reality check (2026-10-30)**: the multi-bot plugin ecosystem (for example DS Bot on DeepSeek Harness) demonstrates the value of persistent personas and group rules — and also documents the real failure modes: the same edit scattered across five files took three rounds to clean up, and the dominant cost was waiting for a human, not compute. Those are workflow problems a structured handover plus bounded verification is designed to remove.
+## 16. A Roadmap Is Not a Delivery Date — Six Directions, Checked
 
-## 16. A Roadmap Is Not a Delivery Date — DSH's Six Directions, Checked
-
-DeepSeek Harness's roadmap names six directions: remote/mobile, long-term memory, browser and GUI automation, sandbox security, multi-agent teams, and session sharing. The useful question is not "who has the longer roadmap" but "which of these can I use today".
+Six directions matter most when you run an agent day to day: remote/mobile, long-term memory, browser and GUI automation, sandbox security, multi-agent teams, and session sharing. The useful question is not "who has the longer roadmap" but "which of these can I use today".
 
 **Our Advantage**:
 - **Five directions already ship here**: a phone cockpit (not a terminal in a mobile browser), cross-session memory with an inspectable evolution timeline, your real logged-in browser plus desktop control with per-action approval, an isolated sandbox with a persistent volume and irreversible-action confirmation, and team templates with Kanban verification and structured handover.
 - **The sixth is deliberately scoped**: session sharing ships as a time-limited, read-only, revocable link (optional password); live multiplayer presence and session fork/merge are not shipped. We say so instead of counting a roadmap item as a feature.
-- **Migration keeps your model and tools, not your plugins**: BYOK credentials and MCP tools carry over. DSH-specific plugins are not a drop-in import; they must be re-mounted as `SKILL.md` or MCP.
+- **Migration keeps your model and tools, not your plugins**: BYOK credentials and MCP tools carry over. Plugins written for other harnesses are not a drop-in import; they must be re-mounted as `SKILL.md` or MCP.
 
-**Honest boundary**: we do not yet have a unified feature-maturity registry like the one DSH uses to label stable/experimental/under-development features. Our docs use a simpler "shipped / not shipped" split; see the [Competitor Comparison & Migration Guide](/getting-started/competitor-comparison) for the full table.
+**Honest boundary**: we do not yet have a unified feature-maturity registry that labels features stable, experimental or under development. Our docs use a simpler "shipped / not shipped" split; see the [Competitor Comparison & Migration Guide](/getting-started/competitor-comparison) for the full table.
 
 ## 17. The Model Is Replaceable — the Harness Is the Product
 
-Grok Bot's October 2026 switch to Opus 5.5 made one thing explicit: the model is a swappable brain, while the computer, logins, memory, and routines are the harness. That is the split Myrm was built around.
+The model is a swappable brain, while the computer, logins, memory, and routines are the harness. That is the split Myrm was built around.
 
 **Our Advantage**:
 - **28 providers, one workflow**: models are called through one built-in model transport with routing and failover; switching the model does not reset memory, skills, approvals, or the workspace.
@@ -176,9 +170,7 @@ Grok Bot's October 2026 switch to Opus 5.5 made one thing explicit: the model is
 - **Approvals survive model changes**: risk tiers, dry-run previews, and irreversible-action gates are computed by the harness, not by the model's mood.
 - **No subscription lock**: MIT-licensed, self-hostable, no region lock. The brain can change; your agent does not.
 
-**Honest boundary**: migrating from a closed product is a capability rebuild, not a data import — Grok Bot's bots, memory, and routines have no public export format. We do not claim a one-click import. Real multi-bot group chat is not shipped yet (roadmap); do not count it as delivered.
-
-**Competitor reality check (2026-10-30)**: the article itself notes that with Opus 5.5, "what it reads goes to Anthropic for that step", and the opt-out question under Musk's post has no answer. It also says you cannot choose where the model runs. A stronger brain is useful; a harness that keeps your data, memory, and approvals is the part you keep.
+**Honest boundary**: migrating from a closed product is a capability rebuild, not a data import — we do not claim a one-click import. Real multi-bot group chat is not shipped yet (roadmap); do not count it as delivered.
 
 ## 18. If You Are Coming from Muse or Another Closed Personal Agent
 
@@ -186,4 +178,4 @@ Muse's November 2026 changelog lists 18 features shipped since launch: native iO
 
 The honest hand-off: Myrm matches the **outcome** for most everyday work without an app-store or subscription lock-in — a phone PWA command deck, Tauri desktop, MCP/connectors, 20 role and team templates, 26 channels, BYOK, MIT self-hosting, white-box memory, approvals, and rollback. We do **not** claim a native iOS/Android app, a dedicated podcast studio, a gadget SDK, or outbound calling as shipped; the first is a deliberate PWA route, and the others are roadmap items. Muse's native distribution, consumer tone, global regional coverage, gadget ecosystem, and outbound-calling beta are still ahead of us, and we say so.
 
-What moves with you: model keys, `SKILL.md`, MCP servers, prompts, rules, and exported memory. What must be rebuilt: vendor-private memory, bot relationships, and subscription compute — there is no public export format, so "100% seamless" would be a false claim. See the [Competitor Comparison & Migration Guide](/getting-started/competitor-comparison) for the row-by-row Muse table and the keep/rebuild split.
+What moves with you: model keys, `SKILL.md`, MCP servers, prompts, rules, and exported memory. What must be rebuilt: vendor-private memory, bot relationships, and subscription compute — Myrm cannot import them, so "100% seamless" would be a false claim. See the [Competitor Comparison & Migration Guide](/getting-started/competitor-comparison) for the row-by-row Muse table and the keep/rebuild split.

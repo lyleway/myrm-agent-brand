@@ -288,9 +288,9 @@ Beyond simple Accept/Reject, Myrm's HITL supports **Context Injection**: the use
 
 ### Non-Fatal Timeout
 
-Most agent frameworks kill sub-agents that exceed their time budget — all progress is lost, and you have to start over.
+Killing a sub-agent at its time budget loses all progress and forces you to start over.
 
-Myrm takes a fundamentally different approach: **timed-out sub-agents keep running in the background**.
+Myrm does not kill it: **timed-out sub-agents keep running in the background**.
 
 - The parent agent receives a partial result with `still_running: true`, so it can continue with other work immediately
 - When the sub-agent finishes, an **event-driven callback** automatically wakes the parent agent — no polling, no manual checks

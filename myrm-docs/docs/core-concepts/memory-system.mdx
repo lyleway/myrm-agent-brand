@@ -52,7 +52,7 @@ Detection is rule-driven and deterministic (zero LLM cost, millisecond latency);
 
 ## Zero-Cross-Tenant Physical Volume Isolation
 
-Traditional agent platforms run multi-tenant services against a shared database or vector index, relying solely on logical `user_id` filters. A single query regression or prompt injection can leak private memories across tenants. Myrm enforces a strict **Agent-in-Sandbox + Dedicated Persistent Volume** hardware-level isolation architecture: each user's SQLite tables and embedded vector directories live on their own persistent volume inside their own sandbox, so there is no shared index to leak from.
+A multi-tenant service that runs against a shared database or vector index and relies solely on logical `user_id` filters is one query regression or prompt injection away from leaking private memories across tenants. Myrm enforces a strict **Agent-in-Sandbox + Dedicated Persistent Volume** hardware-level isolation architecture: each user's SQLite tables and embedded vector directories live on their own persistent volume inside their own sandbox, so there is no shared index to leak from.
 
 ## Decision Reversal Governance (the withdrawn answer retires immediately)
 
@@ -118,7 +118,7 @@ Long-term memory only persists what is **true**, not what merely sounds plausibl
 23. **Multi-Frequency Cognitive Clock & Active Evasion** — Keeps background memory work from hogging CPU and tokens or lagging the foreground. A four-tier clock (T0–T3) schedules it: T1 distills a session after a debounce, T2 runs the idle maintenance pipeline on an interval that shortens while memory health is below threshold (6 h healthy, 2 h unhealthy at the default balanced tier), and T3 runs weekly pattern discovery on a T2 tick that passed every gate. Each tick yields to the foreground: it is skipped while the user is typing or querying (`last_skip_reason="user_active"`, 120-second window), right after a wakeup (180-second smoothing), inside the optional quiet window, while sessions are active, or when budget and capacity admission fail, and transient skips are retried after 15 minutes. The command-center clock panel shows the next-run countdown and offers a manual trigger.
 24. **Sparse Semantic Mutation Engine** — When a new fact merges with an old one, the text is not rewritten as a whole: a deterministic parser (`SemanticSlotParser`) splits it into slots (key-value pairs, list items, clauses, prose lines) and decides per slot to retain (`RETAIN`), overwrite (`OVERWRITE`), append (`APPEND`) or remove (`REMOVE`). Untouched slots stay as they were, and the text before the first changed slot is byte-for-byte identical. Only a directive word at the start of a key (`delete`, `remove`, `deprecated`, `删除`, `移除`, …) or a value that is exactly `deprecated`, `false`, `none`, … counts as a removal instruction, so an action verb inside a value (for example `user_cache: delete expired keys hourly`) is never mistaken for a deletion; the namespace colon in `std::vector` and the URL colon in `http://` are not treated as key-value separators, and clauses mixed with Chinese and English semicolons (`;` and `；`) still split correctly. The whole path is deterministic and makes no LLM call.
 25. **Three-Domain Memory Mesh & Progressive Abstraction (Three-Domain Memory Mesh)** — Partitions memories into User (preferences & habits), Assistant (persona & behavioural contracts), and Task (traps & execution lessons) domains. Every memory carries three levels of detail — L0 (concise anchor), L1 (structured overview), and L2 (full verbatim text): memory search returns the L1 overview by default and the agent drills down to the full text by ID on demand. Accompanied by a consumer-grade, jargon-free WebUI overview panel (`Multi-Domain Sync`) featuring drill-down traceability, safe scroll container guards against visual overflow, and one-click copy, plus a one-click Hermes/OpenViking migration channel.
-26. **MAGMA Triple-Subgraph Concurrent Multi-Collection Hydration** — When performing topological graph expansion, conventional agents query only episodic memory, causing conceptual and semantic entities in vector collections to be discarded or degraded. Myrm leverages `asyncio.gather` to concurrently hydrate entities from both `episodic_collection` and `semantic_collection` with collection-level fault isolation (`return_exceptions=True`), restoring strong `SemanticMemory` types via `doc_to_semantic` and enforcing primary ID + MD5 content deduplication.
+26. **MAGMA Triple-Subgraph Concurrent Multi-Collection Hydration** — When performing topological graph expansion, querying only episodic memory causes conceptual and semantic entities in vector collections to be discarded or degraded. Myrm leverages `asyncio.gather` to concurrently hydrate entities from both `episodic_collection` and `semantic_collection` with collection-level fault isolation (`return_exceptions=True`), restoring strong `SemanticMemory` types via `doc_to_semantic` and enforcing primary ID + MD5 content deduplication.
 
 The result: your AI's long-term memory is a record of what actually happened, and its answers are grounded in verified facts — never in confident guesses.
 
@@ -155,7 +155,7 @@ A dream-style consolidation pass with zero additional LLM cost asynchronously ex
 
 ## Working State (Cross-Session Task Continuity)
 
-Long-running tasks (multi-day refactors, iterative research) lose context between sessions. Other tools require manual recaps or expensive full-history search.
+Long-running tasks (multi-day refactors, iterative research) lose context between sessions unless the user writes manual recaps or the agent pays for expensive full-history search.
 
 Myrm's **Working State** solves this with a dedicated `__working_state` Profile Memory entry:
 
@@ -191,7 +191,7 @@ Cross-session continuity: L1 **stable** profile injects automatically; **learned
 - **Two-Stage On-Demand Causal Expansion**: Initial retrieval returns high-density 700-char snippets with deep dive tips for minimal token overhead; when detailed context is required, the model invokes `memory_search_tool(corpus="sessions", expand_conversation_id=..., expand_message_id=..., expand_window=...)` to pull up to 4000 characters of full multi-turn context with automatic anti-recursion protection.
 - **Single corpus ACL** + **GUI opt-in sessions** + **Incognito fully disables memory** + **Evidence N** citation UI.
 
-- **Pluggable storage backends without touching source** — Myrm ships a zero-config local stack (SQLite + embedded Qdrant) and accepts any conforming backend via `VectorStoreConfig(mode=REMOTE, url, api_key)` routed through a single factory entry point. The memory layer is assembled against 8 role-separated Protocols (vector / relational / graph / conversation-search / embedding / cache / lifecycle hooks), so an upper-layer tool contract stays constant while the physical store swaps — the same principle JDBC drivers popularized, but enforced at assembly time with typed Protocols instead of a runtime reflection registry. Competitors' runtime driver-registry proposals (Hermes-style "advanced providers bolted on") add an env-var selection layer Myrm deliberately avoids: production callers inject configuration explicitly, keeping behavior auditable and type-safe.
+- **Pluggable storage backends without touching source** — Myrm ships a zero-config local stack (SQLite + embedded Qdrant) and accepts any conforming backend via `VectorStoreConfig(mode=REMOTE, url, api_key)` routed through a single factory entry point. The memory layer is assembled against 8 role-separated Protocols (vector / relational / graph / conversation-search / embedding / cache / lifecycle hooks), so an upper-layer tool contract stays constant while the physical store swaps — the same principle JDBC drivers popularized, but enforced at assembly time with typed Protocols instead of a runtime reflection registry. Myrm deliberately avoids an env-var selection layer: production callers inject configuration explicitly, keeping behavior auditable and type-safe.
 
 ## Persistent BM25 Sparse Index (keywords never silently forgotten)
 
@@ -215,7 +215,7 @@ Myrm turns **brand identity** into an editable GUI that is stably injected into 
 
 ## Memory Diagnostic Explainability Loop
 
-Most products can tell you memory exists, but not whether it was actually used in this turn.
+Knowing that memory exists does not tell you whether it was actually used in this turn.
 Myrm closes that gap with a user-visible diagnostic loop:
 
 1. **Stream phase** emits per-turn memory status during response generation
@@ -232,7 +232,7 @@ Why this matters in real use:
 
 ## Per-Message Memory Lifecycle (Turn Timeline)
 
-In long chats, users often ask: “Did you actually remember what I said?” Most products only answer “we have memory” — they cannot point to **which assistant reply** did what.
+In long chats, users often ask: “Did you actually remember what I said?” “We have memory” is not an answer — it has to point to **which assistant reply** did what.
 
 Myrm embeds a **lifecycle strip** inside the **Memory Insight Panel** on each assistant message:
 
@@ -294,7 +294,7 @@ Myrm includes a pure Python **Deterministic CJK Bigram + Unigram Tokenizer (`cjk
 
 ## Deterministic 4-Tier RRF Fusion & White-Box Recall Debugger
 
-In hybrid retrieval architectures, different retrieval streams (sparse FTS, dense vector search, and knowledge graph associative search) produce score scales that are fundamentally heterogeneous and non-comparable. Traditional weighted linear sum approaches require continuous manual tuning and degrade quickly as corpora grow.
+In hybrid retrieval architectures, different retrieval streams (sparse FTS, dense vector search, and knowledge graph associative search) produce score scales that are fundamentally heterogeneous and non-comparable. A weighted linear sum requires continuous manual tuning and degrades quickly as corpora grow.
 
 Myrm adopts an enhanced **Reciprocal Rank Fusion (RRF)**:
 $$RRF(d) = \sum_{s \in S} w_s \cdot \frac{1}{k + rank_s(d)}$$
@@ -578,7 +578,7 @@ Myrm automatically injects a **Scope Boundary declaration** at the prompt level,
 
 ## Memory GUI Management
 
-A comprehensive 40+ component interactive GUI replaces the traditional plain-text file approach (like MEMORY.md). Every aspect of the memory system is manageable through rich visual interfaces.
+A comprehensive 40+ component interactive GUI replaces hand-editing plain-text memory files (such as MEMORY.md). Every aspect of the memory system is manageable through rich visual interfaces.
 
 - **6-Tab Classification** — pending, all, context, shared, recall, and trash views for instant navigation
 - **Rich Memory Cards** — each memory displays its type icon, timestamp, content preview, and action buttons (edit/delete/approve)
@@ -676,7 +676,7 @@ This ensures the "getting smarter over time" experience is **transparent and tru
 
 ## Session Notes — Zero-Cost Task Continuity
 
-When conversations grow long enough to require compression, traditional approaches use an LLM to generate summaries — consuming tokens and potentially losing important details. Myrm maintains **Session Notes** — a structured, 8-section cognitive model that the AI builds incrementally in the background:
+When conversations grow long enough to require compression, using an LLM to generate summaries consumes tokens and can lose important details. Myrm maintains **Session Notes** — a structured, 8-section cognitive model that the AI builds incrementally in the background:
 
 | Section | What It Tracks |
 |---------|---------------|
@@ -730,7 +730,7 @@ Myrm provides a unified **Learning and Skill Evolution Timeline** in the Growth 
 
 ## Auto-Learning from Mistakes
 
-Traditional AI assistants start fresh every session — repeating the same mistakes. Myrm has two-layer automatic learning built in:
+Starting fresh every session means repeating the same mistakes. Myrm has two-layer automatic learning built in:
 
 | Layer | Mechanism | How it works | Cost |
 |-------|-----------|--------------|------|
@@ -847,7 +847,7 @@ Background measurement and persistence tasks are sliced into independent units b
 
 ## Knowledge Graph Induced Subgraph Pushdown & Anti-Pseudo-Cycle Traversal
 
-In long-running complex workflows and multi-agent coordination, traditional graph visualization and causal reasoning often face two severe hurdles: edge loss caused by arbitrary full-table limit truncations, and premature loop termination from substring false cycles.
+In long-running complex workflows and multi-agent coordination, graph visualization and causal reasoning face two severe hurdles: edge loss caused by arbitrary full-table limit truncations, and premature loop termination from substring false cycles.
 
 Myrm provides **rigorous Induced Subgraph Pushdown and robust Causal Traversal**:
 
@@ -865,7 +865,7 @@ Myrm provides **rigorous Induced Subgraph Pushdown and robust Causal Traversal**
 
 ## Stateful Long-Horizon Memory Economics Profiler & 3-Phase Overhead Governance Dashboard
 
-In long-horizon, multi-turn stateful workflows (such as 50+ turn debugging sessions, complex engineering implementations, or autonomous research pipelines), traditional Agent memory frameworks frequently suffer from "black-box economic sprawl":
+In long-horizon, multi-turn stateful workflows (such as 50+ turn debugging sessions, complex engineering implementations, or autonomous research pipelines), an unmanaged memory layer can slide into "black-box economic sprawl":
 1. **Three-Phase Black-Box Latency & Token Bloat**: Overall conversation latency spikes, yet developers cannot distinguish whether bottlenecks originate from Construction, Retrieval, or Context Injection;
 2. **Lack of Long-Horizon Memory ROI Evaluation**: Context windows fill with legacy memories, but only a fraction are genuinely referenced by the LLM, leaving value unquantified;
 3. **Parasitic Stale Memory Sprawl**: Obsolete configurations and dead-end notes unaccessed for months remain pinned, consuming high-cost context quota, degrading prompt cache efficiency, and slowing Time-to-First-Token (TTFT).
@@ -901,7 +901,7 @@ Four grades:
 
 ## White-Box Memory Evolution Timeline & Merge Audit Sheet
 
-Many agent memory frameworks overwrite records in place or append near-duplicates, so a memory can change without leaving a trace. Myrm keeps an audit trail on every record and shows it in the WebUI `MemoryDetailSheet`:
+Overwriting records in place or appending near-duplicates lets a memory change without leaving a trace. Myrm keeps an audit trail on every record and shows it in the WebUI `MemoryDetailSheet`:
 
 ### 1. Merge History
 - Each memory records `merge_count` and a `merge_history` log whenever deduplication merges new evidence into it or replaces its content; an entry reads `MM-DD HH:MM|MERGE|summary` or `MM-DD HH:MM|REPLACE|summary`;
@@ -917,7 +917,7 @@ Many agent memory frameworks overwrite records in place or append near-duplicate
 
 ## Tool Guidance Ledger
 
-Rules bound to a tool (e.g. "never use curl here") are injected into the prompt as tool guidance. Traditional agent architectures degrade LLM prompt prefix caches via nondeterministic rule ordering or let guidance bloat the prompt.
+Rules bound to a tool (e.g. "never use curl here") are injected into the prompt as tool guidance. Nondeterministic rule ordering degrades LLM prompt prefix caches, and unbounded guidance bloats the prompt.
 
 Myrm provides a deterministic **Tool Guidance Ledger**:
 

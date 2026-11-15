@@ -195,7 +195,7 @@ MyrmAgent 的后端优先方案防止"幽灵消息"污染 Agent 上下文 — �
 
 ## 延迟持久化与孤儿会话物理自愈 (Lazy Session Persistence & Self-Purge)
 
-在日常高频使用中，误按回车立即 Esc 取消、网络意外中断或短时试探性提问极为普遍。传统 Agent 框架在收到用户首条消息瞬间就向数据库插入记录并创建磁盘沙箱目录，导致历史列表迅速被大量无回复的空壳会话（Orphan Sessions）污染。
+在日常高频使用中，误按回车立即 Esc 取消、网络意外中断或短时试探性提问极为普遍。在收到用户首条消息的瞬间就向数据库插入记录并创建磁盘沙箱目录，会导致历史列表迅速被大量无回复的空壳会话（Orphan Sessions）污染。
 
 MyrmAgent 引入了 **首条 Assistant 消息到达前延迟持久化机制（Lazy Session Persistence Until First Assistant）** 与 **沙箱目录延迟物化（Lazy Workspace Materialization）**：
 

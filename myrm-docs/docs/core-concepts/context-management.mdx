@@ -205,7 +205,7 @@ Long conversations inevitably require compaction — but compressing messages mu
 | **L2: Integrity Guard** | Post-compaction validation removes orphan tool messages and trims partially-matched AI messages | After compression completes |
 | **L3: Dangling-Call Repair** | Pre-LLM middleware inserts synthetic error results for interrupted/timed-out tool calls (covers 3 call sources) | Before every LLM invocation |
 
-This eliminates the `Tool message must follow tool_calls` API rejection that plagues competing frameworks after session truncation.
+This eliminates the `Tool message must follow tool_calls` API rejection after session truncation.
 
 ### Session-Affinity Routing
 
@@ -275,7 +275,7 @@ Over a multi-turn session, this stops stale reasoning from being re-sent with ev
 
 ## Extreme Scenario Anti-Explosion
 
-To ensure unparalleled stability even during massive context accumulations and multimodal autonomous tasks, Myrm employs a 4-layer protective moat:
+To stay stable even during massive context accumulations and multimodal autonomous tasks, Myrm employs a 4-layer protective moat:
 
 ### 1. Gateway Hygiene (Token Block)
 
@@ -312,9 +312,9 @@ When sub-agents execute tasks (e.g., running test suites, researching codebases)
 
 Additionally, sub-agents **inherit the full context pipeline** via `enable_context_compression`, so their internal execution already benefits from the same compression, pruning, and summarization layers — preventing bloated results from forming in the first place.
 
-**Branch-Scoped Compaction Merge & Physical File Reconciliation**: When a parent session triggers context compaction, traditional multi-agent architectures lose track of files created or modified by child agents. Myrm solves this by using `merge_subagent_branch_artifacts` to recursively collect file mutations across child sessions, feeding them into `reconcile_summary_execution_state` for physical file reconciliation, and invoking `merge_subagent_handovers_into_summary` to seamlessly fold child achievements, open tasks, and risks into `StructuredSummary`.
+**Branch-Scoped Compaction Merge & Physical File Reconciliation**: When a parent session triggers context compaction, files created or modified by child agents are easily lost. Myrm solves this by using `merge_subagent_branch_artifacts` to recursively collect file mutations across child sessions, feeding them into `reconcile_summary_execution_state` for physical file reconciliation, and invoking `merge_subagent_handovers_into_summary` to seamlessly fold child achievements, open tasks, and risks into `StructuredSummary`.
 
-**Subagent compaction safety**: When a sub-agent's context is compacted, the same pipeline protections apply — `extract_protected_head` preserves leading system messages, the summary is injected as a `HumanMessage` (not `SystemMessage`) to preserve prompt cache, and `ensure_tool_pair_integrity` validates message structure. This means sub-agent context always starts with a valid system message after compaction, eliminating the "assistant-first rejection" failure pattern seen in competing frameworks.
+**Subagent compaction safety**: When a sub-agent's context is compacted, the same pipeline protections apply — `extract_protected_head` preserves leading system messages, the summary is injected as a `HumanMessage` (not `SystemMessage`) to preserve prompt cache, and `ensure_tool_pair_integrity` validates message structure. This means sub-agent context always starts with a valid system message after compaction, eliminating the "assistant-first rejection" failure pattern.
 
 **Why this matters**: Sub-agents can handle long logs so the main agent only sees results — Myrm does this with zero information loss (`file_read_tool` on `vault://` URIs, line ranges supported) and structured handover state. The chat UI shows **VaultArtifactCard** for vaulted results; no extra LLM vault tools needed.
 
@@ -621,7 +621,7 @@ Steering a running agent and queueing follow-ups is common ground: all six refer
 
 ## Exact Anchor Index
 
-During complex, long-running agent autonomy tasks (20+ turns), traditional context compaction suffers from a fundamental bottleneck: **critical fact loss via over-generalization**. When summarizing conversations using natural language, LLMs frequently omit or rewrite crucial file paths, code symbols (function/class names), Git Commit SHAs, and exact raw error messages (Exception/Traceback text) as "unnecessary details", causing amnesia and recurring bugs in subsequent rounds.
+During complex, long-running agent autonomy tasks (20+ turns), context compaction runs into a fundamental bottleneck: **critical fact loss via over-generalization**. When summarizing conversations using natural language, LLMs frequently omit or rewrite crucial file paths, code symbols (function/class names), Git Commit SHAs, and exact raw error messages (Exception/Traceback text) as "unnecessary details", causing amnesia and recurring bugs in subsequent rounds.
 
 Myrm extracts those facts deterministically, without an LLM, and pins them above the summary:
 
