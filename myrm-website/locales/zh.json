@@ -686,10 +686,10 @@
           "myrmAgent": "坚守通用框架边界：MCP + OpenAPI + Skills + 37项预配置服务目录（Firecrawl 等支持 Keyless 免 API Key 一键连接 · UE5/Blender 含连接诊断+hostSerial串行保护）+ 130+ 预置技能涵盖多个分类（开发/研究/创意/效率/流水线/设计/数据科学/社交媒体/媒体/内容/自动化/运维/工作流/知识等）+ MCPBridgeProvider 自动桥接任意 MCP Server 为知识源。业务能力(Email/DB)全交由MCP生态，保持核心纯洁强大。**无需 Plugin SDK** — 四大扩展机制（Skills + MCP + 结构化表单 + Agent 模板）已全面超越 Hermes Desktop Plugin SDK：安全性（6 层纵深防御 vs 无沙箱插件）、一致性（本地/桌面/云三端同一体验）、标准性（MCP 行业标准协议 + 数百个社区 server）。全通过"
         },
         "toolProfileSsot": {
-          "feature": "Tool Profile SSOT · 15 canonical 工具 ID + 28 预置角色矩阵 + 画廊 chip",
+          "feature": "Tool Profile SSOT · 18 canonical 工具 ID + 28 预置角色矩阵",
           "hermes": "YAML 分散命名，legacy ID 易 silent 失效",
           "openclaw": "CLI/Extension 各自命名，无统一写路径校验",
-          "myrmAgent": "前后端+DB 单源真相：15 canonical ID（14 UI 可切换 + 2 Agent 基线无开关）；CAPABILITY_GAP_REGISTRY 覆盖全部 14 可切换项（含 cron）；legacy 写路径 422；每条消息 preflight SSE 预检 + discover miss 双路径；loading 中点开启 → pendingGapRetry 于流结束自动重发；wrench 面板 SSE 展示本会话 Turn1 工具 · **37 项 capability_gap 后端测试 + 14 项 server 集成测试 + 6 项 gapEvents 前端测试全通过**"
+          "myrmAgent": "前后端+DB 单源真相：18 canonical ID（16 UI 可切换 + 2 Agent 基线无开关）；CAPABILITY_GAP_REGISTRY 覆盖 16 个可切换项中的 14 项（含 cron）；legacy 写路径 422；每条消息 preflight SSE 预检 + discover miss 双路径；wrench 面板 SSE 展示本会话 Turn1 工具"
         },
         "unifiedToolGateway": {
           "feature": "统一工具网关 · 渐进暴露",

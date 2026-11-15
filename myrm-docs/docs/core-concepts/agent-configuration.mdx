@@ -21,7 +21,7 @@ A default general-purpose agent is created automatically on first launch.
 
 Myrm embeds the Agent configuration panel directly inside the chat page, enabling a "modify config → send message → see result" workflow with zero page navigation:
 
-- **Inline config panel**: Click the Agent indicator button next to the input box to expand the config panel. Changes to System Prompt, skills, and MCP tools take effect on the very next message
+- **Inline config panel**: Click the Agent indicator next to the input box and choose **Detailed Configuration...** to expand the config panel. Changes to System Prompt, skills, and MCP tools take effect on the very next message
 - **Smart collapse**: The panel auto-collapses after sending a message so it never obstructs the conversation; expand it again with one click
 - **Auto-save on navigate**: Clicking "Start Chat" from the editor page automatically saves unsaved changes before navigating to the chat page
 - **Consistent navigation**: All entry points (sidebar, settings) navigate within the same tab — never opens a new browser tab
@@ -289,7 +289,7 @@ When an agent has too many skills loaded, the LLM may invoke irrelevant ones —
 ### Built-in Tools SSOT
 
 - **18 canonical IDs** — **16 UI-togglable** IDs plus **agent baseline** `file_ops` / `code_execute` (always Turn1 eager, no panel toggle).
-- **28 preset agent matrices** — the initializer syncs every spec on startup; the gallery and settings list show only the built-ins exposed in the product (hidden ones are not listed).
+- **28 preset agent matrices** — the initializer syncs every spec on startup; the Agent indicator menu and the settings agent list show only the built-ins exposed in the product (hidden ones are not listed).
 - **Single write path** — `persist_enabled_builtin_tools` validates before DB writes; legacy IDs return 422 instead of silent failure.
 - **Default profile** — UI defaults to `web_search` + `memory` + **`structured_clarify`** (structured multi-question forms); file/shell capabilities are always on via agent baseline. Form payload uses **`requires_confirmation: bool`** (replacing competitor-style 5-type enums); when `true`, WebUI renders an amber risk-confirmation emphasis.
 - **User switch ON → Turn1 direct use** — default or manually enabled builtins (including **cron** when opted in, **structured_clarify**, computer_use, x_search, invoke_acp_agent_tool) and bound-skill tools appear in the first-turn LLM schema without calling `discover_capability` first. **Cron default is OFF (discoverable)** — only users who enable it pay ~1,160 tok eager schema; OpenClaw/Hermes always mount cron in Turn1 with no per-agent opt-out. **`structured_clarify` OFF → zero `ask_question_tool` schema** — unlike competitors that bake clarification into permanent prompts. Harness **`ClarificationGuardMiddleware`** enforces at most one `ask_question_tool` per turn and blocks parallel tools.
