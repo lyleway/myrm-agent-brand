@@ -124,7 +124,7 @@ The mail server's certificate is verified like any other connection: it must com
 **Multi-Agent Email Routing & Dedicated Identity**:
 
 - If you have multiple Agents configured, route incoming messages using prefixes or slash commands: `/coder review this PR` routes to your "coder" agent, `/accountant expense this` routes to your "accountant" agent.
-- **BYOD Custom Domain Support**: Protect sender reputation by connecting your own domain or private SMTP instead of a public shared domain (which competitors found immediately blacklisted by Outlook/Exchange).
+- **BYOD Custom Domain Support**: Protect sender reputation by connecting your own domain or private SMTP instead of a public shared domain.
 - **Rename & Release Window**: Dedicated agent email handles support safe renaming and tombstone releases without locking an account forever.
 - **Zero-Token System Command Bypass**: Diagnostics and status management commands run locally at zero token cost and remain accessible even if conversation quotas hit 100%.
 
@@ -662,7 +662,7 @@ Send `/undo` or `/retry` in any IM channel to roll back the agent's last turn �
 
 **How it works:** When the agent processes a message, a consistent `message_id` is tracked from the agent's SnapshotStore through to the database. On `/undo`, the system retrieves the deleted message IDs, looks up the corresponding file snapshots, and restores them. The user sees a localized confirmation (e.g., "↩ Undone: 2 message(s) removed. ↩ Reverted 3 file(s).").
 
-**Why this matters:** Competitors (OpenClaw, Hermes, DeerFlow) only support file revert in their desktop GUI or CLI. No other product offers file revert linked to undo/retry commands within IM channels. This means you can safely let the agent edit files from your phone — if something goes wrong, one `/undo` command fixes everything.
+**Why this matters:** File revert is linked to the undo/retry commands inside IM channels, so you can safely let the agent edit files from your phone — if something goes wrong, one `/undo` command fixes everything.
 
 ## Channel Self-Healing & Reliability
 
@@ -953,7 +953,7 @@ When multiple users, colleagues, or customers interact with the same agent insta
 
 When controlling your AI companion remotely from mobile IM channels, high-privilege operations (such as mutating cron schedules or sensitive tool invocations) are guarded by Myrm's unified native approval pipeline (`ApprovalRegistry`):
 
-- **Non-blocking Async Concurrency**: Completely immune to single-file `fcntl.flock` deadlocks common in CLI-based competitor daemons.
+- **Non-blocking Async Concurrency**: Completely immune to single-file `fcntl.flock` deadlocks.
 - **Adaptive Multi-Modal Card Interfaces**:
   - **Feishu / DingTalk / Telegram / Slack / Discord**: Delivers interactive cards with native `ActionButton` elements (`✅ Approve` / `❌ Deny`) directly in your chat stream;
   - **WeChat / iMessage / SMS**: Seamlessly degrades to text command parsing (`/approve`) and Apple Watch Tapback 👍 emoji gestures.

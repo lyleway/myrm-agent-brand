@@ -70,7 +70,7 @@ When **Wiki is enabled** on an agent profile, three automatic ingress paths land
 
 **Security & gates:** Every path runs the **archive security scan** (credentials are blocked or redacted) and the **raw gate** (no silent overwrite on stable paths). Agent-level **`enable_wiki`** is the master switch — there are no per-source Settings toggles.
 
-**Recall direction:** Wiki content is pulled into chat via **`memory_search_tool(corpus=wiki|all)`** when both Wiki and Memory are enabled — not pushed into every turn like OpenClaw-style digest injection.
+**Recall direction:** Wiki content is pulled into chat via **`memory_search_tool(corpus=wiki|all)`** when both Wiki and Memory are enabled — not pushed into every turn.
 
 ## Session-level knowledge base mounting and federated hybrid search (KnowledgePickerPopover)
 
@@ -107,8 +107,6 @@ When **both Wiki and Memory** are enabled, Myrm keeps long-form knowledge out of
 | **End-of-turn auto-extract** | Same heuristics at persist time + extraction prompt skip | Long article summaries do not pollute semantic memory |
 | **Save to Wiki** / **External Sources** | Product paths for long content | Gmail/Drive/RSS/chat → vault raw → optional compile |
 
-**vs Hermes:** flat MEMORY.md with a **2,200-character cap** — no compiled wiki vault or unified `corpus=all` search.
-
 ## Embedding model change → Rebuild Vector Index
 
 When you switch the **embedding model** or chunking policy in **Settings → Models**, existing wiki vectors can become stale. Myrm provides a one-click **Rebuild Vector Index** in **Settings → Wiki → Overview**:
@@ -121,8 +119,6 @@ When you switch the **embedding model** or chunking policy in **Settings → Mod
 
 **Fail-loud embed window:** If a chunk still exceeds the model window after force-split, compile **pauses** with an embed-window violation (not silent drop). The reindex API returns structured **`errors[]`**; the Settings panel lists failures so you can fix oversized pages.
 
-**vs competitors:** OpenClaw / Hermes / deer-flow / LobsterAI / CoPaw / jiuwenclaw have **no** Settings GUI to rebuild the full wiki vector index after changing embeddings. OpenViking-style stacks may split embed input, but lack Myrm’s **Brain Console compile pause + reindex button** loop.
-
 ## Karpathy cognitive map trio (index / log / hot) + SCHEMA
 
 After compile, maintain, import, or human review, the engine **deterministically** maintains vault-root orientation files (zero extra LLM cost):
@@ -132,18 +128,18 @@ After compile, maintain, import, or human review, the engine **deterministically
 | **index.md** | Concept catalog grouped by page `type`; summaries prefer L0 `.abstract.md` sidecars | Browse in Obsidian or any editor; migrated users see a structured vault |
 | **log.md** | Human-readable audit trail, newest first | Trace when compile/import/approve happened |
 | **hot.md** | Recent ops, pending compile queue, review hints | Settings query and `wiki_query` honestly surface vault status when FTS finds no match |
-| **SCHEMA.md** | OKF page-type contract + vault conventions (auto-written) | New preset vaults ship with a readable schema guide; no manual Hermes-style SCHEMA authoring |
+| **SCHEMA.md** | OKF page-type contract + vault conventions (auto-written) | New preset vaults ship with a readable schema guide; no manual SCHEMA authoring |
 
 **Query orientation (W36):** when FTS finds no direct match, zero-LLM wiki query prefixes include both **Recent vault context** (`hot.md`) and **Recent activity log** (`log.md`, bounded) — so answers reflect what changed recently without injecting orientation into the agent global system prompt.
 
 **Compile index seed (#32):** during LLM concept extraction, the compiler injects the existing catalog from `index.md` so new pages reuse established concept names instead of spawning duplicates.
 
-**Honest differentiation vs competitors:**
+**Design choices:**
 
-- **Stronger than Molio**: hot/log are used only on the wiki query path — **not** injected into the agent global system prompt → safer prompt cache
-- **Stronger than Hippocampus**: event-driven refresh, not blind per-session hot inject
-- **Stronger than Hermes llm-wiki**: auto SCHEMA + cron maintain + query log orientation — Hermes expects manual SKILL lint and log scanning
-- **Intentionally not**: Molio-style LLM hot rewrite (token/hallucination cost); global middleware hot (breaks cache); Hermes full tag taxonomy in SCHEMA (low ROI for GUI-first users)
+- hot/log are used only on the wiki query path — **not** injected into the agent global system prompt, which keeps the prompt cache intact
+- Hot context refreshes on events, not as a blind per-session inject
+- SCHEMA is auto-written, cron maintains the vault, and the query log provides orientation
+- **Intentionally not built**: LLM hot rewrite (token/hallucination cost); global middleware hot (breaks cache); a full tag taxonomy in SCHEMA (low ROI for GUI-first users)
 
 Settings **Overview** auto-loads trio readiness stats — no CLI required.
 
@@ -194,7 +190,7 @@ Citations are **persisted to the database** and survive **page reload** — not 
 
 ## Canonical Rename & Alias Redirect Governance
 
-In traditional agent systems (Hermes, OpenClaw, Codex, Pi), moving or renaming a note breaks all incoming links across the entire knowledge base (File-based Memory Rot). Myrm features a built-in atomic link governance and refactoring engine:
+In a plain file-based knowledge base, moving or renaming a note breaks the links that point to it (file-based memory rot). Myrm features a built-in atomic link governance and refactoring engine:
 
 - **Stable Canonical ID & Alias Inheritance**: When renaming or relocating a concept note, `_inject_rename_metadata` preserves the immutable `canonical_id` and automatically appends the previous slug into frontmatter `aliases` and `supersedes` chains. Searches via old names or aliases resolve deterministically to the latest entity.
 - **Zero-Dangling-Link Dual-Link & Anchor-Safe Refactoring**: The `refactor` engine safely updates all `[[slug|alias]]` dual-links across the vault while preserving display aliases, and safely extracts `#anchor` sections from standard Markdown links to prevent 404 dead links.
@@ -234,7 +230,7 @@ When **Settings → Wiki** is open in the browser or desktop app:
 | **Agent-edited concepts** | The tree fingerprint now also covers compiled `concepts/` pages (mtime+size, no content read). When the agent edits a concept via `wiki_apply` (or any write path), the ~5s SSE poll detects the change and auto-refreshes the tree/detail — no manual Refresh. | See agent's knowledge edits appear in the GUI automatically, even when the change came from the agent rather than a bulk compile. |
 
 <Note>
-Live updates require the Settings Wiki page to stay open (EventSource subscription). Closing Settings stops SSE — this is intentional GUI-scope visibility, not a background daemon. Competitors with CLI-only or file-tree-only wikis (Hermes SKILL, OpenClaw markdown folders) do not offer an equivalent Queue panel + live ingest badges.
+Live updates require the Settings Wiki page to stay open (EventSource subscription). Closing Settings stops SSE — this is intentional GUI-scope visibility, not a background daemon.
 </Note>
 
 ## External source sync (Settings Overview)
@@ -295,7 +291,7 @@ When you **Compile Wiki**, Step 2.5 runs a **Compile-Time Contradiction Synthesi
 
 **Live count:** ingest SSE exposes `synthesis_pending_count`; Overview refreshes without a full page reload when Settings → Wiki stays open.
 
-**Honest differentiation vs OpenClaw:** OpenClaw writes `reports/contradictions.md` and expects CLI follow-up. Myrm keeps the same intelligence in **Settings Pending + GUI filters + bidirectional Timeline links** — better for Article 8-style "decide which definition wins" workflows.
+**How contradictions are handled:** Myrm keeps contradiction intelligence in **Settings Pending + GUI filters + bidirectional Timeline links**, which suits Article 8-style "decide which definition wins" workflows.
 
 **Honest boundary:** Cross-concept only (same-batch name merges are skipped). This is Wiki compile synthesis, not the separate Memory **ConflictCard** notification path.
 
@@ -380,8 +376,6 @@ After import or bulk ingest, Myrm scans `wiki/raw/` for duplicate evidence using
 
 **Honest boundary:** No near-tier LSH at scale; dismiss is permanent (no undo); no Agent-facing dedup tool on Turn1.
 
-**vs competitors:** Hermes llm-wiki / OpenClaw / deer-flow / LobsterAI / CoPaw / jiuwenclaw — no raw-layer three-tier dedup + GUI review + compile gate loop; Obsidian plugins detect duplicates locally but do not integrate with Agent vault compile.
-
 <Note>
 Wiki files remain plain Markdown on disk. Obsidian and other editors can open the same vault; Myrm adds indexing, search, and GUI management on top.
 </Note>
@@ -419,8 +413,6 @@ Every knowledge item keeps a **trace back to the exact source message** it came 
 - **Concept → conversation jump** — the concept detail panel and pending-edit list show a **"Source conversation"** link. With a `source_message` it deep-links to the **exact message** (`?highlight=…`); without one it falls back to the chat itself. If the source chat was deleted, the page shows its natural empty state instead of a broken link.
 - **Raw gate hardening** — the raw publication gate rejects path traversal (`..`, drive prefixes, overlong paths) so provenance never becomes a file-system escape vector.
 
-This traceability chain is unique among agent knowledge-base products: competitors offer at most thread-level jumps (deer-flow), line-level data with no UI (openclaw/jiuwenclaw), or a bare `session_id` without any jump (CoPaw). None of them link a knowledge entry to a precise conversation message in the UI.
-
 ## Page type contract (frontmatter `type`)
 
 Every wiki page must declare a **page type** in YAML frontmatter. This is enforced at compile time, on pending-edit approval, and by the linter — not just a prompt suggestion.
@@ -442,7 +434,7 @@ This closes the loop: **conversation → one-click staging → human review → 
 ## Search and maintain
 
 - **Query Wiki** (Overview tab) — natural-language answers with **zero LLM** on the query path: seeds from the cognitive index, sidecar summaries, FTS5, and keywords converge through a budgeted best-first graph expansion before assembling L0/L1/L2 snippets and claim/evidence cards.
-- **Retrieval mode** (Overview → Query Wiki) — choose **General** (balanced across index, directories, and articles) or **Claims first** (boost concepts with structured frontmatter claims and linked evidence; falls back to General when no claim match). OpenClaw offers similar `raw-claim` behavior via CLI only; Myrm exposes it in Settings without memorizing flags.
+- **Retrieval mode** (Overview → Query Wiki) — choose **General** (balanced across index, directories, and articles) or **Claims first** (boost concepts with structured frontmatter claims and linked evidence; falls back to General when no claim match).
 - **Citation trust** — answer cards include claim text, evidence paths, and `snapshot_status` so you can see whether cited content still matches the vault on disk.
 - **Evidence citation Drawer (Closure v2)** — tap a citation chip in Chat or Settings: claim status badges (contested/unsupported only, to reduce noise), **compile confidence %** when explicitly set, and **raw excerpt** blocks. Retrieval ranks fresh supported claims ahead of stale contested ones with zero LLM cost.
 - **Settings retrieval path trace** — below Query results, a card shows index hits, seeds, sidecar directories, and selected concepts so power users can debug “why this concept matched.”
@@ -517,7 +509,7 @@ When **Vision Fallback Model** is configured under **Settings → Models**, Myrm
 - **Import path** — Obsidian import schedules background asset indexing; compile/maintain also refreshes the asset index.
 
 <Note>
-**Honest limits:** This is **text → image** search via captions, not **image → image** (multimodal embed). Competitors like OpenViking offer the latter; general claw agents (OpenClaw, Hermes) lack this Obsidian asset caption pipeline entirely. Without vision configured, assets are imported but not searchable — the Overview hint covers that case; Chat will not show misleading empty-caption asset sources.
+**Honest limits:** This is **text → image** search via captions, not **image → image** (multimodal embed). Without vision configured, assets are imported but not searchable — the Overview hint covers that case; Chat will not show misleading empty-caption asset sources.
 </Note>
 
 ## URL ingestion and video subtitle extraction
@@ -557,17 +549,17 @@ These defenses operate at the harness framework level, meaning all wiki ingestio
 
 ## Session-Level Knowledge Base Multi-Mount & Cross-Source Hybrid Search
 
-In multi-task workflows, users often need to temporarily reference dedicated knowledge bases (such as "Code Standards", "Financial Auditing Guidelines", "Product Whitepapers", or "API Documentation") for a specific conversation. Legacy tools (like Hermes or OpenClaw) only support globally binding a single knowledge base at the agent profile level, forcing users to leave their current chat to switch contexts; pure coding tools like Codex lack structured knowledge base concepts altogether.
+In multi-task workflows, users often need to temporarily reference dedicated knowledge bases (such as "Code Standards", "Financial Auditing Guidelines", "Product Whitepapers", or "API Documentation") for a specific conversation.
 
 Myrm provides **instant session-level multi-vault mounting and federated hybrid search**:
 
-| Dimension | Legacy Tools (Hermes / OpenClaw / Codex / Octop) | Myrm Industrial-Grade Architecture |
-|-----------|--------------------------------------------------|------------------------------------|
-| **Mounting UX** | Must leave conversation to edit global agent config, or paste long texts | **Inline Popover in Input Area**: search filter, instant Switch toggle, full mobile parity |
-| **Context Visibility** | Black box or whole text dumps that overwhelm context window | **Violet ContextChip Capsule**: clear display of mounted vault names with one-click unbind |
-| **Multi-Vault Retrieval** | Serial network round-trips or single-track cosine vector search | **Native SQLite ATTACH Federation**: zero-IPC unified FTS5 BM25 + RRF ranking, all in-process |
-| **Latency & Cost** | Mandatory main model invocation; latency adds up with every library queried | **Quick Lane**: zero-LLM streaming of high-confidence snippets & human-readable citations |
-| **Prompt Cache Protection** | Raw document dumps invalidate Prompt Cache | **Precise Segment Citations**: static system prompt stays untouched, **KV Cache hit rate $\ge 95\%$** |
+| Dimension | Myrm |
+|-----------|------|
+| **Mounting UX** | **Inline Popover in Input Area**: search filter, instant Switch toggle, full mobile parity |
+| **Context Visibility** | **Violet ContextChip Capsule**: clear display of mounted vault names with one-click unbind |
+| **Multi-Vault Retrieval** | **Native SQLite ATTACH Federation**: zero-IPC unified FTS5 BM25 + RRF ranking, all in-process |
+| **Latency & Cost** | **Quick Lane**: zero-LLM streaming of high-confidence snippets & human-readable citations |
+| **Prompt Cache Protection** | **Precise Segment Citations**: the static system prompt stays untouched, so the KV cache is preserved |
 
 **How to use:**
 1. **Desktop**: Click the Book icon in the chat input bar (`KnowledgePickerPopover`), search available knowledge bases, and toggle them on (capped at 6 vaults per session for database limits).
@@ -585,8 +577,8 @@ So the manual your external client reads never describes a tool the endpoint hid
 
 ## Compared to DIY wiki skills
 
-| DIY (e.g. Hermes llm-wiki SKILL) | Myrm |
-|----------------------------------|------|
+| DIY wiki skill | Myrm |
+|----------------|------|
 | Agent must follow hundreds of lines of instructions | Python engine runs compile/search/lint reliably |
 | Manual folder layout | Settings tree GUI + APIs |
 | Copy/paste good answers | Save to Wiki button + provenance metadata |

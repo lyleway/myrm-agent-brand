@@ -58,15 +58,15 @@ This happens at zero extra cost (no LLM calls during recording) and zero interfe
 
 Every time you complete a task, the agent automatically analyzes the full conversation — including all tool calls, their parameters, ordering, and context — to identify reusable multi-step patterns. If a workflow is generalizable, it's captured as a new skill **on the first occurrence**.
 
-| Aspect | Myrm | OpenSquilla (competitor) |
-|--------|------|------------------------|
-| Detection trigger | First completed session | Requires 3+ identical sessions |
-| Input signal | Full conversation trajectory (context-rich) | Only skill names + frequency count |
-| Output format | Flexible SKILL.md (Agent adapts at runtime) | Fixed DAG (rigid step ordering) |
-| Validation | SandboxValidator dry-run + safety pipeline | Static lint + smoke test |
-| New architecture required | None (reuses CAPTURED pipeline) | Entire DAG engine (6+ modules) |
+| Aspect | Myrm |
+|--------|------|
+| Detection trigger | First completed session |
+| Input signal | Full conversation trajectory (context-rich) |
+| Output format | Flexible SKILL.md (Agent adapts at runtime) |
+| Validation | SandboxValidator dry-run + safety pipeline |
+| New architecture required | None (reuses CAPTURED pipeline) |
 
-**Why this matters:** You don't have to repeat yourself three times before the agent "notices" a pattern. One well-executed workflow is enough — the agent learns immediately and adapts the knowledge to future variations.
+**Why this matters:** One well-executed workflow is enough — the agent learns immediately and adapts the knowledge to future variations.
 
 ## Three Evolution Types
 
@@ -156,7 +156,7 @@ Only your own reasons become constraints. When the evolution screener rejects a 
 
 **Plain language:** Your corrections stick. If you reject a proposal and say why, the agent is told your reason before it drafts the next one for that skill.
 
-**vs competitors:** SkillHone (Tencent) uses a Git server (Forgejo) with Issues/PRs/Wiki to record decision history, which requires a docker compose setup and manual browsing. Myrm stores your rejection reasons in SQLite with zero external dependencies and injects them into later prompts automatically.
+Myrm stores your rejection reasons in SQLite with zero external dependencies and injects them into later prompts automatically.
 
 ## Curator: Lifecycle Governance
 
@@ -175,8 +175,6 @@ Automated skill lifecycle management through the Curator system:
 - **History visualization** — GUI timeline; every sweep is traceable
 - **Single hygiene SSOT** — Stale/archive cleanup runs only via Settings Curator and Agent Smart Prune; chat discover does **not** mount a read-only analyze tool
 - **Success-rate audit in System Doctor** — Usage counts alone cannot tell "used often" from "used and failed". The System Doctor page flags skills that keep running and keep failing, and says whether the curator could ever clean them up: pinned, installed, or still bound to an agent, a slash command or a scheduled task are reported as *protected — fix or unbind first*, never as "run a sweep". Three or more such skills raise the row from a warning to a failure, so the verdict matches the action a user can actually take.
-
-> Peer comparison: the skill and curator paths of Hermes, OpenClaw, deer-flow and DeepSeek-Harness track call counts and last-used timestamps but not per-skill success rate, so none of them can surface a skill that is frequently invoked and consistently wrong.
 
 ## Conversational Skill Management
 

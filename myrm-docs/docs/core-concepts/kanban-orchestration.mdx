@@ -108,7 +108,7 @@ When the LLM refines a triage task (via Specify or Decompose), the acceptance cr
 - **Visible & editable** — the task drawer renders the acceptance criteria as a checklist via `completionCriteriaToText`; you can view or edit them directly.
 - **Head-and-tail sampling** — long agent results are trimmed keeping both head and tail for the semantic judge, so tail evidence (test-pass lines, file-confirmation output) is never lost to truncation.
 
-**Why it matters:** competitors (OpenClaw, Hermes) have `acceptance_criteria` fields in their plan templates but nothing verifies them after execution — completion is self-reported. Myrm's contracts are enforced by an independent two-layer judge (zero-cost shell checks + LLM semantic verdict) with automatic retry on failure, so the task you receive is a verified deliverable, not a half-finished claim.
+**Why it matters:** Hermes gates goal-mode tasks with a pre-handoff judge (skipped when no judge is reachable) and checks declared PR acceptance contracts; OpenClaw's `workboard_verify` records what an agent checked and never changes the card's status. Myrm's contracts are enforced by an independent two-layer judge (zero-cost shell checks + LLM semantic verdict) with automatic retry on failure, so the task you receive is a verified deliverable, not a half-finished claim.
 
 ### Role-Based Kanban LLM Tools
 
@@ -122,7 +122,7 @@ Kanban tools are **opt-in** and **role-gated** to save tokens and reduce misuse:
 
 Board create/list CRUD stays **REST/GUI only** — no LLM tool slots wasted. Use `kanban_add_task.depends_on` for DAG edges; `kanban_list_tasks` accepts optional `task_id` for single-task lookup and `include_stats=true` for board counts. Board listings default to **50 tasks** (max 200) with `truncated` metadata when more rows exist — consistent with the REST API.
 
-Hermes users migrating to Myrm get the same **worker vs orchestrator** split, plus a visual Kanban GUI, DAG scheduling, and CompletionVerifier. OpenClaw has a display-only Workboard with **zero** LLM tools; deer-flow / LobsterAI / CoPaw / jiuwenclaw expose **zero** native Kanban LLM tools.
+Hermes users migrating to Myrm will recognise the worker and orchestrator roles and the worker tool names (`kanban_show`, `kanban_complete`, `kanban_block`, `kanban_heartbeat`, `kanban_comment`, `kanban_attach`).
 
 ### Architecture-Level Anti-Lie
 
@@ -138,12 +138,12 @@ With Kanban enabled in Chat, a successful `kanban_add_task` renders **`KanbanTas
 
 **View on board** opens a filtered Kanban view scoped by `source_chat_id`. Subtasks from Pipeline/Decompose inherit the originating chat’s `source_chat_id`.
 
-| Capability | Hermes | OpenClaw | Myrm |
-|------------|--------|----------|------|
-| Chat-side Kanban tools | ✅ modular @tools | ❌ none | ✅ orchestrator 6 (opt-in) |
-| GUI success receipt card | ❌ CLI output | ❌ none | ✅ KanbanTaskCreatedCard |
-| One-click filtered board jump | ❌ | ❌ | ✅ source_chat deep link |
-| Large-board list token guard | ⚠️ config-dependent | N/A | ✅ auto scope + 50/200 limit |
+| Capability | Myrm |
+|------------|------|
+| Chat-side Kanban tools | Orchestrator set of 6 (opt-in) |
+| GUI success receipt card | `KanbanTaskCreatedCard` |
+| One-click filtered board jump | `source_chat_id` deep link |
+| Large-board list token guard | Auto scope + 50/200 limit |
 
 ### Autonomous Dispatch (Self-Claim Workers)
 
@@ -219,7 +219,7 @@ Myrm supports an intuitive, Coze-like dynamic discovery and delegation mechanism
 | **Spawn** | Single child agent delegation | Offload a side task without blocking the parent |
 | **Chain** | Sequential A → B → C | Multi-step pipelines where order matters |
 | **Batch** | Parallel independent tasks | Research across multiple topics simultaneously |
-| **DAG** | Directed graph with dependencies | Complex workflows with prerequisites |
+| **Council** | Multi-expert parallel analysis with cross-review and chair synthesis | Decisions that benefit from independent expert opinions |
 | **Verified** | Worker + independent Verifier | Critical tasks requiring cross-validation |
 | **Swarm Fission** | Autonomous fission/merge | Exploratory tasks that may spawn sub-tasks dynamically |
 | **Alternatives** | N agents produce competing solutions | Generate multiple approaches, user picks the best one |
@@ -279,7 +279,7 @@ When multiple sub-agents or Kanban tasks work on the same codebase or directorie
 - **Zero network overhead** — Conflict detection runs entirely within the harness layer, with no control-plane round-trips
 - **Automatic cleanup** — When a sub-agent completes, its file activity records are cleared; idle workspace locks are freed immediately to avoid memory leaks
 
-This approach is strictly more reliable and precise than competitor models (such as DeerFlow's unlocked shared sandbox leading to file corruption, or OpenClaw's tool-level path locks bypassable by bash scripts) — it provides rock-solid safety at both task scheduling and filesystem write layers.
+Together these defenses cover both the task-scheduling layer (the workspace lock) and the filesystem-write layer (the pre-write check).
 
 ### Seamless Human-in-the-Loop (HITL)
 
@@ -310,8 +310,6 @@ Myrm solves this with **three complementary heartbeat layers**:
 3. **Staleness detection** — If no effective progress (token growth or tool completion) occurs within a configurable threshold, a `SUBAGENT_STALE` event fires with diagnostic context (wasted tokens, cost, current tool). In-tool execution uses a relaxed multiplier to avoid false positives during long computations.
 
 Combined with the Gateway's 3-tier timeout strategy (goal mode: 1 hour, fission: 2x default, standard: 5 minutes), delegation never drops — even for sub-agents running 30+ minutes.
-
-**vs. competitors:** Other frameworks (including those claiming "delegation heartbeat" in marketing) lack actual implementation — their long-running sub-tasks silently disconnect, forcing users to retry from scratch.
 
 ---
 
@@ -408,15 +406,15 @@ Myrm provides a dedicated real-time dashboard for monitoring and controlling all
 
 ---
 
-## Compared to Alternatives
+## What You Get
 
-| What you get | Myrm | Hermes Agent | OpenClaw |
-|--------------|------|--------------|----------|
-| **For users** | Drag-and-drop board, live progress, one-click fix for stuck tasks | Powerful CLI board, but mostly terminal-driven | Plugin/community boards; core product is messaging + cron |
-| **Scheduling** | Event-driven — tasks start immediately when ready | Polls every ~60s (`dispatch_once` tick) | Relies on cron jobs or external MCP boards |
-| **Completion quality** | LLM verification gate before marking done | Prompt-only; no built-in verifier | No first-class verifier |
-| **Token cost** | Kanban tools load only when enabled in agent profile (948–2,783 tokens by role) | Kanban guidance injected when tools are present | N/A (external tools) |
-| **Migration** | Hermes users keep familiar concepts (Triage, Specify, worktrees, worker tools) with a full GUI | — | OpenClaw users gain a native board instead of stitching JSON + cron + MCP |
+| Area | Myrm |
+|------|------|
+| **For users** | Drag-and-drop board, live progress, one-click fix for stuck tasks |
+| **Scheduling** | Event-driven — tasks start immediately when ready |
+| **Completion quality** | LLM verification gate before marking done |
+| **Token cost** | Kanban tools load only when enabled in agent profile (948–2,783 tokens by role) |
+| **Migration** | Hermes users keep familiar concepts (Triage, Specify, worktrees, worker tools) |
 
 ---
 
@@ -441,7 +439,7 @@ Beyond internal sub-agents, Myrm can delegate tasks to **any external AI agent**
 | **Session Reuse** | `persistent` mode maintains state across delegations (CLI `--resume`) |
 | **Safety Callbacks** | Permission requests + file I/O safety boundary (AcpCallbackHandler) |
 | **Per-Chat Pool** | One RuntimePool per conversation with idle cleanup and turn serialization |
-| **Vendor-Agnostic** | Not locked to any single provider (competitors only support Codex) |
+| **Vendor-Agnostic** | Not locked to any single provider |
 
 ### Usage
 

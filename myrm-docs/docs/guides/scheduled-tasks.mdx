@@ -167,7 +167,7 @@ For **Agent** scheduled tasks (not script-only jobs), you can enable an optional
 | Review passes | Run history shows a **delivery review: pass** badge |
 | Review fails | Run **still shows success**, but history adds an amber warning — task is not auto-retried |
 
-**Why this exists:** Unattended jobs can report “done” while side effects are wrong. This gives you a structured audit trail in the Cron run list — competitors typically only offer silent turn-end guards or goal rubrics, not **opt-in Cron run metadata + WebUI badges**.
+**Why this exists:** Unattended jobs can report “done” while side effects are wrong. This gives you a structured audit trail in the Cron run list through **opt-in Cron run metadata + WebUI badges**.
 
 **Cost control:** Default off; read-only runs skip review; interactive chat is unaffected (no extra Turn1 tools).
 
@@ -316,7 +316,7 @@ curl -X POST https://your-myrm.example/api/v1/remote-access/node/events \
 The event is automatically matched against your configured SystemEventTrigger rules and fires the bound Agent task with the payload injected as context. Rate-limited to 60 requests/minute.
 
 :::tip Zero Battery Drain
-Unlike competitors that require persistent WebSocket connections (draining battery and requiring background keep-alive hacks), our HTTP-based approach fires only when an event occurs — zero idle power consumption.
+Our HTTP-based approach needs no persistent WebSocket connection and fires only when an event occurs — zero idle power consumption.
 :::
 
 ## Crash Recovery

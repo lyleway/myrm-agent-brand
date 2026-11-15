@@ -61,7 +61,7 @@ CLOSED (normal) → OPEN (failures detected) → HALF-OPEN (probe) → CLOSED (r
 
 ### Provider Policy Block Auto-Failover
 
-When utilizing third-party web subscriptions (e.g. Claude Pro/Max), agents frequently encounter HTTP 403 provider policy blocks (`third-party client not permitted`, `extra usage credits required`). Legacy frameworks (Hermes, OpenClaw) misclassify these as generic permanent authentication errors (`auth_permanent`), terminating user tasks abruptly.
+When utilizing third-party web subscriptions (e.g. Claude Pro/Max), agents frequently encounter HTTP 403 provider policy blocks (`third-party client not permitted`, `extra usage credits required`).
 
 Myrm establishes a production-grade two-stage self-healing loop:
 - **Priority Feature Sniffing**: Error classifier evaluates provider policy signatures before generic 403 auth rules, extracting `PROVIDER_POLICY_BLOCKED`.
@@ -130,11 +130,11 @@ Beyond hints, Myrm **deterministically auto-repairs** common fragile commands in
 | `git clone <url>` | Timeout | `git clone --depth 1` (shallow) → **zipball download** |
 | `npm install` | Timeout / failure | `bun install` → clean cache + retry `npm install` |
 
-Each fallback emits a `[System Note: ...]` line back to the LLM explaining "the framework automatically fell back to guarantee success", so the model just continues — no re-analysis, no extra tokens, no manual intervention. This is the deterministic equivalent of what competitor "failure-experience retrieval" attempts to achieve with runtime semantic search, but at **zero LLM cost, with no extra model call, and without touching the prompt cache** (the note rides the dynamic tool-output channel). Combined with the rule-based `error_hint` above, the agent **fixes fragile commands automatically**.
+Each fallback emits a `[System Note: ...]` line back to the LLM explaining "the framework automatically fell back to guarantee success", so the model just continues — no re-analysis, no extra tokens, no manual intervention. This is deterministic: **zero LLM cost, no extra model call, and the prompt cache is untouched** (the note rides the dynamic tool-output channel). Combined with the rule-based `error_hint` above, the agent **fixes fragile commands automatically**.
 
 ## Fault-Side Attribution
 
-When a task fails, the most painful question is rarely "it failed" — it's **whose fault is it**? Model hallucination? A broken tool? Environment config? Your own input? Competitors only show a red error block and leave you guessing. Myrm answers deterministically with **zero LLM cost**: every failure is attributed to one of six fault sides using pure rule-based classification of existing error metadata.
+When a task fails, the most painful question is rarely "it failed" — it's **whose fault is it**? Model hallucination? A broken tool? Environment config? Your own input? Myrm answers deterministically with **zero LLM cost**: every failure is attributed to one of six fault sides using pure rule-based classification of existing error metadata.
 
 | Fault Side | Meaning | Typical Recovery |
 |-----------|---------|------------------|
@@ -153,7 +153,7 @@ Attribution surfaces in three places in the product:
 
 ### Compaction-Drop Audit
 
-One failure mode competitors cannot even name: after context compaction, was your constraint **dropped by the summarizer** or **ignored by the model**? Myrm's `dropped_manifest` records every constraint snippet that compaction discarded, so the GUI can answer the difference — the only post-compaction attribution in the industry.
+One failure mode is easy to miss: after context compaction, was your constraint **dropped by the summarizer** or **ignored by the model**? Myrm's `dropped_manifest` records every constraint snippet that compaction discarded, so the GUI can answer the difference.
 
 ## Shell Session Self-Healing
 
@@ -178,8 +178,6 @@ A blocking or stdin-swallowing command (`cat`, `ssh`, `python -c "input()"`, `ta
 - **`exit()` interceptor**: a trailing `exit N` returns from the command block instead of killing the shell — cwd/env survive
 - **Block-level RC capture + `EXIT` trap**: even `set -e` errexit crashes emit a complete marker pair and the real exit code
 - **Real-time PII scrubbing**: host paths and credential tokens are masked identically on both the `execute` and SSE stream paths
-
-Competitors using one-shot processes (Hermes `env.execute`, jiuwenclaw sandbox daemon) never face the quoting or wedging problem because they carry no state — but they also lose `cd`/`export` state on every call and cannot self-recover mid-task.
 
 ### Background Jobs That Leave Processes Behind
 
@@ -225,7 +223,7 @@ After context compaction, the agent's memory retrieval stays intact, protected b
 3. **Real-time Vector Index**: Qdrant vector database entries are searchable immediately after write — no index lag
 4. **Independent Memory Extraction**: End-of-session memory extraction uses the original dialogue, unaffected by in-session compaction
 
-This architectural design fundamentally eliminates "post-compaction memory loss" — a problem competitors must patch with forced index refresh mechanisms.
+This architectural design fundamentally eliminates "post-compaction memory loss".
 
 ## Iteration Budget
 
@@ -254,7 +252,7 @@ When a tool call fails due to transient errors (network timeouts, rate limits, t
 | **File Snapshot** | Shadow Git + per-operation snapshots for sandbox state recovery | One-click rollback in GUI |
 | **Frontend Heartbeat** | SSE TOOL_HEARTBEAT events with real-time elapsed_ms updates | User sees "Tool running... 15s" instead of a frozen screen |
 
-### How It Differs from Competitors
+### Design Principles
 
 - **Not prompt-based**: Retry logic is deterministic code (Pydantic schemas + counters), not LLM instructions that may be ignored
 - **Not developer-only**: Unlike framework-level retry configs (e.g. LangGraph's `RetryPolicy`), the heartbeat UI provides end-user visibility
@@ -262,15 +260,15 @@ When a tool call fails due to transient errors (network timeouts, rate limits, t
 
 ## Tool Feedback Neglect Guard
 
-Weak models often **ignore tool feedback**: after a tool returns a clear, unrecoverable error, the model keeps retrying with variations, switches to unrelated tools, or fabricates an answer — burning tokens and shipping half-finished work. Academic work (Scale AI's Tool Feedback Neglect paper, Zhou et al. 2024) identifies this as a distinct failure mode, but every competitor has only research and no product. Myrm ships the runtime guard:
+Weak models often **ignore tool feedback**: after a tool returns a clear, unrecoverable error, the model keeps retrying with variations, switches to unrelated tools, or fabricates an answer — burning tokens and shipping half-finished work. Academic work (Scale AI's Tool Feedback Neglect paper, Zhou et al. 2024) identifies this as a distinct failure mode. Myrm ships the runtime guard:
 
-| Capability | What it does | Competitors |
-|------------|--------------|-------------|
-| **First-failure terminal registration** | Structurally unrecoverable errors (dead API keys, browser launch failure) are registered on the **first** hit via a pure classifier (`classify_terminal_error`) | Loop detectors need **3-5 consecutive failures** before reacting — the model burns 3-5 retries first |
-| **Family-scoped circuit breaking** | A broken search key blocks only search-family tools; a broken browser never drags down search. Global categories (`network_blocked`, `sandbox_ro`, `any`) remain available for full stop | No competitor isolates circuit breaking per tool family |
-| **Guide, don't just block** | `[SYSTEM_ENFORCED]` constraints are injected into the LLM context, so the model consciously switches tools or strategy instead of hitting a hard error — respecting the LLM-as-decision-maker principle | Competitors either block blindly or keep retrying |
-| **God-Mode ops injection** | Ops can write `.myrm_terminal_errors.json` to force a global block (network / read-only sandbox / full stop) — no code change, no restart, survives resets and restarts | No competitor offers an ops-level circuit-break entry |
-| **Recoverable errors untouched** | 429/5xx, empty results and page-level failures are deliberately **not** classified as terminal, so legitimate retries are never blocked | — |
+| Capability | What it does |
+|------------|--------------|
+| **First-failure terminal registration** | Structurally unrecoverable errors (dead API keys, browser launch failure) are registered on the **first** hit via a pure classifier (`classify_terminal_error`) |
+| **Family-scoped circuit breaking** | A broken search key blocks only search-family tools; a broken browser never drags down search. Global categories (`network_blocked`, `sandbox_ro`, `any`) remain available for full stop |
+| **Guide, don't just block** | `[SYSTEM_ENFORCED]` constraints are injected into the LLM context, so the model consciously switches tools or strategy instead of hitting a hard error — respecting the LLM-as-decision-maker principle |
+| **God-Mode ops injection** | Ops can write `.myrm_terminal_errors.json` to force a global block (network / read-only sandbox / full stop) — no code change, no restart, survives resets and restarts |
+| **Recoverable errors untouched** | 429/5xx, empty results and page-level failures are deliberately **not** classified as terminal, so legitimate retries are never blocked |
 
 ## File Checkpoint
 
@@ -329,13 +327,13 @@ With Myrm's approach:
 - Token cost for the successful portion is not wasted
 - Over-long partial output is automatically truncated (configurable via `max_error_chars * 2`)
 
-### Competitor Comparison
+### At a Glance
 
-| Feature | Myrm | Claude Code | OpenClaw | Hermes |
-|---------|:----:|:-----------:|:--------:|:------:|
-| Partial progress on failure | 4 paths | None | None | None |
-| Structured error status | 12 states | Exit code only | tool_error | Timeout/crash |
-| Truncation protection | Auto | None | None | None |
+| Feature | Myrm |
+|---------|:----:|
+| Partial progress on failure | 4 paths |
+| Structured error status | 12 states |
+| Truncation protection | Auto |
 
 
 
@@ -409,7 +407,7 @@ All recovery happens transparently:
 - **Tool call fails?** — Silent retry with heartbeat timer; you see "running... 15s" instead of an error
 - **Stream error with actionable recovery?** — Errors include `recovery_actions` buttons (update API key, top up balance, switch model) directly in the chat UI, plus `diagnostic_result` with i18n error messages and step-by-step resolution guides. No guesswork needed — just click the suggested action
 - **Repeated failures?** — 3-Strike protocol auto-escalates to ask for your help — no infinite loops
-- **Environment broken?** — Doctor Dashboard runs 9 parallel diagnostic probes (Python version, dependencies, LLM connectivity, network, workspace storage, database, browser, hooks, desktop control) and shows health status at a glance with one-click repair actions. Unlike CLI-only competitors that require terminal access, the GUI health cards display real-time status with actionable fix buttons
+- **Environment broken?** — Doctor Dashboard runs 9 parallel diagnostic probes (Python version, dependencies, LLM connectivity, network, workspace storage, database, browser, hooks, desktop control) and shows health status at a glance with one-click repair actions. The GUI health cards display real-time status with actionable fix buttons
 - **SSE disconnects mid-task?** — Goal progress panel auto-clears stale indicators on reconnect, re-syncs from server, and preserves completed steps. No ghost spinners, no misleading "in progress" after the agent has stopped
 - **Cancel a running task?** — End-to-end cancellation propagates through the entire execution chain within 0.5s (CancellationMonitor polling interval). Background jobs killed, subagents cascade-cancelled, resources cleaned up, token registry unregistered
 - **Disconnect during long task?** — Closing the tab or losing the connection never cancels a turn started from the web or desktop app: it keeps running on the server and the answer is waiting in the chat when you return. A turn that runs for 30 seconds or more also sends a notification when it finishes or fails while you are away. If a direct-stream API client disconnects, a regular turn gets a 3-minute grace period before it is cancelled. Background processes (npm install, webpack watch, test suites) are managed by a process-level singleton registry completely decoupled from the SSE stream — refreshing the page or reconnecting never kills live daemon sessions. SSE reconnection uses Last-Event-ID with a 5MB sliding window buffer for lossless event replay — no duplicates, gaps or reordering. Stream concurrency is hardened so a slow consumer (weak-network mobile) can never stall other clients: yield points sit outside the shared condition lock, so several devices can watch the same live session without blocking each other.

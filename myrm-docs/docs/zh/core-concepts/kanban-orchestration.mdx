@@ -102,7 +102,7 @@ LLM 细化 Triage 任务（Specify / Decompose）时，它写下的验收标准�
 - **可视化且可编辑**——任务抽屉通过 `completionCriteriaToText` 以清单形式展示验收标准，可直接查看或编辑。
 - **首尾采样防截断盲区**——超长 Agent 结果裁剪时同时保留头部与尾部，语义裁判不会因截断丢失尾部关键证据（测试通过行、文件确认输出）。
 
-**为什么重要**：竞品（OpenClaw / Hermes）的 plan 模板虽有 `acceptance_criteria` 字段，但执行后**无人核验**——完成全靠自报。Myrm 的契约由独立双层裁判（零成本 Shell 检查 + LLM 语义判定）强制执行，不达标自动重试——你收到的任务一定是**被验证过的成品**，而非半成品声明。
+**为什么重要**：Hermes 对 goal-mode 任务在交接前设有裁判关卡（没有可用裁判时放行），并校验声明过的 PR 验收契约；OpenClaw 的 `workboard_verify` 只记录 Agent 自己核验了什么，不会改变卡片状态。Myrm 的契约由独立双层裁判（零成本 Shell 检查 + LLM 语义判定）强制执行，不达标自动重试——你收到的任务一定是**被验证过的成品**，而非半成品声明。
 
 ### 角色化 Kanban LLM 工具
 
@@ -116,7 +116,7 @@ LLM 细化 Triage 任务（Specify / Decompose）时，它写下的验收标准�
 
 看板创建/列表等 **Board CRUD 仅 REST/GUI**，不占用 LLM tool slot。用 `kanban_add_task.depends_on` 建 DAG 边；`kanban_list_tasks` 可选 `task_id` 单查任务与依赖，或 `include_stats=true` 获取板级计数。板级列表默认 **50 条**（上限 200），超出时返回 `truncated` 元数据，与 REST API 行为一致。
 
-Hermes 用户迁移后可保留 **worker / orchestrator** 分角色体验，并额外获得可视化看板、DAG 调度与 CompletionVerifier。OpenClaw 仅有展示看板、**0** LLM 工具；deer-flow / LobsterAI / CoPaw / jiuwenclaw 等 **无** 原生 Kanban LLM 工具。
+Hermes 用户迁移后会认得 worker / orchestrator 两种角色和 worker 工具名（`kanban_show`、`kanban_complete`、`kanban_block`、`kanban_heartbeat`、`kanban_comment`、`kanban_attach`）。
 
 ### 架构级防谎
 
@@ -128,7 +128,7 @@ Myrm 从架构层面解决了这个问题：**Worker 无法创建任务**（仅�
 
 ### 看板附件一键可达
 
-Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任务卡片显示 **📎 回形针 badge**——**点击即可打开任务抽屉**预览或下载，无需在日志或 CLI 里翻文件。竞品多为纯展示或只见计数。
+Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任务卡片显示 **📎 回形针 badge**——**点击即可打开任务抽屉**预览或下载，无需在日志或 CLI 里翻文件。
 
 ### Chat↔Board 闭环（Lean CORE）
 
@@ -136,12 +136,12 @@ Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任�
 
 点击 **「在看板查看」** 会带 `source_chat_id` 打开过滤后的看板视图，只显示与本会话相关的任务。Pipeline/Decompose 拆出的子任务会继承 originating chat 的 `source_chat_id`，过滤视图完整。
 
-| 能力 | Hermes | OpenClaw | Myrm |
-|------|--------|----------|------|
-| Chat 侧 Kanban 工具 | ✅ 模块化 @tools | ❌ 0 个 | ✅ orchestrator 6 工具（opt-in） |
-| GUI 成功回执卡 | ❌ CLI 输出 | ❌ 无 | ✅ KanbanTaskCreatedCard |
-| 一键跳过滤看板 | ❌ | ❌ | ✅ source_chat 深链 |
-| 大板 list 防 token 爆炸 | ⚠️ 视配置 | N/A | ✅ 自动 scope + 50/200 limit |
+| 能力 | Myrm |
+|------|------|
+| Chat 侧 Kanban 工具 | orchestrator 6 工具（opt-in） |
+| GUI 成功回执卡 | `KanbanTaskCreatedCard` |
+| 一键跳过滤看板 | `source_chat_id` 深链 |
+| 大板 list 防 token 爆炸 | 自动 scope + 50/200 limit |
 
 ### 自治认领（Worker 自动抢单）
 
@@ -217,9 +217,9 @@ Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任�
 | **Spawn** | 单子 Agent 委派 | 旁路任务不阻塞父 Agent |
 | **Chain** | 顺序 A → B → C | 顺序敏感的流水线 |
 | **Batch** | 并行独立任务 | 多主题同时研究 |
-| **DAG** | 有向图与依赖 | 复杂前置条件工作流 |
+| **Council** | 多专家并行分析 + 交叉评审 + 主席综合 | 受益于多位专家独立意见的决策 |
 | **Verified** | Worker + 独立 Verifier | 需交叉验证的关键任务 |
-| **Swarm Fission** | 自主分裂/合并 | 可动态_spawn 的探索任务 |
+| **Swarm Fission** | 自主分裂/合并 | 可动态派生子任务的探索任务 |
 | **Alternatives** | N 个 Agent 竞争生成方案 | 多方案对比，用户选择最优 |
 
 ### Verified 模式（对抗验证与零信任）
@@ -266,7 +266,7 @@ Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任�
 - **零网络开销** — 冲突检测完全在 harness 层内运行，无需控制平面往返
 - **自动清理** — 子 Agent 完成后，其文件活动记录自动清除；空闲工作区锁表即时释放，防内存泄漏
 
-这种方法严格优于某些竞品（如 DeerFlow 共享沙箱无锁脏写、OpenClaw 工具层锁易被 Bash 绕过）——它在任务调度与文件写入两层均提供了坚实可靠的安全防护。
+这些防线共同覆盖任务调度层（工作区锁）与文件写入层（写前检查）。
 
 ### 无缝人工介入（HITL）
 
@@ -296,8 +296,6 @@ Myrm 通过**三层互补心跳**解决此问题：
 3. **僵死检测** — 若在可配置阈值内无有效进度（token 增长或工具完成），系统自动发射 `SUBAGENT_STALE` 事件并附带诊断信息（浪费的 token、成本、当前工具）。工具执行中使用放松的倍数因子，避免长计算期间误报。
 
 结合网关的三级超时策略（目标模式：1小时 / Fission：2倍默认 / 标准：5分钟），委派永不断连——即使子 Agent 运行 30 分钟以上。
-
-**vs 竞品：** 其他框架（包括营销声称有"delegation heartbeat"的）缺乏实际代码实现——长时间子任务静默断连，用户只能从头重试。
 
 ---
 

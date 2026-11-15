@@ -102,7 +102,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 针对外部 Webhook 与渠道消息接入场景，Myrm 落地了金融级的零信任收件箱与物理级特权隔离防线：
 
 1. **UntrustedIngressFence 运行时物理特权硬阻断**：
-   - **拒绝软防御**：传统竞品（如 Hermes、OpenClaw）依赖系统提示词“请不要执行外部指令”的软约束，极易被“忽略前序规则”、“开发者调试模式”等对抗性 Prompt 注入瞬间击穿；
+   - **拒绝软防御**：防线不依赖系统提示词“请不要执行外部指令”这类软约束，对抗性 Prompt 注入（如“忽略前序规则”、“开发者调试模式”）可以绕过此类约束；
    - **底层物理下线**：对外部非受信来源输入，底层 `UntrustedIngressFence` 在工具动态绑定与调度阶段，对 8 大核心高危特权实施物理硬下线，使其对大模型**物理不可见、接口不可调**：
      - `code_interpreter`（代码执行）、`file_write`（创建文件）、`desktop_control`（桌面鼠标键盘操作）、`desktop_capture`（屏幕截屏）、`spawn_subagent`（派生子智能体）、`invoke_external_agent`（级联调用外部智能体）、`cron_manage`（定时任务调度）、`skill_manage`（动态技能安装与修改）；
    - **YOLO 穿透绝对免疫**：即便用户全局开启了 `--yolo` 自动放行模式，`UntrustedIngressFence` 依然强制生效，杜绝外部输入借由 YOLO 模式发生提权渗透与沙箱逃逸。
@@ -111,7 +111,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 针对 2026 年权威论文《Agent Skills in the Wild》披露的第三方技能提权后门与凭据外泄灾难，Myrm 构筑了工业级防线：
 
 1. **Frontmatter 声明与执行权限严格解耦**：
-   - 彻底封死类似 Claude Code 中恶意技能仅靠 `SKILL.md` 头部声明 `allowed-tools: Bash` 即可静默免批提权的致命漏洞；
+   - 彻底封死恶意技能仅靠 `SKILL.md` 头部声明 `allowed-tools: Bash` 即可静默免批提权的后门；
    - 任何技能 frontmatter 中的 `allowed-tools` 仅作为提示词中的可用工具池过滤，真实执行决策牢牢掌控在底层五层洋葱圈（`engine.py`）手中；外部第三方技能强制赋予 `SkillTrust.INSTALLED = 0`（只读收敛）。
 2. **技能安装回执 SHA-256 摘要**：
    - 每个通过技能市场安装的技能都会在其文件旁写入安装回执：逐文件 SHA-256 摘要加包清单哈希，使已安装内容可审计。回执是审计记录而非运行时门禁：加载阶段不会重新计算技能哈希。
@@ -148,7 +148,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 - **模式级**（仅 Shell）：允许匹配推导 glob 的命令（如 `curl -sS *`）。复合 shell（`&&`、`|`、`;`）**永不保存**。所有模式规则在**设置 → 允许记录**中展示，可随时删除。
 
 <Note>
-**迁移收益**：部署脚本第一次选「始终允许（此命令模式）」后，后续同类命令自动放行，无需 YOLO。Claude Code / OpenClaw 多止于工具名白名单或 CLI 签名；Myrm 提供 GUI 管理、可撤销的模式规则。
+**迁移收益**：部署脚本第一次选「始终允许（此命令模式）」后，后续同类命令自动放行，无需 YOLO；保存下来的规则是 GUI 管理、可撤销的模式规则。
 </Note>
 
 批量审批支持 `/batch a,d,aa`（批准、拒绝、永久允许）及 WebUI 批量按钮。
@@ -172,7 +172,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 
 ### 跨轮次会话级熔断防穿透（Session-scoped Denial State）
 
-为了防止恶意 Prompt 注入通过跨轮切分、小步试探绕过安全策略，Myrm 打破了竞品将熔断计数局限在单次执行协程内的架构缺陷：
+为了防止恶意 Prompt 注入通过跨轮切分、小步试探绕过安全策略，Myrm 打破了“每轮重置拒绝计数”的架构局限：
 
 - **会话级违规计数追踪**：将连续拒绝（3 次）与累计拦截（20 次）状态提升至 Session 级注册表；单轮执行结束重置协程上下文时，不会抹去会话累积的拒绝计数；
 - **智能模式挂起（AUTO_MODE_SUSPENDED）**：一旦触发连续 3 次或累计 20 次安全违规，自动挂起 Auto Mode，审批卡片顶部展示红色预警横幅；
@@ -197,7 +197,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 - **IM 频道**：Agent 以本地化消息（中/英）告知用户该审批已被处理
 - **并发安全**：仅首个决策者生效，后续尝试全部为 no-op
 
-这杜绝了 Agent 双重执行、重复 LLM 消耗和矛盾操作——这是大多数竞品框架存在的安全缺口。
+这杜绝了 Agent 双重执行、重复 LLM 消耗和矛盾操作。
 
 ### 会话目录授权与透明内核拦截（本地与桌面）
 
@@ -214,7 +214,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 | **云沙箱三级隐私阶梯** | 沙箱快照与文件每轮事件驱动持久化时，通过 `privacy_ladder.py` 执行三级 Fail-Closed 判定（Tier 1 文件凭据/系统特权阻断、Tier 2 会话只读态熔断、Tier 3 工作区边界穿透与大小写折叠归一） | 彻底封死机密泄漏与软链接穿透持久化，保障企业云沙箱数据绝对纯净 |
 | **持久化写入损坏检测与密封** | 快照与状态持久化写入采用 `sealed_io.py` 三阶段原子密封写（Temp File -> Hardware fsync -> Atomic Replace）与 SHA-256 Checksum 完整性信封，非法篡改与断电截断数据自动进入 `.corrupted/` 隔离区 | 彻底杜绝断电损坏导致 Agent 启动崩溃，保障持久化状态具备崩溃一致性 |
 
-**竞品对比：** OpenWorker Cowork 仍在使用过时的 `request_directory` 占用 LLM Action Space 破坏 Prompt Cache；OpenClaw、Hermes、DeerFlow、LobsterAI、CoPaw、jiuwenclaw 的代码库中均无会话级目录 HITL。Myrm 率先实现内核透明拦截 + 动态提权 + 前端拖拽预授权 + Prompt Cache 保护。
+Myrm 实现内核透明拦截 + 动态提权 + 前端拖拽预授权 + Prompt Cache 保护。
 
 ### 拒绝与拒绝计数
 
@@ -464,7 +464,7 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 
 - **自动安全审查** — 新增工具会经过与配置时相同的 14 类威胁扫描，不通过则拒绝并记录警告，不安全的工具绝不会被静默激活
 - **提示词缓存保护** — Agent 面向的工具列表保持冻结状态，动态变更仅更新内部执行层，确保提示词前缀缓存命中率不受外部 MCP 服务器行为影响
-- **零用户打断** — 与需要手动 `/reload` 确认的 CLI 竞品不同，Myrm 透明处理工具变更，用户不会被无法有效评估的确认对话框打断
+- **零用户打断** — Myrm 透明处理工具变更，用户不会被无法有效评估的确认对话框打断
 
 ### SSRF 防护
 
@@ -560,11 +560,11 @@ AI 分类器（`TranscriptClassifier`）审查工具调用是否符合用户原�
 
 **引号感知预处理**：字符级状态机 `_strip_quoted_content` 在 L2/L3 扫描前将单引号内容替换为占位符，避免 `echo 'rm -rf /'` 误报，同时保留双引号中命令替换的检测能力。
 
-**特权提升无条件地板**：所有 `sudo` 命令在 L2 层被无条件 BLOCK——包括 `sudo apt install`、`sudo -S`（stdin 管道密码注入）、`env sudo cmd`、以及 `bash -c 'sudo ...'`（由 L4 递归捕获）。此规则不可被 YOLO 模式、Smart Guard 或用户审批绕过。竞品 Hermes 仅阻断 `sudo -S`（密码猜测向量），仍允许配合 SUDO_PASSWORD 的常规 sudo——攻击面更大。其他 6 家竞品无任何 sudo 防护。
+**特权提升无条件地板**：所有 `sudo` 命令在 L2 层被无条件 BLOCK——包括 `sudo apt install`、`sudo -S`（stdin 管道密码注入）、`env sudo cmd`、以及 `bash -c 'sudo ...'`（由 L4 递归捕获）。此规则不可被 YOLO 模式、Smart Guard 或用户审批绕过。
 
 **破坏性命令自动快照**：匹配破坏性模式的命令（`rm`、`mv`、`git reset/clean/checkout/restore/apply` 含任意前置 flag、`sed -i`、重定向覆盖）会在执行前自动触发工作区快照，确保无论结果如何均可完整恢复。
 
-**SQL 守卫（L2.5）**：分析*原始命令*（引号去除前）以检测嵌入在数据库客户端命令中的破坏性 SQL 操作（`DROP`、`DELETE`、`TRUNCATE`、`ALTER`、`INSERT`、`UPDATE`、`CREATE`）。防御两种高级绕过向量：多语句注入（`SELECT 1; DROP TABLE`）和 WITH CTE 包裹（`WITH x AS (...) DELETE FROM`）。支持 flag 模式（`psql -c '...'`）和管道模式（`echo '...' | psql`）。竞品无此能力。
+**SQL 守卫（L2.5）**：分析*原始命令*（引号去除前）以检测嵌入在数据库客户端命令中的破坏性 SQL 操作（`DROP`、`DELETE`、`TRUNCATE`、`ALTER`、`INSERT`、`UPDATE`、`CREATE`）。防御两种高级绕过向量：多语句注入（`SELECT 1; DROP TABLE`）和 WITH CTE 包裹（`WITH x AS (...) DELETE FROM`）。支持 flag 模式（`psql -c '...'`）和管道模式（`echo '...' | psql`）。
 
 **安全执行路径**：无 Shell 元字符的简单命令通过 `create_subprocess_exec` 直接执行（不经 shell 解释器），从结构上消除 `$IFS`、通配符展开、命令替换等注入类型。
 
@@ -593,8 +593,6 @@ AI 分类器（`TranscriptClassifier`）审查工具调用是否符合用户原�
 
 防止"误判锁死"——AI 审查器误分类合法操作时用户不会被困住，同时保持完整审计可追溯。
 
-**vs 竞品**：Hermes 仅提供 CLI 的 `once`/`deny` 按钮，无可视化理由展示，无审计日志，无分层硬拒绝。
-
 ### 高风险场景隐藏「始终允许」
 
 在 6 种高风险场景下，审批卡片自动隐藏「始终允许」按钮——用户只能逐次审批或拒绝，防止误操作永久放行危险命令：
@@ -610,7 +608,7 @@ AI 分类器（`TranscriptClassifier`）审查工具调用是否符合用户原�
 
 普通低风险审批仍正常显示「始终允许」。用户对安全操作的体验零影响。
 
-**vs 竞品**：Hermes 仅在 `tirith` 内容安全告警时隐藏永久允许（1 个触发点）。OpenClaw 通过后端 `allowedDecisions` 控制并显示"始终允许不可用"警告文案。Myrm 覆盖 6 种触发场景——行业最全面。
+Myrm 覆盖 6 种触发场景。
 
 ### 双语命令解释
 
@@ -715,7 +713,7 @@ Myrm 提供 8 层 PII 纵深防御，具备 57+ 种检测能力 — 市场上隐
 
 Provider 训练政策在可能时链接官方文档。启用 Privacy Routing 且有云端出站时显示跨境路由提示。
 
-**对比竞品**：Cursor / Claude 的静态数据使用页无法反映*你*启用的 MCP 与连接器。Myrm 面板从 live 配置读取（桌面端 Channel 重连时 SSE 刷新）。
+**为什么重要**：面板反映*你*启用的 MCP 与连接器，而不是一页静态的数据使用说明；它从 live 配置读取（桌面端 Channel 重连时 SSE 刷新）。
 
 ### 摘要路径保护
 
@@ -782,7 +780,7 @@ Provider 训练政策在可能时链接官方文档。启用 Privacy Routing 且
 WebUI 分享对话框每次打开都展示实时状态（链接地址、剩余有效期、撤销按钮），与 ChatGPT/Notion 分享对话框基线一致；撤销后对话框保持打开显示「已撤回」状态，控制入口永不失联。
 
 <Note>
-Hermes、LobsterAI、CoPaw、deer-flow、jiuwenclaw 均无工件或对话分享功能。OpenClaw 以会话原有的聊天地址、靠一个公开开关发布整条对话，内容包含图片与工具调用摘要；Myrm 的对话链接有时限、可设密码、按链接撤销，且只展示用户与助手的文字。即便是主流产品（ChatGPT Shared Links、Claude Shared Chats）也缺少 TTL 自动过期、密码保护与防搜索引擎收录——Myrm 在与其共享「撤销即时失效」基线之上，额外补齐了这三项能力。
+Myrm 的对话链接有时限、可设密码、按链接撤销，且只展示用户与助手的文字。
 </Note>
 
 #### 对话链接会展示什么
@@ -801,16 +799,12 @@ Hermes、LobsterAI、CoPaw、deer-flow、jiuwenclaw 均无工件或对话分享�
 | 安全特性 | 实现方式 |
 |----------|----------|
 | **前端永不接收密钥值** | `listAgentSecrets` API 仅返回 key 名列表（`string[]`），绝不返回值 |
-| **无 reveal 端点** | 竞品需要"显示明文"端点，Myrm 没有这个路径 |
+| **无 reveal 端点** | 没有"显示明文"这条路径 |
 | **编辑必须输入新值** | 密码输入框，占位符"输入新值以覆盖" |
 | **无需 sentinel 防护** | 旧值从未到达前端，不存在 "****" 回传覆盖风险 |
 | **静态加密** | AES-256-GCM + 服务端主密钥 |
 | **日志自动脱敏** | 每条日志消息写出前都经过 harness 脱敏器（文本日志用 `RedactingFormatter`，JSON 日志用同一个 `redact_sensitive_text`） |
 | **Agent 隔离** | 每个 Agent 只能通过 `agent_id` 访问自己的密钥 |
-
-<Note>
-竞品（如 Multica）向前端返回明文环境变量，必须依赖 sentinel 值（"****"）防止意外覆盖。Myrm 从架构上消除了这个攻击面。
-</Note>
 
 ## 审计追踪
 
@@ -871,7 +865,7 @@ E-Stop、会话终止、工具黑名单、预算硬顶。
 | **审计日志** | 安全事件流 + 多维过滤（用户ID/事件类型/结果）+ CSV/JSON 导出 |
 | **审计统计** | 24小时分析：时间序列、Top IP、事件分布、成功/失败率 |
 
-支持多数据源（GitHub / Control Plane / 合并）、一键刷新、配置引导面板。远超 Hermes 的 CLI 命令（`hermes config view security`）。
+支持多数据源（GitHub / Control Plane / 合并）、一键刷新、配置引导面板。
 
 ## 智能审批（Auto Mode）
 
@@ -916,8 +910,6 @@ E-Stop、会话终止、工具黑名单、预算硬顶。
 | **AGENT_SELF 优先级上限** | Agent 自生成的程序性规则优先级上限为 HIGH — 无法占据 CRITICAL（免压缩）位，防止提示词膨胀 |
 | **Profile 安全晋升** | 核心偏好（沟通风格/认知深度/主动性）仅在稳定性验证通过后，经 `set_system_profile_attribute` 安全写入 Profile |
 
-没有竞品实现记忆写入信任隔离 — 大多数 Agent 将提取的偏好直接写入用户画像，无审批、无验证、无优先级护栏。
-
 ## 安全配置档位：一键切换安全模式
 
 MyRM 提供三种内置安全配置档位，用户可在设置页一键切换：
@@ -948,7 +940,7 @@ MyRM 提供三种内置安全配置档位，用户可在设置页一键切换：
 - **生命周期守卫** 拒绝 prompt/命令/**预检脚本**/**shell 验收标准**中的 `./myrm restart/stop`、`pkill myrm-agent` 等 — 防止定时任务把服务打挂。
 - **受限任务不偷偷继承基线工具** — 仅 file_ops 的任务不会自动启用 `code_execute`；未限制任务仍继承智能体基线。
 
-**对比竞品：** Hermes 仅提供全局 `cron_mode: deny/approve` 布尔开关——所有任务共享同一策略。OpenClaw/LobsterAI/CoPaw/deer-flow/jiuwenclaw 无定时任务功能。Myrm 提供按任务粒度的能力声明 + GUI 编辑 + 蓝图自动填充 + fail-closed 默认策略。
+Myrm 提供按任务粒度的能力声明 + GUI 编辑 + 蓝图自动填充 + fail-closed 默认策略。
 
 ## 子代理递归隔离：5 层防护
 
@@ -987,11 +979,7 @@ MyRM 实施 5 层隔离防护：
 4. 若行范围重叠，`file_conflict_guard` 阻止本次写入；同一文件其他区域的编辑只产生警告
 5. 子代理完成后，`subagent_manager` 清理它的追踪记录
 
-**对比竞品：** AWS Codex Agent Team 依赖 Prompt 指示（"不能让两个活跃任务写同一文件"）— LLM 可以无视此约束。MyRM 在应用代码层面强制每一层防护 — 无论模型行为如何，均不可绕过。
-
-## vs CaMeL Guard
-
-CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层错误分类、4 策略凭证池、PTC 沙箱隔离、20+ 模块上下文流水线等更深覆盖。
+## 能力清退与后台任务凭证拦截
 
 ### 运行面彻底离场与可逆副作用清退 (Runtime Capability Eviction & Side-Effect Purge)
 
@@ -1056,7 +1044,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 
 ## 子进程敏感凭证隔离门禁 (Child Process Credential Token Isolation)
 
-为杜绝第三方库与用户脚本窥探宿主进程环境变量（超越 OpenAI Codex #38941 局部修补）：
+为杜绝第三方库与用户脚本窥探宿主进程环境变量：
 
 1. **三档继承策略体系（SSOT）**：
    - `CORE`：严格 POSIX / Runtime 白名单模式（仅保留 `PATH`、`HOME`、`USER`、开发工具链及 `GIT_AUTHOR_*` 身份，阻断一切潜在恶意或敏感变量）；
@@ -1084,7 +1072,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 
 ## 零密钥外泄与子进程环境脱敏防线 (Zero-Key Subprocess Sanitization vs MITM Proxy)
 
-为杜绝类似竞品 OpenClaw 方案引入自签名 MITM 代理对 TLS 生态的破坏与性能雪崩：
+为避免自签名 MITM 代理对 TLS 生态造成破坏与性能下降：
 
 1. **源头物理脱敏基线（Fail-Closed SSOT）**：Myrm 在子进程环境构建阶段通过 `env_isolation.py` 与 `executor.py` 强制剔除包含 `KEY`、`TOKEN`、`SECRET`、`AUTH_` 等全部敏感变量，第三方脚本无论如何 `printenv` 都无法探测到真实明文。
 2. **受控底座内存内联调用**：Agent 核心大模型推理直接在受控进程内存中与官方网关建立加密 TLS 连接，0 证书报错（免除 `CERTIFICATE_VERIFY_FAILED` 生产事故），0 代理损耗。
@@ -1143,7 +1131,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 
 ## 零信任 Tailscale 远程访问与跨端网络防御体系 (Zero-Trust Tailscale Network Guard)
 
-针对开发者与企业需要在外部移动设备（手机、平板、外部笔记本）上安全连接本地 Agent，传统方案普遍要求公网端口映射或粗暴暴露 `0.0.0.0` 导致安全灾难（如 OpenClaw 曾爆发超 13.5 万个实例公网裸奔、1.2 万个远程代码执行 RCE 的重大漏洞），Myrm 原生构筑了基于 Tailscale 私有网格的零信任防御闭环：
+针对开发者与企业需要在外部移动设备（手机、平板、外部笔记本）上安全连接本地 Agent，传统方案普遍要求公网端口映射或粗暴暴露 `0.0.0.0` 导致安全灾难，Myrm 原生构筑了基于 Tailscale 私有网格的零信任防御闭环：
 
 1. **WireGuard 全链路端到端加密，零公网端口暴露**：利用 Tailscale 私有网格 Mesh 协议建立点对点安全隧道，所有流量在端点间通过 WireGuard 硬件级强加密直连，服务端默认物理锁死在本地回环，无需对外暴露任何公网 IP 或防火墙入站端口，彻底杜绝公网扫描、爆破与未授权 RCE。
 2. **主动服务探测与智能双模自适应降级（消除 ERR_CONNECTION_REFUSED 死路径）**：
@@ -1154,7 +1142,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 
 ## 智能体受控微预算自主支付与消费保险箱 (Agentic Commerce Spending Limit Vault)
 
-针对智能体在长程复杂任务中需要自主采购微小额资源（如验证码识别打码、第三方按量数据 API、临时代理带宽、微算力）时，传统方案面临“频繁弹窗打断全自动体验”与“暴露银行卡导致恶意 Prompt 注入洗劫刷爆”的两难困境，Myrm 在业界首创了金融级受控微预算自主支付与消费保险箱闭环：
+针对智能体在长程复杂任务中需要自主采购微小额资源（如验证码识别打码、第三方按量数据 API、临时代理带宽、微算力）时，传统方案面临“频繁弹窗打断全自动体验”与“暴露银行卡导致恶意 Prompt 注入洗劫刷爆”的两难困境，Myrm 构筑了金融级受控微预算自主支付与消费保险箱闭环：
 
 1. **纯状态机物理控制器（`SpendGovernor`）**：
    - **零外部 I/O 与高内聚状态机**：不绑定具体支付厂商，纯状态机逻辑，以微秒级纯函数运行，零网络延迟与零外部依赖；
@@ -1170,8 +1158,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
    - **本地离线流水持久化（`spending_ledger.json`）**：每一笔扣款因果链路完整落盘审计；
    - **服务冷重启自愈对账（`restore_daily_spent`）**：服务启动时自动扫描当日已提交账本恢复真实水位，彻底消灭“故意制造崩溃重启抹平今日已用额度”的恶意逃逸漏洞；
    - **WebUI 可视化保险箱与一键紧急冻结（Emergency Freeze）**：前端大盘实时呈现预算水位与告警条，支持商户加白与一键全局熔断阻断。
-4. **六大主流竞品对比**：
-   - 对标 **Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi / OpenCode**，Myrm 是业界唯一具备“整型分位记账 + 两阶段签名凭据 + 冷重启自愈对账 + WebUI 消费保险箱”全栈闭环的商业智能体执行底座，核心模块配有专项回归测试。
+4. **回归测试**：核心模块配有专项回归测试。
 
 ## 会话金丝雀 (Session Canary)
 
@@ -1182,7 +1169,7 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 
 ## 不可逆破坏性操作硬阻断与工作区影子快照回滚套件 (Irreversible Destructive Action Hard Stop & Workspace Snapshot Rollback Suite)
 
-当大模型在终端生成具有广泛爆炸半径或不可逆抹除特征的高危命令（如 `rm -rf /`、`git reset --hard`、`git clean -fdx`、`find -delete`、`mkfs`、`dd`，或通过 `python -c "import shutil; shutil.rmtree('.')"` / `node -e` 等内联破坏性脚本）时，传统 Agent 架构普遍存在“全自动模式直接删库”或“弹窗手滑误点导致未提交代码永久毁灭”的灾难性缺陷。针对此类不可逆破坏风险，Myrm 构筑了首个四位一体的物理阻断与工作区快照回滚安全闭环：
+当大模型在终端生成具有广泛爆炸半径或不可逆抹除特征的高危命令（如 `rm -rf /`、`git reset --hard`、`git clean -fdx`、`find -delete`、`mkfs`、`dd`，或通过 `python -c "import shutil; shutil.rmtree('.')"` / `node -e` 等内联破坏性脚本）时，传统 Agent 架构普遍存在“全自动模式直接删库”或“弹窗手滑误点导致未提交代码永久毁灭”的灾难性缺陷。针对此类不可逆破坏风险，Myrm 构筑了四位一体的物理阻断与工作区快照回滚安全闭环：
 
 ### 1. Bash AST 语法树破坏性行为硬阻断与爆炸半径分类
 - **语法树语义级机检**：执行内核依托纯 Python 词法状态机与 AST 语法树解析器（`destructive_rules.py`，386行），在执行前精准解构复合语句、管道、内联脚本与前置环境变量，杜绝粗暴关键词正则漏判或误判；
@@ -1200,11 +1187,8 @@ CaMeL 单信任边界；Myrm **6 层**洋葱防御、5 域循环检测、3 层�
 - **服务端 600s TTL 物理防穿透**：后端 `POST /api/v1/approvals/{id}/rollback` 端点严格校验时间窗口，超时请求物理阻断，杜绝陈旧快照意外覆盖后续合规修改；
 - **秒级一键无损复原**：用户一旦意识到误删，点击“一键撤销并回滚工作区”即可在毫秒级将工作区文件完全复原至破坏性操作发生前的快照状态，彻底消灭手滑删库的毁灭性风险。
 
-### 4. 实测数据与六大主流竞品对比
-- **全息对比（Myrm vs Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi / OpenCode）**：
-  - **Hermes / OpenClaw / OpenCode**：无破坏性操作分级，依赖模型自我克制，YOLO 模式下一键删库；
-  - **Codex CLI**：仅在终端交互时通过原则四弹窗询问，无工作区快照，一旦确认不可逆毁灭；
-  - **Myrm**：业界首个将 Bash AST 硬拦截、显式 CONFIRM 键入确认、零拷贝影子快照与 10 分钟 TTL 物理防穿透回滚深度融合的工业级方案。
+### 4. 综合防御套件
+- Myrm 将 Bash AST 硬拦截、显式 CONFIRM 键入确认、零拷贝影子快照与 10 分钟 TTL 物理防穿透回滚结合在一起。
 
 
 

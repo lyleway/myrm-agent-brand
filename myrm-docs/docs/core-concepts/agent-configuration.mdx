@@ -60,10 +60,10 @@ This is the combination Myrm focuses on: **agent-scoped MCP runtime enforcement 
 
 Saved Agents can declare an output locale policy in `engine_params.response_locale_policy` (locale + formality). Myrm appends a compact suffix to `user_instructions` at **every production entry point** — Web chat, channels, cron, Kanban, and Goal continuation — so the model keeps the same tone across turns.
 
-| Capability | Myrm | OpenClaw | Hermes |
-|------------|------|----------|--------|
-| Agent output honorific SSOT | Yes (profile + guard) | Docs translation prompts only | UI strings only |
-| Goal turn 2+ keeps profile | Yes (`goals/unattended/trigger`) | — | — |
+| Capability | Myrm |
+|------------|------|
+| Agent output honorific SSOT | Yes (profile + guard) |
+| Goal turn 2+ keeps profile | Yes (`goals/unattended/trigger`) |
 
 Built-in preset **`builtin-ko-office`** ships with Korean formal polite (**합니다体**). Use the chat **Formality** switch for per-session overrides; both flow through the same suffix pipeline (tail append, cache-friendly).
 
@@ -214,14 +214,14 @@ Each agent controls its own **tool-call budget** (`max_iterations`, 5–500) ind
 
 Configure it visually in **Agent Settings → Capabilities → Max Iterations** (WebUI, desktop, and API).
 
-| Capability | Myrm | Competitors |
-|------------|------|-------------|
-| Per-agent iteration budget | Yes — every agent (built-in search/custom/sub-agent) configures its own (5–500), GUI-editable | Global limits only (Claude Code subagent `maxTurns` via YAML, no GUI) |
-| Budget semantics | Honored literally — internally maps `max_iterations × 2` to LangGraph's model+tools node pair, so 100 rounds = real 100 rounds (never silently halved) | — |
-| Sub-agent independence | Sub-agent budgets derive from `max_turns × 2` alone — a parent's low limit never throttles a deep sub-task | Parent limits can implicitly cap child budgets |
-| Hitting the cap | **Graceful summary** — auto-generates a wrap-up, keeps completed work, and surfaces an `ITERATION_LIMIT_REACHED` badge | Hard stop, completed work lost |
-| Boundary validation | UI clamps 5–500 live + backend rejects out-of-range values (422) | — |
-| Clearing the field | Empty input resets to the system default (DB `NULL`) — one click to restore | — |
+| Capability | Myrm |
+|------------|------|
+| Per-agent iteration budget | Yes — every agent (built-in search/custom/sub-agent) configures its own (5–500), GUI-editable |
+| Budget semantics | Honored literally — internally maps `max_iterations × 2` to LangGraph's model+tools node pair, so 100 rounds = real 100 rounds (never silently halved) |
+| Sub-agent independence | Sub-agent budgets derive from `max_turns × 2` alone — a parent's low limit never throttles a deep sub-task |
+| Hitting the cap | **Graceful summary** — auto-generates a wrap-up, keeps completed work, and surfaces an `ITERATION_LIMIT_REACHED` badge |
+| Boundary validation | UI clamps 5–500 live + backend rejects out-of-range values (422) |
+| Clearing the field | Empty input resets to the system default (DB `NULL`) — one click to restore |
 
 The budget is enforced at runtime by the harness recursion limit, so a runaway agent can never burn tokens past the configured ceiling.
 
@@ -232,7 +232,7 @@ Complex tasks can be decomposed using 7 orchestration patterns:
 | Pattern | Description |
 |---------|-------------|
 | **Chain** | Sequential execution A → B → C with structured handover state |
-| **DAG** | Directed acyclic graph with dependency resolution and concurrency limits |
+| **Council** | Multi-expert parallel analysis with cross-review rounds and chair synthesis |
 | **Batch** | Parallel independent tasks with aggregated results |
 | **Race** | Multiple agents compete, fastest correct result wins |
 | **Verified** | Worker + independent Verifier cross-validation in sandbox |
@@ -291,26 +291,26 @@ When an agent has too many skills loaded, the LLM may invoke irrelevant ones —
 - **18 canonical IDs** — **16 UI-togglable** IDs plus **agent baseline** `file_ops` / `code_execute` (always Turn1 eager, no panel toggle).
 - **28 preset agent matrices** — the initializer syncs every spec on startup; the Agent indicator menu and the settings agent list show only the built-ins exposed in the product (hidden ones are not listed).
 - **Single write path** — `persist_enabled_builtin_tools` validates before DB writes; legacy IDs return 422 instead of silent failure.
-- **Default profile** — UI defaults to `web_search` + `memory` + **`structured_clarify`** (structured multi-question forms); file/shell capabilities are always on via agent baseline. Form payload uses **`requires_confirmation: bool`** (replacing competitor-style 5-type enums); when `true`, WebUI renders an amber risk-confirmation emphasis.
-- **User switch ON → Turn1 direct use** — default or manually enabled builtins (including **cron** when opted in, **structured_clarify**, computer_use, x_search, invoke_acp_agent_tool) and bound-skill tools appear in the first-turn LLM schema without calling `discover_capability` first. **Cron default is OFF (discoverable)** — only users who enable it pay ~2,100–2,300 tok of eager schema (the range spans English and Chinese tool descriptions). **`structured_clarify` OFF → zero `ask_question_tool` schema** — unlike competitors that bake clarification into permanent prompts. Harness **`ClarificationGuardMiddleware`** enforces at most one `ask_question_tool` per turn and blocks parallel tools.
+- **Default profile** — UI defaults to `web_search` + `memory` + **`structured_clarify`** (structured multi-question forms); file/shell capabilities are always on via agent baseline. Form payload uses **`requires_confirmation: bool`**; when `true`, WebUI renders an amber risk-confirmation emphasis.
+- **User switch ON → Turn1 direct use** — default or manually enabled builtins (including **cron** when opted in, **structured_clarify**, computer_use, x_search, invoke_acp_agent_tool) and bound-skill tools appear in the first-turn LLM schema without calling `discover_capability` first. **Cron default is OFF (discoverable)** — only users who enable it pay ~2,100–2,300 tok of eager schema (the range spans English and Chinese tool descriptions). **`structured_clarify` OFF → zero `ask_question_tool` schema.** Harness **`ClarificationGuardMiddleware`** enforces at most one `ask_question_tool` per turn and blocks parallel tools.
 - **active_tool_groups SSOT** — `derive_active_tool_groups()` derives enabled groups in one place, preventing false `capability_gap` when `structured_clarify` or media groups are already on.
 - **Full matrix regression** — `CAPABILITY_GAP_REGISTRY` covers **14 GUI-togglable** builtins (web_search, memory, cron, answer_tool, browser, external_cli, computer_use, wiki, kanban, planning, **structured_clarify**, media trio). Agent baseline `file_ops` / `code_execute` are runtime-forced and excluded from gap hints. Editable whiteboards: [Diagrams via MCP](/guides/diagram-via-mcp).
 - **Entitlement gap** — **preflight** scans each user message before the agent loop (SSE `capability_gap` / `skill_gap` without mutating Turn1 schema); discover miss uses the same registry. WebUI receives preflight events on the turn's own response stream. The toast is informational and links straight into Settings.
 - **Session tools panel** — the chat input **wrench** icon shows live **Turn1-bound** tools via SSE `tools_snapshot` (with layer badges), reflecting what the Agent can call right now—not just what is toggled in settings.
 - **Control-plane tools (zero default Turn1 token)** — orchestration signals (Verifier), CompletionGuard (`_completion_check`), Verifier (`submit_verdict`), and Workflow PTC (`spawn_subagent`/`notify`) are registered for audit but **excluded from default Chat bind** — casual chat does not pay spawn/orchestration schema tax. The default Turn-1 tool layer is held under a CI-enforced token budget, measured on the payload actually sent to the model provider.
 
-### vs. Competitor Approaches
+### Agent Profile Capabilities
 
-Some platforms use "Skill Bundles" — YAML files that group skills under a slash command. Myrm's Agent Profile is a complete superset:
+An Agent Profile groups skills, model, tools, and policy for one agent:
 
-| Capability | Skill Bundles | Agent Profile |
-|------------|:---:|:---:|
-| Multi-skill grouping | YAML `skills[]` | GUI-configurable `skill_ids[]` |
-| Model selection | No | Per-agent model |
-| Tool-level control | No | Whitelist per agent |
-| Security policy | No | Per-agent overrides |
-| Anti-crosstalk | Single layer (fewer skills) | 5-layer defense |
-| Configuration | CLI + YAML files | Visual GUI editor |
+| Capability | Agent Profile |
+|------------|---------------|
+| Multi-skill grouping | GUI-configurable `skill_ids[]` |
+| Model selection | Per-agent model |
+| Tool-level control | Whitelist per agent |
+| Security policy | Per-agent overrides |
+| Anti-crosstalk | 5-layer defense |
+| Configuration | Visual GUI editor |
 
 ## Agent Bindings
 
@@ -359,7 +359,7 @@ When triggered, all SOPs are merged and injected into a single LLM turn with aut
 
 ### Input Interaction Details
 
-- **Trigger anywhere in your input** — the slash menu is anchored to the token right before the cursor, so `fix it /systematic-d` opens the palette just as well as a command typed at the very start. Competitors (e.g. OpenClaw) only show the menu when the whole input starts with `/`.
+- **Trigger anywhere in your input** — the slash menu is anchored to the token right before the cursor, so `fix it /systematic-d` opens the palette just as well as a command typed at the very start.
 - **Hyphenated command names work** — `/code-review`, `/systematic-debugging` are recognized live; the regex includes `-`, consistent with the skill-name pattern in the harness.
 - **Your surrounding text is preserved** — selecting, executing, or pressing `Esc` removes only the command token and keeps everything before and after it as your instruction. `fix it /systematic-d` → `fix it ` stays as the prompt while the skill activates.
 - **`@` mentions never leak** — references added via the `@` menu are alive-checked against your input before sending. Delete the `@text` and the reference is dropped from the request — you can't accidentally delegate to another agent or inject a wiki/chat reference. Typed/pasted inline tokens (`@wiki:Concept`, `@file:12-20`, `@folder:path`, `@url:…`, `@staged`, `@diff`, `@codebase`) are parsed on the fly without opening the picker.
@@ -383,7 +383,7 @@ Every configuration change creates an automatic snapshot. You get worry-free exp
 Access snapshot history from **Agent Settings > Version History**.
 
 <Tip>
-No competitor offers automatic multi-version profile snapshots with rollback. Hermes, OpenClaw, and ChatGPT require manual backup before changes — one mis-click permanently overwrites your configuration.
+Every change is snapshotted automatically, so a mis-click never permanently overwrites your configuration.
 </Tip>
 
 ## Export, Import & Clone

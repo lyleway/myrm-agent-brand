@@ -61,7 +61,7 @@ OAuth token 以 AES-256-GCM 加密存储，过期前自动刷新，在 5 项 xAI
 
 ### 4 层智能路由
 
-不同于竞品的单一检索路径，Myrm 采用 4 层路由智能 —— 全程无需额外 Planner LLM 调用：
+Myrm 采用 4 层路由智能 —— 全程无需额外 Planner LLM 调用：
 
 | 层级 | 机制 | 收益 |
 |------|------|------|
@@ -80,7 +80,7 @@ OAuth token 以 AES-256-GCM 加密存储，过期前自动刷新，在 5 项 xAI
 | 登录、表单、点击、无限滚动 | **browser** | 完整交互 + Extension Bridge 复用登录态 |
 | 先找 URL | **web_search** | 发现来源后再抓或浏览 |
 
-**机制**：工具描述 + Dynamic Hints（仅在配对工具可用时注入）+ Loop Guard 对称建议 + 浏览器池隔离（CRAWL vs AGENT）。Hermes 仅 browser→web_extract 单向 hint；OpenClaw 无互引。
+**机制**：工具描述 + Dynamic Hints（仅在配对工具可用时注入）+ Loop Guard 对称建议 + 浏览器池隔离（CRAWL vs AGENT）。
 
 效果：零额外延迟、不破坏 prompt cache、比静态预规划更灵活。
 
@@ -108,7 +108,7 @@ OAuth token 以 AES-256-GCM 加密存储，过期前自动刷新，在 5 项 xAI
 | `authority_description` | "官方"、"媒体"、"个人" | 权威性信号，辅助优先级排序 |
 | `date` | "2026-07-30" | 时效感知推理，过时来源可被降级 |
 
-这些字段在去重、同源衰减排序、多查询合并后依然完整保留——由 `combine_search_results_unified` metadata 保留管线保障。竞品（Hermes、OpenClaw、DeerFlow）均丢弃搜索引擎返回的结构化 metadata 或拼接为纯文本字符串。
+这些字段在去重、同源衰减排序、多查询合并后依然完整保留——由 `combine_search_results_unified` metadata 保留管线保障。
 
 ### 引用悬浮卡片（Citation Hover UI）
 
@@ -121,8 +121,6 @@ OAuth token 以 AES-256-GCM 加密存储，过期前自动刷新，在 5 项 xAI
 | **相对时效** | "3 天前"、"2 周前" 等国际化时间，一眼看出信息新鲜度 |
 
 触屏设备（iPad/手机）点击即可查看，不依赖 hover。支持 5 种语言（中/英/日/韩/德）。
-
-竞品 DeerFlow 仅显示 URL + 摘要片段，无权威标签和时效信息；其余 6 竞品无 citation hover UI。
 
 ### Agent 显式检索参数
 
@@ -174,7 +172,7 @@ Agent 可通过 `web_search_tool` 的 `time_range` 显式限制结果时间窗�
 - **引用诚实守卫** — 搜索无引用时，技能明确警告「答案可能基于通用知识」，而不是伪装成每条结论都有真实帖子支撑
 - **协议同步** — 模型 `grok-4.6`、全参数覆盖、180s 超时（为长程 agentic 重试调优）
 
-**凭据处理（差异化核心）：** xAI key 存入加密凭据库，仅在沙箱调用存续期间注入（`XAI_API_KEY` / `XAI_BASE_URL`）。脚本、日志与聊天记录永远看不到明文 key——而竞品 harness 的第三方 X 搜索 MCP 插件普遍要求明文 `.env` 导出。
+**凭据处理：** xAI key 存入加密凭据库，仅在沙箱调用存续期间注入（`XAI_API_KEY` / `XAI_BASE_URL`）。脚本、日志与聊天记录永远看不到明文 key。
 
 **可用性门控：** 没有可用的 xAI 凭据（设置 → 模型与提供商 里保存的 xAI provider 密钥，或 设置 → 集成 → 凭证 里连接的 SuperGrok 订阅）时，技能报告 `available: false`（`unavailable_reason` 同时指明这两处），并整体从提示词中排除——没有死工具签名污染提示词。添加其中任意一种，下一会话技能即点亮。绑定了团队共享身份的群话题使用的是不含你个人凭证的共享凭证，因此那里不提供该技能；其余对话都使用你自己的凭证。
 
@@ -213,11 +211,11 @@ L1–L3 全部失败后，可在 **设置 → 搜索 → 网页抓取远程兜�
 - **无内置批量爬取** — 全站索引请用本地 search+fetch+browser，或接入 Firecrawl MCP
 - **企业级 deny** — `MYRM_WEB_FETCH_ESCALATION=denied` 硬阻断
 
-Hermes 通过后端服务提取页面（默认后端为 Firecrawl），OpenClaw 先本地 HTTP 抓取、必要时可回退到 Firecrawl；二者均可无 Key 或配置 Key 使用。Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
+Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
 
 ### 隐私保护
 
-**显式配置才启用：** 搜索仅在你手动配置并启用提供商后才会激活。与某些竞品在后台静默将用户查询发送到免费引擎（如 DuckDuckGo）不同，Myrm 在没有你的显式配置时绝不会发起任何网络请求。未配置 API key = 不搜索。
+**显式配置才启用：** 搜索仅在你手动配置并启用提供商后才会激活。Myrm 在没有你的显式配置时绝不会发起搜索网络请求。未启用搜索服务 = 不搜索。
 
 **透明回退通知：** 当主服务故障切换到你配置的备用服务时，你会在对话中收到实时通知，绝不会静默切换。
 
@@ -271,47 +269,41 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 - **资料同步**：勾选资料池中的条目自动注入对话上下文（mentionReferences）；取消勾选自动移除，不影响用户手动 @ 的其他引用
 - **产出操作**：下载工件或一键存入 Wiki（按当前 Agent 作用域）
 
-## 对比竞品
+## 能力概览
 
-| | Myrm | Hermes | OpenClaw | OpenCode |
-|---|:---:|:------:|:--------:|:--------:|
-| 内置搜索 | ✅ | ✅ | ✅ | ✅ |
-| 多查询合并与去重 | ✅ 轮流取 + URL/内容去重 | ❌ API 直通 | ❌ 原始片段 | ❌ API 直通 |
-| 内置抓取 | ✅ 3 级本地 + L4 Firecrawl v2 Keyless | ⚠️ 后端服务（默认 Firecrawl，Key 可选） | ⚠️ HTTP、不执行 JS（可选 Firecrawl 回退） | ⚠️ 仅 HTTP |
-| 向量提取模式 | ✅ fetch_and_extract | ❌（固定字符预算） | ❌ | ❌ |
-| DOM 剪枝 | ✅ | ❌ | ❌ 正则/文本 | ❌ Turndown 整页 |
-| 中文搜索 | ✅ SearxNG+百度 | ⚠️ 依赖后端 | ❌ DDG 差 | ⚠️ 云端 API |
-| 图片搜索 | ❌（web_search + web_fetch / browser） | ❌ | ❌ | ❌ |
-| 本地月成本 | **$0**（含 Keyless 免费层） | Keyless 免费层；超出后收费 | **$0**（本地 HTTP）；Firecrawl 回退可选 | Exa/Parallel 费 |
-
-### Hermes 差异
-
-- 插件后端（Firecrawl、Exa、Parallel、Tavily、Perplexity、Keenable）— 可选厂商更多；除 Perplexity 外均可无 Key 运行
-- `web_extract` 无需配置 embedding 或重排序：长页按固定字符预算截取（头 + 尾窗口，全文落盘），**不做 LLM 摘要** — 配置更简单，但截取依据是位置而非与问题的相关性
-- SSRF + URL 秘密阻断 — 成熟，与 Myrm 同级（非差异化）
+| 能力 | Myrm |
+|---|:---:|
+| 内置搜索 | ✅ |
+| 多查询合并与去重 | ✅ 轮流取 + URL/内容去重 |
+| 内置抓取 | ✅ 3 级本地 + L4 Firecrawl v2 Keyless |
+| 向量提取模式 | ✅ fetch_and_extract |
+| DOM 剪枝 | ✅ |
+| 中文搜索 | ✅ SearxNG+百度 |
+| 图片搜索 | ❌（web_search + web_fetch / browser） |
+| 本地月成本 | **$0**（含 Keyless 免费层） |
 
 ### 自动去广告与冗余
 
-| 清洗 | Myrm | OpenClacky | OpenCode | Hermes |
-|---------|:----:|:----------:|:--------:|:------:|
-| 去 nav/侧栏/页脚 | ✅ DOM 树剪枝 | ❌ 全页正则 | ❌ Turndown 全页 | ⚠️ 取决于后端 |
-| 去广告（link_density） | ✅ | ❌ | ❌ | ❌ |
-| 清洗搜索片段 | ✅ | ❌ | ❌ | ❌ |
-| 多查询去重 | ✅ URL+内容 hash | ❌ | ❌ | ❌ |
-| 同源衰减排序 | ✅ decay_factor=0.8 | ❌ | ❌ | ❌ |
-| 只保留相关段落（fetch_and_extract） | ✅ BM25+向量+Reranker | ❌ | ❌ | ❌ |
+| 清洗 | Myrm |
+|---------|:----:|
+| 去 nav/侧栏/页脚 | ✅ DOM 树剪枝 |
+| 去广告（link_density） | ✅ |
+| 清洗搜索片段 | ✅ |
+| 多查询去重 | ✅ URL+内容 hash |
+| 同源衰减排序 | ✅ decay_factor=0.8 |
+| 只保留相关段落（fetch_and_extract） | ✅ BM25+向量+Reranker |
 
 **通俗说：** 我们不把整页丢给 AI — 提取正文、去广告导航、去重，只保留与问题相关的段落。
 
-### 零配置对比
+### 零配置
 
-| | Myrm | Hermes |
-|---|------|--------|
-| 开箱 web_fetch | ✅ **本地 3 级 + L4 Firecrawl v2 Keyless**，无需 API Key | ✅ Keyless 免费层轮换（有速率限制） |
-| 开箱 web_search | ✅ GUI 一键 SearxNG/DuckDuckGo | ✅ Keyless 免费层轮换；用 `hermes tools` 选择后端 |
-| 长页智能提取 | ✅ fetch_and_extract | ⚠️ 固定字符预算（头 + 尾） |
+| | Myrm |
+|---|------|
+| 开箱 web_fetch | ✅ **本地 3 级 + L4 Firecrawl v2 Keyless**，无需 API Key |
+| 开箱 web_search | ✅ GUI 一键本地 SearXNG |
+| 长页智能提取 | ✅ fetch_and_extract |
 
-**两者开箱都能抓取** — Myrm 在本地抓取并清洗页面，而 Hermes 的 Keyless 默认路径会把每个 URL 发给供应商的公共免费层。
+Myrm 在本地抓取并清洗页面。
 
 ## 检索充分性守卫 (RSG)
 
@@ -336,7 +328,7 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 | 容错 | fail-open（`is_sufficient=True`） | 永不阻塞主流程 |
 | 阈值 | `confidence >= 0.7` 通过 | 低于阈值视为不充分 |
 
-### 负面约束检测（独有能力）
+### 负面约束检测
 
 向量搜索和 BM25 无法处理"排除X"这类条件。RSG 显式提取这些约束并逐一校验：
 
@@ -348,9 +340,9 @@ RSG 评估：negative_constraint_violations = ["包含 Node.js/Express 内容"]
 
 Agent 看到违规后会自动补搜以获取更精准结果。
 
-### vs 竞品
+### 为什么需要专门校验
 
-没有竞品（Hermes、OpenClaw、Claude Code、Perplexity）有等价的后检索充分性校验。它们完全依赖主 LLM 判断信息是否充足 — 这是不可靠的，因为：
+仅依赖主 LLM 判断信息是否充足是不可靠的，因为：
 
 1. LLM 倾向于即使数据不足也自信作答（幻觉）
 2. 没有专用评估器就无法做显式负面约束检测

@@ -8,10 +8,10 @@ MyRM Agent's Dynamic Workflow engine is the third-generation orchestration layer
 ## Core Advantages
 
 ### 1. Orchestration Flexibility: Code-as-Orchestrator
-We pioneered the **Code-as-Orchestrator** pattern. The LLM dynamically generates a Python orchestration script based on the task and executes it in the PTC (Programmatic Tool Calling) secure sandbox. The LLM can freely use `for` loops, `if` conditional branches, and concurrent thread pools, offering flexibility far beyond static DAG (Directed Acyclic Graph) workflows.
+MyRM uses the **Code-as-Orchestrator** pattern. The LLM dynamically generates a Python orchestration script based on the task and executes it in the PTC (Programmatic Tool Calling) secure sandbox. The LLM can freely use `for` loops, `if` conditional branches, and concurrent thread pools, offering flexibility far beyond static DAG (Directed Acyclic Graph) workflows.
 
 ### 2. Fault Tolerance & Persistence: 4-Layer Durable Execution
-When executing large tasks that take hours, traditional workflows crash if the network disconnects or the computer sleeps. MyRM Agent provides **4-layer persistence** that competitors cannot match: (1) `WorkflowEventStore` — SQLite durable execution cache that replays completed sub-agent results instead of re-executing them; (2) `SubagentCheckpointStorage` — full execution state snapshots (messages, tool outputs, variables, progress) with file-level locking, enabling true **breakpoint resume** after force-stop or crash; (3) Chat DB `progressSteps` — every tool execution step persisted as message metadata for post-hoc review; (4) `event_log/` — structured JSONL audit trail for compliance and debugging. Even if the network disconnects or the server restarts, the workflow can instantly recover from the breakpoint, automatically skipping completed sub-tasks and resuming interrupted sub-agents exactly where they left off.
+When executing large tasks that take hours, traditional workflows crash if the network disconnects or the computer sleeps. MyRM Agent provides **4-layer persistence**: (1) `WorkflowEventStore` — SQLite durable execution cache that replays completed sub-agent results instead of re-executing them; (2) `SubagentCheckpointStorage` — full execution state snapshots (messages, tool outputs, variables, progress) with file-level locking, enabling true **breakpoint resume** after force-stop or crash; (3) Chat DB `progressSteps` — every tool execution step persisted as message metadata for post-hoc review; (4) `event_log/` — structured JSONL audit trail for compliance and debugging. Even if the network disconnects or the server restarts, the workflow can instantly recover from the breakpoint, automatically skipping completed sub-tasks and resuming interrupted sub-agents exactly where they left off.
 
 ### 3. Cost Control & Visibility: No More Hidden Bills
 Dozens of sub-agents concurrently burning tokens in the background can easily generate "hidden bills." We provide **5 layers of hard budget constraints** (Token/USD/Time/Descendants/Concurrency), and offer a **Subagent Dashboard real-time topology tree** and **Live Token odometer** on the frontend. You can clearly see the progress, time spent, and cost of every concurrent sub-task. An event-driven **Staleness Probe** automatically detects when a sub-agent stops making progress — a red alert appears in the Dashboard, IM notification is pushed, and the desktop notification fires, all with zero overhead (piggybacks on existing token usage events, with a 4x tolerance multiplier during active tool calls to avoid false positives on slow but working tools). Every sub-agent streams **Real-time Proof of Work** through four parallel channels: `SUBAGENT_LOG` (live tool execution stream), `FILE_DIFF` (full diff content with one-click revert), `SUBAGENT_PROGRESS` (token/cost/ETA counters), and `ARTIFACT_CONTENT` (generated artifacts pushed instantly) — so you always know exactly what each sub-agent is doing, what it changed, and how much it costs, as it happens. The Dashboard also features **Advanced Visualization**: a **Header Summary** showing total agents, active count, failures, cumulative cost, and model distribution at a glance; **Sort & Filter** controls (sort by spawn order, cost, duration, or status; filter to running, failed, or leaf nodes); **Subtree Aggregate Badges** on every branch node showing descendant count, accumulated cost, and token usage; and a collapsible **Mini Gantt Timeline** rendering each sub-agent's execution span as a color-coded CSS bar — all GUI-native with zero backend changes and zero prompt token impact.
@@ -25,20 +25,19 @@ When a sub-agent says "code modification complete," the system forces a "read-on
 ### 6. Background Task Auto-Wake: "Done? Report Back!"
 When you dispatch a long-running background sub-agent (e.g., a full-repo refactoring task), the main Agent doesn't just sit idle — it automatically wakes up and continues when the background task completes. The **AsyncWakeupHandler** protocol bridges the Harness framework and the Server layer: upon sub-agent completion, the result is injected into chat history, and a headless Agent run is automatically triggered with 3 retries, exponential backoff, and daily budget protection. Combined with the **Kanban Dispatcher** (heartbeat monitoring, zombie detection, scheduled wakeup) and **6 idle maintenance tasks** (memory consolidation, cognitive derivation, context compaction, etc.), MyRM Agent achieves true "fire-and-forget" autonomous operation. If the server crashes mid-turn, an interrupted conversation turn is re-run automatically after restart (**Auto-Resume After Crash**, on by default), and any goal that was running when the server went down is paused with a clear reason so you can resume it with one click. When a background task finishes while you're away, the **Offline Guardian** precisely distinguishes success from failure — dual-insurance detection (SSE error chunk matching + semantic error flag) ensures you see "Task Completed" or "Task Failed" with a click-to-chat link, never a misleading generic notification.
 
-### 7. One-Click Workflow Toggle: Smarter Than Ultra Mode
+### 7. One-Click Workflow Toggle
 
-OpenAI's GPT-5.6 Sol introduced "Ultra Mode" — a one-click toggle that runs 4 agents in parallel, trading higher token costs for faster results. MyRM's **WorkflowModeToggle** provides equivalent one-click activation, but with significant advantages:
+MyRM's **WorkflowModeToggle** is a one-click switch that enables multi-agent orchestration for the next message:
 
-| | OpenAI Ultra | MyRM Workflow Mode |
-|---|---|---|
-| **Orchestration** | Fixed 4 parallel agents | LLM dynamically decides parallelism and strategy |
-| **Persistence** | None | 4-layer persistence (SQLite + Checkpoint + Chat DB + JSONL) with breakpoint resume |
-| **Cost safety** | None (no cost controls) | Budget fuse-breaker + auto-reset after send |
-| **Progress visibility** | Black box | 4 SSE event types + categorized progress bars |
-| **Result synthesis** | Simple merge | 4-level confidence classification (✅/⚠️/❌/💥) |
-| **Orchestration modes** | 1 (fixed parallel) | 4 primitives (delegate/batch/swarm/workflow) |
+| | MyRM Workflow Mode |
+|---|---|
+| **Orchestration** | LLM dynamically decides parallelism and strategy |
+| **Persistence** | 4-layer persistence (SQLite + Checkpoint + Chat DB + JSONL) with breakpoint resume |
+| **Cost safety** | Budget fuse-breaker + auto-reset after send |
+| **Progress visibility** | 4 SSE event types + categorized progress bars |
+| **Result synthesis** | 4-level confidence classification (✅/⚠️/❌/💥) |
 
-The toggle automatically resets after sending to prevent accidental high-cost follow-up messages — a safety mechanism OpenAI Ultra lacks.
+The toggle automatically resets after sending to prevent accidental high-cost follow-up messages.
 
 ### 8. Plan Confirmation: Review Before You Spend
 
@@ -46,7 +45,7 @@ Before executing a Dynamic Workflow that spawns multiple sub-agents, the system 
 
 This is powered by the `PhaseWaiter` suspend/resume gate: the server emits an SSE `phase=plan_confirm` event with the full plan preview (sub-agent count, task descriptions, batch cost estimate), then suspends execution until you respond via the `/agents/plan-confirm-response` endpoint. No tokens are burned on sub-agent execution until you explicitly approve.
 
-**Why this matters:** Competing workflow systems (Claude Code, CrewAI, Dify) execute immediately — by the time you realize the plan is wrong, dozens of sub-agents have already consumed tokens. MyRM's plan confirmation is the difference between "I approved this $2 workflow" and "why did my agent just spend $50?"
+**Why this matters:** Without a confirmation gate, by the time you realize the plan is wrong, dozens of sub-agents have already consumed tokens. MyRM's plan confirmation is the difference between "I approved this $2 workflow" and "why did my agent just spend $50?"
 
 Combined with the `WorkflowRunGuard` (max 50 spawns, concurrency semaphore of 5), plan confirmation forms a two-layer safety net: structural limits prevent runaway execution, and human review prevents misguided execution.
 
@@ -75,13 +74,11 @@ For power users who want proactive multi-agent suggestions, a single toggle in *
 - **Conservative by design**: Only triggers when the ComplexityRouter classifies the task as `reasoning` tier AND the decomposability score meets a strict threshold (≥4/7).
 - **Backward compatible**: Existing users who previously had `suggestWorkflowMode: true` saved in their settings keep their preference — no silent behavior change on upgrade.
 
-**Why single-agent first?** As Bret Taylor (Sierra CEO, former Salesforce CEO) articulated: the best multi-agent systems present as a single agent to the user. Multi-agent orchestration is an implementation detail, not a product surface. MyRM is the only platform that has full multi-agent DAG orchestration capability **and** deliberately suppresses it by default — ensuring new users get the simplest, fastest experience while experts retain full control.
-
-No competing product — including Claude Code, OpenClaw, Hermes, DeerFlow, CoPaw, or Lobe-Chat — offers configurable workflow mode suggestion. They either always show it (adding noise) or never offer it (missing opportunities).
+**Why single-agent first?** As Bret Taylor (Sierra CEO, former Salesforce CEO) articulated: the best multi-agent systems present as a single agent to the user. Multi-agent orchestration is an implementation detail, not a product surface. MyRM has full multi-agent orchestration capability **and** deliberately suppresses it by default — ensuring new users get the simplest, fastest experience while experts retain full control.
 
 ### 11. Why we skip a drag-and-drop workflow canvas — and what you get instead
 
-The GUI AI-assistant category (OpenClaw, Hermes, LobsterAI, CoPaw, JiuwenClaw) **does not ship** workflow visual editors — this is not a MyRM gap. Low-code platforms like Deer-Flow have visual orchestration, but they target a different product class.
+MyRM does not ship a drag-and-drop workflow canvas; this is a deliberate choice.
 
 MyRM uses **Code-as-Orchestrator** so Python plans keep full expressiveness (for/if/thread pools). A static node-link DAG editor would **cut** that advantage. What you actually need:
 

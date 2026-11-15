@@ -60,10 +60,10 @@ Myrm 强调的是组合能力：**Agent 级 MCP 运行时门禁 + server 侧技�
 
 Saved Agent 可在 `engine_params.response_locale_policy` 声明输出 locale 与 formality。Myrm 在 **全部生产入口**（Web 聊天、渠道、Cron、Kanban、Goal 续跑）向 `user_instructions` 追加紧凑后缀，保证多轮语气一致。
 
-| 能力 | Myrm | OpenClaw | Hermes |
-|------|------|----------|--------|
-| Agent 输出敬语 SSOT | 有（profile + guard） | 仅文档翻译 prompt | 仅 UI 文案 |
-| Goal 第 2 轮起保留 profile | 有（`goals/unattended/trigger`） | — | — |
+| 能力 | Myrm |
+|------|------|
+| Agent 输出敬语 SSOT | 有（profile + guard） |
+| Goal 第 2 轮起保留 profile | 有（`goals/unattended/trigger`） |
 
 内置预设 **`builtin-ko-office`** 默认韩国正式敬语（**합니다体**）。聊天 **Formality** 开关可会话级覆盖；均走同一后缀管道（尾部追加，cache 友好）。
 
@@ -214,14 +214,14 @@ Agent 的说话风格就是它系统提示词里的普通文本，任何语气�
 
 在 **Agent 设置 → 能力（Capabilities）→ 最大迭代次数** 可视化配置（WebUI / 桌面端 / API 均可）。
 
-| 能力 | Myrm | 竞品 |
-|------|------|------|
-| 每 Agent 独立迭代预算 | ✅ 每个 Agent（内置搜索/自建/子代理）独立配置（5–500），GUI 可编辑 | 仅全局限制（Claude Code subagent `maxTurns` 走 YAML，无 GUI） |
-| 预算语义 | **真实生效**——内部将 `max_iterations × 2` 映射到 LangGraph 的 model+tools 双节点，配 100 轮就是真实 100 轮（绝不静默减半） | — |
-| 子代理独立 | 子代理预算仅由 `max_turns × 2` 决定——父 Agent 的低配置不误伤深度子任务 | 父限制可能隐式封顶子代理预算 |
-| 达到上限 | **优雅总结**——自动生成收尾总结、保留已完成工作、展示 `ITERATION_LIMIT_REACHED` 徽章 | 硬停，已完成工作丢失 |
-| 边界校验 | 前端 5–500 实时钳制 + 后端越界拒绝（422） | — |
-| 清空字段 | 清空输入一键恢复系统默认（DB `NULL`） | — |
+| 能力 | Myrm |
+|------|------|
+| 每 Agent 独立迭代预算 | ✅ 每个 Agent（内置搜索/自建/子代理）独立配置（5–500），GUI 可编辑 |
+| 预算语义 | **真实生效**——内部将 `max_iterations × 2` 映射到 LangGraph 的 model+tools 双节点，配 100 轮就是真实 100 轮（绝不静默减半） |
+| 子代理独立 | 子代理预算仅由 `max_turns × 2` 决定——父 Agent 的低配置不误伤深度子任务 |
+| 达到上限 | **优雅总结**——自动生成收尾总结、保留已完成工作、展示 `ITERATION_LIMIT_REACHED` 徽章 |
+| 边界校验 | 前端 5–500 实时钳制 + 后端越界拒绝（422） |
+| 清空字段 | 清空输入一键恢复系统默认（DB `NULL`） |
 
 运行时由 harness 递归上限强制执行，失控 Agent 永远不会烧穿配置的天花板。
 
@@ -232,7 +232,7 @@ Agent 的说话风格就是它系统提示词里的普通文本，任何语气�
 | 模式 | 说明 |
 |---------|-------------|
 | **Chain** | 顺序执行 A → B → C，结构化接力状态传递 |
-| **DAG** | 有向无环图 + 依赖解析 + 并发限制 |
+| **Council** | 多专家并行分析 + 交叉评审轮次 + 主席综合 |
 | **Batch** | 并行独立任务，聚合结果 |
 | **Race** | 多 Agent 竞争，最快正确结果胜出 |
 | **Verified** | Worker + 独立 Verifier 在沙箱中交叉验证 |
@@ -291,22 +291,26 @@ GUI 配置编辑器提供 5 个独立面板（技能 / MCP / 内置工具 / 子�
 - **18 canonical IDs**：`web_search`、`memory`、**`structured_clarify`** 等 **16 项**在 UI 可切换；`file_ops`、`code_execute` 为 **Agent 基线**（服务端强制 Turn1 eager，面板不展示开关）。
 - **28 预置 Agent 工具矩阵**：服务启动时 initializer 幂等同步全部规格；Agent 指示器菜单与设置页智能体列表仅展示产品开放的 built-in（隐藏的不列出）。
 - **写路径单入口**：`persist_enabled_builtin_tools` 校验后再落库；legacy ID 返回 422，避免 silent 失效。
-- **默认 profile**：UI 默认开启 `web_search` + `memory` + **`structured_clarify`（结构化多题澄清表单）**；**文件/代码执行能力始终可用**（Agent 基线，无需用户勾选）。表单 payload 使用 **`requires_confirmation: bool`**（替代竞品常见的 5 类枚举）；`true` 时 WebUI 以琥珀色强调风险确认。
-- **用户开关 ON → Turn1 直接可用**：默认或手动开启的内置工具（含 **cron（需手动开启）**、**structured_clarify**、computer_use、x_search、invoke_acp_agent_tool 等）、已绑定 skill 对应工具，首轮即出现在 LLM schema，无需先调 `discover_capability`。**Cron 默认关闭（可发现加载）**——仅开启的用户承担约 2,100–2,300 tok 的 eager schema（区间对应英文与中文工具描述）。**`structured_clarify` 关闭时不暴露 `ask_question_tool` schema**——竞品多把澄清写死在常驻 Prompt 里。Harness **`ClarificationGuardMiddleware`** 保证每轮至多一次 `ask_question_tool`，且与并行工具互斥。
+- **默认 profile**：UI 默认开启 `web_search` + `memory` + **`structured_clarify`（结构化多题澄清表单）**；**文件/代码执行能力始终可用**（Agent 基线，无需用户勾选）。表单 payload 使用 **`requires_confirmation: bool`**；`true` 时 WebUI 以琥珀色强调风险确认。
+- **用户开关 ON → Turn1 直接可用**：默认或手动开启的内置工具（含 **cron（需手动开启）**、**structured_clarify**、computer_use、x_search、invoke_acp_agent_tool 等）、已绑定 skill 对应工具，首轮即出现在 LLM schema，无需先调 `discover_capability`。**Cron 默认关闭（可发现加载）**——仅开启的用户承担约 2,100–2,300 tok 的 eager schema（区间对应英文与中文工具描述）。**`structured_clarify` 关闭时不暴露 `ask_question_tool` schema**。Harness **`ClarificationGuardMiddleware`** 保证每轮至多一次 `ask_question_tool`，且与并行工具互斥。
 - **active_tool_groups SSOT**：`derive_active_tool_groups()` 统一推导已启用工具组，避免 `structured_clarify` / 媒体组已开仍误报 `capability_gap`。
 - **全矩阵回归**：`CAPABILITY_GAP_REGISTRY` 覆盖 **14 个 GUI 可切换** builtin（含 web_search、memory、cron、answer_tool、**structured_clarify** 及 browser/external_cli/computer_use/wiki/kanban/planning/三媒体）。Agent 基线 `file_ops` / `code_execute` 运行时强制，不参与 Gap 提示。可编辑白板见 [通过 MCP 绘制图表](/zh/guides/diagram-via-mcp)。
 - **权限缺口（Entitlement Gap）**：每条用户消息在 Agent 循环前 **preflight** 扫描（SSE 推送 `capability_gap` / `skill_gap`，不改 Turn1 schema）；`discover_capability` miss 走同一 registry。WebUI 在该回合自己的响应流上接收预检事件，toast 为信息提示，并提供直达设置页的入口。
 - **会话工具面板**：聊天输入框 **wrench 图标**通过 SSE `tools_snapshot` 展示本会话 **Turn1 已绑定**工具列表（含 layer 标签），比静态配置页更准确反映「此刻 Agent 能调用什么」。
 - **控制面工具（默认 0 Turn1 token）**：编排信号（Verifier）、CompletionGuard（`_completion_check`）、Verifier（`submit_verdict`）、Workflow PTC（`spawn_subagent`/`notify`）**登记供审计，但不进入默认 Chat bind**——简单对话不为 spawn/编排工具付 schema 税。默认 Turn1 工具层受 CI 门禁约束：按实际发给模型提供方的载荷计量 token，超出预算即构建失败。
 
-| 能力 | Skill Bundles | Agent Profile |
-|------------|:---:|:---:|
-| 多技能分组 | YAML `skills[]` | GUI `skill_ids[]` |
-| 模型选择 | 无 | 按 Agent |
-| 工具级控制 | 无 | 按 Agent 白名单 |
-| 安全策略 | 无 | 按 Agent 覆盖 |
-| 防串扰 | 单层（少技能） | 5 层防御 |
-| 配置方式 | CLI + YAML | 可视化 GUI |
+### Agent Profile 能力
+
+Agent Profile 把技能、模型、工具与策略归到同一个 Agent 上：
+
+| 能力 | Agent Profile |
+|------|---------------|
+| 多技能分组 | GUI `skill_ids[]` |
+| 模型选择 | 按 Agent |
+| 工具级控制 | 按 Agent 白名单 |
+| 安全策略 | 按 Agent 覆盖 |
+| 防串扰 | 5 层防御 |
+| 配置方式 | 可视化 GUI |
 
 ## Agent 绑定
 
@@ -355,7 +359,7 @@ instruction: 收集今日指标，生成汇总报告，发送邮件给团队。
 
 ### 输入交互细节
 
-- **输入任意位置触发** — Slash 菜单锚定光标前最后一个 token，`fix it /systematic-d` 与命令在开头一样会唤起面板。竞品（如 OpenClaw）仅在整个输入以 `/` 开头时显示菜单。
+- **输入任意位置触发** — Slash 菜单锚定光标前最后一个 token，`fix it /systematic-d` 与命令在开头一样会唤起面板。
 - **支持带连字符的命令名** — `/code-review`、`/systematic-debugging` 等可实时识别；正则含 `-`，与 harness 技能命名规则一致。
 - **保留周围文本** — 选中 / 执行 / Esc 关闭时只移除命令 token，前后文本作为指令保留。`fix it /systematic-d` → 前缀 `fix it ` 保留，技能同时激活。
 - **`@` 引用永不泄漏** — 经 `@` 菜单添加的引用在发送前会对照输入做存活校验：删除 `@` 文本后引用即从请求中剔除，避免误委派给其他 Agent 或误注入 wiki/chat 引用。手输 / 粘贴的内联 token（`@wiki:概念`、`@文件:12-20`、`@folder:路径`、`@url:…`、`@staged`、`@diff`、`@codebase`）无需打开面板即时解析。
@@ -379,7 +383,7 @@ instruction: 收集今日指标，生成汇总报告，发送邮件给团队。
 在 **Agent 设置 > 版本历史** 中查看快照时间线。
 
 <Tip>
-竞品均无自动多版本配置快照回滚能力。Hermes、OpenClaw、ChatGPT 修改前需手动备份——一次误操作即永久覆盖配置。
+每次修改都会自动生成快照，一次误操作不会永久覆盖配置。
 </Tip>
 
 ## 导出、导入与克隆

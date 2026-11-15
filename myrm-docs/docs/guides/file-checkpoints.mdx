@@ -85,7 +85,7 @@ If the server crashes mid-task:
 2. Before every ordinary conversation turn a write-ahead `InterruptedTurnMarker` is stored; on restart, turns interrupted in the last 15 minutes are found from it
 3. Those turns are re-run automatically in the background (at most 2 attempts) and you are notified when they finish — no user action needed
 
-This is architecturally superior to manual checkpoint callbacks (as used by some competitors) because state is captured at every graph node transition automatically, not just at manually-instrumented points.
+State is captured at every graph node transition automatically, not just at manually-instrumented points.
 
 ## 6-Layer Resilience System
 
@@ -151,7 +151,7 @@ After a successful Turn Undo (message, session, or IM), the Agent receives a **r
 
 Turn undo is not tied to the in-memory session. Snapshots are persisted to disk and keyed by a stable request-level message ID, so the **Undo** control keeps working after a page reload, a browser restart, or even on a different device:
 
-- **Request-level message identity** — file snapshots are bound to the same request `message_id` used across the conversation, so the assistant message and its snapshot stay linked after reload (competitor rewinds are typically session-memory-scoped and break once the page closes).
+- **Request-level message identity** — file snapshots are bound to the same request `message_id` used across the conversation, so the assistant message and its snapshot stay linked after reload.
 - **Stable workspace binding** — each chat resolves and pins its own workspace root, so snapshots from container-abstract paths (`/workspace/...`) map back to the real files regardless of how the sandbox was launched.
 - **Cloud sandbox parity** — the same snapshot store and revert service run inside the sandbox, giving identical undo behavior in Local, Tauri, and cloud deployments.
 
@@ -165,7 +165,7 @@ If the Agent calls `file_write_tool` with **empty, whitespace-only, or invisible
 
 The banner survives a page reload (`fileMutationFailures` is persisted in assistant message metadata).
 
-Users are not misled by the model claiming success when nothing was written. Many competitors allow empty writes and lack an equivalent honest UI cue.
+Users are not misled by the model claiming success when nothing was written.
 
 <Note>
 Turn undo uses lightweight per-message snapshots (default on, zero setup). Shadow Git checkpoints (below) are a separate, deeper rollback layer for destructive shell workflows.
@@ -193,7 +193,7 @@ For large refactors that touch dozens or hundreds of files, the per-message diff
 
 When exploring complex architectural decisions or prompt iterations, users frequently need to rewind the conversation to an earlier turn and either keep their workspace code or safely revert written changes.
 
-Myrm provides an enterprise-grade **Two-Phase Atomic Safe Rollback Coordinator** that completely eradicates the "brain-split" flaws common in competing frameworks:
+Myrm provides an enterprise-grade **Two-Phase Atomic Safe Rollback Coordinator** that prevents "brain-split" states between the conversation and the workspace:
 
 ### Two-Phase Safe Transaction Architecture
 

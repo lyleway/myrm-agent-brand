@@ -652,7 +652,7 @@ IM経由リモート操作は文脈を決して欠損しない——四層が継
 
 **仕組み：** エージェントのメッセージ処理時、一貫`message_id`をAgent SnapshotStoreからDBまで追跡。`/undo`で削除文ID群を回収し、対応ファイルスナップショットを探索復元。ユーザーは地域化確定文を見る（例「↩ Undone: 2 message(s) removed. ↩ Reverted 3 file(s).」）。
 
-**意義：** 競合（OpenClaw・Hermes・DeerFlow）のファイル revert はデスクトップGUIやCLIのみ。他製品にIMチャネル内undo/retry連動ファイル revert は存在しません。つまりスマホからエージェントにファイルを触らせて安全——失敗時は`/undo`一発で修復。
+**意義：** ファイル revert は IM チャネル内の undo/retry コマンドと連動します。つまりスマホからエージェントにファイルを触らせて安全——失敗時は`/undo`一発で修復。
 
 ## チャネル自己回復と信頼性
 
@@ -943,7 +943,7 @@ WeComは二統合式：
 
 モバイルIMチャネルからAI相棒をリモート操作時、高権限操作（cron予定変更や機密ツール呼出等）はMyrm統一ネイティブ承認管（`ApprovalRegistry`）で警護：
 
-- **非 block 非同期並行**：CLI系競合 daemon に多い単一ファイル`fcntl.flock` deadlock に完全免疫
+- **非 block 非同期並行**：単一ファイル`fcntl.flock` deadlock に完全免疫
 - **適応複合カード界面**：
   - **Feishu / DingTalk / Telegram / Slack / Discord**： chat 流にネイティブ`ActionButton`要素付き対話カードを直接配送（`✅ 承認` / `❌ 拒否`）
   - **WeChat / iMessage / SMS**：文面命令解析（`/approve`）とApple Watch Tapback 👍絵文字身振りに継ぎ目なく劣化
