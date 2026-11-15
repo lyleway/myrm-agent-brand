@@ -1,23 +1,23 @@
 ---
 title: Skill Evolution
-description: Your AI learns from every interaction—auto-extracts reusable skills, validates in sandbox, and deploys only after your approval.
+description: Your AI learns from finished work — it drafts reusable skills and repairs, scores and checks them, merges only low-risk changes on its own, and leaves the rest to your review.
 ---
 
 # Skill Evolution
 
-Myrm's Skill Evolution engine **automatically turns your successful interactions into reusable skills**. Unlike simple prompt storage, the engine runs a full pipeline: trace analysis → extraction → screening → sandbox validation → LLM review → human approval via GUI.
+Myrm's Skill Evolution engine **drafts reusable skills from your successful interactions and proposes repairs for skills that fail**. Unlike simple prompt storage, every candidate runs a pipeline: trace analysis → screening → variant generation → regression and rubric scoring → improvement check → security scan on write → risk-gated approval.
 
 ## How it works
 
-1. **Trace Analysis** — After each conversation, the `TraceAnalyzer` extracts execution trajectories using 5-level progressive disclosure, identifying patterns worth turning into skills.
-2. **Structured Extraction** — The `StructuredExtractor` uses an LLM to capture skill definitions with confidence scores, ensuring only high-quality patterns are promoted.
-3. **Two-Phase Admission Screening** — `EvolutionScreener` enforces strategy cooldowns and LLM FIX confirmations to filter noise and prevent unguided blind evolution.
-4. **AST Static Analysis & Sandbox Dry-Run** — `SandboxValidator` validates candidates inside isolated subprocess sandboxes, ensuring structural validity and crash-free execution.
-5. **Mandatory Security Write Interception** — `ScanningSkillWriteBackend` scans all candidate skills against prompt injections, privilege escalation, and destructive commands before persistence.
-6. **Multi-Dimension Rubric LLM Review** — `BatchEvaluator` automatically scores variants across accuracy, anti-fragmentation, and redundancy dimensions using an independent judge model.
-7. **Regression Gate** — Auto-generated test cases (EvalCases) validate every candidate against the original skill's known-good behavior. Changes that break existing functionality get penalized or filtered before reaching you.
-8. **Improvement Gate** — The original skill is injected as a baseline candidate and competes head-to-head against all proposed variants. Only variants that genuinely score higher than the original survive — preventing quality regression even when all variants "look good" in isolation.
-9. **Human Approval & Monaco Diff Review** — Nothing deploys without your say-so. Review, revise, and approve proposals with granular diffing in the **Pending Evolutions Dashboard**.
+1. **Trace Analysis** — After each conversation, `TraceAnalyzer` reads the execution trace and finds patterns worth turning into a skill.
+2. **Two-Phase Admission Screening** — `EvolutionScreener` first applies the skill's evolution lock and a cooldown after earlier attempts or rejections. For repairs it then asks a lightweight model whether the failure is really a skill defect, so problems that are not the skill's fault do not trigger a rewrite.
+3. **Variant Generation** — `VariantGenerator` drafts several candidate versions in parallel: a repair from a failed run, or an improvement from feedback.
+4. **Regression Gate** — The skill's EvalCases run against each candidate before scoring. A candidate loses score for every guarded case it breaks and is dropped only if it breaks all of them, because auto-generated cases can be wrong.
+5. **Rubric Scoring** — `BatchEvaluator` scores the variants with an LLM judge and penalizes bloat.
+6. **Improvement Gate** (improvement path) — The original skill competes as a baseline candidate. If no variant scores higher than the original, the evolution is skipped, so a change that only looks good in isolation never replaces a working skill.
+7. **Sandbox Verification** — For a skill with executable verification steps, `SandboxValidator` runs them in an isolated subprocess and `HollowTestDetector` rejects empty assertions. A skill with nothing executable gets no proof at all, not an unchecked "verified" stamp.
+8. **Security Scan on Write** — `ScanningSkillWriteBackend` scans every skill save for prompt injection, privilege escalation and destructive commands, and blocks the write when it finds a reject-level problem.
+9. **Risk-Gated Approval** — `ConfidenceApprovalFlow` merges a proposal on its own only when all of these hold: the score reaches the threshold (default 0.8) and the change is general, no more than half of the skill changed, the skill's success rate over observed runs is at least half (once it has three), and the scan finds no new high-risk behavior. Every other proposal, and every repair triggered by a runtime failure, waits in the **Pending Evolutions Dashboard**, where you review, revise and approve it with a Monaco diff.
 
 ## Teach a skill from any source (`/learn`)
 
@@ -76,7 +76,7 @@ Myrm runs 4 types of background async tasks during idle sessions:
 - Frustration detection → automatic fix variant generation
 - Pruning of low-quality skills
 
-All background changes still require your approval before deployment.
+Background changes follow the same risk gate: a low-risk, high-confidence change can merge on its own, every other one waits for your approval, and each merged change is recorded and can be rolled back.
 
 ## Per-session skill scope
 
@@ -98,7 +98,7 @@ A skill is a reusable **contract**, not a database. The "skills compound" claim 
 
 1. **Agent memory + Shared Context** — brand voice, audience facts, decisions and past winners persist across conversations; multiple agents can read the same governed context.
 2. **Session-to-Skill / Skill Chaining** — a successful run can be distilled into a skill, and skills can hand off to the next stage instead of one giant prompt.
-3. **Skill Evolution** — every change is regression-checked, scored before/after, and approved by you; one-click rollback if it regresses.
+3. **Skill Evolution** — every change is scored and regression-checked where the skill has test cases; a low-risk, high-confidence change merges on its own, the rest waits for your approval; one-click rollback if it regresses.
 4. **Artifacts** — audience maps, angle tables, copy and visual briefs land in the workspace, so the next run reads them instead of re-deriving them.
 
 Why not give every skill its own state store? That creates N silos that drift, duplicate facts and are hard to audit. Myrm keeps operational state in memory/workspace and keeps skills as small, portable contracts. If a future use case proves a per-skill sandbox is safer, it should be added behind the same governance — not by default.
@@ -166,28 +166,9 @@ Beyond conversation extraction, Myrm allows transforming live browser interactio
 - **Mandatory Masking in Serialization** — Enforces mask placeholders (`***`) across SSE streams, JSON payloads, and LLM prompts, blocking plaintext credentials from ever leaving the machine.
 - **Dynamic Credential Decoupling (`fill_credential`)** — Automatically translates recorded password fields into `fill_credential "<label>"` directives, enabling agents to securely fetch secrets from `CredentialVault` at runtime rather than hardcoding passwords into SOPs.
 
-## vs competitors
+## Compared with other agents
 
-| Capability | Myrm | Hermes |
-|-----------|:----:|:------:|
-| Auto-extract skills | Full pipeline | Single CLI command |
-| Browser recording & redaction | **Structured CDP + credential decoupling** | None |
-| Acceptance & Completion Gate | **Temporal CompletionGuard + Independent Gatekeeper** | Exit code only ($?=0) |
-| Sandbox validation | Yes | No |
-| GUI review dashboard | Yes | No (auto-applies) |
-| Confidence scoring | Yes | No |
-| Regression-safe evolution | Yes (auto-generated EvalCases) | No |
-| Version rollback GUI | Yes | CLI only |
-| Background optimization | Yes (4 types) | Basic |
-| Cross-agent experience sharing | Yes | No |
-| One-click extract from chat | Yes (message-level button) | No |
-| Skill retrieval layers | 3-layer (tool-availability filter, BM25 keyword search over hidden skills, progressive loading) | 2-layer (semantic search, playbook synthesis) |
-| Execution transparency | Full (skill badges + reason + tool chain + error diagnostics) | Partial (tool list only) |
-| Marketplace sources | **7 integrated sources** | 3 (ClawHub + GitHub + custom tap) |
-| Marketplace UI | **Full GUI** (search/filter/sort/install) | CLI only |
-| Auto lifecycle management | **Curator** (stale/archive/cleanup via Settings + Smart Prune — not chat-only text suggestions) | Manual |
-| Skill consolidation | **Opt-in merge, preview + confirm** | No |
-| Per-session skill scope | **Visual toggle** (pick skills per chat, ~1800 tokens/turn saved) | No |
+Other agents learn skills from your work too: OpenClaw's Skill Workshop and Hermes's background review both save skills after a task. What differs is what stands between a generated change and your skill library. In Myrm a candidate is screened and scored, its writes are security-scanned, only a change that passes the risk gate merges on its own, and every change can be rolled back from the history panel. The [Competitor Comparison](/getting-started/competitor-comparison) page has the row-by-row table with source-read dates, including where the others are ahead.
 
 ## Why AI-native skills beat deterministic scripts
 

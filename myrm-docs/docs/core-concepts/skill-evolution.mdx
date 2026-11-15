@@ -1,22 +1,22 @@
 ---
 title: Skill Evolution
-description: 40-module native self-evolution system with 5-layer safety, GUI approval, and failure-triggered repair.
+description: 40-module native self-evolution system with 5-layer safety, risk-gated approval, and failure-triggered repair.
 ---
 
 # Skill Evolution
 
-Agents autonomously learn, test, and deploy new skills through a **40-module native evolution system** — no external dependencies, no CLI wrappers, no AGPL risks.
+Agents learn new skills from finished work and repair failing ones through a **40-module native evolution system** — no external dependencies, no CLI wrappers, no AGPL risks. A low-risk, high-confidence change merges on its own; every other change waits for your review.
 
 ## How It Works
 
 1. **Discovery** — Agent identifies a recurring task pattern or detects a failure signal
 2. **Evidence** — Attaches the concrete failure trace (or a window of recent tool calls) as context
-3. **Variant Generation** — Creates 3 candidate variants in parallel (cost-efficient vs competitors' 50-500 LLM calls)
+3. **Variant Generation** — Creates 3 candidate variants in parallel
 4. **Regression Gate** — Auto-generated EvalCase tests run against each variant before LLM scoring; variants with regressions receive score penalties (non-blocking design prevents false rejections)
 5. **Scoring** — LLM-as-Judge evaluation with four dimensions (Function / Quality / Safety / Compatibility)
 6. **Improvement Gate** — The original skill competes as a baseline candidate; only variants that genuinely outperform it survive
-7. **Approval** — GUI-based human approval workflow with diff preview
-8. **Deployment** — Applied once approved, with one-click rollback to the previous version
+7. **Risk-Gated Approval** — A low-risk, high-confidence change merges on its own. Every other change, and every repair triggered by a runtime failure, waits for your review in the GUI with a diff preview
+8. **Deployment** — Applied on merge or on your approval, with one-click rollback to the previous version
 
 ## Directed Skill Learning: `/learn`
 
@@ -31,8 +31,6 @@ In addition to automatic skill extraction, you can teach the agent new skills on
 
 The `/learn` command works across all channels — WebUI, Telegram, and any connected IM platform. The generated skill follows strict authoring standards (frontmatter, 8-section structure, quality bar) and is saved through the same security pipeline as auto-captured skills.
 
-**vs competitors:** Hermes `/learn` requires arguments (errors on empty input) and only works in CLI. Myrm's `/learn` handles empty arguments gracefully, works across all channels, and feeds into the full quality pipeline (10-dim scoring, existing-skill check, lifecycle management).
-
 ## Learning by Demonstration
 
 Show the agent a "before → after" example and it automatically infers the transformation rule:
@@ -43,8 +41,6 @@ Show the agent a "before → after" example and it automatically infers the tran
 4. **Captures** the validated pattern as a reusable skill
 
 The entire flow happens within a natural conversation — no wizard, no template editor, no programming required.
-
-**vs competitors:** All competitors require manual template authoring or macro recording. Myrm's approach is fully conversational and leverages LLM understanding — it generalizes from examples rather than replaying exact steps.
 
 ## Learning from Human Takeover
 
@@ -57,8 +53,6 @@ When the Agent gets stuck during a browser task, it can ask you to take over. Yo
 5. **Evolution consumes the evidence** — Next time the FIX or DERIVED pipeline triggers, your demonstration appears alongside execution traces
 
 This happens at zero extra cost (no LLM calls during recording) and zero interference to your workflow. The Agent does not attempt to replay your exact clicks — instead, the evolution LLM receives a high-level "before → after" page state to understand what the correct outcome should look like.
-
-**vs competitors:** No competitor (OpenClaw, Hermes, CoPaw, DeerFlow, or LobsterAI) captures human takeover actions for skill learning. When their agents get stuck, user interventions are simply discarded.
 
 ## Automatic Multi-Step Workflow Learning
 
@@ -125,8 +119,6 @@ When the agent captures a behavior pattern, it doesn't blindly create a skill. I
 
 This means fewer noisy proposals in your inbox, and clear guidance when something is better suited as a scheduled task rather than an on-demand skill.
 
-**vs competitors:** No competitor (Hermes, OpenClaw, Codex) offers automatic form classification. All produce only skills, leaving users to manually create cron jobs.
-
 ## Proactive Skill Recommendation
 
 When the agent encounters a request it cannot fulfill with current tools, it **automatically searches** the Skill Hub before declining. This "search before saying no" behavior is enforced at two levels:
@@ -135,8 +127,6 @@ When the agent encounters a request it cannot fulfill with current tools, it **a
 2. **Tool Description** — The discovery tool itself uses MUST-level instructions
 
 **What this means for you:** Your AI assistant never simply says "I can't do that." Instead, it searches available skills and suggests ones you can install with one click.
-
-**vs competitors:** Verified across 8 competitor codebases (Hermes, OpenClaw, CoPaw, LobsterAI, CodePilot, jiuwenclaw, deer-flow) — none implement proactive skill recommendation. Hermes's `tool_search` (735 lines) is Progressive Tool Disclosure for already-registered tools, not capability discovery.
 
 ## Skill Success Signal
 
@@ -153,8 +143,6 @@ Every run that uses a skill adds one usage record to its `.stats.json`. While ex
 | **Inline revision** | Monaco DiffEditor for editing proposals in place (responsive: side-by-side on desktop, inline on mobile) |
 | **Review card** | Test result, verification proof and impact scope on every proposal before you approve |
 | **Undo states the reason** | Undoing a chat task-step batch restores the whole batch (every file the change touched, atomically). When an undo is impossible it is refused with a specific reason instead of reporting success — a batch a newer change has superseded, a batch already undone or whose link expired, or a skill deleted afterwards. A batch that only locked/unlocked changed no file and offers no undo. |
-
-**vs competitors:** OpenClaw ships a GUI revision picker for skills (rollback to a chosen revision); Hermes restores filesystem checkpoints through the CLI `/rollback`.
 
 ## Decision History: Your Rejections Are Remembered
 
@@ -185,7 +173,7 @@ Automated skill lifecycle management through the Curator system:
 - **Auto recovery** — Stale skills return to active on next use
 - **Hermes migration usage preserved** — Imported call counts and last-used timestamps survive; Curator does not false-stale active skills
 - **History visualization** — GUI timeline; every sweep is traceable
-- **Single hygiene SSOT** — Stale/archive cleanup runs only via Settings Curator and Agent Smart Prune; chat discover does **not** mount a read-only analyze tool (7/7 peer repos have no equivalent Agent tool)
+- **Single hygiene SSOT** — Stale/archive cleanup runs only via Settings Curator and Agent Smart Prune; chat discover does **not** mount a read-only analyze tool
 - **Success-rate audit in System Doctor** — Usage counts alone cannot tell "used often" from "used and failed". The System Doctor page flags skills that keep running and keep failing, and says whether the curator could ever clean them up: pinned, installed, or still bound to an agent, a slash command or a scheduled task are reported as *protected — fix or unbind first*, never as "run a sweep". Three or more such skills raise the row from a warning to a failure, so the verdict matches the action a user can actually take.
 
 > Peer comparison: the skill and curator paths of Hermes, OpenClaw, deer-flow and DeepSeek-Harness track call counts and last-used timestamps but not per-skill success rate, so none of them can surface a skill that is frequently invoked and consistently wrong.
@@ -239,8 +227,6 @@ Beyond chat commands, a full visual management system is available in Settings:
 - **Evolution tracking** — pending proposals, rejection audit, quality monitoring
 - **Sync** — cross-device synchronization via iCloud/Dropbox/NAS
 
-**vs competitors:** BrowserAct/OpenClaw require manual `git clone` and YAML configuration. No competitor offers in-chat skill search, security-scanned installation, or a 33-component visual management system.
-
 ## Skill Library
 
 130+ prebuilt skills available out of the box, with multi-source marketplace integration (GitHub, ClawHub, LobeHub, skills.sh, ModelScope). Includes specialized skills for Obsidian Canvas, Obsidian Bases, data analysis, deep research, Unreal Engine MCP (scene building, Blueprint authoring, lighting), Blender MCP (mesh creation, materials, animation), and more — each with structured contracts (steps, traps, verification).
@@ -289,7 +275,7 @@ When you edit skills, agent bindings, or related settings in the WebUI, changes 
 2. Before handling your next message, the agent compares its cached version against that file.
 3. If stale, it clears the skill loader cache and re-initializes only what changed.
 
-**Why Volume persistence matters:** In cloud sandbox or multi-worker deployments (Granian), every process reads the same version file on shared storage. OpenClaw keeps a similar counter in process memory only — workers can drift. Hermes requires a manual `/reload-skills` CLI step.
+**Why Volume persistence matters:** In cloud sandbox or multi-worker deployments (Granian), every process reads the same version file on shared storage.
 
 **Prompt cache:** Re-init happens only when skills actually change, so unrelated conversations keep their cache benefits.
 
@@ -303,7 +289,7 @@ Myrm doesn't wait for you to notice problems — three independent background me
 | **Session-End** | Analyzes completed conversations for learnings | After each session |
 | **FrustrationDetector** | Detects user dissatisfaction in 38 bilingual patterns | Real-time |
 
-All proposals flow through the approval pipeline before taking effect — your agent learns constantly but never changes without your consent.
+All proposals flow through the risk-gated approval pipeline before taking effect: a low-risk, high-confidence change can merge on its own and is recorded so you can roll it back, and every other proposal waits for your consent.
 
 ## Growth Dashboard
 
@@ -341,7 +327,7 @@ Zero new storage is required — the journal aggregates data from 6 existing sou
 
 In a multi-agent sandbox, skills are perfectly isolated yet securely shareable.
 
-- **Scope Isolation**: Skills natively belong to the agent that learned them. They don't pollute a global pool like in OpenClaw or Hermes.
+- **Scope Isolation**: Skills natively belong to the agent that learned them.
 - **Per-Agent Instance Binding**: Create multiple named instances of the same skill (e.g. work vs personal GitHub tokens) in Settings, then pick the instance per Agent in Chat or Settings — saved as `skill_configs.instance_name` with server-side validation.
 - **Copy-on-Write (CoW) on Evolution**: When evolution rewrites a shared skill lineage, Myrm forks a localized variant so other agents stay untouched (evolution layer still tracks `mounted_skill_ids` for CoW; the mount UI was removed from the product).
 - **Stale Binding UX**: If an instance is deleted, the Agent editor shows an amber warning with one-click clear.
@@ -349,7 +335,7 @@ In a multi-agent sandbox, skills are perfectly isolated yet securely shareable.
 
 ### Zero-Overhead Global Registry
 
-Unlike competitors that require dedicated database tables (`shared_capability` + `shared_capability_version` + `agent_capability_binding`) and a materialization layer to achieve "maintain shared capabilities once," Myrm's architecture makes this free:
+A shared capability is kept once and referenced by ID, with no extra tables or materialization layer:
 
 | Property | How It Works |
 |----------|--------------|
@@ -358,10 +344,6 @@ Unlike competitors that require dedicated database tables (`shared_capability` +
 | **CompositeSkillBackend routing** | Multiple skill sources (prebuilt, local, MCP) compose transparently with longest-prefix-match routing |
 | **Automatic deduplication** | "Last wins" strategy ensures user skills override bundled ones without manual conflict resolution |
 | **Dependency auto-check** | `SkillRequires` (bins, env, config) + `requires_tools` + `required_credential_files` auto-validate at load time |
-
-<Note>
-Competitors solve "shared capability deduplication" with 3 extra database tables and a runtime materialization query. Myrm's GUI-centric architecture eliminates the problem entirely — skills are naturally singletons referenced by ID.
-</Note>
 
 ## Per-Session Skill Scope
 
@@ -372,8 +354,6 @@ Beyond agent-level scoping, Myrm supports **per-session skill selection** — ch
 - **Sharper AI Focus**: Fewer candidate skills means less LLM decision noise — the agent picks the right skill faster.
 - **Persistent Override**: Your selection is stored server-side (in `session_loaded_skill_names`), surviving page reloads, context compaction, and conversation forks.
 - **Auto-Clear on Agent Switch**: Changing the bound Agent automatically resets the skill scope to the new Agent's defaults.
-
-**vs competitors:** LobsterAI offers `active_skill_ids` with a similar UI. OpenClaw has config-level `skillFilter` (no GUI). CoPaw supports runtime filtering (no GUI). Hermes, DeerFlow, and jiuwenclaw have no session-level skill scoping at all.
 
 ## Verified Skill Capsules & Anti-Hollow Gate
 
@@ -391,7 +371,7 @@ To resolve the evolutionary collapse problem where models over-fit to conservati
 
 ## Cross-Device Skill Sync & Privacy
 
-Myrm is the only AI agent platform offering **bidirectional skill synchronization** with **export-time PII redaction** — no competitor implements either capability.
+Myrm synchronizes skills **bidirectionally** across devices and applies **export-time PII redaction**.
 
 **Sync architecture** (Protocol-driven, backend-agnostic):
 - **Pull-first strategy**: Remote changes apply before local pushes, preventing accidental overwrites
@@ -409,40 +389,9 @@ Myrm is the only AI agent platform offering **bidirectional skill synchronizatio
 
 **Import security**: Every imported skill is scanned by `SandboxValidator` before activation — malicious code never reaches your workspace.
 
-## Compared to Alternatives
+## How Myrm's skill learning differs
 
-| Capability | Myrm | OpenClaw | Hermes | Generic LLM agents |
-|-----------|:----:|:--------:|:------:|:---:|
-| Integration | Native (40 modules) | Config-based (4 fields) | External CLI wrapper (AGPL) | None |
-| Evolution strategy | 2 presets (balanced/innovate) | On/off toggle | None | None |
-| Approval mechanism | 2-phase screener + GUI panel | pending/auto binary | Auto-execute | None |
-| Per-skill lock | Yes (frontmatter + API) | No (global only) | No | None |
-| Safety layers | 5 | 0 | 0 | 0 |
-| Rejection learning | Permanent constraints | None | None | None |
-| GUI approval | Full dashboard + diff | None | No | No |
-| Evolution cost | 3 variants/run | N/A | 50-500 LLM calls/run | N/A |
-| Persistence | SQLite | File system | Pickle files | N/A |
-| Frustration detection | 38 bilingual patterns | None | None | None |
-| Audit dashboard | Pending + Rejection dashboards | None | None | None |
-
-### vs Hermes Ecosystem Plugins
-
-Hermes requires **5 separate third-party plugins** to approximate what Myrm provides natively:
-
-| Plugin | What It Does | Myrm Native Equivalent |
-|--------|-------------|----------------------|
-| **curator-evolver** | Auto-evolution via HTML comment managed blocks | 8-stage evolution pipeline with SkillLineage versioning |
-| **SkillClaw** | Cross-agent skill sync with 3-stage pipeline | Single-product native evolution + cloud sync |
-| **CaMeL Guard** | Trust boundary security (trusted/untrusted separation) | 6-layer onion defense-in-depth |
-| **lineworks** | LINE WORKS enterprise communication | 26 channel adapters |
-| **agent-docker** | Minimal Docker packaging | PTC sandbox + Docker + Tauri multi-layer isolation |
-
-Key advantages of Myrm's native approach:
-
-- **No dependency fragmentation** — a single product vs 5 separate repos with different maintainers, licenses, and update cycles
-- **Deeper integration** — evolution system talks directly to security, context management, and GUI layers
-- **GUI-first experience** — every feature has visual management vs CLI-only tooling
-- **Production-grade safety** — 5-layer evolution safety + 6-layer platform security vs ad-hoc checks
+Other agents learn skills from your work too: OpenClaw's Skill Workshop and Hermes's background review both save skills after a task. What differs is what stands between a generated change and your skill library. In Myrm a candidate is screened and scored, its writes are security-scanned, only a change that passes the risk gate merges on its own, and every change can be rolled back. The [Competitor Comparison](/getting-started/competitor-comparison) page has the row-by-row table with source-read dates, including where the others are ahead.
 
 ### Dual-View Review Experience
 
@@ -469,11 +418,9 @@ Settings → Skills → **Pending Evolutions** uses a three-layer read path so l
 
 **Source labels:** Each card shows where the proposal came from in plain language — **Manual Evolution**, **Memory Extraction**, or **Background Review** — so you never confuse a memory-derived draft with a background review. Technical growth-type badges stay hidden from the product UI.
 
-No competitor offers a GUI-based skill review dashboard. OpenClaw uses CLI commands (`openclaw skills workshop apply <id>`). Other competitors either have no skill evolution system or rely entirely on CLI/text-based approval.
-
 ### Data Flywheel Dashboard
 
-Myrm provides a **4-panel data flywheel visualization system** — the most comprehensive skill analytics in the industry:
+Myrm provides a **4-panel data flywheel visualization system**:
 
 | Panel | What It Shows | Where |
 |-------|--------------|-------|
@@ -497,4 +444,4 @@ Settings → Skills → **Compounding loop** — a four-row checklist wiring mem
 
 The **Learn wizard** below (directory / URL / notes + five scenario chips) triggers `/learn` in one click and produces draft skills for review.
 
-**vs competitors**: Hermes-class tools skew CLI; Myrm gives a **GUI checklist + deep links** for “gets smarter over time.” Auto failure experience lookup and structured run summaries are on the product roadmap (honest: some UX still shipping).
+Myrm gives a **GUI checklist + deep links** for “gets smarter over time.” Auto failure experience lookup and structured run summaries are on the product roadmap (honest: some UX still shipping).

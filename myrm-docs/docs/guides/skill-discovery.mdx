@@ -59,16 +59,16 @@ In addition to online marketplace discovery, Myrm allows developers to mount loc
 3. **CWE-22 Path Traversal Defense**: All input paths strictly prohibit relative traversal sequences (`..`), safeguarding host and sandbox filesystems against directory traversal attacks.
 4. **Live Path Health Badges & One-Click Copy**: Each configured path card in Settings displays live health status (e.g. discovered skills count, path not found) and provides a convenient one-click copy button for rapid terminal workflows.
 5. **System Prerequisites Sniffing & One-Click Remediation**: During skill preview and installation, Myrm evaluates host runtime prerequisites in milliseconds, detecting missing system CLI binaries (e.g. `ffmpeg`, `pandoc`, `poppler`) or Python packages. It provides visual status indicators and generates copy-paste remediation commands (`brew install ffmpeg`, `winget install Gyan.FFmpeg`, `uv pip install ...`) to eliminate runtime `command not found` errors.
-6. **Three-Level Progressive Disclosure (Zero Context Bloat)**: Employs a three-level progressive loading mechanism (Level 1 lightweight metadata at boot ➔ Level 2 on-demand `SKILL.md` SOP during planning ➔ Level 3 exact function docs upon execution), slashing token consumption and eliminating LLM Tool Confusion.
+6. **Three-Level Progressive Disclosure (Bounded Context)**: A three-level progressive loading mechanism (Level 1 a token-budgeted skill catalog at the start of the conversation: the entries that fit a 2,000-token budget list their descriptions, the rest stay listed by name and remain selectable ➔ Level 2 the full `SKILL.md` SOP on demand during planning ➔ Level 3 exact function docs upon execution), so the catalog stays bounded as your library grows instead of loading every skill in full.
 
 ## Skill Lifecycle Curation & Forensic Uninstall
 
-Installing a skill is not set-and-forget — the more you install, the more context you pay. Myrm ships a fully automatic **Skill Curator** that keeps your skill library lean:
+A skill library keeps growing. Myrm ships an automatic **Skill Curator** that cleans up the skills your agent created or learned. Skills you installed from the market, or that live in another tool's skill folder, are never touched: Myrm only sees its own runs, so those skills would always look idle.
 
-1. **Lifecycle State Machine**: Skills unused for 30 days automatically transition to **stale**, and to **archived** after 90 days — zombie skills stop occupying context and list space. An automatic curation sweep runs every 7 days.
+1. **Lifecycle State Machine**: A skill unused for 30 days becomes **stale** and is **archived** after 90 days; it returns to active the next time it is used. A curation sweep runs every 7 days.
 2. **Usage-Quality Driven**: Skills with low call success rates (below 30% with ≥5 samples) are flagged for quality review and stop polluting task performance.
 3. **Duplicate Clustering & Consolidation**: Redundant skills that share a name prefix are grouped by the curation engine and an AI judge decides which groups are worth merging; merging is opt-in and always shows you a preview to confirm, so nothing is consolidated behind your back.
-4. **Protection & Grace Period**: Pinned skills are exempt from all automatic curation; newly installed skills enjoy a 7-day grace period so fresh capabilities are never mistakenly archived.
+4. **Protection & Grace Period**: Pinned skills are exempt from all automatic curation. Skills bound to an agent, a slash command or a scheduled task are never staled, archived or merged. A newly discovered skill gets a 7-day grace period before it can be judged idle.
 5. **Forensic Cascade Uninstall**: Uninstalling reads the install receipt for precise forensic accounting; removing a parent plugin cascades to all its registered child skills — clean removals, zero residue.
 
 ## Import Conflict Preflight, Pre-Install Security Scan & Deterministic Compile-Time Guards

@@ -15,14 +15,13 @@ MCP is an open standard that lets AI agents connect to external data sources and
 
 Myrm treats every MCP server as a Skill, so a large tool catalog does not have to be pasted into the context on every turn:
 
-- **L1 — Skill catalog:** only a token-budgeted set of short capability summaries is kept in the conversation.
+- **L1 — Skill catalog:** a token-budgeted catalog of short capability summaries is placed at the start of the conversation; skills that do not fit are still listed by name.
 - **L2 — Tool signatures:** selecting the skill loads the server's compact function signatures, not the full JSON Schema.
 - **L3 — One tool at a time:** read `/mcp/<skill>/<function>.md` only when the parameters or return shape matter.
-- **Search:** if a skill is not in the current catalog, `skill_search_tool` finds it by capability; a known name can be selected directly.
+- **Search:** when some skills are not shown in full, `skill_search_tool` finds them by capability; a known name can be selected directly.
 - **Execution:** calls run through Python PTC, so independent lookups can be combined in one script instead of one model round trip per call.
 
 This is different from exposing every MCP tool as a first-class JSON function. It keeps the model's action space small for large MCP fleets while preserving the real tool schema for execution.
-
 
 ## Service Catalog (One-Click Connect)
 

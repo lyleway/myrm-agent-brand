@@ -64,6 +64,14 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * The heartbeat form needs "dynamic" or the feature's own name, so ordinary lease
  * or TTL wording is not flagged. An entry is deleted in the commit that ships its
  * mechanism.
+ *
+ * The skill list is token-budgeted, never zero: the first turn carries a catalog with
+ * a size ceiling, so zero-token and ends-context-bloat wording is retired together
+ * with three statements about others that the source contradicts (OpenClaw's Skill
+ * Workshop has off, propose and auto modes; Hermes loads a skill by name on demand;
+ * Hermes /learn also runs from its gateway and dashboard), the claim that every skill
+ * change waits for approval (a low-risk, high-confidence change merges on its own),
+ * and the migration preview card that compared token use before and after.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -169,6 +177,44 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   {
     pattern: /pain-point[- ](?:driven|wizard)|Bottleneck Alignment|痛点(?:驱动|对齐|向导|装配)|痛点起点/i,
     label: 'pain-point agent assembly wizard',
+    reason: NO_MECHANISM,
+  },
+  {
+    pattern: /0 initial token pollution|首轮\s*0\s*(?:Token\s*)?污染|Zero Turn-1 schema bloat|Turn1 스키마 팽창 없음|초기 토큰 오염이 0/i,
+    label: 'zero first-turn tokens for skills',
+    reason: 'the first turn carries a token-budgeted skill catalog, not zero; describe the budget instead',
+  },
+  {
+    pattern:
+      /eliminat\w*\s+(?:LLM\s+)?(?:context bloat|Tool Confusion)|ultra-low token consumption|极低\s*Token\s*消耗|告别上下文爆炸|根治\s*Tool Confusion|拒绝上下文爆炸|컨텍스트 팽창을 제거|매우 낮은 토큰 소비|Zero Context Bloat|コンテキスト爆発を拒否|ツール混同[^\n]{0,20}を根絶/i,
+    label: 'progressive loading that ends context bloat or tool confusion',
+    reason: 'no measurement shows it; describe the bounded catalog and on-demand loading instead',
+  },
+  {
+    pattern: /On\/off toggle only|仅布尔开关|켜기\/끄기 토글만 가능/i,
+    label: 'OpenClaw skill learning as an on/off toggle only',
+    reason: 'OpenClaw ships Skill Workshop with off, propose and auto modes and a review page',
+  },
+  {
+    pattern: /Hard Switch \(Error Prone\)|硬切换\s*\(易报错\)|하드 스위치\(오류/i,
+    label: 'Hermes skill loading as an error-prone hard switch',
+    reason: 'Hermes lists skills by category and loads a skill by name on demand; state that instead',
+  },
+  {
+    pattern: /Hermes\s+`?\/learn`?\s+requires arguments|Hermes\s+`?\/learn`?\s+必须传参/i,
+    label: 'Hermes /learn as argument-only or CLI-only',
+    reason: 'Hermes /learn runs from the CLI, the gateway and the dashboard',
+  },
+  {
+    pattern:
+      /All background changes still require your approval|所有后台变更仍需你批准|nothing deploys without your say-so|未经你同意，任何技能都不会上线/i,
+    label: 'every skill change waits for approval',
+    reason: 'a low-risk, high-confidence change merges on its own through the risk gate; describe the gate instead',
+  },
+  {
+    pattern:
+      /Token Economics: Compare token usage before and after migration|对比迁移前后的 token 用量|移行前後のトークン使用量を比較/i,
+    label: 'migration token-comparison card',
     reason: NO_MECHANISM,
   },
 ];

@@ -585,9 +585,9 @@
         },
         "skillEvolution": {
           "feature": "技能进化 · 越用越聪明，渐进按需加载",
-          "hermes": "基础（2级scope、CLI、静默写入）",
-          "openclaw": "仅布尔开关",
-          "myrmAgent": "独创安全 XML 摘要与 L1/L2 双层感知按需加载架构，极低 Token 消耗，告别上下文爆炸；企业级脚手架防错（一键打包、安全扫描防毒）；Agent 当场修正报错技能，即刻复用（FIX/Patch）。会话级 Skill 精选：可视化选择当前对话所需技能子集。自动从对话轨迹提取可复用技能（10维评分+安全红线+沙箱验证+去重+GUI审批）。**Settings 学习向导**：目录+URL+说明+五场景 chip → 一键 `/learn`（自动开对话）→ 草稿审阅 → `[use skill]` 调用引导 — 与 Hermes 同 server SSOT，且多 GUI 场景 chip。**ConfidenceApprovalFlow 多信号风控审批**（高置信度自动合并 + diff比例红线 + 历史成功率检查 → 高风险提案降级人工Diff Review）。失败归因修复（失败的工具调用归因到唯一已加载的技能 → 起草的 FIX 等待你审批；凭据/依赖/网络错误不触发）。基于真实工具调用统计的单技能成功率（运行 3 次以上且成功率低于 50% 的技能，其进化提案不会自动合并）。Curator 真实 usage 驱动生命周期。4层审查机制：10维语义Rubric评分+独立LLM-as-Judge（架构原生支持异源模型）+ExecutionMetrics预筛（物理阻止幻觉）+审核生命周期全链路（create/approve/reject/revise/rollback），全通过。**Growth Center 统一读路径**：list 摘要 + lazy detail + SQL 精确 stats，筛选徽章与全库一致，Chrome E2E 验证。**进化质量守护 (Improvement Gate)**：每个进化候选必须与原版 baseline 参与评分竞争——仅真正优于原版时才更新，自动防止质量退化。**技能相关测试 1,300+ 项**（2026-10-21 实测口径：myrm-agent-server/tests 下 skill 相关测试函数，参数化用例更多）。**Settings 复利闭环**：四行 checklist（记忆基线 / 技能 / Cron / 验收规则）— GUI 版「越做越熟」，入库边界引擎自动过滤一次性 workaround（竞品多靠 CLI 或纯 prompt） **密钥配置自动对账**：技能密钥在配置中心统一管理，每次构建 Agent 自动校准——卸载/改名零残留，密钥永不进对话。"
+          "hermes": "后台复盘直接把技能写入技能库；安全扫描需手动开启",
+          "openclaw": "Skill Workshop：关闭 / 提案 / 自动三种模式，带审阅页面",
+          "myrmAgent": "**有预算的技能目录**：完整条目共用 2,000 token 预算，超出的技能只列名字并可通过技能搜索找到，装多少技能目录都有大小上限。**从完成的工作里学习**：轨迹生成的技能草稿要过 Rubric 评分、回归检查，写入时再过安全扫描；失败的工具调用会归因到已加载的技能，修复草稿等你审阅。**风险门控合并**：只有高置信度、改动小的提案才自行合并（运行 3 次以上且成功率低于 50% 的技能永不自动合并），其余都要经过 Diff 审阅，每次合并都能回滚。**进化质量守护（Improvement Gate）**：候选必须胜过原版技能才能取代它。**Curator**：按真实使用情况对 Agent 自建技能做陈旧与归档巡检，你安装的技能不会被动。另有设置页学习向导一键 `/learn`、会话级技能精选，以及集中管理、永不进入对话的技能密钥。"
         },
         "cron": {
           "feature": "定时任务 · 原生/loop命令+自然语言自适应解析+即时首跑验证+聊天流内任务卡片+23个GUI组件+调度器存活探针+27项配置+8种触发器(含实时WS/SSE流监听+URL轮询变更检测)+3种会话模式+智能重试+误火恢复+到期/限额自动通知+云安全脚本模式+一键蓝图模板+心跳Agent绑定与模型继承+AI每日总结+成长仪表板+会话级自适应退避自唤醒轮询调度引擎+目标驱动--until自动停机+语义指纹防空转+WebUI悬浮胶囊状态栏",
@@ -617,7 +617,7 @@
           "feature": "Token 消耗 · 零 LLM 规则压缩",
           "hermes": "未核实",
           "openclaw": "未核实",
-          "myrmAgent": "**零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）；内置工具 Turn1 直出零代理开销 + MCP 技能 discover→skill_select 渐进加载（比全量注入省下绝大部分技能 Token）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化，杜绝 Schema 频繁微抖击穿提示词缓存"
+          "myrmAgent": "**零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）；内置工具 Turn1 直出零代理开销 + MCP 技能 discover→skill_select 渐进加载（首轮只带有上限的技能目录，而不是全部工具 Schema）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化，杜绝 Schema 频繁微抖击穿提示词缓存"
         },
         "costRouting": {
           "feature": "三维智能路由 + 自动升级 · 复杂度+隐私+容错",
@@ -693,9 +693,9 @@
         },
         "unifiedToolGateway": {
           "feature": "统一工具网关 · 渐进暴露",
-          "hermes": "硬切换 (易报错)",
-          "openclaw": "无",
-          "myrmAgent": "四合一网关 + 双技能路径：discover_capability（已绑定库） vs skill_discovery（外部市场安装）+ 全局共享技能池（Cross-Agent HotSync，一次安装全员共享，双轨分发+卸载孤儿自动清理+安装溯源渠道感知）+ **MCP 与技能三级渐进暴露（Level 1 极简元数据 ➔ Level 2 按需 SKILL.md ➔ Level 3 参数文档，按层级加载参数文档，省下大量 Token 并根治 Tool Confusion）** + **Per-Agent 技能实例绑定**（工作/私人等多套凭据 — Chat 与 Settings 下拉选择，服务端拒绝无效实例）+ **三层信任衰减**（信任基线→27类117种威胁安全扫描→allowed_tools限制）+ 7种运行时权限（文件读/写/删、Shell、代码解释器、网络、环境变量）+ per-Agent per-MCP per-Tool 三级粒度控制 + 自动蓬忘策略（active→stale→archived）+ 弹性 BYOK · Chrome LIVE 市场 E2E 全绿"
+          "hermes": "提示词里按类别列出技能索引，用到时再加载全文",
+          "openclaw": "技能列表默认上限 150 个 / 18,000 字符，SKILL.md 用到时再读取",
+          "myrmAgent": "四合一网关 + 双技能路径：discover_capability（已绑定库） vs skill_discovery（外部市场安装）+ 全局共享技能池（Cross-Agent HotSync，一次安装全员共享，双轨分发+卸载孤儿自动清理+安装溯源渠道感知）+ **MCP 与技能三级渐进暴露（Level 1 有 token 预算的目录 ➔ Level 2 按需 SKILL.md ➔ Level 3 参数文档，提示词里带的是有上限的目录，而不是每个工具的完整 Schema）** + **Per-Agent 技能实例绑定**（工作/私人等多套凭据 — Chat 与 Settings 下拉选择，服务端拒绝无效实例）+ **三层信任衰减**（信任基线→27类117种威胁安全扫描→allowed_tools限制）+ 7种运行时权限（文件读/写/删、Shell、代码解释器、网络、环境变量）+ per-Agent per-MCP per-Tool 三级粒度控制 + 按真实使用情况巡检 Agent 自建技能的 Curator（active→stale→archived）+ 弹性 BYOK"
         },
         "computerUse": {
           "feature": "桌面操控 · SDC 语义优先与标准化 MCP Server 输出",
@@ -1584,12 +1584,12 @@
         "tokenSmart": {
           "label": "Token 更省",
           "title": "同样 API 预算，做更多事",
-          "desc": "告别 Universal PTC 全局包装带来的每步额外开销：8 大核心基座工具走原生 Direct FC 并锁定在 Golden Prefix 前缀，前缀缓存常驻；外部技能与大 MCP 走沙箱脚本 PTC 渐进加载，首轮 0 Token 污染。多模态图片端侧秒级压缩，结合 2MB 量子化缓冲阶梯淘汰与元数据占位符，固化前缀以保护 Prompt Cache，压低长程视觉 Token 成本。分阶段上下文流水线 + 零 LLM 规则压缩默认生效；长对话不崩溃，省下来的 token 在健康环里看得见；被压掉的工具输出带归档指针，需要时可以精确回捞，不用重跑命令。每一笔调用如实入账，后台开销绝不隐身。",
+          "desc": "告别 Universal PTC 全局包装带来的每步额外开销：8 大核心基座工具走原生 Direct FC 并锁定在 Golden Prefix 前缀，前缀缓存常驻；外部技能与大 MCP 走沙箱脚本 PTC 渐进加载，首轮只带一份有 token 预算的技能目录。多模态图片端侧秒级压缩，结合 2MB 量子化缓冲阶梯淘汰与元数据占位符，固化前缀以保护 Prompt Cache，压低长程视觉 Token 成本。分阶段上下文流水线 + 零 LLM 规则压缩默认生效；长对话不崩溃，省下来的 token 在健康环里看得见；被压掉的工具输出带归档指针，需要时可以精确回捞，不用重跑命令。每一笔调用如实入账，后台开销绝不隐身。",
           "stat": "前缀稳定",
           "statLabel": "核心前缀字节不变 · 缓存常驻",
           "tag1": "Golden Prefix 缓存锁定",
           "tag2": "拒绝单步额外开销 · Direct FC 直达",
-          "tag3": "外部技能渐进加载 · 首轮 0 污染"
+          "tag3": "外部技能渐进加载 · 首轮目录有预算"
         },
         "evalLab": {
           "label": "Eval Lab 评测与记忆 A/B",
