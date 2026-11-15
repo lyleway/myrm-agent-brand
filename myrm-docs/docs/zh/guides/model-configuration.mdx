@@ -73,7 +73,7 @@ Myrm 通过内置模型传输层统一访问 28 家内置提供商的模型，�
 
 **自动检测：** 推理强度按钮仅在当前模型支持推理时出现。非推理模型（如 GPT-4o-mini）不显示按钮，零干扰。检测采用双层机制：API 上报的能力优先，正则匹配覆盖 25+ 模型家族作为兜底。
 
-**网关上的模型：** SiliconFlow、OpenCode Go、NVIDIA 和自定义端点用 OpenAI 线上协议承载其他厂商的模型。Myrm 读取模型名以及端点是否为厂商自己的，因此网关上的 DeepSeek 系模型会收到 DeepSeek 的深度控制，同一网关上不支持推理的 OpenAI 模型则永远不会收到深度。网关拒绝某个推理控制时，Myrm 去掉它重试，并把这次拒绝对该模型记一小时，下一轮不会再被拒。Myrm 无法翻译「关闭」的端点（例如 OpenRouter、SiliconFlow）上，选「关闭」不会发出任何推理控制，而不是发出非法档位，因此在那里没有效果。
+**网关上的模型：** SiliconFlow、OpenCode Go、NVIDIA 和自定义端点用 OpenAI 线上协议承载其他厂商的模型。Myrm 读取模型名以及端点是否为厂商自己的，因此网关上的 DeepSeek 系模型会收到 DeepSeek 的深度控制，同一网关上不支持推理的 OpenAI 模型则永远不会收到深度。网关拒绝某个推理控制时，Myrm 去掉它重试，并把这次拒绝对该模型记一小时，下一轮不会再被拒。SiliconFlow 与 NVIDIA 公布了各自的思考开关，Myrm 会按它们的方式发出：SiliconFlow 上「关闭」发为 `enable_thinking: false`（深度原样传递，因为 SiliconFlow 没有「按某个深度开启思考」的开关）；NVIDIA 上的 DeepSeek V4，「关闭」与深度都走对话模板开关，那里深度只有「高」与「最大」（「中」按「高」发出，「低」不发深度），输出预算也保持在 NVIDIA 文档给出的 16384 个 token 以内。这是按厂商文档实现的，尚未在真实服务上确认。Myrm 无法翻译「关闭」的端点（例如 OpenRouter）上，选「关闭」不会发出任何推理控制，而不是发出非法档位，因此在那里没有效果。
 
 选中的强度通过完整管道传递 — 前端 `model_kwargs` → Server 透传 → Harness `extra_body` → 模型传输层 → Provider API — 三层零耦合。
 
