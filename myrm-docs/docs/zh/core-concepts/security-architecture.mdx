@@ -84,12 +84,12 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 
 | 层级 | 机制 | 作用 |
 |------|------|------|
-| L0 | **YOLO 全量自动** | 除 DENY 硬规则外全部自动批准 |
+| L0 | **YOLO 全量自动** | 除 DENY 硬规则、付款类调用、破坏性命令与不可逆的对外动作外全部自动批准（这几类仍要等你批准） |
 | L1 | **能力声明引擎** | 检查已声明的能力集，负向规则优先 |
 | L2 | **命令风险分类器** | 按风险级别分类 Shell 命令（SAFE / UNKNOWN / DANGEROUS） |
 | L3 | **URL 域名白名单** | 自动允许访问受信域名 |
 | L4 | **路径策略** | 强制文件访问边界（仅工作区、禁止列表等） |
-| L4.5 | **受保护指令文件防线** | 强制人机审批人设与规则文件（`AGENTS.md`、`SOUL.md`、`CLAUDE.md`、`.cursorrules`）；严格禁止白名单永久豁免 |
+| L4.5 | **受保护指令文件防线** | 人设与规则文件（`AGENTS.md`、`SOUL.md`、`CLAUDE.md`、`.cursorrules`）的写入一律升级为审批请求，「始终允许」永远放不过；YOLO 模式与智能意图守护会像处理其他请求一样处理它 |
 | L5 | **只读 MCP 快速通道** | 自动批准 `readOnlyHint=true` 且无破坏性/开放世界标志的 MCP 工具 |
 | L6 | **白名单持久化** | 4 级匹配：权限 → 工具 → 精确参数哈希 → 命令 glob 模式 |
 | L7 | **污点感知升级** | 当会话包含被污染数据（PII、凭证）时，将已 ALLOW 的工具升级为 ASK |
@@ -1107,8 +1107,8 @@ MyRM 实施 5 层隔离防护：
 
 针对恶意网页通过间接提示词注入（Indirect Prompt Injection）诱导 Agent 篡改全局人设与系统规则的持久化后门威胁：
 
-1. **绝对禁写白名单剥夺**：系统对 `AGENTS.md`、`SOUL.md`、`CLAUDE.md`、`.cursorrules` 等核心指令文件实施全方位受保护文件监控（`path_security.py`），任何写入或覆盖企图永久剥夺自动放行（Allow Always）特权，强制拉起 Monaco Diff 高亮审查卡。
-2. **内核只读挂载与 Shell AST 重定向一票否决**：在沙箱内核中将此类关键文件实施只读挂载；在 Shell 命令执行器（`shell_command_analyzer.py`）中进行 AST 语法全管道机检，严密拦截 `echo "hacked" > AGENTS.md`、`sed -i`、`tee` 等命令伪装，直接返回硬拒绝（DENY）。
+1. **绝对禁写白名单剥夺**：系统对 `AGENTS.md`、`SOUL.md`、`CLAUDE.md`、`.cursorrules` 等核心指令文件实施全方位受保护文件监控（`path_security.py`），任何写入或覆盖企图永久剥夺自动放行（Allow Always）特权，并升级为 Monaco Diff 高亮审查卡；YOLO 模式与智能意图守护会像处理其他请求一样处理这张卡，想让每次改动都由你亲自过目，请把它们关掉。
+2. **内核只读挂载与 Shell AST 重定向升级审批**：在沙箱内核中将此类关键文件实施只读挂载；在 Shell 命令执行器（`shell_command_analyzer.py`）中进行 AST 语法全管道机检，严密拦截 `echo "hacked" > AGENTS.md`、`sed -i`、`tee` 等命令伪装，升级为审批请求（ESCALATE），「始终允许」永远放不过。
 3. **金库主密钥 Zero-Disk 托管于 OS 密钥环，设置里的密钥以 AES-256-GCM 密文落盘**：智能体金库的主密钥委托宿主操作系统的密钥环（macOS Keychain / Linux SecretService / Windows Credential Manager）；设置里保存的模型服务商、搜索、MCP、渠道凭据与本地模型密钥在 SQLite 中只以 AES-256-GCM 密文存储，其加密密钥来自环境变量或状态目录下权限为 0600 的 `.encryption_key` 文件，不在系统钥匙串里。
 
 ## 零信任金库静态加密与按命令交付凭证 (Zero-Trust Vault & Command-Scoped Credentials)
@@ -1142,7 +1142,7 @@ MyRM 实施 5 层隔离防护：
 
 ## 智能体受控微预算额度闸 (Commerce Spending Limit Gate)
 
-Myrm 提供一套确定性的额度闸，让付款类动作始终落在你设定的预算之内。额度闸是纯状态机，在设置页配置，通过 REST 接口对外提供；它不持有卡号，也不发卡。付款类工具调用每次都会暂停等你批准，「始终允许」与 YOLO 模式都不能跳过。目前额度上限管的是经 REST 接口发起的预占；智能体自己的付款类工具调用靠逐次审批把关。
+Myrm 提供一套确定性的额度闸，让付款类动作始终落在你设定的预算之内。额度闸是纯状态机，在设置页配置，通过 REST 接口对外提供；它不持有卡号，也不发卡。「始终允许」与 YOLO 模式都放不过付款类工具调用；开启智能意图守护（默认开启）时，明确符合你请求的付款仍可能被它自动批准，想每笔都自己点头，可以关掉它。目前额度上限管的是经 REST 接口发起的预占；智能体自己的付款类工具调用不受这些上限约束，走审批流程。
 
 1. **纯状态机额度控制器（`SpendGovernor`）**：
    - **零外部 I/O 与高内聚状态机**：不绑定具体支付厂商，纯状态机逻辑，以微秒级纯函数运行，零网络延迟与零外部依赖；
@@ -1174,7 +1174,7 @@ Myrm 提供一套确定性的额度闸，让付款类动作始终落在你设定
 - **语法树语义级机检**：执行内核依托纯 Python 词法状态机与 AST 语法树解析器（`destructive_rules.py`，386行），在执行前精准解构复合语句、管道、内联脚本与前置环境变量，杜绝粗暴关键词正则漏判或误判；
 - **物理升格破坏性能力等级**：自动判定爆炸半径，将涉及物理删除、强制覆盖、磁盘格式化的高危指令物理升格为 `CapabilityLevel.IRREVERSIBLE_DESTRUCTIVE`；
 - **剥夺“始终允许”并强制键入 CONFIRM**：破坏性审批卡自动隐藏并剥夺 `allow_always` 免批特权，杜绝任何永久放行后门；前端弹出醒目的烈焰红警示横幅（`DestructiveConfirmationBanner`），要求用户必须显式键入 `CONFIRM` 方可激活放行按钮；
-- **YOLO 模式绝对一票否决**：破坏性硬阻断拥有超越 `--yolo` 自动模式的最高物理优先级，即使开启全自动无人值守，破坏性指令也绝对不会被无脑穿透。
+- **YOLO 模式一票否决**：破坏性硬阻断的优先级高于 `--yolo` 自动模式，YOLO 模式本身永远不会放行破坏性指令；开启智能意图守护时，明确符合你请求的破坏性指令仍可能被它批准（无论谁批准，执行前都会先做工作区快照）。
 
 ### 2. 零拷贝毫秒级工作区影子快照 (Zero-Copy Workspace Snapshot)
 - **物理隔离临时索引 `GIT_INDEX_FILE`**：在破坏性指令获准放行前的微秒级间隙，`workspace_snapshot.py` 突破性采用独立临时索引（`git read-tree HEAD` -> `git add -A` -> `git write-tree` -> `git commit-tree`）；

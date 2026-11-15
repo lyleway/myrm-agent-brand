@@ -148,9 +148,9 @@ BAND 这类工具的思路是：Claude Code、Codex、Hermes 仍在本地跑，�
 
 1. **全局记忆放品牌与产品事实**：卖什么、语气、禁用声明、链接；每个 Agent 的专属记忆放角色上下文。
 2. **看板或 `delegate_task` 串起来**：上游完成后的摘要、findings、citations 与工件引用交给下游，不需要复制粘贴原始聊天。
-3. **评审独立**：评审 Agent 以 diff / 工件与可执行验证为证据，不看干活 Agent 的自述；发布、外发、花钱走审批卡。
+3. **评审独立**：评审 Agent 以 diff / 工件与可执行验证为证据，不看干活 Agent 的自述；发布、外发走审批卡，付款类工具调用「始终允许」与 YOLO 模式都放不过。
 4. **外部工具按需接**：DataForSEO、Firecrawl、fal.ai、mem0 等用 MCP 接入；它们不是内置账号。
-5. **不追求「autopilot」**：外发、发布、付款永远由你点头；这也是社区里对这类内容团队最一致的反馈。
+5. **不追求「autopilot」**：外发、发布永远由你点头，付款类工具调用「始终允许」与 YOLO 模式都放不过；这也是社区里对这类内容团队最一致的反馈。
 
 迁移对照：Grok Bot → 研究 Agent；Claude Code → 写作 Agent（可用 ACP 接现有订阅）；DeepSeek/Pi → 建站 Agent；Viktor/Tincan → 主 Agent + peer messaging + Kanban handoff；git vault/mem0 → 全局记忆 + 工作区（mem0 可按 MCP 接）。
 

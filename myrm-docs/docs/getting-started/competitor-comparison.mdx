@@ -148,7 +148,7 @@ When a router picks the model for you, you should be able to see which one answe
 - **Two routing engines in production**: task-complexity routing (SIMPLE / STANDARD / REASONING) and task-specialty routing (CODE / LONG_DOC / REASONING / MULTIMODAL / CASUAL / GENERAL), each with a fallback chain.
 - **Per-answer provenance**: the usage popover shows the actual model, routing tier, task specialty, routing reason, and cost.
 - **Opt-in per Agent**: pick light/reasoning models under Smart Routing (3 Pareto presets ship configured). Not default-on for every Agent.
-- **Deterministic approvals**: whether an action needs your approval is computed from rules, not by a classifier. Spend and irreversible actions have no "always allow" button; a secret typed into the masked card is bound to one command and consumed once.
+- **Deterministic approvals**: whether an action raises an approval request is computed from rules, not by a classifier; with Smart Intent Guard on (the default), a model may then approve a request that clearly matches your ask. Spend and irreversible actions have no "always allow" button; a secret typed into the masked card is bound to one command and consumed once.
 
 ## Hands-off delegation
 

@@ -85,12 +85,12 @@ Every tool call passes through up to 10 layers of deterministic and intelligent 
 
 | Layer | Mechanism | What it does |
 |-------|-----------|--------------|
-| L0 | **YOLO Full-Auto** | Auto-approves everything except hard DENY rules |
+| L0 | **YOLO Full-Auto** | Auto-approves everything except hard DENY rules, payment-like calls, destructive commands and irreversible outbound actions (those still wait for your approval) |
 | L1 | **CapabilitySet** | Checks declared capabilities with negative-priority deny rules |
 | L2 | **Command Risk Classifier** | Categorizes shell commands by risk level (SAFE / UNKNOWN / DANGEROUS) |
 | L3 | **URL Domain Allowlist** | Auto-allows network access to trusted domains |
 | L4 | **Path Policy** | Enforces file access boundaries (workspace-only, deny-list, etc.) |
-| L4.5 | **Protected Instruction Shield** | Mandatory human approval for persona & governance files (`AGENTS.md`, `SOUL.md`, `CLAUDE.md`, `.cursorrules`); forbids permanent allowlist bypass |
+| L4.5 | **Protected Instruction Shield** | Writes to persona & governance files (`AGENTS.md`, `SOUL.md`, `CLAUDE.md`, `.cursorrules`) always raise an approval request that "Allow Always" can never release; YOLO Mode and Smart Intent Guard decide that request like any other |
 | L5 | **Fast-Path Read-Only MCP** | Auto-allows MCP tools with `readOnlyHint=true` and no destructive/open-world flags |
 | L6 | **Allowlist Persistence** | 4-level matching: permission → tool → exact args hash → command glob pattern |
 | L7 | **Taint-Aware Escalation** | Escalates already-ALLOW tools to ASK when session contains tainted data (PII, credentials) |
@@ -1246,8 +1246,8 @@ To ensure seamless, secure outbound connectivity across complex corporate firewa
 
 To eliminate persistent backdoor infection through indirect prompt injection attempting to tamper with system steering files:
 
-1. **Protected Instruction Hardening**: Core steering assets including `AGENTS.md`, `SOUL.md`, `CLAUDE.md`, and `.cursorrules` are registered under protected path defense (`path_security.py`). Any mutation attempt forfeits "Allow Always" exemptions and triggers mandatory Monaco Diff approval cards.
-2. **Kernel Read-Only Mounts & Shell AST Redirect Veto**: In sandbox environments, steering files are mounted read-only (`--ro-bind`). In shell executors (`shell_command_analyzer.py`), AST-driven full-pipe parsing vetos redirection commands (`echo > AGENTS.md`, `sed -i`, `tee`), halting persistent jailbreaks at the system boundary.
+1. **Protected Instruction Hardening**: Core steering assets including `AGENTS.md`, `SOUL.md`, `CLAUDE.md`, and `.cursorrules` are registered under protected path defense (`path_security.py`). Any mutation attempt forfeits "Allow Always" exemptions and raises a Monaco Diff approval card; YOLO Mode and Smart Intent Guard decide that request like any other, so turn them off if you want every steering-file edit reviewed by hand.
+2. **Kernel Read-Only Mounts & Shell AST Redirect Escalation**: In sandbox environments, steering files are mounted read-only (`--ro-bind`). In shell executors (`shell_command_analyzer.py`), AST-driven full-pipe parsing escalates redirection commands (`echo > AGENTS.md`, `sed -i`, `tee`) to an approval request that "Allow Always" can never release, catching persistent jailbreak attempts at the system boundary.
 3. **Zero-Disk OS Keychain Custody of the Vault Master Key, AES-256-GCM Ciphertext for Saved Keys**: The agent vault's master key is delegated to the OS keyring (macOS Keychain, Linux SecretService, Windows Credential Manager). Keys saved in settings (model providers, search, MCP, channel credentials, the local-model key) are stored in SQLite only as AES-256-GCM ciphertext; their encryption key comes from an environment variable or a mode-0600 `.encryption_key` file in the state directory, not from the OS keychain, so a copy of the database without that file does not expose them.
 
 ## Multi-Channel DM Session Enclave & Anti-Poisoning Gate
@@ -1260,7 +1260,7 @@ To eliminate cross-talk between multi-user conversations, open-mode superuser pr
 
 ## Controlled Micro-budget Spending Limit Gate (Commerce)
 
-Myrm ships a deterministic spending limit gate that keeps payment-style actions inside a budget you set. The gate is a pure state machine configured from the Settings page and exposed through a REST API; it holds no card numbers and issues no cards. Payment-like tool calls always pause for your approval, and neither "Always allow" nor YOLO mode can skip it. Today the caps are applied to reservations made through the REST API; the agent's own payment-like tool calls are covered by per-call approval.
+Myrm ships a deterministic spending limit gate that keeps payment-style actions inside a budget you set. The gate is a pure state machine configured from the Settings page and exposed through a REST API; it holds no card numbers and issues no cards. Neither "Always allow" nor YOLO mode can release a payment-like tool call. With Smart Intent Guard on (the default), a payment that clearly matches your request can still be approved automatically; turn the guard off to approve every one yourself. Today the caps are applied to reservations made through the REST API; the agent's own payment-like tool calls are not capped by them and go through the approval flow instead.
 
 1. **Deterministic `SpendGovernor` Pure State Machine (`spend_governor.py`)**:
    - **Zero External I/O**: Designed as a pure state machine decoupled from specific payment providers, ensuring minimal latency and zero vendor lock-in.
@@ -1291,7 +1291,7 @@ When autonomous LLM agents generate high-blast-radius or irreversibly destructiv
 - **Deep Syntax Tree Semantic Inspection**: The Harness engine parses full command pipelines, compound sequences, and inline scripts using a zero-dependency lexical state machine and AST analyzer (`destructive_rules.py`, 386 lines), preventing evasions via environmental prefixes or nested quotes;
 - **Deterministic Capability Level Escalation**: Irreversible operations are physically classified into `CapabilityLevel.IRREVERSIBLE_DESTRUCTIVE`;
 - **Stripping 'Allow Always' & Mandatory Explicit CONFIRM Typing**: Destructive approval cards unconditionally strip and disable `allow_always` privileges to prevent permanent bypass backdoors. The front-end renders a fiery red alert banner (`DestructiveConfirmationBanner`), requiring the user to explicitly type `CONFIRM` before the approve button activates;
-- **YOLO Mode Hard Veto**: Destructive action hard-stops hold supreme physical priority over `--yolo` autonomous flags, guaranteeing that destructive operations can never execute unsupervised.
+- **YOLO Mode Hard Veto**: Destructive action hard-stops hold priority over `--yolo` autonomous flags, so YOLO Mode never releases a destructive command on its own. With Smart Intent Guard on, a destructive command that clearly matches your request can still be approved automatically; a workspace snapshot is taken first either way.
 
 ### 2. Zero-Copy Millisecond-Level Workspace Snapshotting
 - **Isolated Temporary Index via `GIT_INDEX_FILE`**: In the millisecond window before an approved destructive action runs, `workspace_snapshot.py` builds an isolated temporary Git index (`git read-tree HEAD` -> `git add -A` -> `git write-tree` -> `git commit-tree`);
