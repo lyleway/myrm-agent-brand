@@ -597,8 +597,9 @@ During long-running agent execution, human-agent interaction has traditionally s
 2. **Non-blocking Follow-up Queue (Alt+Enter $\to$ Follow-up Queue)**:
    - Pressing `Alt+Enter` (`⌥+Enter`) enqueues subsequent directives into dedicated queue cards (`QueuedMessagesList`), immediately clearing the composer.
    - The current long task continues undisturbed, and queued turns are automatically dispatched sequentially upon completion.
-3. **3-Tier State-Machine Fallback (Zero Lost Characters)**:
-   - If a steering request arrives precisely as the agent finishes and returns to idle (409 Conflict), the 3-tier fallback chain seamlessly falls back to `sendMessage()`, ensuring not a single keystroke is lost.
+3. **Late-Instruction Fallback (Refused Instructions Are Kept)**:
+   - A running turn takes a steer or redirect only until it passes its last gate. Once the turn has finished, or when none is running, the server refuses the instruction (an HTTP 200 envelope with `success: false`), and the composer falls back from Redirect to Steer to the follow-up queue, which sends the instruction as the next message at once when the agent is idle. A refused instruction is kept instead of dropped.
+   - A turn that finishes normally reads every instruction it accepted before it ends.
 4. **Newline Priority & IME Guard**:
    - Strict rule: `Shift` key has the highest priority. Both `Shift+Enter` and accidental `Shift+Alt+Enter` always preserve native textarea multiline breaks.
    - IME composition guard ensures Chinese/Japanese Pinyin candidates confirmed with Enter never falsely fire submissions.
@@ -610,7 +611,7 @@ During long-running agent execution, human-agent interaction has traditionally s
 | **Form Factor** | **Full-stack WebUI + Desktop + Mobile** | CLI only | CLI only | WebUI | WebUI / API | CLI / Scripts only |
 | **Dual-Channel Mental Model** | ✅ **Enter to steer, Alt+Enter to queue** | ✅ Enter to steer, Alt+Enter to queue | ❌ Fully blocked | ❌ No dual-channel protocol | ❌ Turn-based batch | ❌ None |
 | **Non-blocking Follow-up Queue** | ✅ **Visual queue cards + auto dispatch** | ⚠️ Memory queue (no visual cards) | ❌ None | ❌ None | ❌ None | ❌ None |
-| **409 Race 3-Tier Fallback** | ✅ **Redirect $\to$ Steer $\to$ Send (0 text loss)** | ⚠️ Occasional 409 text drop | ❌ None | ❌ Error out | ❌ None | ❌ None |
+| **Late-Instruction Fallback** | ✅ **Redirect $\to$ Steer $\to$ Queue (refused instruction kept)** | ⚠️ Occasional 409 text drop | ❌ None | ❌ Error out | ❌ None | ❌ None |
 | **IME Composition Guard** | ✅ **Strict isComposing protection** | ⚠️ Shell-dependent | ❌ False Enter trigger | ⚠️ Basic | ✅ Good | ❌ None |
 | **Multiline Safety Priority** | ✅ **Shift takes precedence (Shift+Alt+Enter safe)**| ⚠️ Accidental trigger | ❌ None | ⚠️ Accidental trigger | ✅ Good | ❌ None |
 
