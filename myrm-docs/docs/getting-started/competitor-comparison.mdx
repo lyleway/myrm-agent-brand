@@ -24,7 +24,7 @@ Most migrations are not "move a chat history". They are a chance to replace five
 | A closed Personal Agent with vendor-controlled memory and models | MIT product layers, BYOK, local/desktop/cloud deployment, 26 channels | Keep your model keys, `SKILL.md`, MCP servers, prompts, and rules; rebuild vendor-private memory and bot relationships |
 | A CLI coding agent plus a memory plugin plus cron scripts | One session model across chat, files, browser, code, Office artifacts, Kanban, and scheduled tasks | Keep the coding depth of your existing CLI by delegating to it through ACP where configured |
 | A hosted memory service with application-level scoping | Per-user sandbox and local memory, conflict review, edit/delete/export, CJK keyword fallback | Import supported formats; use the memory API for custom data, then reindex and run a conflict check |
-| An automation stack with no audit trail | Deterministic permissions, approval cards, incremental diff, shadow Git snapshot, one-click rollback | High-risk actions remain human-gated; file undo works per message or per session, but a file over 2 MB, or a full snapshot store, is recorded as not auto-undoable |
+| An automation stack with no audit trail | Deterministic permissions, approval cards, incremental diff, shadow Git snapshot, one-click rollback | High-risk actions remain human-gated; a file over 2 MB cannot be undone per message, and snapshots skip files over 10 MB |
 
 **The honest part:** there is no one-click import from closed Personal Agents, because their memory and bot graph have no public export format. Migration means keeping the portable assets and rebuilding the private ones. We say that before you commit, not after.
 
