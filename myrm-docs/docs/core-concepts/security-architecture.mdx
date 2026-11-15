@@ -122,24 +122,21 @@ Myrm introduces a pure-Python lexical state machine and AST analyzer (`ast_parse
    - Yellow warning badges are strictly reserved for genuine sensitive capability escalations (for example `git_remote_sync`, `privilege_escalation`).
    - Responsive `break-all` styling prevents command text overflow on narrow viewports.
 
-#### Competitor Comparison (Bash Security & Capability Boundary)
+#### Bash Security & Capability Boundary
 
-| Framework | AST Lexical Parsing | Env Var Penetration | Git Subcommand Inspection | False Alarm Suppression |
-| :--- | :---: | :---: | :---: | :---: |
-| **Myrm** | **✅ Pure-Python Lexer** | **✅ Automatic Stripping** | **✅ Full Flag Extraction (`-C`, `-c`, etc.)** | **✅ Zero False Yellow Warnings** |
-| **Hermes** | ❌ None (Regex-only) | ❌ Easily bypassed | ❌ Prefix match only | ❌ Frequent false alarms |
-| **OpenClaw** | ❌ None (LLM-declared) | ❌ Bypassed | ❌ Unparsed raw strings | ❌ Inconsistent |
-| **Codex CLI** | ⚠️ Basic CLI sanitization | ❌ Bypassed | ❌ Raw subshell execution | ❌ All or nothing |
-| **DeepSeek-Harness** | ❌ Process timeout wrapper | ❌ No AST analysis | ❌ No subcommand parsing | ❌ Coarse-grained |
-| **Pi (oh-my-pi)** | ❌ Command allowlist | ❌ Compound bypass | ❌ Flag evasion | ❌ Throws on complex pipes |
-| **OpenCode** | ❌ Prompt-only boundaries | ❌ Prompt injection bypass | ❌ No AST inspection | ❌ High alert fatigue |
+| Capability | Myrm |
+| :--- | :--- |
+| AST lexical parsing | Pure-Python lexer |
+| Env var penetration | Automatic stripping |
+| Git subcommand inspection | Full flag extraction (`-C`, `-c`, etc.) |
+| False alarm suppression | Yellow warnings only for genuine capability escalations |
 
 ### External Inbox Zero-Trust Whitelist & Prompt Poisoning Defense (Ingress Fence)
 
 For external webhook and channel ingress, Myrm implements a financial-grade zero-trust perimeter and physical privilege fence:
 
 1. **UntrustedIngressFence Runtime Physical Privilege Severance**:
-   - **No Soft Defenses**: Competitors (e.g. Hermes, OpenClaw) rely on system prompts like "please do not execute external commands", which are routinely bypassed by adversarial prompt injection.
+   - **No Soft Defenses**: The fence does not rely on system prompts such as "please do not execute external commands", which adversarial prompt injection can bypass.
    - **Kernel-Level Tool De-registration**: For untrusted ingress, `UntrustedIngressFence` physically de-registers the tools behind 8 high-risk privilege types during tool dispatch, making them **physically invisible and uncallable** to the model:
      - `code_interpreter`, `file_write`, `desktop_control`, `desktop_capture`, `spawn_subagent`, `invoke_external_agent`, `cron_manage`, `skill_manage`.
    - **Immune to YOLO Mode**: Even if `--yolo` auto-approval is globally active, `UntrustedIngressFence` strictly enforces privilege severance, eliminating privilege escalation and sandbox escapes.
@@ -185,7 +182,7 @@ Every approval surfaces the same four actions across all channels:
 - **Pattern** (shell only): Allow commands matching a derived glob (e.g. `curl -sS *`). Compound shell (`&&`, `|`, `;`) is **never** saved. All pattern rows appear in **Settings → Allowlist** and can be deleted anytime.
 
 <Note>
-**Migration benefit:** Approve a recurring deploy script once with "Allow always (this pattern)" — later runs auto-approve without YOLO. Claude Code and OpenClaw typically stop at tool-name allowlists or CLI-only signing; Myrm gives you GUI-managed, revocable pattern rules.
+**Migration benefit:** Approve a recurring deploy script once with "Allow always (this pattern)" — later runs auto-approve without YOLO, and the saved rule is a GUI-managed, revocable pattern.
 </Note>
 
 Batch operations are supported via `/batch a,d,aa` (approve, deny, always) and UI bulk buttons.
@@ -234,7 +231,7 @@ When an approval timeout fires and a user manually approves almost simultaneousl
 - **IM Channels**: Agent replies with a localized message (EN/ZH) informing the user the approval was already handled
 - **Concurrent safety**: Only the first resolver wins; all subsequent attempts are no-ops
 
-This prevents double agent execution, duplicate LLM costs, and contradictory operations — a gap present in most competing frameworks.
+This prevents double agent execution, duplicate LLM costs, and contradictory operations.
 
 ### Session Directory Authorization & Transparent Kernel Interception (Local & Desktop)
 
@@ -251,7 +248,7 @@ When the agent needs files **outside** the current workspace (e.g. `~/Downloads`
 | **Cloud Sandbox Privacy Ladder** | During sandbox snapshots and per-turn event-driven persistence, `privacy_ladder.py` enforces a 3-tier fail-closed gate (Tier 1 file credential/system block, Tier 2 read-only session mutation freeze, Tier 3 workspace boundary & case-folding normalization) | Completely seals secret exfiltration and symlink persistence escapes, guaranteeing pristine cloud sandbox data hygiene |
 | **Persisted Write Corruption Detection & Sealing** | Persistence writes for snapshots and state use `sealed_io.py` 3-stage atomic sealed writes (Temp File -> Hardware fsync -> Atomic Replace) with SHA-256 Checksum envelopes, auto-quarantining tampered or truncated data into `.corrupted/` | Eliminates power-loss corruption crashes on restart, ensuring crash-consistent storage |
 
-**Compared to competitors:** OpenWorker Cowork still relies on explicit `request_directory` which bloats LLM Action Space and invalidates Prompt Cache; OpenClaw, Hermes, DeerFlow, LobsterAI, CoPaw, and jiuwenclaw lack session-scoped directory HITL. Myrm achieves kernel transparent interception, dynamic elevation, drag-and-drop pre-authorization, and Prompt Cache freeze.
+Myrm achieves kernel transparent interception, dynamic elevation, drag-and-drop pre-authorization, and Prompt Cache freeze.
 
 ### Rejections and Denial Tracking
 
@@ -545,7 +542,7 @@ When an MCP server adds or removes tools at runtime (via `tools/list_changed` no
 
 - **Automatic security vetting** — Newly added tools are evaluated against the same 13-threat security scan applied at configuration time. If a tool fails the check, it is rejected and a warning is logged — no unsafe tool is ever silently activated
 - **Prompt cache preservation** — The agent's prompt-facing tool list is frozen; dynamic changes only update the internal execution layer. This guarantees prompt prefix cache hits are never invalidated by external MCP server behavior
-- **Zero user interruption** — Unlike CLI-based competitors that require manual `/reload` confirmation, Myrm handles tool changes transparently. Users are never interrupted with confirmation dialogs for events they cannot meaningfully evaluate
+- **Zero user interruption** — Myrm handles tool changes transparently. Users are never interrupted with confirmation dialogs for events they cannot meaningfully evaluate
 
 ### Per-Agent Tool Filtering
 
@@ -634,11 +631,11 @@ Commands are analyzed through a 5-layer quote-aware pipeline before execution:
 
 **Quote-aware preprocessing**: A character-level state machine (`_strip_quoted_content`) replaces single-quoted content with placeholders before L2/L3 scanning, preventing false positives on `echo 'rm -rf /'` while still catching real threats in double-quoted or unquoted contexts.
 
-**Privilege Escalation Floor**: All `sudo` commands are unconditionally BLOCKED at L2 — including `sudo apt install`, `sudo -S` (stdin password piping), `env sudo cmd`, and `bash -c 'sudo ...'` (caught recursively by L4). This cannot be bypassed by YOLO mode, Smart Guard, or user approval. Competitors like Hermes only block `sudo -S` (the password-guessing vector), still allowing regular `sudo` with SUDO_PASSWORD injection — a broader attack surface. Six other competitors have no sudo guard at all.
+**Privilege Escalation Floor**: All `sudo` commands are unconditionally BLOCKED at L2 — including `sudo apt install`, `sudo -S` (stdin password piping), `env sudo cmd`, and `bash -c 'sudo ...'` (caught recursively by L4). This cannot be bypassed by YOLO mode, Smart Guard, or user approval.
 
 **Auto-snapshot on destructive commands**: Commands matching destructive patterns (`rm`, `mv`, `git reset/clean/checkout/restore/apply` with arbitrary flag prefixes, `sed -i`, redirect overwrite) trigger an automatic workspace snapshot before execution, ensuring full recovery regardless of outcome.
 
-**SQL Guard (L2.5)**: Analyzes the *original* command (before quote stripping) to detect destructive SQL operations (`DROP`, `DELETE`, `TRUNCATE`, `ALTER`, `INSERT`, `UPDATE`, `CREATE`) embedded in database client commands. Defends against two advanced bypass vectors: multi-statement injection (`SELECT 1; DROP TABLE`) and WITH CTE wrapping (`WITH x AS (...) DELETE FROM`). Works with flag-based (`psql -c '...'`) and pipe-based (`echo '...' | psql`) patterns. No competitor implements SQL-level command analysis for shell execution.
+**SQL Guard (L2.5)**: Analyzes the *original* command (before quote stripping) to detect destructive SQL operations (`DROP`, `DELETE`, `TRUNCATE`, `ALTER`, `INSERT`, `UPDATE`, `CREATE`) embedded in database client commands. Defends against two advanced bypass vectors: multi-statement injection (`SELECT 1; DROP TABLE`) and WITH CTE wrapping (`WITH x AS (...) DELETE FROM`). Works with flag-based (`psql -c '...'`) and pipe-based (`echo '...' | psql`) patterns.
 
 **Safe Exec path**: Simple commands without shell metacharacters are executed via `create_subprocess_exec` (no shell interpreter), structurally eliminating `$IFS`, glob expansion, and command substitution injection classes.
 
@@ -795,7 +792,7 @@ Myrm provides 8-layer PII defense with 57+ detection capabilities — the deepes
 
 Provider training policies link to official docs where available. Cross-border routing hints appear when Privacy Routing is enabled with cloud egress.
 
-**Why it matters vs competitors:** Cursor and Claude publish static data-usage pages that do not reflect *your* enabled MCP tools or connectors. Myrm's panel updates from your live configuration (including SSE refresh when channels reconnect on desktop).
+**Why it matters:** The panel reflects *your* enabled MCP tools and connectors instead of a static data-usage page, and it updates from your live configuration (including SSE refresh when channels reconnect on desktop).
 
 ### Summary Path Protection
 
@@ -862,7 +859,7 @@ Share links are **revocable at any time**, for both artifacts and conversations:
 The web UI share dialog shows the live status (link URL, remaining expiry, revoke button) every time you open it — matching the ChatGPT/Notion share-dialog baseline — and stays open showing a "revoked" state after you revoke, so the control is never unreachable.
 
 <Note>
-Hermes, LobsterAI, CoPaw, deer-flow, and jiuwenclaw offer no artifact or conversation sharing. OpenClaw publishes a whole thread at its normal chat address behind a public-access switch, including images and tool-call summaries; a Myrm conversation link is time-limited, can be password-protected, is revoked per link, and shows only the user and assistant text. Even mainstream products (ChatGPT Shared Links, Claude Shared Chats) lack TTL auto-expiry, password protection, and search-engine blocking — Myrm adds all three on top of the immediate-revoke baseline they share.
+A Myrm conversation link is time-limited, can be password-protected, is revoked per link, and shows only the user and assistant text.
 </Note>
 
 #### What a conversation link shows
@@ -881,16 +878,12 @@ Per-agent secrets (custom API keys, tokens, environment variables) use a **zero-
 | Security Property | How It Works |
 |-------------------|--------------|
 | **Frontend never receives values** | `listAgentSecrets` API returns only key names (`string[]`), never values |
-| **No reveal endpoint** | Unlike competitors that return plaintext on "reveal," Myrm has no reveal pathway |
+| **No reveal endpoint** | There is no reveal pathway |
 | **Edit requires new value** | Password input field, placeholder "Enter new value to overwrite" |
 | **Sentinel protection unnecessary** | Since old values never reach the frontend, no "****" round-trip risk exists |
 | **Encrypted at rest** | AES-256-GCM via `DatabaseSecretBackend` with server-side master key |
 | **Log auto-redaction** | Every log message passes through the harness redactor before it is written (`RedactingFormatter` for text logs, the same `redact_sensitive_text` for JSON logs) |
 | **Agent isolation** | Each agent can only access its own secrets via `agent_id` scoping |
-
-<Note>
-Competitors (e.g., Multica) return plaintext environment variables to the frontend and must rely on sentinel values ("****") to prevent accidental overwrites. Myrm eliminates this entire attack surface by never exposing values.
-</Note>
 
 ## Audit Trail
 
@@ -985,7 +978,7 @@ Additional capabilities:
 - **One-click refresh**: Real-time data reload per tab
 - **Export**: Audit logs exportable in CSV or JSON format for SIEM integration
 
-This GUI-first approach is superior to Hermes' CLI-only security commands (`hermes config view security`, `hermes pairing list`) — users get the same information with visual analytics and no terminal expertise required.
+This GUI-first approach gives users the same information with visual analytics and no terminal expertise required.
 
 ## Smart Approval (Auto Mode)
 
@@ -1023,8 +1016,6 @@ When the Transcript Classifier recommends DENY, Myrm does **not** silently rejec
 
 This prevents "false positive lockout" where the AI reviewer misclassifies a legitimate action, while maintaining full audit visibility.
 
-**vs competitors:** Hermes offers `smart_denied_for_owner` with CLI-only `once`/`deny` buttons but no visual reason display, no audit logging, and no layered hard-deny for taint/outbound paths.
-
 ### High-Risk Scenario: Always Allow Hidden
 
 In 6 high-risk scenarios, the "Always Allow" button is automatically hidden from the approval card — users can only approve once or reject. This prevents accidental permanent bypass of security checks for dangerous operations:
@@ -1040,7 +1031,7 @@ In 6 high-risk scenarios, the "Always Allow" button is automatically hidden from
 
 Normal, low-risk approvals still show "Always Allow" as usual. Users experience zero friction change for safe operations.
 
-**vs competitors:** Hermes hides permanent allow only for `tirith` content-security warnings (1 trigger). OpenClaw controls via backend `allowedDecisions` array with an "Always Allow Unavailable" warning message. Myrm covers 6 trigger scenarios — the most comprehensive in the industry.
+Myrm hides permanent allow in 6 trigger scenarios.
 
 ## Command Denylist (User-Defined Hard Floor)
 
@@ -1069,8 +1060,6 @@ All memory writes pass through a unified security pipeline — even those trigge
 | **Preference Stability** | Multi-observation lifecycle (Candidate → Provisional → Active) ensures only validated preferences reach your Profile — single-conversation flukes are filtered out |
 | **AGENT_SELF Priority Ceiling** | Agent self-generated procedural rules are capped at HIGH priority — they cannot claim CRITICAL (compression-immune) slots, preventing prompt inflation |
 | **Profile Promotion** | Core preferences (communication style, cognitive depth, proactivity) promote to Profile only after stability validation, via `set_system_profile_attribute` with security scanning |
-
-No competitor implements memory write trust isolation — most agents write extracted preferences directly to the user profile without approval, validation, or priority guardrails.
 
 ## Security Profiles: One-Click Safety Modes
 
@@ -1102,7 +1091,7 @@ Scheduled Agent jobs support a **dual-layer policy** independent of the bound Ag
 - **Lifecycle guard** rejects cron prompts/commands/**pre-flight probe scripts**/**shell acceptance criteria** containing Myrm restart/stop or `pkill myrm-agent` patterns — prevents self-inflicted outage loops.
 - **Restricted jobs do not silently gain baseline tools** — a file-only cron will not auto-enable `code_execute`; unrestricted jobs still inherit the Agent baseline.
 
-**vs competitors:** Hermes offers only a global `cron_mode: deny/approve` boolean toggle — all jobs share the same policy. OpenClaw/LobsterAI/CoPaw/deer-flow/jiuwenclaw have no cron capability at all. Myrm provides per-job granular capability declarations with GUI editing, blueprint auto-fill, and fail-closed defaults.
+Myrm provides per-job granular capability declarations with GUI editing, blueprint auto-fill, and fail-closed defaults.
 
 ## Subagent Recursive Isolation: 5-Layer Defense
 
@@ -1140,22 +1129,6 @@ When multiple agents work in the same workspace simultaneously, file conflicts a
 3. Before each write, `file_activity_tracker` is checked for another agent's recent edits to the same file
 4. If the line ranges overlap, `file_conflict_guard` blocks the write; an edit to another region of the same file only produces a warning
 5. When a subagent finishes, `subagent_manager` clears its tracking records
-
-**vs competitors:** AWS Codex Agent Team relies on Prompt instructions ("no two active tasks may write the same file") — LLMs can ignore this constraint. MyRM enforces every layer in application code — impossible to bypass regardless of model behavior.
-
-## vs CaMeL Guard (hermes-agent-camel)
-
-The CaMeL Guard project implements a research-based trust boundary model (trusted controller vs untrusted data). Myrm's security architecture provides significantly deeper coverage:
-
-| Dimension | CaMeL Guard | Myrm |
-|-----------|:---:|:---:|
-| Defense layers | 1 (trust boundary) | **6** (onion defense-in-depth) |
-| Loop detection | Simple threshold (warn after N, block after M) | **5 domain-specific detectors** with targeted suggestions (bash/browser/file/web/memory) |
-| Error classification | Single-level FailoverReason enum | **3-layer system** (Recoverability → FailoverReason → ProbePolicy) |
-| Credential pool | 2 strategies (fill_first/round_robin) | **4 strategies** + exponential backoff + jitter anti-stampede |
-| Capability Eviction & Side-Effect Purge | None (orphan ghost tools / ghost crons remain) | **4D Eviction Pipeline** (MCP unbind + O(1) Tool Registry memory eviction + Dual-track Cron cleanup + Physical purge + Six-Question Compliance Audit) |
-| Path security | Allowlist-based path checking | **PTC process-level sandbox isolation** |
-| Context management | Single-file compressor | **20+ module pipeline** (cache healer + anti-thrashing + session notes) |
 
 ## Skill Quarantine Sandbox & Atomic Installation
 
@@ -1238,7 +1211,7 @@ To prevent untrusted scripts and child processes from exfiltrating sensitive tok
 
 ## Zero-Key Subprocess Sanitization vs MITM Proxy
 
-To eliminate TLS disruption and massive performance degradation caused by OpenClaw-style self-signed MITM proxies:
+To avoid the TLS disruption and performance degradation that self-signed MITM proxies cause:
 
 1. **Fail-Closed Physical Sanitization**: Strips all sensitive credentials at child environment creation time, ensuring `printenv` in subprocesses can never expose plaintext secrets.
 2. **In-Memory Controlled LLM Invocation**: Agent core inference connections are established directly within the runtime memory without proxy overhead, eliminating `CERTIFICATE_VERIFY_FAILED` errors.
@@ -1285,25 +1258,23 @@ To eliminate cross-talk between multi-user conversations, open-mode superuser pr
 2. **Stranger Privilege Escalation Defense Gate (Anti-Privilege Escalation Gate)**: Closes the critical vulnerability in OPEN policy where unpaired senders automatically fell back to inheriting `default_user_id` (sandbox superuser privileges); unpaired senders are strictly assigned isolated guest identities (`guest_{channel}_{sender_id}`) with zero access to privileged execution tools;
 3. **Long-Term Memory Anti-Poisoning Fence (Anti-Poisoning Fence)**: Directly validates authentication state in the inbound persistence pipeline `record_inbound`; visitor and unpaired messages are strictly stamped with `learning_eligible=False`, physically blocking prompt injection attempts from polluting long-term memory and vector indices.
 
-## Controlled Micro-budget Autonomous Payment & Spending Limit Vault (Commerce)
+## Controlled Micro-budget Spending Limit Gate (Commerce)
 
-To enable agents to autonomously execute micro-payments during long-running workflows (e.g. purchasing third-party CAPTCHA solves, pay-per-call API tokens, ephemeral compute, or temporary proxy bandwidth) without breaking autonomy with constant popups or risking unbounded credit card drainage:
+Myrm ships a deterministic spending limit gate that keeps payment-style actions inside a budget you set. The gate is a pure state machine configured from the Settings page and exposed through a REST API; it holds no card numbers and issues no cards. Payment-like tool calls always pause for your approval, and neither "Always allow" nor YOLO mode can skip it. Today the caps are applied to reservations made through the REST API; the agent's own payment-like tool calls are covered by per-call approval.
 
 1. **Deterministic `SpendGovernor` Pure State Machine (`spend_governor.py`)**:
    - **Zero External I/O**: Designed as a pure state machine decoupled from specific payment providers, ensuring minimal latency and zero vendor lock-in.
    - **Integer Cents Accounting**: Replaces vulnerable floating-point math with exact integer cents (`cents: int`), completely eliminating rounding errors and cumulative precision drifts across concurrent transactions.
-   - **Dual Hard Limits**: Enforces strict `per_action_cap_cents` and `daily_cap_cents` thresholds. Any over-limit attempt is physically blocked with the `LIMIT_EXCEEDED` code.
-   - **Merchant Whitelist**: Restricts payments strictly to approved merchant domains (supporting wildcards like `*.openai.com`), defeating malicious prompt injections attempting to transfer funds to adversary accounts.
+   - **Dual Hard Limits**: Enforces `per_action_cap_cents` and `daily_cap_cents` thresholds. Any over-limit reservation is rejected with the `LIMIT_EXCEEDED` code.
+   - **Merchant Allowlist**: Accepts reservations only for approved merchant domains (wildcards like `*.openai.com` are supported); any other domain is rejected with `UNTRUSTED_MERCHANT`.
    - **UTC Calendar Day Atomic Rolling & 3600s Lease Compaction**: Atomically rolls daily counters at midnight UTC (`YYYY-MM-DD`), preventing 24-hour sliding window deadlocks; automatically evicts finalized `COMMITTED`/`RELEASED` leases older than 3600s to avoid memory leaks.
 2. **Two-Phase Idempotent Lease Commit/Release**:
    - **Idempotency-Key Pre-allocation**: Enforces `idempotency_key` deduplication, allowing safe retries across flaky networks without duplicate holds.
-   - **HMAC-SHA256 Signed Vouchers**: Each approved lease yields a voucher that carries the lease ID, merchant domain, amount, currency and expiry under an HMAC-SHA256 signature. Tampered lease IDs or falsified payment amounts fail verification.
-   - **Hold/Commit/Release Lifecycle**: Pre-allocates funds on hold, records the leased amount against the day's spend on commit, and releases the hold immediately on task cancellation.
+   - **Hold/Commit/Release Lifecycle**: Pre-allocates funds on hold, records the leased amount against the day's spend on commit, and releases the hold on request.
 3. **Offline Persistent Ledger & Crash-Resilient Boot Reconciliation (`spending_ledger.json`)**:
-   - **Cold-Boot Self-Healing (`restore_daily_spent`)**: Upon server boot, `CommerceBudgetService` scans local committed transactions for the current UTC day and restores the exact daily spent watermark into `SpendGovernor`. This eliminates the critical reboot-bypass vulnerability where adversaries induce crashes to reset spending counters.
-   - **WebUI Spending Vault & Emergency Freeze**: Provides real-time budget utilization gauges, merchant allowlist management, and an instant one-click `Emergency Freeze` trigger to halt all active payment channels.
-4. **Competitive Parity vs. Six Major Frameworks**:
-   - Unlike **Hermes, OpenClaw, Codex, DeepSeek-Harness, Pi, and OpenCode**—which either completely lack micro-payment sandboxes or expose raw credentials to LLM prompt injection—Myrm provides the industry's first defense-in-depth commerce spending safety suite, backed by a dedicated regression test suite.
+   - **Cold-Boot Self-Healing (`restore_daily_spent`)**: When the budget service starts, `CommerceBudgetService` scans local committed transactions for the current UTC day and restores the exact daily spent watermark into `SpendGovernor`, so a restart cannot reset the day's spending counter.
+   - **WebUI Spending Limits & Emergency Freeze**: Provides real-time budget utilization gauges, merchant allowlist management, and a one-click `Emergency Freeze` that rejects every new reservation until you unfreeze.
+4. **Regression-Tested**: The commerce spending safety suite is backed by a dedicated regression test suite.
 
 ## Session Canary
 
@@ -1314,7 +1285,7 @@ Hidden **indirect prompt injections** (text in matching background colors or ins
 
 ## Irreversible Destructive Action Hard Stop Line & Workspace Snapshot Rollback Suite
 
-When autonomous LLM agents generate high-blast-radius or irreversibly destructive shell commands (such as `rm -rf /`, `git reset --hard`, `git clean -fdx`, `find -delete`, `mkfs`, `dd`, or inline destructive scripts via `python -c "import shutil; shutil.rmtree('.')"` / `node -e`), traditional agent architectures suffer from either catastrophic unconfirmed execution in autonomous/YOLO mode or irreversible repository annihilation caused by accidental approval clicks. To eliminate this existential risk, Myrm establishes an industry-first four-in-one physical hard-stop and workspace snapshot rollback safety architecture:
+When autonomous LLM agents generate high-blast-radius or irreversibly destructive shell commands (such as `rm -rf /`, `git reset --hard`, `git clean -fdx`, `find -delete`, `mkfs`, `dd`, or inline destructive scripts via `python -c "import shutil; shutil.rmtree('.')"` / `node -e`), traditional agent architectures suffer from either catastrophic unconfirmed execution in autonomous/YOLO mode or irreversible repository annihilation caused by accidental approval clicks. To eliminate this existential risk, Myrm establishes a four-in-one physical hard-stop and workspace snapshot rollback safety architecture:
 
 ### 1. Bash AST Syntax Tree Hard Stop & Blast Radius Classification
 - **Deep Syntax Tree Semantic Inspection**: The Harness engine parses full command pipelines, compound sequences, and inline scripts using a zero-dependency lexical state machine and AST analyzer (`destructive_rules.py`, 386 lines), preventing evasions via environmental prefixes or nested quotes;
@@ -1332,11 +1303,8 @@ When autonomous LLM agents generate high-blast-radius or irreversibly destructiv
 - **Server 600s TTL Physical Guard**: The `POST /api/v1/approvals/{id}/rollback` endpoint enforces a strict 600-second time-to-live ceiling, physically rejecting stale rollback attempts to prevent accidental corruption of subsequent intended work;
 - **Instant Lossless Reversion**: Clicking "Undo & Rollback Workspace" atomically restores the entire workspace state back to the exact pre-execution snapshot, completely reversing accidental deletions in milliseconds.
 
-### 4. Empirical Evidence & Competitive Parity vs. Six Major Frameworks
-- **Full Spectrum Comparison (Myrm vs. Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi / OpenCode)**:
-  - **Hermes / OpenClaw / OpenCode**: Lack destructive classification; prompts can wipe repositories unsupervised in auto/YOLO mode;
-  - **Codex CLI**: Offers simple terminal prompt prompts with zero workspace snapshotting or undo mechanisms;
-  - **Myrm**: The industry's first holistic defense suite combining Bash AST hard stops, mandatory CONFIRM typing, zero-copy snapshots, and 10-minute TTL anti-penetration rollback.
+### 4. Combined Defense Suite
+- Myrm combines Bash AST hard stops, mandatory CONFIRM typing, zero-copy snapshots, and a 10-minute TTL anti-penetration rollback.
 
 ---
 

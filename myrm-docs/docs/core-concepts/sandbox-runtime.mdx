@@ -27,7 +27,7 @@ This guarantee covers the state that matters most:
 - **Encryption keys** — written atomically with `0o600` permissions, so keys are never truncated (which would make all historical data undecryptable) and never exposed
 - **Usage ledger** — append-only writes guarded by a lock, so concurrent appends never interleave into a corrupt ledger
 
-Competitors typically use direct overwrite writes (`open(path, "w")`), which truncate the original file before writing — a crash mid-write leaves a corrupted, unparseable file and permanent data loss. Myrm's atomic writes make "crash = data loss" a non-event.
+A direct overwrite write (`open(path, "w")`) truncates the original file before writing — a crash mid-write leaves a corrupted, unparseable file and permanent data loss. Myrm's atomic writes make "crash = data loss" a non-event.
 
 ### Dedicated Persistent Volumes vs Ephemeral Cloud Wipes
 
@@ -124,7 +124,7 @@ When a package is missing, the agent automatically receives an actionable diagno
 
 **Auto language routing:** One built-in execution tool detects whether input is Python or shell — no need to wrap code in `python3 -c` or pick a separate tool. Invalid Python is caught with a clear syntax error *before* running, so you spend fewer tokens on blind retries.
 
-**vs competitors:** OpenClaw's `exec` tool is shell-only; Hermes splits shell and Python into separate tools. Myrm keeps one simple tool for GUI users and routes correctly under the hood.
+Myrm keeps one simple tool for GUI users and routes correctly under the hood.
 
 ## Uploaded File Access
 
@@ -146,7 +146,7 @@ Every file write, delete, patch and command execution snapshots the workspace fi
 
 **Parallel Sub-Agent Workspace**: Parallel sub-agents work in the chat's one workspace. A write whose line range overlaps another agent's recent edit to the same file is blocked; `alternatives` candidates are read-only (write, edit and command tools are removed), so they cannot change the workspace.
 
-Seven orchestration modes (Spawn / Chain / Batch / DAG / Verified / Swarm Fission / Alternatives), cascade cancellation, and delegation budgets ensure safe, cost-controlled parallel execution. 2-tier sandbox (OS namespace / Docker container) starts in milliseconds without Docker dependency. **1,101 tests verify the full sub-agent & sandbox stack.**
+Seven orchestration modes (Spawn / Chain / Batch / Swarm Fission / Council / Alternatives / Verified), cascade cancellation, and delegation budgets ensure safe, cost-controlled parallel execution. 2-tier sandbox (OS namespace / Docker container) starts in milliseconds without Docker dependency. **1,101 tests verify the full sub-agent & sandbox stack.**
 
 ## Git & PR Delivery
 

@@ -38,7 +38,7 @@ The smart filter and the compression layer read this intent: results that touch 
 
 ### Layer 1: Instant Filtering (ContextBudgetGuard)
 
-Large tool outputs (e.g., file contents, search results) are processed by an intelligent budget guard. Unlike competitors that set a fixed per-tool truncation threshold, Myrm uses holistic budget management:
+Large tool outputs (e.g., file contents, search results) are processed by an intelligent budget guard. Myrm uses holistic budget management instead of a fixed per-tool truncation threshold:
 
 - **Smart exemptions**: File read/write tools bypass truncation to avoid "read→truncate→re-read" loops
 - **Structure-aware**: JSON/XML/CSV outputs use structural trimming (preserving schema) instead of brute character cutting
@@ -105,7 +105,6 @@ In OpenAI's published ARC-AGI-3 results (public task set), retaining private rea
   - *Recent De-noised Zone (4-8 turns ago)*: Extracts semantic skeletons (interfaces, exports, first 20 lines of definitions, exit codes, and error traces), stripping formatting blanks and repetitive dumps.
   - *Archived Zone (>8 turns ago)*: Degrades to a single-line receipt signature (tool name + target identifier + outcome status + artifact ID).
 - **Multimodal Dehydration & Provenance Snapshotting**: Automatic dehydration replaces multi-megabyte base64 screenshot outputs with lightweight local file handles. All compacted raw observations are stored in the local SQLite/disk snapshot vault, enabling lossless provenance inspection without costly tool re-invocations.
-- **Competitive Advantage**: Outperforms Hermes (no tiered observation lifecycle, runaway Token growth), OpenClaw (lacks reasoning anchor extraction), DSH (lacks block-level cache-safe guards), and Pi Agent (binary all-or-nothing tool retention).
 
 ### Layer 4: Structured Summarization
 
@@ -131,7 +130,7 @@ Provider-specific cache markers (Anthropic `cache_control`, Qwen prefixed cache)
 
 ## Reversible Compression
 
-Unlike competitors that permanently discard compressed content, Myrm's compression is **reversible**:
+Myrm's compression is **reversible**:
 
 - Tool outputs are offloaded to `.context/` storage, not deleted
 - Archive Checkpoints capture full state before compression
@@ -186,8 +185,6 @@ Myrm automatically pre-warms the Anthropic/Qwen server-side prefix cache at thre
 1. **Agent initialization** — Right after the system prompt is built, a fire-and-forget `max_tokens=0` request seeds the cache while the user is still typing. The first real message hits a warm cache, so the cached prefix is not reprocessed and time-to-first-token drops.
 2. **Post-compaction** — After context compaction rewrites the message list, the new prefix is immediately preheated to avoid a cache miss on the next message.
 3. **Idle keep-alive** — When the agent is idle for more than 4 minutes, a background `CacheKeepAliveManager` sends a zero-output probe of the cached prefix every 4 minutes to prevent the provider's 5-minute TTL from evicting it. Users who resume after a thinking break avoid a cold restart, and each probe is billed at the cache-read price. The manager automatically pauses during active conversations and correctly replaces itself during LLM failover.
-
-This is an exclusive capability — no competing framework implements prompt cache pre-warming or idle keep-alive.
 
 ### Protection Features
 
@@ -257,14 +254,14 @@ Your existing rule files work out of the box:
 - **Inode deduplication** — symlinked duplicates are injected only once
 - **YAML frontmatter stripping** — metadata is removed, only prose instructions are injected
 
-### vs. Competitors
+### Context File Capabilities
 
-| Capability | Myrm | Cursor IDE | Claude Code | Hermes |
-|-----------|------|-----------|-------------|--------|
-| Formats supported | **15+** | .mdc + AGENTS.md | CLAUDE.md + AGENTS.md | SOUL.md |
-| Progressive discovery | Yes (tracker) | No (IDE-layer) | Yes (per-dir AGENTS.md) | No |
-| KV Cache safe | Yes (tool result append) | N/A (IDE) | Unknown | No |
-| Injection safety scan | Yes | Unknown | No | No |
+| Capability | Myrm |
+|-----------|------|
+| Formats supported | **15+** |
+| Progressive discovery | Yes (tracker) |
+| KV Cache safe | Yes (tool result append) |
+| Injection safety scan | Yes |
 
 ## Thinking Content Management
 
@@ -319,11 +316,11 @@ Additionally, sub-agents **inherit the full context pipeline** via `enable_conte
 
 **Subagent compaction safety**: When a sub-agent's context is compacted, the same pipeline protections apply — `extract_protected_head` preserves leading system messages, the summary is injected as a `HumanMessage` (not `SystemMessage`) to preserve prompt cache, and `ensure_tool_pair_integrity` validates message structure. This means sub-agent context always starts with a valid system message after compaction, eliminating the "assistant-first rejection" failure pattern seen in competing frameworks.
 
-**Why this matters**: Competitors describe "letting sub-agents handle long logs so the main agent only sees results" as a goal — Myrm already implements this with zero information loss (`file_read_tool` on `vault://` URIs, line ranges supported) and structured handover state. The chat UI shows **VaultArtifactCard** for vaulted results; no extra LLM vault tools needed.
+**Why this matters**: Sub-agents can handle long logs so the main agent only sees results — Myrm does this with zero information loss (`file_read_tool` on `vault://` URIs, line ranges supported) and structured handover state. The chat UI shows **VaultArtifactCard** for vaulted results; no extra LLM vault tools needed.
 
 ## Session Tree Bound Branch State & Atomic Isolation
 
-In long-running development workflows requiring session rewinding or parallel exploratory branching (forking), conventional agents (such as Hermes-Agent, DeepSeek-Harness, and OpenClaw) suffer from severe **sandbox workspace split-brain**. When a user rewinds history or forks a conversation, stale code edits and corrupted task lists linger in the physical workspace, injecting inconsistent states into model prompts and causing hallucination loops.
+In long-running development workflows requiring session rewinding or parallel exploratory branching (forking), the physical workspace can drift from the session history — a **sandbox workspace split-brain**. When a user rewinds history or forks a conversation, stale code edits and corrupted task lists can linger in the physical workspace, injecting inconsistent states into model prompts and causing hallucination loops.
 
 Myrm binds task state to the message tree: `fold_branch_todo_state` rebuilds the todo list from the active branch's own messages, and the server realigns the workspace todo file after every tree mutation:
 
@@ -379,17 +376,17 @@ Compression thresholds adapt automatically based on context utilization:
 When the context window is truly exhausted (e.g., a model returns `CONTEXT_OVERFLOW` and recovery retries are exhausted), Myrm forces compaction with **zeroed thresholds** — not a best-effort pass:
 
 - **`emergency_compact`** first force-prunes large results from earlier steps (only the newest tool-call group is spared), then builds a `ContextConfig(max_context_tokens=1, compress_min_save=0, keep_recent_calls=2)` with `dynamic_min_save=0`, so every tool call outside the two kept groups is compressed immediately.
-- This guarantees the conversation never stalls on an overflow error — the exact semantics competing frameworks (e.g., browser-use's `compact_every_n_steps`) only achieved after bug-fix issue #5401, and Myrm has it built-in from the start.
+- This guarantees the conversation never stalls on an overflow error.
 - Because the same priority-aware compaction runs underneath, user messages stay whole and the two kept groups go first to results the model has not read yet, then to the highest-priority ones.
 
-### vs. Fixed-Step Competitor Triggers
+### Compaction Behavior
 
-| Aspect | Myrm | browser-use (fixed-step) |
-|--------|------|--------------------------|
-| Trigger | Real token usage + progress-aware dynamic thresholds | Fixed `compact_every_n_steps` |
-| Zero-threshold overflow | Always works (built-in) | Required issue #5401 to fix |
-| Token waste when context is healthy | None — skips compression when unnecessary | Compacts every N steps regardless, burning tokens & breaking cache |
-| Prompt cache protection | Hot-cache bypass + anti-thrashing + min_save floor | None |
+| Aspect | Myrm |
+|--------|------|
+| Trigger | Real token usage + progress-aware dynamic thresholds |
+| Zero-threshold overflow | Always works (built-in) |
+| Token waste when context is healthy | None — skips compression when unnecessary |
+| Prompt cache protection | Hot-cache bypass + anti-thrashing + min_save floor |
 
 ## Auxiliary Model Guard
 
@@ -405,7 +402,7 @@ Myrm solves this through **correct-by-construction architecture** rather than ru
 2. **Role-based isolation**: When chat history is reloaded from the database, the `compacted_summary` is injected as an `assistant` role message (`AIMessage`), so it can never be mistakenly identified as a `HumanMessage` by the protected-head extractor.
 3. **Marker defense-in-depth**: All synthetic user-role messages carry `UNVERIFIED_CONTEXT_MARKER` and `<memory-context>` / `<pre_compact_recall_context>` tags, providing an additional semantic boundary.
 
-**vs. competitors**: Hermes uses `_is_real_user_message()` — a ~120-line runtime checker that inspects 4 flags + 5 prefixes + compression metadata on every compaction cycle. This approach requires updating the checker whenever a new synthetic message type is added, creating a maintenance burden and bypass risk. Myrm's architecture makes misidentification structurally impossible.
+Myrm's architecture makes misidentification structurally impossible.
 
 ## 7-Layer Oversized Output Deep Defense
 
@@ -421,9 +418,9 @@ When tool outputs exceed the context window budget (e.g., a 200KB JSON response,
 | **L6** | Hook Output Spiller | Hook output > 2500 tokens | Persist to disk + return truncated preview with file path |
 | **L7** | Background Output Spill | Bash background command output | Auto-spill oversized background process output to disk |
 
-**Full data preservation**: Unlike competitors that replace oversized outputs with brief instructions (losing original data) or apply simple character truncation, Myrm's vault mechanism retains 100% of the original content. The Agent can retrieve any portion via `file_read_tool(paths=["vault://..."], line_range="100:200")`.
+**Full data preservation**: Myrm's vault mechanism retains 100% of the original content. The Agent can retrieve any portion via `file_read_tool(paths=["vault://..."], line_range="100:200")`.
 
-**vs. competitors**: nanobot uses a single-layer "in-flight context governor" that replaces tool output with a bounded instruction — the original data is lost. OpenClaw uses 2-layer truncation (per-result + aggregate budget) with file spill — functional but lacks vault protocol and frontend visualization. Myrm's 7-layer approach ensures every tool pathway (MCP, bash, browser, subagent, hooks) has dedicated protection with independent fallback chains.
+**Coverage**: Myrm's 7-layer approach ensures every tool pathway (MCP, bash, browser, subagent, hooks) has dedicated protection with independent fallback chains.
 
 ### Compiler-Grade File Read Guardrails (Three Ceilings)
 
@@ -439,7 +436,7 @@ All three ceilings apply **consistently across every read path** — full read, 
 
 **Complete-line-boundary truncation**: Content beyond the budget is cut at a full line boundary — never splitting a line of code, so the model always sees complete syntax units, never "half a line of garbage." It also returns a **precomputed continuation offset** (`file.txt:offset-`), so continuing a large file doesn't require guessing.
 
-**Display-layer truncation, disk untouched**: Myrm's per-line clamp happens at the display layer — the file on disk is left byte-for-byte unchanged. This is naturally compatible with the integrity gate (`FileIntegrityGuard`'s read-before-write / version-match): the disk hash the gate sees matches what the model "saw," so edit validation never misfires due to truncation. Competitors (e.g. Hermes) clamp at the content layer, rewriting what was read and polluting the read record.
+**Display-layer truncation, disk untouched**: Myrm's per-line clamp happens at the display layer — the file on disk is left byte-for-byte unchanged. This is naturally compatible with the integrity gate (`FileIntegrityGuard`'s read-before-write / version-match): the disk hash the gate sees matches what the model "saw," so edit validation never misfires due to truncation.
 
 **Zero-config, works out of the box**: defaults align with industry best practice — no configuration needed to stop hostile files from blowing up the context window or the token bill.
 
@@ -499,14 +496,14 @@ When compression takes longer than 3 seconds, users see a real-time progress bar
 
 The progress bar uses **upsert logic** — heartbeat updates overwrite the same entry (never stacking), and the 3-second debounce ensures API-model users whose compression finishes quickly never see the indicator at all.
 
-### vs. Competitors
+### Compression Progress Capabilities
 
-| Feature | Myrm | Hermes | DeerFlow/CoPaw/OpenClaw |
-|---------|------|--------|------------------------|
-| Compression UI feedback | 5-phase lifecycle + elapsed_s + color-coded status | Plain text `status_callback` + default OFF (opt-in) | None |
-| Debounce | 3s (fast compression = invisible) | None | N/A |
-| Upsert logic | Single progress bar, updated in place | Text messages stack | N/A |
-| Default state | Always ON | OFF (`silent-by-design`) | N/A |
+| Feature | Myrm |
+|---------|------|
+| Compression UI feedback | 5-phase lifecycle + elapsed_s + color-coded status |
+| Debounce | 3s (fast compression = invisible) |
+| Upsert logic | Single progress bar, updated in place |
+| Default state | Always ON |
 
 ## Zero-Config Compression & Model Hot-Switch
 
@@ -531,16 +528,16 @@ Switching models or adjusting context parameters takes effect on the next messag
 - **Context Health Ring** (`ContextUsageIndicator`): real-time SVG ring showing token usage percentage, health status dot (green/amber/red), one-click manual compression button, and auto fork-CTA at ≥75% usage.
 - **Session Context Health Panel** (`SessionContextHealthPanel`): three-card layout with 20+ metrics covering compaction efficiency, pruning ROI, cache hit rates, and adaptive backoff status.
 
-### vs. Competitors
+### Configuration Capabilities
 
-| Aspect | Hermes | Myrm |
-|--------|--------|------|
-| Config changes | Edit `config.yaml` → next message rebuilds agent | GUI Settings → DB → per-message fingerprint → auto rebuild |
-| Compression params | 15+ manual YAML keys (`threshold`, `target_ratio`, `protect_last_n`, etc.) | Zero-config: proportional auto-calculation from `max_context_tokens` |
-| Context window | Manual `model.context_length` in YAML | Auto-resolved from custom model info or the built-in model catalog |
-| Compression model | Manual `auxiliary.compression.model/provider` | Auto-selects `lite_model` with main-model fallback |
-| Visibility | CLI text progress bar (60% info / 85% warning) | GUI Health Ring + 3-card analytics panel + fork guidance |
-| Error handling | `hygiene_timeout_seconds` + cooldown | Circuit breaker with half-open auto-recovery |
+| Aspect | Myrm |
+|--------|------|
+| Config changes | GUI Settings → DB → per-message fingerprint → auto rebuild |
+| Compression params | Zero-config: proportional auto-calculation from `max_context_tokens` |
+| Context window | Auto-resolved from custom model info or the built-in model catalog |
+| Compression model | Auto-selects `lite_model` with main-model fallback |
+| Visibility | GUI Health Ring + 3-card analytics panel + fork guidance |
+| Error handling | Circuit breaker with half-open auto-recovery |
 
 ## Model-Switch Preflight (Compression Warning)
 
@@ -562,14 +559,14 @@ The picker then shows an amber "will compress" badge on affected models with the
 - The verdict uses "may compress" wording, not a deterministic assertion.
 - Transient runtime states are not simulated: `eco_mode` (budget-pressure threshold ×0.80) and hot-cache bypass (5-minute activity skip) are unknowable pre-switch — these only cause **under-reporting** (a compression the preflight misses), never false alarms.
 
-### vs. Competitors
+### Preflight Capabilities
 
-| Aspect | Myrm | Hermes | CoPaw |
-|--------|------|--------|-------|
-| Pre-switch compression warning | **Yes — GUI badge per candidate model** | No (only an **expensive-model price** gate on `/model`; a session-start check for the *auxiliary* compression model) | No (only a `CONTEXT_UNFIT` error after compaction already failed) |
-| Reuses runtime compression formula | Yes (harness `ContextConfig` + `ContextBudget`) | No (independent implementation) | Partially (static window catalog) |
-| Long-session dynamic threshold | Yes (`ContextBudget` turn_count) | No | No |
-| Anti-thrash false-alarm guard | Yes (streak consumption) | No | No |
+| Aspect | Myrm |
+|--------|------|
+| Pre-switch compression warning | **Yes — GUI badge per candidate model** |
+| Reuses runtime compression formula | Yes (harness `ContextConfig` + `ContextBudget`) |
+| Long-session dynamic threshold | Yes (`ContextBudget` turn_count) |
+| Anti-thrash false-alarm guard | Yes (streak consumption) |
 
 **Dedicated tests**: `test_model_switch_preflight.py` (server) + `model-picker-popover.preflight.test.tsx` (frontend) cover window resolution, tier inference, dynamic thresholds, anti-thrash consumption, and the acknowledged-count UI guard.
 
@@ -634,14 +631,14 @@ Myrm extracts those facts deterministically, without an LLM, and pins them above
 - Bypasses LLM summarization by applying deterministic parsing and AST traversal to mechanically extract **file paths**, **code identifiers** (functions, classes, critical variables), **Git Commit SHAs**, **verbatim exception errors** (`[A-Za-z0-9_.]*(?:Error|Exception|Fault|Failure)` with traceback boundaries), and **key config values**;
 - Formats extracted symbols into an immutable, top-pinned anchor table, so every extracted engineering fact survives any compaction cycle.
 
-### 6-Competitor Comprehensive Benchmark Matrix
+### Capability Matrix
 
-| Capability Dimension | Myrm | Hermes | OpenClaw | Codex | DeepSeek-Harness | Pi / OpenCode |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Deterministic Symbol Extraction** | ✅ Rule + AST, no LLM in the loop | ❌ Relies on LLM summary, prone to loss | ❌ Crude truncation, no symbols | ⚠️ Tracks files only, drops errors | ❌ Scripted one-size-fits-all truncation | ❌ Plain text truncation |
-| **Verbatim Error Preservation** | ✅ Physical exception stack pinned | ❌ Errors rewritten or ignored | ❌ Keeps exit code only | ⚠️ Relies on limited retries | ❌ Errors truncated | ❌ No protection |
-| **Prompt Cache Protection** | ✅ Strict monotonic order, 0 mutation | ❌ Rebuild often breaks prefixes | ❌ Dynamic updates reset cache to 0 | ⚠️ Session affinity without order | ❌ No cache awareness | ❌ No cache mechanism |
-| **Real LLM E2E Verification** | ✅ Commercial LLM + Chrome E2E | ⚠️ CLI unit tests only | ⚠️ Basic integration | ⚠️ Benchmark eval only | ⚠️ Offline benchmarks | ❌ No complete E2E |
+| Capability Dimension | Myrm |
+| :--- | :---: |
+| **Deterministic Symbol Extraction** | ✅ Rule + AST, no LLM in the loop |
+| **Verbatim Error Preservation** | ✅ Physical exception stack pinned |
+| **Prompt Cache Protection** | ✅ Strict monotonic order, 0 mutation |
+| **Real LLM E2E Verification** | ✅ Commercial LLM + Chrome E2E |
 
 ## Zero-Friction Universal Session & Skill Migration
 

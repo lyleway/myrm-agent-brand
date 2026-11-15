@@ -42,13 +42,13 @@ By default, cron management is **discoverable** — it does not occupy your Turn
 | Setting | Turn1 tools | Best for |
 |---------|-------------|----------|
 | **Cron OFF** (default) | Discover on intent | Everyday chat — lean token footprint, prompt-cache friendly |
-| **Cron ON** in Agent built-in tools | Eager Turn1 (~1,160 tok) | Power users who want cron callable every turn without discovery |
+| **Cron ON** in Agent built-in tools | Eager Turn1 (~2,100–2,300 tok) | Power users who want cron callable every turn without discovery |
 
 Enable or disable in **Agent config → Built-in tools → Scheduled tasks (Cron)**. On cloud/sandbox plans without cron entitlement, the toggle is disabled with an upgrade link — the same rule applies to GUI, REST API, and Agent paths.
 
 ### Via GUI
 
-Navigate to **Settings > Scheduled Tasks** and click **Create** to use the visual configuration dialog with schedule picker, model selector, and delivery options. Choose from **14 blueprint templates** (morning briefing, weekly review, wiki morning delta, read-it-later ingestion, etc.) for one-click setup — the same templates the Agent uses via API. The `GET /cron/blueprints` API returns localized **title**, **description**, and **prompt_template** for **en, zh, ja, de, and ko**; the catalog loads exclusively from this API (retry on failure). Slot labels use frontend locale keys.
+Navigate to **Settings > Scheduled Tasks** and click **Create** to use the visual configuration dialog with schedule picker, model selector, and delivery options. Choose from **21 blueprint templates** (morning briefing, weekly review, wiki morning delta, read-it-later ingestion, etc.) for one-click setup — the same templates the Agent uses via API. The `GET /cron/blueprints` API returns localized **title**, **description**, and **prompt_template** for **en, zh, ja, de, and ko**; the catalog loads exclusively from this API (retry on failure). Slot labels use frontend locale keys.
 
 ## Task Types
 
@@ -167,7 +167,7 @@ For **Agent** scheduled tasks (not script-only jobs), you can enable an optional
 | Review passes | Run history shows a **delivery review: pass** badge |
 | Review fails | Run **still shows success**, but history adds an amber warning — task is not auto-retried |
 
-**Why this exists:** Unattended jobs can report “done” while side effects are wrong. This gives you a structured audit trail in the Cron run list — competitors typically only offer silent turn-end guards or goal rubrics, not **opt-in Cron run metadata + WebUI badges**.
+**Why this exists:** Unattended jobs can report “done” while side effects are wrong. This gives you a structured audit trail in the Cron run list through **opt-in Cron run metadata + WebUI badges**.
 
 **Cost control:** Default off; read-only runs skip review; interactive chat is unaffected (no extra Turn1 tools).
 
@@ -316,7 +316,7 @@ curl -X POST https://your-myrm.example/api/v1/remote-access/node/events \
 The event is automatically matched against your configured SystemEventTrigger rules and fires the bound Agent task with the payload injected as context. Rate-limited to 60 requests/minute.
 
 :::tip Zero Battery Drain
-Unlike competitors that require persistent WebSocket connections (draining battery and requiring background keep-alive hacks), our HTTP-based approach fires only when an event occurs — zero idle power consumption.
+Our HTTP-based approach needs no persistent WebSocket connection and fires only when an event occurs — zero idle power consumption.
 :::
 
 ## Crash Recovery

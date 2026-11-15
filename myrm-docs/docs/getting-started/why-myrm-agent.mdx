@@ -34,21 +34,21 @@ The control plane natively supports idle hibernation and wake-on-demand for sand
 
 ## 4. Diagrams Without Bloat
 
-Most competitors either ship a heavy built-in whiteboard or force manual drag-and-drop. Myrm keeps the core lean.
+A built-in whiteboard is a heavy module to ship and maintain. Myrm keeps the core lean.
 
 **Our Advantage**:
 Mermaid artifacts cover most diagram needs in chat, and **`structured_clarify`** renders in-chat forms for confirmations and clarifying questions. Power users attach **Excalidraw or tldraw MCP** servers when they need a full editable whiteboard — same pattern as Goose and Codex plugins, zero maintenance in the core product.
 
 ## 5. Ultimate Omnichannel IM Coverage
 
-Many competitors only support a few mainstream channels, and the message formats and media processing capabilities vary greatly between them, resulting in a fragmented experience.
+Chat channels differ greatly in message formats and media handling, so covering only a few of them, or treating each one differently, fragments the experience.
 
 **Our Advantage**:
 Natively supports 26 channels (Slack, Discord, Feishu, iMessage, WeChat, Telegram, etc.), truly achieving "ubiquity." A unified underlying media processing pipeline ensures consistent Markdown rendering, speech recognition (STT), and interactive experiences across any platform, seamlessly waking up your exclusive assistant.
 
 ## 6. Natural Language Driven Unattended Scheduling
 
-The vast majority of Agents can only act as "passive response tools," requiring active user triggers to work.
+An Agent that only answers when asked is a "passive response tool": nothing happens until the user triggers it.
 
 **Our Advantage**:
 Built-in powerful unattended scheduling engine. With just a natural language sentence (e.g., "Send a briefing every morning at 8"), the Agent transforms into a proactive digital employee. Supports Webhook push and omnichannel reach, evolving from a passive tool to a proactive service.
@@ -62,25 +62,25 @@ The underlying `dedup_semantics` mechanism strictly filters duplicate facts duri
 
 ## 8. Full-Chain Feedback Rejecting Silent Failures
 
-Bulk operations without progress bars, network errors failing silently, and files deleted instantly upon "zero references"... these are common design flaws in competitors that cause extreme user anxiety.
+Bulk operations without progress bars, network errors failing silently, and files deleted instantly upon "zero references"... these design flaws cause extreme user anxiety.
 
 **Our Advantage**:
 Full-chain UI progress feedback, explicit exception Toast notifications, and retry mechanisms. Any action that jumps out of the current context has strong visual feedback. Additionally, a built-in file system "Trash" soft-delete mechanism completely eliminates data loss anxiety, providing true enterprise-grade security.
 
 ## 9. Industrial-Grade Full-Chain Observability & Cost Protection
 
-When something goes wrong, most competitors only offer raw log files with zero correlation between requests. In long unattended runs or deep thinking tasks, tasks burn thousands of tokens in silent retry loops without visibility or cost limits.
+When something goes wrong, raw log files with no correlation between requests are hard to debug. In long unattended runs or deep thinking tasks, silent retry loops can burn thousands of tokens without visibility or cost limits.
 
 **Our Advantage**:
 - **4D Real-Time Token Economics & Net ROI**: Complete multi-dimensional tracking across Prompt, Completion, Cache Read, Cache Write, Reasoning, and Citation tokens, providing financial-grade Net ROI calculations that account for cache-write premiums.
 - **24/7 Unattended Circuit Breaker**: Strict `unattended_mode` detection cuts repetitive tool call death-loops in milliseconds via `RunawayCircuitBreakException`, and the scheduler cancels all retries and pauses the job so a runaway loop cannot repeat overnight.
 - **Stream-Native Thinking Scrubber & Anchor Preservation**: Efficient $O(N)$ sliding-window prefix state machine strips `<think>` tokens inside the stream while standard tokens pass straight through, preserving decision anchors while keeping the Prompt Prefix Cache stable.
 - **Event-Sourced Model Viewport Replay**: Preserves full 32KB immutable raw prompt previews and structured System/User/Assistant/Tool cards, enabling instant 1-click session branching (fork) with zero prompt cache loss.
-- **Zero-Dependency Trace Continuity**: Every turn and HTTP request is tagged with unified `trace_id` and OpenTelemetry standard GenAI semantic conventions, with built-in air-gapped local trace guards and SRE posture probes. Combined with 20+ analytics dimensions, Myrm delivers the most complete observability stack in the open-source Agent ecosystem.
+- **Zero-Dependency Trace Continuity**: Every turn and HTTP request is tagged with unified `trace_id` and OpenTelemetry standard GenAI semantic conventions, with built-in air-gapped local trace guards and SRE posture probes. Combined with 20+ analytics dimensions, it works out of the box with zero configuration.
 
 ## 10. Git & PR Delivery That Works on Day One
 
-Most coding agents assume you have Git credentials, a commit identity, and a webhook already configured — a fresh environment turns "push this to GitHub and open a PR" into a frustrating setup session.
+A coding agent that assumes Git credentials, a commit identity, and a webhook are already configured turns "push this to GitHub and open a PR" into a frustrating setup session in a fresh environment.
 
 **Our Advantage**:
 - **Host-scoped push credentials**: When a GitHub token is present, Myrm injects a credential helper that answers **only** for `github.com` / `www.github.com` — your token never reaches a third-party Git server, and it is never inlined in commands.
@@ -90,7 +90,7 @@ Ask "push this and open a PR" and it just works — credentials and identity inc
 
 ## 11. Approve With Eyes Open — Plan, Diff, Roll Back
 
-An agent that can touch your whole machine raises one unavoidable question: "If I approve this, what exactly changes — and how do I undo it?" Most agents answer with a yes/no prompt and a line of log.
+An agent that can touch your whole machine raises one unavoidable question: "If I approve this, what exactly changes — and how do I undo it?" A yes/no prompt and a line of log do not answer it.
 
 **Our Advantage**:
 - **The plan comes first**: before a multi-step task starts running, the first version of the plan is shown to you for review, so you can redirect it before any file is touched.

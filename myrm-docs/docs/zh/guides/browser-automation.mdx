@@ -171,7 +171,7 @@ Myrm 的 `scroll_to_bottom` 动作用**一次调用**完成：
 
 ### 核心优势
 
-- **按需获取** — 仅在需要时提取，不像竞品每次响应都附带媒体信息浪费上下文。
+- **按需获取** — 仅在需要时提取。
 - **选择器范围限定** — 使用 `selector` 参数限定提取区域。
 - **懒加载感知** — 自动解析所有主流懒加载属性。
 - **跨 frame 去重** — 自动遍历所有 iframe 并去重。
@@ -258,7 +258,7 @@ browser_interact(action="type", x=350, y=200, text="Q3 营收",
 
 ### 为什么要在 Session 层统一
 
-竞品常只 guard 外层 tool API。Myrm 在 **`BrowserSession`** 统一拦截，以下路径共用同一套守卫：
+Myrm 在 **`BrowserSession`** 统一拦截，以下路径共用同一套守卫：
 
 - `browser_interact_tool`（click / dblclick）
 - `browser_execute_script_tool`（脚本内 `session.interact()`）
@@ -390,14 +390,9 @@ Agent 使用 `verify_goal="购物车数量显示为 2"`。点击后，系统自�
 | **VNC 接管** | 远程浏览器控制 | Agent 卡住时 VNC 自动弹出，你可以远程操作解决问题 |
 | **SSE 事件** | 10+ 实时事件类型 | browser_view_update / desktop_view_update / locator_self_healed / captcha / tool lifecycle 全链路推送 |
 
-### 竞品对比
+### 设计亮点
 
-无竞品提供同等水平的交互式可视化监控与结构化指控能力：
-
-- **Grok @Bot click-to-control VM**：采用云端全量 VM 裸露 VNC/WebRTC 视频流，带宽占用巨大、公网延迟高，纯像素画面无 DOM/ARIA 结构化元数据，用户只能盲目抢鼠标，无法点选元素向智能体输入精准纠偏指令。
-- **Skyvern**：采用 CDP `Page.startScreencast()` 连续推送 JPEG 帧——提供"视频流"体验，但**只能看不能交互**（无元素数据、无 BBox、无 Inspector 模式）。且需要 WebSocket 长连接和持续 CPU/带宽消耗。
-- **我方方案（SandboxAgentLivePeekPanel）**：专为 AI Agent 离散操作设计——事件驱动 300ms 智能消抖节流推流（带宽远低于纯 VNC 推流，仍保持无损画质）+ 可交互 ARIA/DOM `ElementOverlay` 叠加 + 句柄注入自然语言纠偏（`InspectorInstructionInput`）+ 多会话强隔离（`ChatWindowSatellites` + `useClosePanelOnChatSwitch` 切换瞬间确定性清理）+ 桌面 Micro Peek 悬停微缩透视。
-- **其他主流竞品（Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi）**：Hermes、Codex、DeepSeek-Harness 仅为无头黑盒 CLI 或落盘静态图片；OpenClaw 缺乏内嵌分屏与流式节流；Pi 缺乏沙箱 GUI——均无法提供任何实时流式视口或人机元素级指控。
+- **SandboxAgentLivePeekPanel**：专为 AI Agent 离散操作设计——事件驱动 300ms 智能消抖节流推流（带宽远低于纯 VNC 推流，仍保持无损画质）+ 可交互 ARIA/DOM `ElementOverlay` 叠加 + 句柄注入自然语言纠偏（`InspectorInstructionInput`）+ 多会话强隔离（`ChatWindowSatellites` + `useClosePanelOnChatSwitch` 切换瞬间确定性清理）+ 桌面 Micro Peek 悬停微缩透视。
 
 ## Schema 驱动结构化提取
 
@@ -459,7 +454,7 @@ Agent 使用如下 Schema：
 
 对于多 Sheet 的 Excel（`.xlsx`）文件，Agent 可使用代码执行工具配合 Python `openpyxl` 生成——前端自动显示 Sheet 标签页切换。
 
-**对比竞品：** 大多数浏览器自动化工具（如 BrowserAct）仅生成可下载文件。Myrm 将数据作为**对话内的实时交互表格**呈现——用户可先浏览、排序、搜索，再下载。
+Myrm 将数据作为**对话内的实时交互表格**呈现——用户可先浏览、排序、搜索，再下载。
 
 ## 视觉自动回退（DOM → LLM）
 
@@ -487,13 +482,6 @@ Agent 使用如下 Schema：
 - **结构化输出** — 兼容 schema 驱动提取——视觉 LLM 按你的 schema 产出 JSON。
 - **不需要时零额外成本** — 若 DOM 文本足够，不截图、不调 LLM。
 
-### 竞品对比
-
-没有任何竞品提供自动的 DOM 到视觉回退：
-- **Hermes**：需手动调用 `browser_vision` 工具（Agent 必须自行判断何时使用）。
-- **Crawl4AI**：仅 DOM 提取，无视觉能力。
-- **OpenClaw**：根本没有内置浏览器提取能力。
-
 ## 临时会话隔离
 
 每个浏览器上下文**默认为临时模式**——通过 `browser.new_context()` 创建，不使用持久化配置。会话结束时 Cookie、localStorage 和缓存自动销毁。Agent 永远无法访问你的真实浏览器配置，从根源杜绝会话泄露风险。
@@ -507,8 +495,6 @@ Myrm **不会**读取 Chrome/Edge 的 `History.db`、书签数据库或其他 OS
 | 复用你已登录的站点 | **Extension Bridge** — 在真实 Chrome 标签页中操作，沿用现有登录态 | 批量索引历史/书签 |
 | 登录一次，跨 Agent 运行保持登录 | **Session Vault** — 按域名 AES-256-GCM 加密保存 Cookie + localStorage | 从浏览器配置导入 Cookie DB |
 | 回忆与 Agent 讨论过的 URL | **`memory_search_tool(corpus=sessions)`（opt-in）** | OS 级历史搜索 |
-
-**行业对齐：** 主流 claw 竞品（OpenClaw、Hermes、CoPaw、DeerFlow、CodePilot、LobsterAI、JiuwenClaw）均未提供读取 `History.db` 或书签 JSON 的 Agent 工具。部分产品（如 Orca、Holaboss）支持将 Chrome Cookie/配置一次性导入内置浏览器——架构不同，目标相同。CoPaw 明确建议不想暴露历史/Cookie 时使用 `private_mode`。
 
 ## 加密 Session 库（跨会话保持登录）
 
@@ -570,8 +556,6 @@ Myrm **不会**读取 Chrome/Edge 的 `History.db`、书签数据库或其他 OS
 | Agent 访问 GitHub，点击"使用 Google 登录" | 弹窗被捕获 → Agent 观察 OAuth 流程 → 弹窗关闭 → Agent 回到 GitHub，已登录 |
 | 网页表单包含 `target=_blank` 链接 | 新标签被捕获为子 Tab → Agent 在新页面继续 → 关闭后回到表单 |
 | 会话保险箱 + OAuth | 首次：弹窗捕获，登录完成，会话保存。下次：自动恢复跳过 OAuth |
-
-竞品（Hermes、OpenClaw、CoPaw、LobsterAI、DeerFlow、JiuwenClaw）均未实现自动弹窗捕获——已通过代码库扫描 `page.on('popup')` 验证。
 
 ## 站点经验库 — 越用越聪明的域名级智能
 
@@ -675,9 +659,9 @@ Agent 在浏览网页时遇到验证码或需要人工介入的场景，系统�
 2. 该域名被记忆 10 分钟——后续访问该域名的导航**立即**失败，无需重试
 3. Agent 收到明确指导："不要重试此域名，告知用户并切换到其他方案"
 
-### 对比竞品
+### 为什么重要
 
-| 没有 Myrm（竞品痛点） | 有了 Myrm（我方优势） |
+| 问题 | Myrm 的处理 |
 |-----------|-----------|
 | Agent 在复杂验证码（如 FunCaptcha 3D 松鼠旋转）上无限死循环两天 | 自动识别全谱系验证码（Arkose/极验/腾讯/阿里），超时自动熔断并通知人工接管 |
 | 移动端网页动辄发起 `zhihu://` 等 App 唤端清空页面，或被应用宝/App Store 截胡 | 静默拦截原生 App Scheme 与导流跳转，保持原网页上下文不丢失 |
@@ -740,8 +724,6 @@ Myrm 的浏览器系统经过优化，可在 $5/月云容器到低配笔记本�
 
 **意味着什么：** 启动 Agent，分配浏览任务，然后放手。如果浏览器崩溃，登录态保存在加密 Session Vault 中，下次请求自动恢复。多 Agent 并发时，每个 Agent 获得隔离的浏览器上下文——零干扰，零手动协调。
 
-**竞品对比：** BrowserAct 需要手动执行 `session list` / `session close` CLI 命令管理会话。其他竞品（Hermes、OpenClaw、CoPaw）完全没有会话生命周期管理。Myrm 全自动。
-
 ### 防护层
 
 | 层 | 功能 | 用户收益 |
@@ -760,17 +742,6 @@ Myrm 的浏览器系统经过优化，可在 $5/月云容器到低配笔记本�
 - 被封IP自动替换，会话无损迁移
 - 系统边运行边适应——HTTP 与浏览器层在站点X上反复失败而隐身层能成功后，之后直接从 L3 隐身层起步
 - 零配置——所有防护默认启用
-
-### 竞品对比
-
-| 功能 | Myrm | Crawl4AI | 其他 |
-|:-----|:----:|:--------:|:----:|
-| 代理指数退避隔离 | 是 | 否 | 否 |
-| per-domain熔断器 | 是 | 否 | 否 |
-| per-domain令牌桶限速 | 是 | 否 | 否 |
-| 无损会话迁移 | 是 | 否 | 否 |
-| 10种CAPTCHA检测+HITL | 是 | 否 | 否 |
-| 按域名自适应的层级升级(L1→L2→L3) | 是 | 否 | 否 |
 
 ## 浏览器扩展桥接（Extension Bridge）
 
@@ -954,7 +925,7 @@ Side Panel 与 Extension Bridge 共用同一个扩展，一次安装同时获得
 2. 打开 **"Open dedicated DevTools for Node"** 开关（启用调试端口）
 3. 完成！Myrm 将从此自动发现你的 Chrome
 
-### 对比竞品
+### 为什么重要
 
 | 没有自动发现 | Myrm |
 |------------|------|
@@ -1002,9 +973,9 @@ Side Panel 与 Extension Bridge 共用同一个扩展，一次安装同时获得
 - **诊断信息** — 准确显示失败原因（磁盘空间、网络、权限）及修复方法
 - **Doctor 自动修复** — 运行 `myrm doctor` 可一键诊断并修复浏览器问题
 
-### 对比竞品
+### 为什么重要
 
-| 其他 Agent 工具 | Myrm |
+| 没有自动配置 | Myrm |
 |----------------|------|
 | 必须在终端运行 `playwright install chromium` | 自动完成，直接使用 |
 | Windows 依赖错误令非开发者用户困惑 | 清晰的诊断信息和修复指引 |
@@ -1019,7 +990,7 @@ Side Panel 与 Extension Bridge 共用同一个扩展，一次安装同时获得
 | **仅 Dev/CI** | `tests/support/browser_process_cleanup.py`（Harness + Server 各一份镜像） | pytest `sessionfinish` / `atexit` 进程树清扫 — **不打进 wheel** |
 | **运行时** | `GlobalBrowserPool` 健康检测、`doctor.py`、pool/singleton 孤儿清扫 | Agent 生产环境浏览器卫生 |
 
-Hermes-agent 将类似逻辑混在生产 `browser_tool.py`；Myrm 把 pytest 专用清理移出 Agent 运行时。
+Myrm 把 pytest 专用清理移出 Agent 运行时。
 
 ## 浏览器会话与安全管理
 

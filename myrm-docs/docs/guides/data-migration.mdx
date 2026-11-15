@@ -55,8 +55,6 @@ After a successful import, Myrm **live-resolves** readiness before your first me
 - **Wizard recheck** — Migration Result step can re-run readiness before "Start chat"
 - **Queue anchor** — handoff state survives navigation until first chat consumes it
 
-Competitors typically silent-fail or are CLI-only with no post-import UX.
-
 Additional readiness checks after Hermes migration may surface **voice** or **MoA advisor overlay** setup hints when those capabilities were used in Hermes but are not configured in your Myrm Agent profile — each links to the relevant Settings page without blocking chat.
 
 ## Hermes Cron Job Import (Paused by Default)
@@ -73,8 +71,6 @@ When migrating from **Hermes**, the wizard can import scheduled jobs from `cron/
 **Honest boundaries:**
 - Hermes **model** fields are **not** migrated — jobs use the target Agent's default model
 - **Kanban** boards are **not** auto-migrated (coverage matrix shows `kanban_not_migrated`)
-
-No competitor (Hermes CLI `claw migrate`, OpenClaw, Pi, deer-flow, LobsterAI, CoPaw, jiuwenclaw) offers a GUI migration wizard with cron preview + paused import + rollback.
 
 ## Pi Migration (5-Lane Mapping)
 
@@ -101,10 +97,10 @@ Hermes MoA presets are **not imported**: they do not map one-to-one onto Myrm's 
 
 When migrating from **Claude Code**, **OpenAI Codex CLI**, or **Cursor** to Myrm, the wizard not only transfers rules and configs, but also provides **high-fidelity conversational transcript & context handoff**:
 
-| Technical Dimension | Competitor Friction / Legacy Defect | Myrm Zero-Friction Solution | Core Architecture |
+| Technical Dimension | Typical Friction When Switching Tools | Myrm Zero-Friction Solution | Core Architecture |
 |---|---|---|---|
 | **Session Continuity** | Context lost on tool switch, forcing user to restart and re-explain background | High-fidelity Session Lane preserves multi-turn user prompts, thinking traces, and tool arguments/outputs | `runtime/context/transcripts/` + `SessionMigrationService` |
-| **Protocol Normalization** | Claude Code JSONL stream vs Codex chunked JSON format mismatch | `ClaudeTranscriptParser` / `CodexTranscriptParser` extract clean turns and strip Claude Code `<system-reminder>` artifacts | `claude_parser.py` · `codex_parser.py` |
+| **Protocol Normalization** | Claude Code and Codex store sessions in different formats | `ClaudeTranscriptParser` / `CodexTranscriptParser` extract clean turns and strip Claude Code `<system-reminder>` artifacts | `claude_parser.py` · `codex_parser.py` |
 | **Sandbox Workspace Re-anchoring** | Hardcoded host paths (e.g. `/Users/dev/...`) cause `FileNotFoundError` in sandbox | `SandboxPathRemapper` detects `host_root` and recursively normalizes all tool paths to container `/workspace` | `path_remapper.py` |
 | **Context Window Preservation** | Massive raw compile or installation logs flood prompt and overflow context | `ToolOutputCompactor` two-stage compaction keeps head/tail 25/15 lines and collapses middle logs, saving history tokens | `tool_compactor.py` |
 | **Instant Handoff Loop** | Unclear where imported sessions go or how to resume work | Preview Step renders `SessionPreviewCard`; Result Step provides instant **Go to Session & Resume** button | `memory-migration-wizard/` |
@@ -220,26 +216,22 @@ As projects accumulate over long operational cycles, session memory, vector inde
 5. **Storage Profiling & Online Compaction**:
    - Breaks storage down by category (chat and settings database, conversation state, agent workspaces, search index, long-term memory, activity logs, database backups, snapshots, and everything else); a background job drops superseded conversation checkpoints and shrinks the checkpoint database once enough space is free, and the chat database can be compacted on demand while the app keeps running.
 
-## Comparison with Competitors
+## Capability Summary
 
-**How to read this table:** `✅` means we found and verified the capability in the product or source we inspected; `❌` means we did not find it in the scope we checked, not proof that it is impossible. The comparison is a snapshot, and competitors change.
-
-Comparison targets: **Hermes**, **OpenClaw**, **Codex**, **DeepSeek-Harness**, **Pi**, **OpenCode**.
-
-| Dimension / Capability | Myrm | Hermes | OpenClaw | Codex | DeepSeek-Harness | Pi | OpenCode |
-|------------------------|:----:|:------:|:--------:|:-----:|:----------------:|:--:|:--------:|
-| **GUI Data Root Path Migration Wizard** | ✅ Full Visual Wizard | ❌ Hardcoded path | ❌ Fixed volume | ❌ Hidden blackbox | ❌ No wizard | ❌ No governance | ❌ Mixed config |
-| **Triple Safeguards (Anti-Nesting + 1.2x Space)** | ✅ Strict Preflight | ❌ No space preflight | ❌ Fills disk | ❌ Broken symlinks | ❌ No validation | ❌ Collision hazard | ❌ Recursion risk |
-| **Two-Phase Sensitive Action Ticket** | ✅ Single-use signed ticket | ❌ No security ticket | ❌ No tickets | ❌ CLI direct write | ❌ Script direct write | ❌ No auth guard | ❌ No guard |
-| **Background Task Awareness (Anti-409 Tearing)** | ✅ Dynamic detection | ❌ Corrupts in-flight | ❌ Table locking | ❌ Kills processes | ❌ Write tearing | ❌ No detection | ❌ No detection |
-| **Atomic Rollback & 0-Remnant Cleanup** | ✅ Transactional rollback | ❌ Corrupt debris left | ❌ Manual repair | ❌ Requires recloning | ❌ Pollutes disk | ❌ Data loss | ❌ Data loss |
-| **Storage Profiling & Online Compaction** | ✅ Built in | ❌ Unbounded GB growth | ❌ Orphan FTS rows | ❌ Blackbox growth | ❌ Unmanaged outputs | ❌ No compaction | ❌ No compaction |
-| **Multi-Source Discovery** | ✅ (5 auto-discovered local sources; 18 import source formats) | ❌ (1 source) | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Dry-Run Deterministic Preview** | ✅ Full structured preview | ✅ (plain text) | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Full Backup / Section-Selective Memory Restore** | ✅ One-file backup; memory archive restores by section | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Cross-Deployment Portability (Local ↔ Cloud)** | ✅ 3 modes direct | ❌ Single mode | ❌ Single mode | ❌ CLI only | ❌ Script only | ❌ | ❌ |
-| **Hermes Cron/Skill Import (Pause + Rollback)** | ✅ Deep parsing | ❌ Overwrite only | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Pi 5-Lane Cognitive State Migration** | ✅ Lossless mapping | ❌ | ❌ | ❌ | ❌ | N/A | ❌ |
+| Capability | Myrm |
+|------------|------|
+| **GUI Data Root Path Migration Wizard** | Full visual wizard |
+| **Triple Safeguards (Anti-Nesting + 1.2x Space)** | Strict preflight |
+| **Two-Phase Sensitive Action Ticket** | Single-use signed ticket |
+| **Background Task Awareness (Anti-409 Tearing)** | Dynamic detection |
+| **Atomic Rollback & 0-Remnant Cleanup** | Transactional rollback |
+| **Storage Profiling & Online Compaction** | Built in |
+| **Multi-Source Discovery** | 5 auto-discovered local sources; 18 import source formats |
+| **Dry-Run Deterministic Preview** | Full structured preview |
+| **Full Backup / Section-Selective Memory Restore** | One-file backup; memory archive restores by section |
+| **Cross-Deployment Portability (Local ↔ Cloud)** | 3 modes direct |
+| **Hermes Cron/Skill Import (Pause + Rollback)** | Deep parsing |
+| **Pi 5-Lane Cognitive State Migration** | Five-lane mapping |
 
 ## Coming from WorkBuddy or Tencent WeKnora?
 

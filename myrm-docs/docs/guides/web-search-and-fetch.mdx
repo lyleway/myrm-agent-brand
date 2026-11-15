@@ -61,7 +61,7 @@ The Agent writes the queries, and each one is sent to the provider as written. O
 
 ### 4-Layer Intelligent Routing
 
-Unlike competitors that use a single retrieval path, Myrm employs 4 layers of routing intelligence — all without a separate Planner LLM call:
+Myrm employs 4 layers of routing intelligence — all without a separate Planner LLM call:
 
 | Layer | Mechanism | Benefit |
 |-------|-----------|---------|
@@ -80,7 +80,7 @@ When both **web_fetch** and **browser** tools are enabled, Myrm guides the Agent
 | Login, forms, clicks, infinite scroll | **browser** | Full interaction + session reuse via Extension Bridge |
 | Find URLs first | **web_search** | Discovery before fetch or browse |
 
-**How it works:** Tool descriptions + Dynamic Hints (injected only when the paired tool is available) + symmetric Loop Guard suggestions + separate browser pool isolation (CRAWL vs AGENT). Hermes only hints browser→web_extract; OpenClaw has no cross-tool hints.
+**How it works:** Tool descriptions + Dynamic Hints (injected only when the paired tool is available) + symmetric Loop Guard suggestions + separate browser pool isolation (CRAWL vs AGENT).
 
 This means: no extra latency, no prompt cache break, and more flexible than a static pre-planner.
 
@@ -108,7 +108,7 @@ Search results from providers that expose rich metadata (e.g. Volcengine Doubao)
 | `authority_description` | "官方", "媒体", "个人" | Authority signal for answer prioritization |
 | `date` | "2026-07-30" | Recency-aware reasoning; outdated sources deprioritized |
 
-These fields survive deduplication, domain-diversity sort, and multi-query fusion — guaranteed by the `combine_search_results_unified` metadata-preservation pipeline. Competitors (Hermes, OpenClaw, DeerFlow) discard provider metadata or flatten it into snippet strings.
+These fields survive deduplication, domain-diversity sort, and multi-query fusion — guaranteed by the `combine_search_results_unified` metadata-preservation pipeline.
 
 ### Citation Hover UI
 
@@ -121,8 +121,6 @@ In-chat citation markers (e.g. `【1】`) reveal a hover card with rich source d
 | **Relative freshness** | "3 days ago", "2 weeks ago" — internationalized, instant recency awareness |
 
 Touch-friendly (tap on iPad/mobile). Supports 5 languages (zh/en/ja/ko/de).
-
-Competitor DeerFlow shows URL + snippet only; the other 6 competitors have no citation hover UI at all.
 
 ### Agent Explicit Search Parameters
 
@@ -174,7 +172,7 @@ Beyond generic web search, Myrm ships a built-in **x-live-search** skill wired d
 - **Honest-citation guard** — when a search returns no citations, the skill explicitly warns the answer may rest on general knowledge instead of pretending every claim is grounded
 - **Protocol-current** — model `grok-4.6`, full parameter surface, 180s timeout tuned for long agentic retries
 
-**Credential handling (the differentiator):** your xAI key is stored in the encrypted credential database and injected into the sandboxed execution environment only for the lifetime of the call (`XAI_API_KEY` / `XAI_BASE_URL`). Scripts, logs, and chat history never see a plaintext key — unlike plaintext `.env` exports required by third-party X-search MCP plugins across competitor harnesses.
+**Credential handling:** your xAI key is stored in the encrypted credential database and injected into the sandboxed execution environment only for the lifetime of the call (`XAI_API_KEY` / `XAI_BASE_URL`). Scripts, logs, and chat history never see a plaintext key.
 
 **Availability gating:** unless an xAI credential is available — an xAI provider key saved in Settings → Models & Providers, or a SuperGrok subscription connected in Settings → Integrations → Credentials — the skill reports `available: false` (its `unavailable_reason` names both places) and is excluded from the prompt entirely — no dead tool signatures, no prompt pollution. Add either one and the skill lights up on the next session. A group topic bound to a shared team identity runs on shared credentials that never include your personal ones, so the skill is not offered there; every other conversation uses your own credentials.
 
@@ -213,11 +211,11 @@ When L1–L3 all fail, you can **opt in** to a remote reader fallback (Settings 
 - **No built-in bulk crawl** — use search+fetch+browser locally, or Firecrawl MCP for site-wide indexing
 - **Plane deny switch** — `MYRM_WEB_FETCH_ESCALATION=denied` for enterprise hard blocks
 
-Hermes extracts through backend services (Firecrawl is the default) and OpenClaw can fall back to Firecrawl after a local HTTP fetch; both work keyless or with an API key. Myrm keeps **local-first**, supports keyless free-tier out of the box, and treats cloud as an explicit, capped last resort.
+Myrm keeps **local-first**, supports keyless free-tier out of the box, and treats cloud as an explicit, capped last resort.
 
 ### Privacy Protection
 
-**Explicit Opt-In Design:** Search only activates when you manually configure and enable a provider in Settings. Unlike some alternatives that silently send queries to free engines (e.g., DuckDuckGo) behind your back, Myrm never makes network calls without your explicit configuration. No API key configured = no search at all.
+**Explicit Opt-In Design:** Search only activates when you manually configure and enable a provider in Settings. Myrm never makes search network calls without your explicit configuration. No search provider enabled = no search at all.
 
 **Transparent Fallback:** When a primary provider fails and falls back to your configured backup, you receive a real-time notification in the chat — never a silent switch.
 
@@ -271,47 +269,41 @@ The `/research` route (**More → Research** in the sidebar) provides a dedicate
 - **Context sync**: checking a resource in the pool automatically injects it into the chat context via `mentionReferences`; unchecking removes it without affecting other @ references
 - **Output actions**: download artifacts or save them to your Wiki with one click (scoped to the active agent)
 
-## vs Competitors
+## Capability Summary
 
-| | Myrm | Hermes | OpenClaw | OpenCode |
-|---|:---:|:------:|:--------:|:--------:|
-| Built-in search | ✅ | ✅ | ✅ | ✅ |
-| Multi-query merge + dedup | ✅ round-robin + URL/content dedup | ❌ API passthrough | ❌ raw snippet | ❌ API passthrough |
-| Built-in fetch | ✅ 3-tier local + L4 Firecrawl v2 keyless | ⚠️ Backend services (Firecrawl default, key optional) | ⚠️ HTTP, no JS (+ optional Firecrawl fallback) | ⚠️ HTTP only |
-| Vector extract mode | ✅ fetch_and_extract | ❌ (fixed character budget) | ❌ | ❌ |
-| DOM pruning | ✅ | ❌ | ❌ regex/text | ❌ Turndown full page |
-| Chinese search | ✅ SearxNG+Baidu | ⚠️ backend-dependent | ❌ DDG poor | ⚠️ cloud API |
-| Image search | ❌ (web_search + web_fetch / browser) | ❌ | ❌ | ❌ |
-| Monthly cost (local) | **$0** (keyless free tier included) | Keyless free tiers; fees beyond them | **$0** (local HTTP); Firecrawl fallback optional | Exa/Parallel fees |
-
-### Where Hermes Differs
-
-- Plugin backends (Firecrawl, Exa, Parallel, Tavily, Perplexity, Keenable) — more vendors to choose from; all but Perplexity also run keyless
-- `web_extract` needs no embedding or reranker setup: it cuts long pages to a fixed character budget (head + tail window, full text saved to disk) and uses **no LLM summarization** — easier setup, but the cut is positional, not relevance-based
-- SSRF + URL secret blocking — mature, same class as Myrm (not a differentiator)
+| Capability | Myrm |
+|---|:---:|
+| Built-in search | ✅ |
+| Multi-query merge + dedup | ✅ round-robin + URL/content dedup |
+| Built-in fetch | ✅ 3-tier local + L4 Firecrawl v2 keyless |
+| Vector extract mode | ✅ fetch_and_extract |
+| DOM pruning | ✅ |
+| Chinese search | ✅ SearxNG+Baidu |
+| Image search | ❌ (web_search + web_fetch / browser) |
+| Monthly cost (local) | **$0** (keyless free tier included) |
 
 ### Auto Strip Ads & Redundancy
 
-| Cleanup | Myrm | OpenClacky | OpenCode | Hermes |
-|---------|:----:|:----------:|:--------:|:------:|
-| Remove nav/sidebar/footer | ✅ DOM tree prune | ❌ full regex | ❌ Turndown full page | ⚠️ Backend dependent |
-| Remove ads (link_density scoring) | ✅ ContentPruningFilter | ❌ | ❌ | ❌ |
-| Clean search snippets | ✅ | ❌ | ❌ | ❌ |
-| Dedup multi-query results | ✅ URL+content hash | ❌ | ❌ | ❌ |
-| Domain diversity sort | ✅ decay_factor=0.8 | ❌ | ❌ | ❌ |
-| Keep only relevant passages (fetch_and_extract) | ✅ BM25+vector+Reranker | ❌ | ❌ | ❌ |
+| Cleanup | Myrm |
+|---------|:----:|
+| Remove nav/sidebar/footer | ✅ DOM tree prune |
+| Remove ads (link_density scoring) | ✅ ContentPruningFilter |
+| Clean search snippets | ✅ |
+| Dedup multi-query results | ✅ URL+content hash |
+| Domain diversity sort | ✅ decay_factor=0.8 |
+| Keep only relevant passages (fetch_and_extract) | ✅ BM25+vector+Reranker |
 
 **Plain language:** We don't dump whole pages into the AI — we extract body text, strip ads and nav, dedupe, and keep only passages that match your question.
 
-### Zero-Config Comparison
+### Zero-Config Setup
 
-| | Myrm | Hermes |
-|---|------|--------|
-| web_fetch out of box | ✅ **Local 3-tier + L4 Firecrawl v2 keyless**, no API key needed | ✅ Keyless free-tier rotation (rate limits apply) |
-| web_search out of box | ✅ GUI one-click SearxNG/DuckDuckGo | ✅ Keyless free-tier rotation; `hermes tools` picks a backend |
-| Smart long-page extract | ✅ fetch_and_extract (BM25+vector+Reranker) | ⚠️ Fixed character budget (head + tail) |
+| | Myrm |
+|---|------|
+| web_fetch out of box | ✅ **Local 3-tier + L4 Firecrawl v2 keyless**, no API key needed |
+| web_search out of box | ✅ GUI one-click local SearXNG |
+| Smart long-page extract | ✅ fetch_and_extract (BM25+vector+Reranker) |
 
-**Both fetch out of the box** — Myrm fetches and cleans pages locally, while Hermes' keyless default sends each URL to a vendor's public free tier.
+Myrm fetches and cleans pages locally.
 
 ## Retrieval Sufficiency Guard (RSG)
 
@@ -336,7 +328,7 @@ After each `web_search` or `web_fetch` call (when `search_depth == "deep"`):
 | Failure | Fail-open (`is_sufficient=True`) | Never blocks the main workflow |
 | Threshold | `confidence >= 0.7` to pass | Below threshold → treated as insufficient |
 
-### Negative Constraints (Unique Capability)
+### Negative Constraints
 
 Vector search and BM25 cannot handle exclusion criteria like *"recommend frameworks except React"*. RSG explicitly extracts these constraints and checks results against them:
 
@@ -348,9 +340,9 @@ RSG verdict: negative_constraint_violations = ["contains Node.js/Express content
 
 The Agent sees this violation and knows to search again with better filtering.
 
-### vs Competitors
+### Why a Dedicated Check
 
-No competitor (Hermes, OpenClaw, Claude Code, Perplexity) has an equivalent post-retrieval sufficiency check. They rely entirely on the main LLM to judge whether it has enough information — which is unreliable because:
+Relying on the main LLM alone to judge whether it has enough information is unreliable because:
 
 1. LLMs tend to answer confidently even with insufficient data (hallucination)
 2. No explicit negative constraint checking is possible without a dedicated evaluator

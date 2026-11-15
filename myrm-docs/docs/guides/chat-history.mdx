@@ -158,7 +158,7 @@ Edit any previous message to retry with different wording. MyrmAgent ensures ful
 4. **Conversation forking** — Fork from any message to explore an alternative path without losing the original thread. Three entry points: sidebar right-click menu, `/fork` slash command, and mobile action sheet. Use `message_index=-1` to fork from the latest message instantly. When context usage exceeds 75%, a "Fork new topic" button appears in the context usage panel for quick topic branching. The forked child inherits the folder its parent works in.
 
 <Tip>
-Unlike many competitors that only truncate locally, MyrmAgent's backend-first approach prevents "ghost messages" from polluting agent context — every edit is a clean slate.
+MyrmAgent's backend-first approach prevents "ghost messages" from polluting agent context — every edit is a clean slate.
 </Tip>
 
 ## Talking to a Running Agent (Busy Input)
@@ -210,9 +210,9 @@ MyrmAgent introduces **Lazy Session Persistence Until First Assistant** and **La
 4. **Tool-Call Draft Protection**: Even if the model generates only tool calls in the first turn without visible text, `has_active_generation` reliably detects the activity and commits the session, ensuring tool side effects and artifacts are safely persisted.
 5. **Doctor Orphan Session Self-Healing**: For legacy empty sessions, the Doctor diagnostics engine provides the `OrphanSessionDiagnostic` probe and `PURGE_ORPHAN_SESSIONS` self-healing action, supporting dry-run previews and cascading physical cleanup (database rows, messages, FTS5 indices, checkpointer states, and workspace folders).
 
-## vs Competitor Approaches
+## Sidebar-Integrated History
 
-Most competitors (e.g., Hermes Agent) use a separate `/history` page that duplicates sidebar functionality. MyrmAgent follows the same pattern as ChatGPT, Claude, and Gemini — **sidebar-integrated history** — while providing 16 additional capabilities that the separate-page approach lacks.
+MyrmAgent follows the same pattern as ChatGPT, Claude, and Gemini — **sidebar-integrated history** — while providing 16 additional capabilities beyond a plain history list.
 
 <Tip>
 The sidebar approach keeps your workflow uninterrupted. You never leave your current conversation to search, export, or manage history.

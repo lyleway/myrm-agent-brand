@@ -125,7 +125,7 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 | **Agent 编辑的词条** | 树指纹现已覆盖编译后的 `concepts/` 页（mtime+size，不读内容）。Agent 经 `wiki_apply`（或任意写路径）编辑词条后，约 5s SSE 轮询检测到变化并自动刷新树/详情——无需手动刷新 | Agent 的知识编辑自动出现在 GUI，即使改动来自 Agent 而非批量编译 |
 
 <Note>
-实时推送仅在 Settings Wiki 页 EventSource 连接期间生效；关闭设置页即停止 SSE——这是 GUI 范围内的可见性设计，不是后台守护进程。Hermes SKILL / OpenClaw 纯 MD 文件夹等竞品无等价 Queue 面板 + compile 中树 badge live。
+实时推送仅在 Settings Wiki 页 EventSource 连接期间生效；关闭设置页即停止 SSE——这是 GUI 范围内的可见性设计，不是后台守护进程。
 </Note>
 
 ## 外部来源同步（Settings 概览）
@@ -186,7 +186,7 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 
 **实时计数：** ingest SSE 推送 `synthesis_pending_count`；保持 Settings → Wiki 打开时 Overview 可静默刷新。
 
-**相对 OpenClaw 的差异化：** OpenClaw 写 `reports/contradictions.md` 并依赖 CLI 跟进。Myrm 把同等 intelligence 放在 **Settings 待审队列 + GUI 筛选 + 双向 Timeline** — 更贴合 Article 8「请你决定哪条定义优先」。
+**矛盾处理：** Myrm 把矛盾情报放在 **Settings 待审队列 + GUI 筛选 + 双向 Timeline**，适合 Article 8「请你决定哪条定义优先」这类场景。
 
 **诚实边界：** 仅 cross-concept（同 batch 同名 merge 跳过）。这是 Wiki 编译合成，与 Memory **ConflictCard** 通知是不同链路。
 
@@ -208,7 +208,7 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 
 ### 词条重命名与别名重定向治理（Canonical Rename & Alias Redirect）
 
-在传统笔记系统（Hermes、OpenClaw、Codex、Pi）中，重命名或移动文件会导致全库引用的双链失效断裂（File-based Memory Rot）。Myrm 内置企业级链接治理与重构引擎：
+在纯文件式知识库中，重命名或移动文件会导致指向它的双链失效断裂（File-based Memory Rot）。Myrm 内置企业级链接治理与重构引擎：
 
 - **永久 Canonical ID 固化与别名继承**：重命名或移动概念笔记时，`_inject_rename_metadata` 自动固化不变的 `canonical_id`，并将旧 slug 自动沉淀为 Frontmatter 中的 `aliases` 与 `supersedes` 历史链。无论是使用旧 slug 还是别名搜索，系统都能精准解析至当前最新实体。
 - **全库双链与 Markdown 链接原子无损重写**：`refactor` 引擎自动精准扫描全库，无损更新双链 `[[slug|别名]]`（保持原展示别名不变），并智能解析标准 Markdown 链接的 `#anchor` 锚点进行安全拆装重写，杜绝 404 死链。
@@ -280,8 +280,6 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 
 **诚实边界：** near 层不做大规模 LSH；dismiss 不可撤销；Turn1 无 Agent 侧去重工具。
 
-**对比竞品：** Hermes llm-wiki / OpenClaw / deer-flow / LobsterAI / CoPaw / jiuwenclaw — 均无 raw 层三级去重 + GUI 审阅 + 编译闸门闭环；Obsidian 插件仅本地重复检测，不与 Agent vault 编译集成。
-
 <Note>
 Wiki 文件在磁盘上仍为纯 Markdown。Obsidian 等编辑器可打开同一库；Myrm 在其上增加索引、检索与 GUI 管理。
 </Note>
@@ -309,7 +307,7 @@ Wiki 不是「写完就忘」的死水。Myrm 用代码级路径把知识库和 
 
 **安全与门控：** 全部路径经**归档安全扫描**（凭证拒收/脱敏）与 **raw gate**（稳定路径禁止 silent overwrite）。**`enable_wiki`** 为智能体级总开关 — Settings 无 per-source 开关。
 
-**召回方向：** Wiki 内容通过 **`memory_search_tool(corpus=wiki|all)`** 按需 pull 进对话（Wiki+Memory 双开时）— 非 OpenClaw 式每轮 push digest。
+**召回方向：** Wiki 内容通过 **`memory_search_tool(corpus=wiki|all)`** 按需 pull 进对话（Wiki+Memory 双开时）— 不会每轮 push digest。
 
 ## 换 embedding → 一键重建向量索引
 
@@ -323,8 +321,6 @@ Wiki 不是「写完就忘」的死水。Myrm 用代码级路径把知识库和 
 
 **超长 embed fail-loud：** 强制分块后仍超模型窗口时，编译会 **暂停** 并标记 embed-window 违规（非 silent drop）。重建 API 返回 **`errors[]`**，Settings 面板列出失败项便于修复。
 
-**对比竞品：** OpenClaw / Hermes / deer-flow / LobsterAI / CoPaw / jiuwenclaw **均无** Settings GUI 换 embedding 后全库 wiki 向量重建。
-
 ## Wiki 与 Memory 写入边界
 
 智能体**同时启用 Wiki 与 Memory** 时，Myrm 防止长文污染紧凑记忆：
@@ -335,8 +331,6 @@ Wiki 不是「写完就忘」的死水。Myrm 用代码级路径把知识库和 
 | **回合结束 auto-extract** | persist 硬滤 + 提取 prompt 跳过 | 长文摘要不会进入 semantic memory |
 | **存入 Wiki** / **外部来源** | 产品化长文路径 | 邮件/Drive/RSS/聊天 → vault raw → 可选编译 |
 
-**对比 Hermes：** 扁平 MEMORY.md **2200 字符上限** — 无编译型 Wiki 与 `corpus=all` 统一检索。
-
 ## Karpathy 认知地图三件套（index / log / hot）+ SCHEMA
 
 编译、维护、导入或审批后，引擎**确定性**维护 vault 根目录定向文件（零额外 LLM 成本）：
@@ -346,18 +340,18 @@ Wiki 不是「写完就忘」的死水。Myrm 用代码级路径把知识库和 
 | **index.md** | 按页面 `type` 分组的概念目录，摘要优先来自 L0 `.abstract.md` | Obsidian/任意编辑器打开即可浏览；迁移用户「看得见」结构化库 |
 | **log.md** | 人类可读操作审计，最新在上 | 回溯「何时编译/导入/审批」 |
 | **hot.md** | 近期操作、待编译队列、待审提示 | Settings 查询与 wiki_query 在无匹配时诚实展示库状态 |
-| **SCHEMA.md** | OKF 页面类型契约 + vault 约定（自动写入） | 新 preset vault 自带可读 schema 指南；无需 Hermes 式手工 SCHEMA |
+| **SCHEMA.md** | OKF 页面类型契约 + vault 约定（自动写入） | 新 preset vault 自带可读 schema 指南；无需手工 SCHEMA |
 
 **Query 定向（W36）：** FTS 无直接匹配时，零 LLM wiki query 前缀同时包含 **近期库上下文**（`hot.md`）与 **近期活动日志**（`log.md`，有界）— 回答能反映最近变更，且**不**注入 agent 全局 system prompt。
 
 **编译 index 种子（#32）：** LLM 概念抽取时注入 `index.md` 已有目录，新页面复用已建立概念名，减少重复词条。
 
-**与竞品差异（诚实）：**
+**设计取舍：**
 
-- **强于 Molio**：hot/log 仅在 wiki 查询路径使用，**不**注入 agent 全局 system prompt → prompt cache 更安全
-- **强于 Hippocampus**：事件驱动刷新，非每会话盲注 hot
-- **强于 Hermes llm-wiki**：自动 SCHEMA + Cron 维护 + query log 定向 — Hermes 依赖 SKILL 手工 lint 与扫 log
-- **不做**：Molio 式 LLM 重写 hot（token/幻觉成本）；全局 middleware hot（破坏 cache）；Hermes 完整 tag taxonomy 写入 SCHEMA（GUI-first 用户 ROI 低）
+- hot/log 仅在 wiki 查询路径使用，**不**注入 agent 全局 system prompt，prompt cache 不受影响
+- 热点上下文由事件驱动刷新，而非每会话盲注
+- SCHEMA 自动写入，Cron 维护 vault，query log 提供定向
+- **刻意不做**：LLM 重写 hot（token/幻觉成本）；全局 middleware hot（破坏 cache）；完整 tag taxonomy 写入 SCHEMA（GUI-first 用户 ROI 低）
 
 Settings **概览** 自动展示三件套就绪状态；无需 CLI。
 
@@ -423,8 +417,6 @@ Settings **概览** 自动展示三件套就绪状态；无需 CLI。
 - **词条 → 对话跳转** — 概念详情面板与待审列表提供 **「来源对话」** 链接：有 `source_message` 时深链到**精确消息**（`?highlight=…`），没有则降级为对话本身；来源对话被删除时展示自然的空状态而不是死链。
 - **Raw 闸门加固** — raw 发布闸门拒绝路径穿越（`..`、盘符前缀、超长路径），溯源永远不会成为文件系统逃逸向量。
 
-这条溯源链在 agent 知识库产品中是独一无二的：竞品至多提供线程级跳转（deer-flow）、有行级数据但无 UI（openclaw/jiuwenclaw）、或仅有 `session_id` 而无任何跳转（CoPaw）。没有任何一家在 UI 里把知识条目链接到对话中的精确消息。
-
 ## 页面类型契约（frontmatter `type`）
 
 每条 Wiki 页面必须在 YAML frontmatter 中声明 **页面类型**。在编译、待审批准、以及 Linter 维护时**代码级强制**，而非仅靠 prompt 建议。
@@ -446,7 +438,7 @@ Settings **概览** 自动展示三件套就绪状态；无需 CLI。
 ## 检索与维护
 
 - **查询 Wiki**（概览标签）— 自然语言问答走 **零 LLM** 检索路径：从认知 index、sidecar 摘要、FTS5 与关键词种子出发，经有预算的 best-first 图扩展收敛后，组装 L0/L1/L2 片段与声明/证据卡片。
-- **检索模式**（概览 → 查询 Wiki）— 可选 **综合检索**（索引、目录与文章均衡召回）或 **声明优先**（优先含 frontmatter claims 与关联证据的概念；无匹配时自动回退综合检索）。OpenClaw 有类似 `raw-claim` 但仅 CLI；Myrm 在 Settings 下拉即可切换。
+- **检索模式**（概览 → 查询 Wiki）— 可选 **综合检索**（索引、目录与文章均衡召回）或 **声明优先**（优先含 frontmatter claims 与关联证据的概念；无匹配时自动回退综合检索）。
 - **引用可信度** — 回答卡片展示 claim 文本、evidence 路径与 `snapshot_status`，便于判断引用内容是否仍与 vault 磁盘一致。
 - **证据引用 Drawer（Closure v2）** — Chat 或 Settings 点 citation chip：展示 claim 状态 badge（仅 contested/unsupported 降噪）、**编译置信度百分比**（显式设置时）与 **raw 摘录**；检索侧 fresh supported claim 优先于 stale contested。
 - **Settings 检索路径 trace** — Query 结果下方卡片展示 index 命中、seeds、sidecar 目录与最终概念，便于排障「为何命中这条」。
@@ -521,7 +513,7 @@ Settings → Wiki → Overview 的 **Obsidian Vault** 卡片提供反向打开�
 - **导入链路** — Obsidian 导入会后台调度 asset 索引；compile/maintain 也会刷新 asset 索引。
 
 <Note>
-**诚实边界：** 这是 **文字找图**（caption 检索），不是 **以图搜图**（multimodal embed）。OpenViking 有后者；OpenClaw/Hermes 等普遍 **没有** Obsidian asset caption 索引管线。未配 vision 时图片会导入但 **不可搜索** — Overview 提示已覆盖；Chat 不会出现「有缩略图但 caption 为空」的误导路径。
+**诚实边界：** 这是 **文字找图**（caption 检索），不是 **以图搜图**（multimodal embed）。未配 vision 时图片会导入但 **不可搜索** — Overview 提示已覆盖；Chat 不会出现「有缩略图但 caption 为空」的误导路径。
 </Note>
 
 ## URL 入库与视频字幕提取
@@ -561,17 +553,17 @@ Wiki 入库受 **路径遍历防御** 与 **持久化层内容扫描** 保护：
 
 ## 会话级知识库多选挂载与跨源联邦检索（Unified Knowledge Base Picker & Hybrid Search）
 
-在日常多任务对话中，用户往往需要针对特定话题（如“研发代码规范”、“财务审计指南”、“项目交付白皮书”、“API 接口文档”）临时调取专属知识库。传统工具（如 Hermes、OpenClaw）仅支持在 Agent 设置页全局静态绑定单一库，临时切换必须跳离会话甚至中断正在进行的工作；而在 Codex 等纯代码工具中则完全缺乏结构化知识库的概念。
+在日常多任务对话中，用户往往需要针对特定话题（如“研发代码规范”、“财务审计指南”、“项目交付白皮书”、“API 接口文档”）临时调取专属知识库。
 
 Myrm 实现了**会话级知识库即时多选挂载与跨源联邦混合检索**：
 
-| 能力维度 | 传统工具（Hermes / OpenClaw / Codex / Octop） | Myrm 工业级实现 |
-|----------|---------------------------------------------|----------------|
-| **挂载交互** | 必须跳出会话去设置全局 Agent 或手动贴长文 | **输入区直接弹出 Popover**：支持搜索过滤、即时 Switch 挂载/解绑、移动端双端对齐 |
-| **上下文反馈** | 无感知或全量粗暴堆叠进 Prompt 撑爆上下文 | **专属紫调 ContextChip 胶囊**：直观展示已挂载库名，支持鼠标一键注销 |
-| **底层多库检索** | 串行多次网络请求，或仅单路纯向量余弦检索 | **SQLite ATTACH 原生跨库联合**：零 IPC 联合 FTS5 BM25 与 RRF 排名加权，全部在进程内完成 |
-| **时延与成本** | 必须唤醒主模型并等待推理，每多查一个库延迟就再叠加一轮 | **秒级 Quick Lane 直出**：零 LLM 开销直出置信度高知识与带库名命名的信源徽标 |
-| **Prompt Cache 保护** | 临时资料整篇拼入 System Prompt 导致 Cache 失效 | **段落级 Citation 注入**：静态 Prompt 保持不变，**KV Cache 命中率 $\ge 95\%$** |
+| 能力维度 | Myrm |
+|----------|------|
+| **挂载交互** | **输入区直接弹出 Popover**：支持搜索过滤、即时 Switch 挂载/解绑、移动端双端对齐 |
+| **上下文反馈** | **专属紫调 ContextChip 胶囊**：直观展示已挂载库名，支持鼠标一键注销 |
+| **底层多库检索** | **SQLite ATTACH 原生跨库联合**：零 IPC 联合 FTS5 BM25 与 RRF 排名加权，全部在进程内完成 |
+| **时延与成本** | **秒级 Quick Lane 直出**：零 LLM 开销直出置信度高知识与带库名命名的信源徽标 |
+| **Prompt Cache 保护** | **段落级 Citation 注入**：静态 Prompt 保持不变，KV Cache 不受影响 |
 
 **使用说明：**
 1. **桌面端**：在聊天输入框操作栏点击书本图标（`KnowledgePickerPopover`），在弹出层中可实时搜索知识库，并通过开关勾选挂载（单会话最多支持挂载 6 个知识库，物理拦截 SQLite 资源上限）。
@@ -606,8 +598,8 @@ Myrm 提供了原生开箱即用的 **Obsidian 开放格式解析与增量同步
 
 ## 对比 DIY Wiki 技能
 
-| DIY（如 Hermes llm-wiki SKILL） | Myrm |
-|----------------------------------|------|
+| DIY Wiki 技能 | Myrm |
+|---------------|------|
 | Agent 须遵循数百行说明 | Python 引擎可靠运行编译/检索/lint |
 | 手工文件夹布局 | 设置树 GUI + API |
 | 复制粘贴好回答 | 存入 Wiki 按钮 + 来源元数据 |

@@ -224,7 +224,7 @@ Destructive browser actions (Delete, Pay, Submit, account changes) and **mutatin
 
 ### Why session layer matters
 
-Competitors often guard only the outer tool API. Myrm guards at **`BrowserSession`** so these paths share one safety gate:
+Myrm guards at **`BrowserSession`** so these paths share one safety gate:
 
 - `browser_interact_tool` (click / double-click)
 - `browser_execute_script_tool` (Python scripts calling `session.interact()`)
@@ -356,14 +356,9 @@ When Agent operates browsers or desktop apps, you never have to guess what it's 
 | **VNC Takeover** | Remote browser control | When Agent gets stuck, VNC opens automatically so you can take over and fix the issue |
 | **SSE Events** | 10+ real-time event types | browser_view_update, desktop_view_update, locator_self_healed, captcha states, tool lifecycle — all streamed live |
 
-### How It Compares
+### Design Highlights
 
-No competing product offers the same combination of interactive visual monitoring and structured steering:
-
-- **Grok @Bot click-to-control VM**: Employs raw pixel VNC/WebRTC streaming from a remote VM, resulting in high network bandwidth and noticeable latency. Because it streams pure pixels without DOM/ARIA semantic metadata, users are forced to blindly grab the mouse cursor rather than selecting elements to supply natural-language corrections.
-- **Skyvern**: Uses CDP `Page.startScreencast()` to stream continuous JPEG frames — provides a "video" experience but it is **view-only** (no element interaction, no BBox data, no Inspector mode). Also requires WebSocket long connections and continuous CPU/bandwidth consumption.
-- **Myrm (SandboxAgentLivePeekPanel)**: Specifically engineered for AI Agent discrete execution: event-driven 300ms-throttled SSE streaming (far less bandwidth than raw VNC streaming, at lossless resolution) + interactive ARIA/DOM `ElementOverlay` + direct handle injection into the instruction prompt (`InspectorInstructionInput`) + strict multi-chat isolation (`ChatWindowSatellites` + `useClosePanelOnChatSwitch` deterministic teardown) + Desktop Micro Peek hover thumbnail preview.
-- **Other Mainstream Competitors (Hermes / OpenClaw / Codex / DeepSeek-Harness / Pi)**: Hermes, Codex, and DeepSeek-Harness are headless CLI blackboxes dumping static images or text; OpenClaw lacks in-chat split-screen live streaming; Pi lacks a sandbox GUI — none offer real-time streaming viewports or element-level human-agent co-piloting.
+- **SandboxAgentLivePeekPanel**: Specifically engineered for AI Agent discrete execution: event-driven 300ms-throttled SSE streaming (far less bandwidth than raw VNC streaming, at lossless resolution) + interactive ARIA/DOM `ElementOverlay` + direct handle injection into the instruction prompt (`InspectorInstructionInput`) + strict multi-chat isolation (`ChatWindowSatellites` + `useClosePanelOnChatSwitch` deterministic teardown) + Desktop Micro Peek hover thumbnail preview.
 
 ## Schema-Driven Structured Extraction
 
@@ -425,7 +420,7 @@ Once you have structured JSON from extraction, the agent can write it to a CSV o
 
 For Excel (`.xlsx`) files with multiple sheets, the agent can use the code execution tool with Python's `openpyxl` — the frontend automatically shows sheet tabs for switching between sheets.
 
-**vs competitors:** Most browser automation tools (e.g., BrowserAct) only produce a downloadable file. Myrm delivers data as a **live, interactive table** inside the conversation — users can explore, sort, and search before downloading.
+Myrm delivers data as a **live, interactive table** inside the conversation — users can explore, sort, and search before downloading.
 
 ## Vision Auto-Fallback (DOM → LLM)
 
@@ -453,13 +448,6 @@ When a page renders content via Canvas (charts, graphs) or complex SVG (infograp
 - **Structured output** — Works with schema-driven extraction too — Vision LLM produces JSON conforming to your schema.
 - **Zero extra cost when not needed** — If DOM text is sufficient, no screenshot or LLM call is made.
 
-### Competitor comparison
-
-No competitor offers automatic DOM-to-Vision fallback:
-- **Hermes**: Requires manual `browser_vision` tool call (agent must decide when to use it).
-- **Crawl4AI**: DOM-only extraction, no vision capability.
-- **OpenClaw**: No built-in browser extraction at all.
-
 ## On-Demand Media Extraction
 
 Extract all images, videos, and audio URLs from any page with a single tool call — no JavaScript writing required.
@@ -478,7 +466,7 @@ Extract all images, videos, and audio URLs from any page with a single tool call
 
 ### Key advantages
 
-- **On-demand** — Only extracted when needed, unlike competitors that dump media in every response.
+- **On-demand** — Only extracted when needed.
 - **Selector scoping** — Use the `selector` parameter to extract media from a specific page region.
 - **Lazy-load aware** — Resolves all common lazy-loading patterns including `data-srcset` and wildcard `data-*src*` attributes.
 - **Cross-frame dedup** — Extracts from all iframes with automatic URL deduplication across frames.
@@ -503,8 +491,6 @@ Myrm **does not** read your Chrome/Edge `History.db`, bookmark databases, or oth
 | Reuse login on a site you already use | **Extension Bridge** — agent controls your real Chrome tab with existing session | Bulk history/bookmark indexing |
 | Login once, stay logged in across agent runs | **Session Vault** — AES-256-GCM encrypted cookies + localStorage per domain | Cookie DB import from your profile |
 | Recall a URL you discussed with the agent | **`memory_search_tool` (corpus=sessions, opt-in)** | OS-level history search |
-
-**Industry alignment:** No major claw competitor (OpenClaw, Hermes, CoPaw, DeerFlow, CodePilot, LobsterAI, JiuwenClaw) ships an agent tool that reads `History.db` or bookmark JSON. Some products (e.g. Orca, Holaboss) offer one-time Chrome cookie/profile import into a built-in browser — a different architecture with the same user goal. CoPaw explicitly recommends `private_mode` when users do not want history/cookies exposed to agents.
 
 ## Persistent Session Vault (Cross-Session Login)
 
@@ -566,8 +552,6 @@ When the agent clicks "Sign in with Google", "Login with GitHub", or any link th
 | Agent visits GitHub, clicks "Sign in with Google" | Popup captured → agent observes OAuth flow → popup closes → agent back on GitHub, now logged in |
 | Web form with `target=_blank` link | New tab captured as child → agent continues on new page → closes it → returns to form |
 | Session Vault + OAuth | First time: popup captured, login completed, session saved. Next time: auto-restore skips OAuth entirely |
-
-No competitor (Hermes, OpenClaw, CoPaw, LobsterAI, DeerFlow, JiuwenClaw) implements automatic popup capture — verified by codebase scan of `page.on('popup')` across all reference repositories.
 
 ## Site Experience Store — Domain Intelligence That Grows With Use
 
@@ -675,7 +659,7 @@ This prevents the common industry problem of agents burning tokens and time on i
 
 ### Why This Matters
 
-| Without Myrm (Competitor Pain) | With Myrm (Our Advantage) |
+| Problem | How Myrm handles it |
 |--------------|-----------|
 | Agent loops endlessly on complex 3D rotation captchas (like Arkose/FunCaptcha) | Detects full spectrum challenges (Arkose, GeeTest, slide captchas), trips circuit breaker, and notifies human takeover |
 | Mobile web pages trigger `zhihu://` or app store redirects that blank out documents | Suppresses native app URI schemes and download redirects in-place, preserving page state |
@@ -748,8 +732,6 @@ Browser sessions are fully self-managing — you never need to manually start, s
 
 **What this means for you:** Start an agent, give it browsing tasks, walk away. If a browser crashes, login state is preserved in the encrypted Session Vault and restored automatically on the next request. If you run multiple agents concurrently, each gets isolated browser contexts — zero interference, zero manual coordination.
 
-**vs competitors:** BrowserAct requires manual `session list` / `session close` CLI commands to manage sessions. Other competitors (Hermes, OpenClaw, CoPaw) have no session lifecycle management at all. Myrm is fully autonomous.
-
 ### Protection Layers
 
 | Layer | What It Does | User Benefit |
@@ -768,17 +750,6 @@ Plus: 10 CAPTCHA types auto-detected with human takeover (see above), and a per-
 - Blocked IPs are replaced automatically with lossless session migration
 - The system adapts as it runs — once HTTP and Browser keep failing on site X where Stealth succeeds, requests start at L3 Stealth directly
 - Zero configuration required — all protections are enabled by default
-
-### How It Compares
-
-| Feature | Myrm | Crawl4AI | Others |
-|:--------|:----:|:--------:|:------:|
-| Proxy exponential backoff quarantine | Yes | No | No |
-| Per-domain circuit breaker | Yes | No | No |
-| Per-domain token bucket rate limiting | Yes | No | No |
-| Lossless session migration on block | Yes | No | No |
-| 10-provider CAPTCHA detection + HITL | Yes | No | No |
-| Per-domain adaptive tier escalation (L1→L2→L3) | Yes | No | No |
 
 ## Browser Extension Bridge
 
@@ -1012,7 +983,7 @@ If automatic installation fails (no network, insufficient disk space, etc.), Myr
 
 ### Why This Matters
 
-| Other Agent tools | Myrm |
+| Without automatic setup | Myrm |
 |-------------------|------|
 | Must run `playwright install chromium` in terminal | Automatic — just use the app |
 | Windows dependency errors confuse non-dev users | Clear diagnostics with fix instructions |
@@ -1027,7 +998,7 @@ When browser integration tests time out or crash, orphaned Chrome/Patchright chi
 | **Dev/CI only** | `tests/support/browser_process_cleanup.py` (Harness + Server copies) | `atexit` / pytest `sessionfinish` process-tree kill — **not shipped in the wheel** |
 | **Runtime** | `GlobalBrowserPool` health checks, `doctor.py`, pool/singleton orphan sweep | Production browser hygiene for agents |
 
-Hermes-agent mixes similar kill logic into production `browser_tool.py`; Myrm keeps pytest-only cleanup out of the agent runtime.
+Myrm keeps pytest-only cleanup out of the agent runtime.
 
 ## Browser Session & Security Management
 

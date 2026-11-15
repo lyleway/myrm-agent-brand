@@ -30,7 +30,7 @@ When the review runs as a **code-review-pipeline** (analyzer → security review
 - The **verifier** role confirms fixes and runs regression tests, **but does not auto-fix items marked `Needs user decision`**—those are handed back to you.
 - The pipeline's success criteria require **out-of-scope blockers escalated to user decision**, so a real risk can't vanish into an agent's fix list.
 
-This matters because Myrm's pipeline is agent-automated end-to-end. In competitor products the human is always in the loop at the PR interface, so they never needed to teach a verifier agent when to stop. Myrm must—and does.
+This matters because Myrm's pipeline is agent-automated end-to-end, so the verifier agent has to know when to stop and hand a decision back to you. Myrm builds that rule into the pipeline.
 
 ## Requirements traceability
 

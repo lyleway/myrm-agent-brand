@@ -1,6 +1,6 @@
 ---
 title: Memory System
-description: Cross-session memory with knowledge graph, 7-strategy anti-fragmentation, and intelligent forgetting.
+description: Cross-session memory with knowledge graph, 8-strategy anti-fragmentation, and intelligent forgetting.
 ---
 
 # Memory System
@@ -9,7 +9,7 @@ Myrm's memory system is the most complete implementation of the Agentic Memory O
 
 ## Memory Types
 
-The system supports **8 memory types** stored in SQLite + Qdrant (compared to Mem0's 3 types):
+The system supports **8 memory types** stored in SQLite + Qdrant:
 
 | Type | What It Remembers | Example |
 |------|------------------|---------|
@@ -133,7 +133,7 @@ When memory **extraction** fails (rate limits, transient DB locks, network blips
 - **Persistent SQLite retry queue** — failed extract jobs are enqueued with exponential backoff; a background worker drains the queue across restarts
 - **Trace hydrate resilience** — the Web UI re-fetches session trace up to 4 times so the timeline appears even after slow backend recovery
 
-Competitors typically surface a one-line error or require you to re-run the conversation; Myrm keeps the failure visible **and** retries automatically in the background.
+Myrm keeps the failure visible **and** retries automatically in the background.
 
 ## Dialectic Preference Reasoning (Cognitive Deriver)
 
@@ -147,7 +147,7 @@ When a conversation ends, the **Cognitive Deriver** runs in the background with 
 6. Core preferences go through **PreferenceStabilityStrategy** multi-observation validation (Candidate → Provisional → Active) before safe promotion to ProfileEntry, auto-injected into the system prompt
 7. Agent self-generated rules (AGENT_SELF) have a hard priority ceiling of HIGH, preventing them from claiming compression-immune slots
 
-Unlike Honcho's cloud-dependent approach requiring a third-party API key, Myrm's implementation is fully local, privacy-safe, and works offline. The system only notifies users on disruptive changes (contradict/supersede) — normal preference accumulation is completely silent.
+Myrm's implementation is fully local, privacy-safe, and works offline. The system only notifies users on disruptive changes (contradict/supersede) — normal preference accumulation is completely silent.
 
 ## Zero-Cost Goal Deduction (Dream Mechanism)
 
@@ -168,7 +168,7 @@ Myrm's **Working State** solves this with a dedicated `__working_state` Profile 
 
 Working State is not a second todo list or a Goal loop. It is a lightweight cross-session note: use `todo_write` for the current plan, Goal for an autonomous completion loop, and Memory/Wiki for durable knowledge.
 
-Compared with ChatGPT's Dreaming (passive, no task-specific focus), CLAUDE.md (manual maintenance), or third-party MCP plugins (configuration overhead), Working State is system-extracted, manually editable, and self-cleaning.
+Working State is system-extracted, manually editable, and self-cleaning.
 
 ## Profile Injection + Unified Memory Search (Prefix Cache Friendly)
 
@@ -186,11 +186,10 @@ Cross-session continuity: L1 **stable** profile injects automatically; **learned
 
 **Memory is on by default** for new users. **Conversation history search is decoupled** and off by default until you opt in.
 
-### How we compare (honest, Sep 2026)
+### Design Highlights
 
-Hermes splits semantic memory and session search into separate tools; CoPaw auto-injects history causing context bloat; OpenClaw and Codex lack deep adaptive multi-turn expansion, often truncating long code context. Myrm's architecture delivers distinct advantages:
 - **Two-Stage On-Demand Causal Expansion**: Initial retrieval returns high-density 700-char snippets with deep dive tips for minimal token overhead; when detailed context is required, the model invokes `memory_search_tool(corpus="sessions", expand_conversation_id=..., expand_message_id=..., expand_window=...)` to pull up to 4000 characters of full multi-turn context with automatic anti-recursion protection.
-- **Single corpus ACL** + **GUI opt-in sessions** + **Incognito fully disables memory** + **Evidence N** citation UI. OpenClaw uses a similar corpus model; we add GUI privacy controls and unified citations.
+- **Single corpus ACL** + **GUI opt-in sessions** + **Incognito fully disables memory** + **Evidence N** citation UI.
 
 - **Pluggable storage backends without touching source** — Myrm ships a zero-config local stack (SQLite + embedded Qdrant) and accepts any conforming backend via `VectorStoreConfig(mode=REMOTE, url, api_key)` routed through a single factory entry point. The memory layer is assembled against 8 role-separated Protocols (vector / relational / graph / conversation-search / embedding / cache / lifecycle hooks), so an upper-layer tool contract stays constant while the physical store swaps — the same principle JDBC drivers popularized, but enforced at assembly time with typed Protocols instead of a runtime reflection registry. Competitors' runtime driver-registry proposals (Hermes-style "advanced providers bolted on") add an env-var selection layer Myrm deliberately avoids: production callers inject configuration explicitly, keeping behavior auditable and type-safe.
 
@@ -207,7 +206,7 @@ Hybrid retrieval is industry consensus, but a keyword channel that rebuilds its 
 
 ## Brand Style Memory Board (Brand Studio)
 
-Myrm is the only agent product that turns **brand identity** into an editable GUI that is stably injected into the agent's context — so AI-generated deliverables (copy, design, HTML, PPT) automatically match your brand.
+Myrm turns **brand identity** into an editable GUI that is stably injected into the agent's context — so AI-generated deliverables (copy, design, HTML, PPT) automatically match your brand.
 
 - **Structured brand form** — Settings → Knowledge → Brand Style: name, tagline, primary/secondary/accent colors, font, tone, and taboos, with a native color picker, live preview card, empty-state guidance, and hex field validation.
 - **Stored as `brand_*` profile memories** — the same profile memory channel the agent already reads, injected via the stable "Global User Profile" layer (priority 1) on the first frame of every session, without breaking the prompt cache.
@@ -245,11 +244,11 @@ Myrm embeds a **lifecycle strip** inside the **Memory Insight Panel** on each as
 
 When extraction fails, a **Retry extraction** button re-runs it with one click (optimistic pending — no need to resend the message).
 
-**Engineering → user value**: live SSE updates plus historical trace hydration; `messageCreatedAtMs` filtering prevents stale events from polluting new messages. Competitors (OpenClaw, Hermes, CoPaw, etc.) offer no equivalent per-message visualization.
+**Engineering → user value**: live SSE updates plus historical trace hydration; `messageCreatedAtMs` filtering prevents stale events from polluting new messages.
 
 ## AMO Operations — Full Coverage
 
-The AMO paradigm (2025-2026) defines four core operations that a complete memory system must support. Anthropic's Dreaming covers steps 1-2; Mem0 covers Store and partial Retrieve. Myrm implements all four with production-grade depth:
+The AMO paradigm (2025-2026) defines four core operations that a complete memory system must support. Myrm implements all four with production-grade depth:
 
 | Operation | What It Does | Myrm Implementation |
 |-----------|-------------|-------------------|
@@ -300,7 +299,7 @@ In hybrid retrieval architectures, different retrieval streams (sparse FTS, dens
 Myrm adopts an enhanced **Reciprocal Rank Fusion (RRF)**:
 $$RRF(d) = \sum_{s \in S} w_s \cdot \frac{1}{k + rank_s(d)}$$
 
-with rank decay smoothing parameter $k=60$. To completely eliminate rank jitter caused by minor network latency fluctuations during parallel asynchronous queries, Myrm designed the industry's first **Four-Tier Mathematical Deterministic Tie-Breaker (`fuse_rrf_deterministic`)**:
+with rank decay smoothing parameter $k=60$. To completely eliminate rank jitter caused by minor network latency fluctuations during parallel asynchronous queries, Myrm designed a **Four-Tier Mathematical Deterministic Tie-Breaker (`fuse_rrf_deterministic`)**:
 1. **$10^{-9}$ Epsilon Score Bucketing**: Uses `round(score, 9)` for primary descending sorting, eliminating machine rounding discrepancies at $10^{-17}$ precision across hardware architectures;
 2. **Multi-Source Consensus Count Priority**: In the event of a tie, candidates retrieved by more independent sources (`len(hit_by)` descending) are prioritized, honoring the first-principle heuristic that "cross-source consensus outweighs single-source outliers";
 3. **Natural Entity ID Lexicographical Fallback**: Final-tier ties are resolved deterministically by entity identifier (`key_func(item)` ascending), completely immunizing downstream pipelines from Python hash/dict iteration non-determinism and flaky tests;
@@ -308,9 +307,9 @@ with rank decay smoothing parameter $k=60$. To completely eliminate rank jitter 
 
 ## Anti-Chitchat Memory (No-Op Default)
 
-Mem0 and Codex extractors lean toward **High Recall**, eagerly pulling transient thoughts ("Hello", "It's sunny today") into the database. Over time, this drastically dilutes meaningful constraints and pollutes the RAG context.
+High-recall extractors eagerly pull transient thoughts ("Hello", "It's sunny today") into the database. Over time, this dilutes meaningful constraints and pollutes the RAG context.
 
-Myrm invented the **No-Op Default (Strict Precision)** paradigm:
+Myrm uses a **No-Op Default (Strict Precision)** paradigm:
 - The underlying LLM extractor is heavily penalized for outputting trivialities.
 - It is instructed to default to returning an empty array `[]` representing No-Op.
 - Only critical business constraints (e.g., "I must use Python 3.14") and high-leverage knowledge cross the `0.6` importance threshold.
@@ -346,7 +345,7 @@ Every memory recall is wall-clock time-guarded so a slow or hung backend can nev
 - **Transparent degradation** — the LLM is told which corpus timed out, so it can adapt (e.g., answer from remaining corpora or search again) rather than hallucinate from missing context. When a degraded recall yields **no results at all**, the tool says so explicitly — *"Memory search timed out. Try a more specific query or retry."* — instead of the neutral "no memories found", so the model never mistakes a retrieval failure for a genuinely empty memory.
 - **Coverage everywhere** — the memory context middleware (`get_context`), the MCP `memory_recall` endpoint, and the `memory_search_tool` all share the same fail-open guarantee with identical degradation semantics, and the MCP adapter also accepts `categories`/`tags` as a raw list, a JSON array, or a comma-separated string (with `null`/blank entries dropped) so any LLM calling shape parses reliably.
 
-Most competitors either have no retrieval timeout at all (a hung backend freezes the Agent) or apply a timeout to a single corpus only. Myrm's uniform, transparent fail-open across the entire recall path keeps answers fast and honest even when infrastructure degrades.
+Myrm's uniform, transparent fail-open across the entire recall path keeps answers fast and honest even when infrastructure degrades.
 
 ### Retrieval Sufficiency Guard
 
@@ -394,7 +393,7 @@ The result: your AI assistant understands context from all your tools, not just 
 
 With the **Wiki** builtin tool group enabled on an agent profile, the Agent automatically gets the ingest, query and apply tools; manual compile and vault maintenance run from Settings and the REST API. Write paths include file/URL ingest, Save to Wiki from chat, post-compaction session-note archive, and large-upload hints. All paths use one unified wiki directory; Settings shows vault health badges (`vault ready` / `legacy migrated`). Consumption paths include wiki_query hybrid search, settings overview queries, and the 3D knowledge graph. The Brain page provides a full GUI for browsing concepts, editing content, hybrid search, reviewing pending edits, and exploring the graph. Each user gets an isolated wiki directory.
 
-Need a visual summary? Ask the agent to generate mindmaps, timelines, flowcharts, or any of the 13+ Mermaid chart types directly in chat — rendered live with theme-adaptive styling. Unlike template-locked systems (RAGFlow uses 7 fixed YAML templates), Myrm's agent generates any visualization on demand with zero pre-computation cost.
+Need a visual summary? Ask the agent to generate mindmaps, timelines, flowcharts, or any of the 13+ Mermaid chart types directly in chat — rendered live with theme-adaptive styling. Myrm's agent generates any visualization on demand with zero pre-computation cost.
 
 ## Intelligent Forgetting & Incognito Mode
 
@@ -412,7 +411,7 @@ Three forgetting modes: **DELETE** (permanent remove), **ARCHIVE** (deactivate w
 
 ## Memory Staleness Defense
 
-Mem0's 2026 benchmark identified "memory staleness" as the hardest open problem — high-frequency memories that become outdated lead to confidently wrong answers. Myrm's 8-layer defense:
+Memory staleness is a hard open problem — high-frequency memories that become outdated lead to confidently wrong answers. Myrm's 8-layer defense:
 
 | Layer | Mechanism | Effect |
 |-------|-----------|--------|
@@ -425,9 +424,9 @@ Mem0's 2026 benchmark identified "memory staleness" as the hardest open problem 
 | 7 | LLM staleness review (per-fact TTL + semantic validation) | Facts past their expiry get LLM review — KEEP/EXTEND/REMOVE |
 | 8 | User explicit correction action | Correction chains + penalty scoring |
 
-## 7-Strategy Anti-Fragmentation System
+## 8-Strategy Anti-Fragmentation System
 
-Long-running agents accumulate thousands of memories that inevitably fragment — duplicates, outdated entries, and noise dilute retrieval quality. Unlike competitors that offer no fragmentation defense (Hermes acknowledges the problem but provides zero mitigation), Myrm deploys **8 autonomous strategies** working in concert:
+Long-running agents accumulate thousands of memories that inevitably fragment — duplicates, outdated entries, and noise dilute retrieval quality. Myrm deploys **8 autonomous strategies** working in concert:
 
 | Strategy | Function | Key Metric |
 |----------|----------|-----------|
@@ -458,7 +457,7 @@ Myrm's memory maintenance engine runs specialized modules that keep memory organ
 
 Hash matching (O(1), no embedding call) → Vector similarity → LLM semantic judgment. Four outcomes: SKIP, UPDATE_REPLACE, UPDATE_MERGE, or KEEP_BOTH.
 
-Entity matching uses exact `=` comparison (not substring matching), so distinct entities like "Sam" and "Samsung" or "Apple" and "Pineapple" are never confused — a known issue in competitors that rely on rule-based NER with substring deduplication.
+Entity matching uses exact `=` comparison (not substring matching), so distinct entities like "Sam" and "Samsung" or "Apple" and "Pineapple" are never confused.
 
 ### Evolution History Timeline (Memory Detail)
 
@@ -468,7 +467,7 @@ Every merged or corrected memory shows its full evolution trail in the memory de
 - **Correction chain** — memories fixed via the correct operation show a "Corrects xxx" entry linking back to the superseded version, so every error fix stays traceable
 - **Deterministic consolidation** — three-state merging (confirm/supplement/replace) completes in milliseconds; only the ambiguous mid-similarity band escalates to LLM arbitration; user-locked memories are immune to automatic merges
 
-Competitors mostly update memories with silent overwrites — you never learn why a memory changed. Myrm makes every memory's origin, revision count, rationale, and corrections fully transparent and auditable.
+Myrm makes every memory's origin, revision count, rationale, and corrections fully transparent and auditable.
 
 ### Recurrence Detection
 
@@ -518,7 +517,7 @@ Users can directly manage memories through natural language in conversation — 
 - **HITL approval** — Configurable per-agent `approval_required` flag routes modifications through a Governance approval queue before writing
 - **Cross-Agent sync** — Corrections propagate to SharedContext via policy-based auto-approve, ensuring all bound agents stay current
 
-This Agent-first approach eliminates the need for separate feedback pipelines — competitors require CLI tools (`memory feedback --text`) because they lack an integrated Agent.
+This Agent-first approach eliminates the need for separate feedback pipelines.
 
 ### One-Click Rollback
 
@@ -546,7 +545,7 @@ Discoveries include actionable suggestions that the agent proactively surfaces v
 
 ## Shared Context — Cross-Agent Knowledge Sharing
 
-Shared Context lets you create curated knowledge spaces that multiple agents, channels, or conversations can access. Unlike file-based project context (PilotDeck's `MEMORY.md` approach), Myrm's Shared Context is a governed, multi-tier system:
+Shared Context lets you create curated knowledge spaces that multiple agents, channels, or conversations can access. Unlike plain file-based project context, Myrm's Shared Context is a governed, multi-tier system:
 
 **6 binding target types** — attach context to agents, channels, cron jobs, conversations, tasks, or entire projects.
 
@@ -576,11 +575,10 @@ Myrm automatically injects a **Scope Boundary declaration** at the prompt level,
 
 - **Zero configuration** — auto-injected when global memories exist, skipped when none
 - **Zero performance cost** — fixed text participates in Prefix Cache, no latency impact
-- **Industry-first** — comprehensive competitor research confirms no other product implements instruction boundary control in multi-agent shared memory scenarios
 
 ## Memory GUI Management
 
-A comprehensive 40+ component interactive GUI replaces the traditional plain-text file approach (like MEMORY.md). Every aspect of the memory system is manageable through rich visual interfaces — while competitors like Hermes Agent have zero memory management UI in their dashboard.
+A comprehensive 40+ component interactive GUI replaces the traditional plain-text file approach (like MEMORY.md). Every aspect of the memory system is manageable through rich visual interfaces.
 
 - **6-Tab Classification** — pending, all, context, shared, recall, and trash views for instant navigation
 - **Rich Memory Cards** — each memory displays its type icon, timestamp, content preview, and action buttons (edit/delete/approve)
@@ -597,7 +595,7 @@ A comprehensive 40+ component interactive GUI replaces the traditional plain-tex
 - **Injection Safety** — every write is scanned before it is stored (`scan_memory_content`): a high-confidence prompt injection is rejected with no approval path, credential leaks and password-like secrets are redacted, invisible Unicode is stripped, and instruction-shaped or low-score injection text is stored with a warning (verdicts BLOCKED / REDACTED / WARN / CLEAN). When memory is injected, stored text passes through `defang_markup`, so a stored value can neither close the `<user_memory_context>` block nor open an instructions block, and the block states that agent instructions take precedence over memory content
 - **Export/Import** — full memory export with dry-run preview before import (supports 18 import sources, including Claude Code, Claude, Cursor, Hermes, Codex, and **mem0** — upload a mem0 export JSON in Settings → Memory for auto-detect, translated source label, and mapping preview before confirm)
 - **New User Guide** — built-in MemoryGuide walks first-time users through the system
-- **Save to Memory Button** — one-click save any AI reply to long-term semantic memory directly from the chat action bar. 3-state feedback (idle → saving → saved), duplicate prevention, and 5-language i18n. No competitor offers this in-chat GUI shortcut
+- **Save to Memory Button** — one-click save any AI reply to long-term semantic memory directly from the chat action bar. 3-state feedback (idle → saving → saved), duplicate prevention, and 5-language i18n.
 
 ## Memory Health
 
@@ -605,7 +603,7 @@ The diagnostic system monitors memory quality with quantified health scores and 
 
 **Memory Doctor (write-read conformance benchmark; part of Memory Labs, off by default)** — one click runs a real consistency check: the agent actually writes and re-reads 20 scenarios across 10 memory categories, then scores recall quality (recall@5 / NDCG@5 / MRR) and retrieval latency (P50/P95/P99). Every run is archived in an audit ledger and rendered as a historical trend panel:
 
-- **Latency P50/P95/P99 trend (unique)** — as memory grows, retrieval can get slower; P50/P95/P99 plotted over time is the only performance signal that catches an agent "silently getting slower" while quality metrics stay flat (P99 exposes the slowest 1% tail before averages move). Per-run deltas are colored (faster = green, slower = red) so regressions surface at a glance.
+- **Latency P50/P95/P99 trend** — as memory grows, retrieval can get slower; plotting P50/P95/P99 over time catches an agent "silently getting slower" while quality metrics stay flat (P99 exposes the slowest 1% tail before averages move). Per-run deltas are colored (faster = green, slower = red) so regressions surface at a glance.
 - **Category pass rates** — regressions are localized to the exact memory category (profile, workflow, knowledge update, …) instead of a single aggregate score.
 - **Model-switch drift hints** — if the embedding model changed between runs, the panel warns that older scores may not be comparable.
 
@@ -618,7 +616,7 @@ Memory persistence runs on an **embedded vector store** with zero Docker depende
 - **Isolated fallback instances** — even in degraded in-memory mode, each path keeps its own isolated store; separate volumes never cross-contaminate each other's data.
 - **Burn-after-use volumes** — throwaway memory volumes for evaluation runs and isolated workspaces are explicitly evicted (client closed, file handles released) so the directory can be removed cleanly with zero residual handles or leaks.
 
-This is what keeps memory reliable in containers, read-only mounts, and capacity-limited sandboxes — the environments where competing memory systems typically fail at startup.
+This is what keeps memory reliable in containers, read-only mounts, and capacity-limited sandboxes.
 
 ### Persistence Visibility
 
@@ -826,7 +824,7 @@ When you change the embedding model in Settings, previously stored memories are 
 
 ## Zero-Model-Cost Deterministic Behavioral Measurement
 
-Traditional AI memory frameworks (e.g., Mem0, Letta) periodically awaken an LLM in the background to perform "reflection" or batch summarization for computing user active routines, peak hours, and response latency. This introduces two fatal flaws:
+Periodically awakening an LLM in the background to perform "reflection" or batch summarization for computing user active routines, peak hours, and response latency introduces two flaws:
 1. **Exploding Token Bills & Numerical Hallucinations**: Computing trivial timestamp diffs and frequency counts consumes thousands of tokens per batch, and models frequently hallucinate or miscalculate cross-timezone intervals.
 2. **Cascading Batch Failures**: A single rate-limit error (HTTP 429) fails the entire multi-hour batch extraction.
 
@@ -854,7 +852,7 @@ In long-running complex workflows and multi-agent coordination, traditional grap
 Myrm provides **rigorous Induced Subgraph Pushdown and robust Causal Traversal**:
 
 ### 1. Mathematical Induced Subgraph Pushdown
-- **The Problem**: Experimental graph features in traditional frameworks (e.g. Mem0/Letta) pull relationships using arbitrary `LIMIT` caps on global tables. As graph density grows, edges between visible viewport nodes get silently dropped, creating misleading "orphan islands" on force-directed canvases and zeroing out node degree metrics.
+- **The Problem**: Pulling relationships with arbitrary `LIMIT` caps on global tables means that, as graph density grows, edges between visible viewport nodes get silently dropped, creating misleading "orphan islands" on force-directed canvases and zeroing out node degree metrics.
 - **Pushdown Solution**: The Memory Command Center route (`GET /api/v1/memory/command-center/graph`, always mounted) passes the exact viewport node IDs (`filtered_node_ids`) directly down to the storage engine.
 - **SQL Execution**: `sqlite_store.py` executes `WHERE source_id IN (...) AND target_id IN (...)` with parameterized bindings, short-circuiting on empty lists and returning every edge between the selected nodes.
 

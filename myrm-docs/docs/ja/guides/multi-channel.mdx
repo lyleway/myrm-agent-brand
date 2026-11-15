@@ -652,7 +652,7 @@ IM経由リモート操作は文脈を決して欠損しない——四層が継
 
 **仕組み：** エージェントのメッセージ処理時、一貫`message_id`をAgent SnapshotStoreからDBまで追跡。`/undo`で削除文ID群を回収し、対応ファイルスナップショットを探索復元。ユーザーは地域化確定文を見る（例「↩ Undone: 2 message(s) removed. ↩ Reverted 3 file(s).」）。
 
-**意義：** 競合（OpenClaw・Hermes・DeerFlow）のファイル revert はデスクトップGUIやCLIのみ。他製品にIMチャネル内undo/retry連動ファイル revert は存在しません。つまりスマホからエージェントにファイルを触らせて安全——失敗時は`/undo`一発で修復。
+**意義：** ファイル revert は IM チャネル内の undo/retry コマンドと連動します。つまりスマホからエージェントにファイルを触らせて安全——失敗時は`/undo`一発で修復。
 
 ## チャネル自己回復と信頼性
 
@@ -910,7 +910,7 @@ WeComは二統合式：
 | 式 | 用途 | 機能 |
 |------|----------|----------|
 | 標準Webhook | 企業自建アプリ | 暗号検証＋受動返答＋能動push |
-| AI Bot | 知能客服 | 公式AI Bot議定＋streaming 返答 |
+| AI Bot | AIカスタマーサポート | 公式AI Botプロトコル＋streaming 返答 |
 
 両式対応：
 - XML文暗号/復号（AES-CBC）
@@ -926,9 +926,9 @@ WeComは二統合式：
 
 ### WeChat個人二重チャネル
 
-| 式 | 議定 | 機能 |
+| 式 | プロトコル | 機能 |
 |------|----------|----------|
-| iLink | サードパーティ議定層 | 個人垢送信＋グループ chat |
+| iLink | サードパーティプロトコル層 | 個人垢送信＋グループ chat |
 | Official Account | 公式API | 受動返答＋テンプレ文＋下書き箱HITL |
 
 ### マルチチャネルDMセッション Enclave と毒化防止ゲート
@@ -943,7 +943,7 @@ WeComは二統合式：
 
 モバイルIMチャネルからAI相棒をリモート操作時、高権限操作（cron予定変更や機密ツール呼出等）はMyrm統一ネイティブ承認管（`ApprovalRegistry`）で警護：
 
-- **非 block 非同期並行**：CLI系競合 daemon に多い単一ファイル`fcntl.flock` deadlock に完全免疫
+- **非 block 非同期並行**：単一ファイル`fcntl.flock` deadlock に完全免疫
 - **適応複合カード界面**：
   - **Feishu / DingTalk / Telegram / Slack / Discord**： chat 流にネイティブ`ActionButton`要素付き対話カードを直接配送（`✅ 承認` / `❌ 拒否`）
   - **WeChat / iMessage / SMS**：文面命令解析（`/approve`）とApple Watch Tapback 👍絵文字身振りに継ぎ目なく劣化

@@ -155,7 +155,6 @@ export const COMPARE_ROW_KEYS = [
   'configSync',
   'taskResilience',
   'kanbanUI',
-  'kanbanConcurrentQueue',
   'taskSkillConfig',
   'acceptanceContract',
   'projectMilestone',
@@ -230,7 +229,6 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
   automation: [
     'subAgent',
     'kanbanUI',
-    'kanbanConcurrentQueue',
     'taskSkillConfig',
     'acceptanceContract',
     'projectMilestone',

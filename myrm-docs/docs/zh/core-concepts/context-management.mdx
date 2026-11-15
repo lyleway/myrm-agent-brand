@@ -38,7 +38,7 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
 
 ### 第 1 层：即时过滤（ContextBudgetGuard）
 
-大工具输出（文件内容、搜索结果等）由智能预算守卫即时处理。区别于竞品对每个工具设置固定截断阈值的做法，Myrm 采用整体预算管理：
+大工具输出（文件内容、搜索结果等）由智能预算守卫即时处理。Myrm 采用整体预算管理，而非对每个工具设置固定截断阈值：
 
 - **智能免除**：文件读写工具免截断，避免"读取→截断→重读"死循环
 - **结构感知**：JSON/XML/CSV 输出使用结构化裁剪（保留 schema），而非暴力截字符
@@ -97,7 +97,6 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
   - *Recent 去噪区（4~8 轮前）*：提取语义骨架（代码提取函数签名与前 20 行核心定义，命令提取错误栈与退出码，搜索提取命中关键句），去除冗余格式空白与重复数据；
   - *Archived 归档区（>8 轮）*：退化为单行签名收据（目标 + 终态结论 + 产物 ID）；
 - **多模态与快照双引擎联动**：长任务中生成的大量高清网页截图/视觉分析 Base64 载荷自动脱水为本地轻量引用句柄，防爆 100K 上下文；所有被压缩的原始输出落入 SQLite/磁盘快照库，支持按指纹句柄零成本溯源回查，杜绝传统截断造成的重复工具调用。
-- **主流竞品对比**：Hermes 无生命周期管理、长会话 Token 暴涨，OpenClaw 无推理锚点易逻辑漂移，DSH 缺少块级 Cache 防抖，Pi Agent 的单条工具输出非全留即全丢；Myrm 按活跃区、去噪区、归档区三档分级保留工具输出。
 
 ### 第 4 层：结构化摘要
 
@@ -123,7 +122,7 @@ Myrm 上下文管理确保 Agent 在 200+ 轮对话中不丢信息，并通过�
 
 ## 可逆压缩
 
-不同于永久丢弃压缩内容的竞品，Myrm 压缩**可逆**：
+Myrm 压缩**可逆**：
 
 - 工具输出卸载到 `.context/` 存储，非删除
 - 归档检查点在压缩前捕获完整状态
@@ -179,8 +178,6 @@ Myrm 在三个关键时刻自动预热 Anthropic/Qwen 服务端前缀缓存：
 2. **上下文压缩后** — 上下文压缩重写消息列表后，立即预热新前缀，避免下条消息缓存未命中。
 3. **空闲保活** — Agent 空闲超过 4 分钟时，后台 `CacheKeepAliveManager` 每 4 分钟对已缓存的前缀发送一次零输出 probe，防止提供商 5 分钟 TTL 过期。用户暂停思考后继续对话时可免于冷启动，每次 probe 按缓存读取价计费。活跃对话期间自动暂停，LLM Failover 时自动替换。
 
-这是一项独家能力——所有竞品框架均未实现提示词缓存预热或空闲保活。
-
 ### 保护特性
 
 | 特性 | 说明 |
@@ -200,7 +197,7 @@ Myrm 在三个关键时刻自动预热 Anthropic/Qwen 服务端前缀缓存：
 | **L2: 完整性校验** | 压缩后验证移除孤立工具消息并裁剪部分匹配的 AI 消息 | 压缩完成后 |
 | **L3: 悬空调用修复** | 前 LLM 中间件为中断/超时的工具调用插入合成错误结果（覆盖 3 种调用来源） | 每次 LLM 调用前 |
 
-彻底消除竞品在会话截断后频繁出现的 `Tool message must follow tool_calls` API 拒绝错误。
+彻底消除会话截断后可能出现的 `Tool message must follow tool_calls` API 拒绝错误。
 
 ### 会话级路由亲和
 
@@ -249,14 +246,14 @@ Myrm 自动发现并注入项目级规则文件，使 Agent 遵循团队约定�
 - **inode 去重** — 符号链接重复文件仅注入一次
 - **YAML frontmatter 剥离** — 仅注入人类可读正文
 
-### 竞品对比
+### 上下文文件能力
 
-| 能力 | Myrm | Cursor IDE | Claude Code | Hermes |
-|------|------|-----------|-------------|--------|
-| 支持格式 | **15+** | .mdc + AGENTS.md | CLAUDE.md + AGENTS.md | SOUL.md |
-| 渐进式发现 | 是（tracker） | 否（IDE 层） | 是（per-dir AGENTS.md） | 否 |
-| KV Cache 安全 | 是（tool result 追加） | N/A（IDE） | 未知 | 否 |
-| 注入安全扫描 | 是 | 未知 | 否 | 否 |
+| 能力 | Myrm |
+|------|------|
+| 支持格式 | **15+** |
+| 渐进式发现 | 是（tracker） |
+| KV Cache 安全 | 是（tool result 追加） |
+| 注入安全扫描 | 是 |
 
 ## 思考内容管理
 
@@ -309,13 +306,13 @@ Myrm 自动发现并注入项目级规则文件，使 Agent 遵循团队约定�
 
 **分支作用域合并与物理事实对账**：当主会话触发上下文压缩时，传统架构容易遗忘子 Agent 在分支中修改的代码文件与产生的重要交接。Myrm 通过 `merge_subagent_branch_artifacts` 递归收集关联子 Agent 的文件变动，由 `reconcile_summary_execution_state` 实施物理落盘对账，并由 `merge_subagent_handovers_into_summary` 确定性归并关键产物至 `StructuredSummary`，从源头杜绝多智能体任务中的"分支失忆"与重复委派。
 
-**子 Agent 压缩安全**：子 Agent 上下文压缩时，同样的流水线保护生效——`extract_protected_head` 保护前导系统消息，摘要以 `HumanMessage`（而非 `SystemMessage`）注入以保护提示词缓存，`ensure_tool_pair_integrity` 验证消息结构完整性。压缩后子 Agent 上下文始终以合法系统消息开头，从架构层面消除了竞品中常见的「压缩后 assistant-first 被拒」失败模式。
+**子 Agent 压缩安全**：子 Agent 上下文压缩时，同样的流水线保护生效——`extract_protected_head` 保护前导系统消息，摘要以 `HumanMessage`（而非 `SystemMessage`）注入以保护提示词缓存，`ensure_tool_pair_integrity` 验证消息结构完整性。压缩后子 Agent 上下文始终以合法系统消息开头，从架构层面消除了「压缩后 assistant-first 被拒」的失败模式。
 
-**为什么重要**：竞品将"让子 Agent 处理长日志，主 Agent 只看结果"描述为目标——Myrm 已通过零信息丢失（`file_read_tool` 读 `vault://`，支持行号范围）、聊天内 **VaultArtifactCard** 与结构化交接状态完整实现；无需额外 LLM vault 元工具。
+**为什么重要**：让子 Agent 处理长日志、主 Agent 只看结果——Myrm 已通过零信息丢失（`file_read_tool` 读 `vault://`，支持行号范围）、聊天内 **VaultArtifactCard** 与结构化交接状态完整实现；无需额外 LLM vault 元工具。
 
 ## 会话树多分支物理工作区原子隔离
 
-在支持回退（Rewind）与多方案分支尝试（Fork/Branching）的长程开发场景中，传统 Agent（如 Hermes-Agent、DeepSeek-Harness、OpenClaw）普遍存在**沙箱工作区物理状态与会话历史脱节（脑裂 Split-Brain）**的致命问题。用户回退会话后，物理工作区残留的代码改动与被污染的待办清单仍被持续注入，导致模型陷入幻觉。
+在支持回退（Rewind）与多方案分支尝试（Fork/Branching）的长程开发场景中，**沙箱工作区物理状态与会话历史脱节（脑裂 Split-Brain）**会带来严重问题。用户回退会话后，物理工作区残留的代码改动与被污染的待办清单仍可能被持续注入，导致模型陷入幻觉。
 
 Myrm 把任务状态绑定到消息树：`fold_branch_todo_state` 从当前分支自己的消息重建待办清单，服务端在每次会话树变更后对齐工作区待办文件：
 
@@ -371,17 +368,17 @@ Agent 可在会话中创建结构化笔记 — 零 API 成本持久于上下文�
 当上下文窗口真正耗尽（例如模型返回 `CONTEXT_OVERFLOW` 且恢复重试已用尽）时，Myrm 以**归零阈值**强制压缩——而非尽力而为：
 
 - **`emergency_compact`** 先强制裁剪此前步骤中的大结果（仅保留最新一组工具调用），再构建 `ContextConfig(max_context_tokens=1, compress_min_save=0, keep_recent_calls=2)` + `dynamic_min_save=0`，立即压缩保留的两组之外的所有工具调用。
-- 对话绝不会因溢出报错卡死——这正是竞品（如 browser-use 的 `compact_every_n_steps`）需要修 bug #5401 才达到的「零阈值仍压缩」语义，Myrm **一开始就内置正确实现**。
+- 对话绝不会因溢出报错卡死——「零阈值仍压缩」语义由 Myrm 内置保证。
 - 因为底层仍是同一套优先级感知压缩，用户消息始终完整，保留的两组先给模型还没读过的结果，再给优先级最高的结果。
 
-### vs 竞品固定步数触发
+### 压缩行为
 
-| 维度 | Myrm | browser-use（固定步数） |
-|--------|------|--------------------------|
-| 触发依据 | 真实 token 占用 + 进度感知动态阈值 | 固定 `compact_every_n_steps` |
-| 零阈值溢出兜底 | 内置始终可用 | 需 #5401 修复 |
-| 上下文健康时的浪费 | 无——不需要就不压缩 | 每 N 步照压，白烧 token + 破坏缓存 |
-| Prompt cache 保护 | hot cache bypass + 防抖 + min_save 下限 | 无 |
+| 维度 | Myrm |
+|--------|------|
+| 触发依据 | 真实 token 占用 + 进度感知动态阈值 |
+| 零阈值溢出兜底 | 内置始终可用 |
+| 上下文健康时的浪费 | 无——不需要就不压缩 |
+| Prompt cache 保护 | hot cache bypass + 防抖 + min_save 下限 |
 
 ## 辅助模型防护
 
@@ -397,7 +394,7 @@ Myrm 通过**架构级 correct-by-construction 保证**而非运行时检测来�
 2. **角色隔离**：从数据库重载聊天历史时，`compacted_summary` 以 `assistant` 角色（AIMessage）注入，永远不会被 HumanMessage 检查器误匹配。
 3. **标记纵深防御**：所有合成 user 角色消息携带 `UNVERIFIED_CONTEXT_MARKER` 与 `<memory-context>` / `<pre_compact_recall_context>` 标签，提供额外语义边界。
 
-**vs. 竞品**：Hermes 使用 `_is_real_user_message()` —— ~120 行运行时检查器，每次压缩时检查 4 种 flag + 5 种前缀 + 压缩元数据。每新增一种合成消息类型都需同步更新检查器，维护负担大且存在绕过风险。Myrm 的架构从结构上消除了误识别的可能性。
+Myrm 的架构从结构上消除了误识别的可能性。
 
 ## 7 层超大输出纵深防护
 
@@ -413,9 +410,9 @@ Myrm 通过**架构级 correct-by-construction 保证**而非运行时检测来�
 | **L6** | Hook Output Spiller | Hook 输出超 2500 token | 落盘 + 返回截断预览及文件路径 |
 | **L7** | Background Output Spill | Bash 后台命令输出 | 自动 spill 超大后台进程输出到磁盘 |
 
-**完整数据保留**：竞品替换超大输出为简短指令（原数据丢失）或仅做字符截断，Myrm 的 vault 机制保留 100% 原始内容。Agent 可通过 `file_read_tool(paths=["vault://..."], line_range="100:200")` 按需精确读取任意片段。
+**完整数据保留**：Myrm 的 vault 机制保留 100% 原始内容。Agent 可通过 `file_read_tool(paths=["vault://..."], line_range="100:200")` 按需精确读取任意片段。
 
-**vs. 竞品**：nanobot 使用单层"in-flight context governor"，用 bounded instruction 替换工具输出——原始数据丢失。OpenClaw 使用 2 层截断（per-result + aggregate budget）+ 文件 spill——可用但缺乏 vault 协议和前端可视化。Myrm 的 7 层方案确保每条工具路径（MCP、bash、浏览器、子 Agent、hooks）都有专属防护和独立 fallback 链。
+**覆盖范围**：Myrm 的 7 层方案确保每条工具路径（MCP、bash、浏览器、子 Agent、hooks）都有专属防护和独立 fallback 链。
 
 ### 编译器级文件读取护栏（三上限）
 
@@ -431,7 +428,7 @@ Myrm 通过**架构级 correct-by-construction 保证**而非运行时检测来�
 
 **完整行边界截断**：超出预算的部分在完整行边界截断，绝不切开一行代码，模型看到的永远是完整语法单元，不会收到"半行垃圾"。同时返回**预计算的续读位置**（`file.txt:offset-`），大文件接着读不靠猜。
 
-**显示层截断，磁盘零改动**：Myrm 的 per-line clamp 发生在展示层——磁盘上的文件一字未动。这与完整性门禁（`FileIntegrityGuard` 的先读后写 / 版本匹配）天然兼容：门禁拿到的磁盘 hash 与模型"看到"的内容一致，编辑校验不会因截断而误判。竞品（如 Hermes）在内容层 clamp，读到的内容已被改写，会污染读记录。
+**显示层截断，磁盘零改动**：Myrm 的 per-line clamp 发生在展示层——磁盘上的文件一字未动。这与完整性门禁（`FileIntegrityGuard` 的先读后写 / 版本匹配）天然兼容：门禁拿到的磁盘 hash 与模型"看到"的内容一致，编辑校验不会因截断而误判。
 
 **零配置开箱即用**：默认值对齐业界最佳实践，无需任何配置即可拦截 hostile 文件，防止读文件撑爆上下文与 Token 账单。
 
@@ -486,14 +483,14 @@ Myrm 对后台辅助任务（如自动生成会话标题）的 Token 消耗进�
 
 进度条使用 **upsert 逻辑**——心跳更新覆盖同一条目（不堆叠），3 秒去抖确保压缩很快完成的 API 模型用户完全看不到指示器。
 
-### vs. 竞品
+### 压缩进度能力
 
-| 能力 | Myrm | Hermes | DeerFlow/CoPaw/OpenClaw |
-|------|------|--------|------------------------|
-| 压缩 UI 反馈 | 5 阶段生命周期 + elapsed_s + 色彩编码状态 | 纯文本 `status_callback` + 默认关闭（需 opt-in） | 无 |
-| 去抖 | 3s（快速压缩=不可见） | 无 | N/A |
-| Upsert 逻辑 | 单进度条原地更新 | 文本消息堆叠 | N/A |
-| 默认状态 | 始终开启 | 关闭（`silent-by-design`） | N/A |
+| 能力 | Myrm |
+|------|------|
+| 压缩 UI 反馈 | 5 阶段生命周期 + elapsed_s + 色彩编码状态 |
+| 去抖 | 3s（快速压缩=不可见） |
+| Upsert 逻辑 | 单进度条原地更新 |
+| 默认状态 | 始终开启 |
 
 ## 零配置压缩参数与模型热切换
 
@@ -518,16 +515,16 @@ Myrm 对后台辅助任务（如自动生成会话标题）的 Token 消耗进�
 - **上下文健康环**（`ContextUsageIndicator`）：实时 SVG 环形指示器显示 Token 用量百分比、健康状态点（绿/黄/红）、一键手动压缩按钮、≥75% 用量自动显示 Fork 建议。
 - **会话上下文健康面板**（`SessionContextHealthPanel`）：三卡片布局展示 20+ 指标，涵盖压缩效率、修剪 ROI、缓存命中率、自适应退避状态。
 
-### vs. 竞品
+### 配置能力
 
-| 维度 | Hermes | Myrm |
-|------|--------|------|
-| 配置变更生效 | 编辑 `config.yaml` → 下一条消息重建 agent | GUI Settings → DB → per-message fingerprint → 自动重建 |
-| 压缩参数 | 15+ 手动 YAML 参数（`threshold`、`target_ratio`、`protect_last_n` 等） | 零配置：按 `max_context_tokens` 等比自动计算 |
-| 上下文窗口 | 手动设置 `model.context_length` | 从自定义模型信息或内置模型目录自动解析 |
-| 压缩模型 | 手动配置 `auxiliary.compression.model/provider` | 自动选择 `lite_model` + 主模型回退 |
-| 可视化 | CLI 文本进度条（60% info / 85% warning） | GUI 健康环 + 三卡片分析面板 + Fork 引导 |
-| 错误处理 | `hygiene_timeout_seconds` + 冷却期 | 熔断器 + half-open 自动恢复 |
+| 维度 | Myrm |
+|------|------|
+| 配置变更生效 | GUI Settings → DB → per-message fingerprint → 自动重建 |
+| 压缩参数 | 零配置：按 `max_context_tokens` 等比自动计算 |
+| 上下文窗口 | 从自定义模型信息或内置模型目录自动解析 |
+| 压缩模型 | 自动选择 `lite_model` + 主模型回退 |
+| 可视化 | GUI 健康环 + 三卡片分析面板 + Fork 引导 |
+| 错误处理 | 熔断器 + half-open 自动恢复 |
 
 ### Progress-Aware 双超时保护
 
@@ -541,7 +538,7 @@ Myrm 对后台辅助任务（如自动生成会话标题）的 Token 消耗进�
 | **Per-Chat Lock** | `asyncio.Lock` 防止同一会话并发压缩踩踏 |
 | **Pre-Compact Backup** | 压缩前完整备份原始上下文，超时/失败可 100% 恢复 |
 
-**vs. 竞品**：Hermes 仅提供 `hygiene_timeout_seconds`（固定单一超时 + 冷却期）。当本地模型生成速度慢（如 8B Q4 模型每秒仅几个 token）时，固定超时会误杀正常生成过程。Myrm 的 progress-aware 设计从根本上解决了「慢≠死」的区分问题。
+当本地模型生成速度慢（如 8B Q4 模型每秒仅几个 token）时，固定超时会误杀正常生成过程。Myrm 的 progress-aware 设计从根本上解决了「慢≠死」的区分问题。
 
 
 ## 新建任务的工作位置（New Task Workspace）
@@ -572,15 +569,6 @@ Myrm 实现了消息级驱逐免疫标记（Eviction Marks）治理与选择性�
    - 严格保证 AI 的 `tool_calls` 与对应 `ToolMessage` 作为一个原子单位协同折叠，杜绝产生孤儿调用而导致大模型接口报 `400 Bad Request`。
 4. **白名单安全豁免免疫（`IMMUNE_MARKS`）**：
    - 关键系统指令、用户钉选（Pin）消息以及核心上下文具备最高优先级免疫，绝不被误删。
-
-### 6 大竞品横向对比
-
-| 能力维度 | Myrm | Hermes | OpenClaw | Codex | DeepSeek-Harness | Pi | OpenCode |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **纯函数幂等性 $f(f(x))=f(x)$** | ✅ 严格保证，已消费标记原子剥离 | ❌ 缺乏幂等设计 | ❌ 易幽灵触发 | ❌ 无运行时驱逐 | ❌ 粗暴截断 | ❌ 纯文本无状态 | ❌ 简单过滤 |
-| **Clean-Key 标签治理** | ✅ 标签清空自动物理剔键 | ❌ 无元数据模型 | ❌ 脏标记堆积 | ❌ 无 | ❌ 无 | ❌ 无 | ❌ 无 |
-| **工具成对原子折叠** | ✅ 强锚定协同折叠，0 孤儿 | ❌ 易报 400 错 | ⚠️ 简单映射 | ❌ 无 | ❌ 粗暴截断 | ❌ 无 | ⚠️ 易断裂 |
-| **白名单安全免疫** | ✅ `IMMUNE_MARKS` 白名单豁免 | ❌ 无法区分 | ⚠️ 仅能置顶 | ❌ 需手动固定 | ❌ 全量一刀切 | ❌ 无法豁免 | ❌ 缺乏白名单 |
 
 ## 运行中转向与排队跟进
 
@@ -629,14 +617,14 @@ Myrm 用无模型的纯物理抽取解决它：这些事实由确定性规则机
 - 绕过 LLM 的概括与语义猜测，基于纯确定性规则与代码语法树（AST），机械硬抽取对话中的**文件路径**（File Paths）、**代码标识符**（函数名/类名/重要变量）、**Git Commit SHA**、**异常报错原文**（`[A-Za-z0-9_.]*(?:Error|Exception|Fault|Failure)` 包含完整 Traceback 首尾特征）与**核心配置键值**；
 - 提取出的物理符号结构化编排为只读锚点表并绝对置顶注入，确保已提取的关键工程事实在任何压缩周期中不丢失。
 
-### 6 大竞品横向对比矩阵
+### 能力矩阵
 
-| 能力维度 | Myrm | Hermes | OpenClaw | Codex | DeepSeek-Harness | Pi / OpenCode |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **符号物理硬抽取** | ✅ 确定性规则+AST，无需 LLM 参与 | ❌ 依赖 LLM 概括，极易漏删 | ❌ 粗暴截断，无符号提取 | ⚠️ 仅保留文件，无报错原文 | ❌ 纯脚本一刀切截断 | ❌ 纯文本截断丢符号 |
-| **报错原文零丢失** | ✅ 异常栈物理捕获置顶 | ❌ 错误常被重写或忽略 | ❌ 仅保留退出码 | ⚠️ 依赖有限重试 | ❌ 错误信息常被裁剪 | ❌ 无特殊保护 |
-| **Prompt Cache 保护** | ✅ 严格单调保序，0 突变 | ❌ 重建易破坏前缀 | ❌ 动态更新导致 Cache 归零 | ⚠️ 会话亲和但缺局部保序 | ❌ 无缓存感知 | ❌ 无缓存机制 |
-| **真实模型 E2E 验证** | ✅ 商业大模型+Chrome E2E | ⚠️ 仅 CLI 单测 | ⚠️ 简单集成 | ⚠️ 评测集验证 | ⚠️ 离线 Benchmark | ❌ 无完整 E2E |
+| 能力维度 | Myrm |
+| :--- | :---: |
+| **符号物理硬抽取** | ✅ 确定性规则+AST，无需 LLM 参与 |
+| **报错原文零丢失** | ✅ 异常栈物理捕获置顶 |
+| **Prompt Cache 保护** | ✅ 严格单调保序，0 突变 |
+| **真实模型 E2E 验证** | ✅ 商业大模型+Chrome E2E |
 
 ## 外部 Hermes/OpenClaw 会话与资产零摩擦一键迁移
 

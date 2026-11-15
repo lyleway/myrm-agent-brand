@@ -62,7 +62,7 @@ Myrm provides 6 paths to sync and export files to any cloud storage service — 
 | **Artifact Share Links** | HMAC-secured public share URLs | Share generated reports with external stakeholders |
 
 :::tip
-Unlike competitors that lock you into a single cloud ecosystem, Myrm's open architecture lets you connect to **any** storage service through multiple paths. The Agent automatically chooses the best approach based on your request.
+Myrm's open architecture lets you connect to **any** storage service through multiple paths. The Agent automatically chooses the best approach based on your request.
 :::
 
 ## Cross-Agent Sharing & Native Outward MCP Endpoints
@@ -556,7 +556,7 @@ On **cloud-hosted enterprise** deployments, IT admins can centrally manage MCP s
 6. **stdio MCP is blocked** in cloud sandboxes for security (local process servers are not allowed)
 
 :::tip
-This closes the gap competitors leave open: no org-wide MCP catalog, no automatic sync after idle sleep, and no IT/employee permission split. New hires get the same internal tools on day one without manual YAML or curl.
+Myrm provides an org-wide MCP catalog, automatic sync after idle sleep, and an IT/employee permission split. New hires get the same internal tools on day one without manual YAML or curl.
 :::
 
 ## Troubleshooting
@@ -599,7 +599,7 @@ Additional behavior guarantees:
 - If `shouldBlockConnect=true`, Myrm stops the connect chain immediately (no scan/verify fan-out), reducing noisy failures.
 - The UI maps `reasonCode` to localized operator-facing messages, so infra and app teams can triage from the same signal.
 - `recommendedMode` is actionable in one click: `start_local_editor_mcp` / `verify_local_network_and_editor` trigger a probe retry and auto-continue connect on success, while `local_or_tauri` opens local deployment guidance directly.
-- Compared to competitors that surface generic network errors only, Myrm provides machine-readable diagnostics that can be automated in CI checks and onboarding scripts.
+- Myrm provides machine-readable diagnostics that can be automated in CI checks and onboarding scripts.
 
 ### Why this migration path is smoother than CLI-first flows
 
