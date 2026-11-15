@@ -504,9 +504,9 @@ mcp__{server}__{tool}
 
 DNS Pinning prevents agents from being tricked into accessing internal networks via HTTP redirects:
 
-- **Unified outbound HTTP layer**: All agent-initiated HTTP exits (web_fetch, HTTP tools, OpenAPI executor, skill ZIP install, media resolver, robots/sitemap fetch, channel media download, Feishu attachments) converge on `secure_fetch` / `async_pin_url` — one implementation, no bare httpx blind spots
+- **Unified outbound HTTP layer**: All agent-initiated HTTP exits (web_fetch, HTTP tools, OpenAPI executor, skill ZIP install, media resolver, robots/sitemap fetch, channel media download, Feishu attachments) converge on `secure_fetch` / `async_pin_url` / `async_vetted_addresses` — one implementation, no bare httpx blind spots
 - **Manual redirect loop**: `follow_redirects=False` with per-hop re-validation — every redirect target is fully checked before following
-- **DNS Pinning**: Resolved IPs replace hostnames in HTTP connections, eliminating DNS rebinding TOCTOU attacks
+- **DNS Pinning**: Resolved IPs replace hostnames in HTTP connections, eliminating DNS rebinding TOCTOU attacks. The web_fetch HTTP tier keeps the host name in the URL and limits the connection to the addresses its check judged, so the certificate is still verified against the name and a failed connection is never retried by name; a request routed through a proxy is resolved by that proxy
 - **Comprehensive IP blocklist**: RFC1918 private, CGNAT, link-local, multicast, reserved, cloud metadata endpoints (AWS/GCP/Alibaba/Tencent), plus IPv4-mapped IPv6 detection
 - **Data exfiltration detection**: 6 pattern categories (API keys, file paths, base64, JWT, secret keys, DB connection strings) prevent sensitive data leaking through URL parameters
 - **Domain HITL approval**: Non-allowlisted domains trigger human-in-the-loop approval when `domainHitlEnabled` is active — per-agent network allowlist configurable via UI

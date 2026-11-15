@@ -468,9 +468,9 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 
 ### SSRF 防护
 
-- **统一出站 HTTP 层**：web_fetch、HTTP 工具、OpenAPI 执行器、技能 ZIP 安装、媒体解析、robots/sitemap、渠道媒体下载、飞书附件等全部收敛到 `secure_fetch` / `async_pin_url`，消除历史裸 httpx 盲区
+- **统一出站 HTTP 层**：web_fetch、HTTP 工具、OpenAPI 执行器、技能 ZIP 安装、媒体解析、robots/sitemap、渠道媒体下载、飞书附件等全部收敛到 `secure_fetch` / `async_pin_url` / `async_vetted_addresses`，消除历史裸 httpx 盲区
 - **手动重定向循环**：`follow_redirects=False`，逐跳重新验证目标地址，消除 DNS 重绑定 TOCTOU 攻击
-- **DNS Pinning**：解析后的 IP 直接替换域名，绕过 DNS TTL 刷新窗口
+- **DNS Pinning**：解析后的 IP 直接替换域名，绕过 DNS TTL 刷新窗口。web_fetch 的 HTTP 层保留 URL 中的域名，改为把连接限定在这次检查所判定的地址上：证书仍按域名校验，连接失败也不会改用域名重试；经代理的请求由代理自己解析域名
 - **全面 IP 黑名单**：RFC1918 私网、CGNAT、链路本地、多播、云元数据端点（AWS/GCP/阿里云/腾讯云）+ IPv4-mapped IPv6 检测
 - **数据外泄检测**：6 类模式（API 密钥、文件路径、base64、JWT、密钥模式、数据库连接串）防止敏感数据通过 URL 参数泄漏
 - **Domain HITL 审批**：非白名单域名自动触发人工审批（`domainHitlEnabled`），每个 Agent 可独立配置网络域名白名单
