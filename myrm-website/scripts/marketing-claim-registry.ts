@@ -18,8 +18,8 @@ export const COUNT_CLAIMS = [
     literal: '28 built-in agent specs',
     slide: 'i18nLocalization',
     locales: {
-      zh: [/(\d+)\s*个内置智能体/, /(\d+)×6/],
-      en: [/(\d+)\s*built-in agents/, /(\d+)×6/],
+      zh: [/(\d+)\s*个内置智能体/],
+      en: [/(\d+)\s*built-in agents/],
     },
   },
   {

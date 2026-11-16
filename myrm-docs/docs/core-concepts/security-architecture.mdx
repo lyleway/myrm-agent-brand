@@ -609,7 +609,7 @@ A complete bidirectional risk detection and governance framework with built-in r
 | **Finance & Legal** | Financial metrics, invoice and tax information, legal documents | 3 | No |
 | **Political** | Political, military and security, extremism wording | 3 | No |
 
-**Symmetric Inbound/Outbound Gate**: IM channel messages pass through `RiskDetectionService.detect()` at the router level before reaching the Agent. Blocked messages receive a localized notification (6 languages) and are audit-logged. Outbound agent responses pass through the same engine via `apply_outbound_risk_gate` — forming a closed-loop defense.
+**Symmetric Inbound/Outbound Gate**: IM channel messages pass through `RiskDetectionService.detect()` at the router level before reaching the Agent. Blocked messages receive a localized notification (English or Chinese) and are audit-logged. Outbound agent responses pass through the same engine via `apply_outbound_risk_gate` — forming a closed-loop defense.
 
 **GUI Rule Management**: Full CRUD via WebUI settings panel — create custom rules with regex patterns, toggle rules on/off, batch operations, and rule testing before deployment. No code required.
 
@@ -660,7 +660,7 @@ Every command that triggers approval displays a human-readable bilingual explana
 - Entirely rule-based: cannot be manipulated via prompt injection unlike LLM-based alternatives
 
 <Note>
-**Frontend humanize SSOT** — Beyond harness `humanize_command` for shell, the WebUI module `lib/humanize/` generates the **same plain-language dialect** for ProgressSteps titles and all three approval surfaces (Single / Polymorphic / ToolCall). Scope hints (`local` vs `external` channel) use `resolveScopeNote` + `ApprovalScopeNoteLine` in six locales. Save-skill approvals show a structured preview before you approve.
+**Frontend humanize SSOT** — Beyond harness `humanize_command` for shell, the WebUI module `lib/humanize/` generates the **same plain-language dialect** for ProgressSteps titles and all three approval surfaces (Single / Polymorphic / ToolCall). Scope hints (`local` vs `external` channel) use `resolveScopeNote` + `ApprovalScopeNoteLine` in English and Chinese. Save-skill approvals show a structured preview before you approve.
 </Note>
 
 ### Install Slopcheck (Anti-Slopsquatting)
@@ -699,7 +699,7 @@ Corporate networks often deploy TLS inspection proxies (Zscaler, Netskope, Palo 
 - The bundled email skill (`imap-smtp-email`) runs its script in a separate process that this setting does not reach. The script verifies the mail server's certificate against Python's default CA bundle (on macOS a file, not the system keychain) and honours `SSL_CERT_FILE` only. There `SSL_CERT_FILE` replaces the default bundle instead of adding to it, so the file must also contain every public CA the script still has to trust; set it in the environment the agent server runs in. A rejected certificate is reported with this hint and is never skipped
 - **Per-MCP-server TLS**: each MCP server can specify its own `ssl_verify` (true/false/custom CA path) and `client_cert`/`client_key`/`client_key_password` for full mTLS
 - How the setting reaches each client: the infra module `tls_compat.py` installs the trust policy when the app starts, and the server's `tls_config.py` carries the Preferences switch over to `MYRM_TLS_STRICT`. The policy applies where a client takes its TLS context: `ssl.create_default_context()` (httpx, `urllib`, asyncio, and the Email channel) and the context builders of `requests` and aiohttp, so none of these needs a switch of its own; the S3 remote backup, whose client library builds its own context, reads the setting directly
-- Automatic TLS error diagnosis: tells a rejected certificate chain from an interrupted handshake, with remediation hints in 5 languages
+- Automatic TLS error diagnosis: tells a rejected certificate chain from an interrupted handshake, with remediation hints in English and Chinese
 - **TLS-specific test coverage**: the TLS compatibility core, per-MCP-server TLS (live integration) and TLS error diagnosis
 
 ### Incognito Mode Deep Dive

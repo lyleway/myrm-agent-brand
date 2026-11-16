@@ -90,7 +90,7 @@ Myrm 实现全链路工业级政策阻断自愈闭环：
 | **工具执行** | `ToolError` + `ToolErrorCategory` | `timeout`、`oom`、`not_found`、`sandbox_ro`、`network_blocked`、`permission_denied`、`syntax`、`import`、`output_limit`、`loop_guard`、`circuit_breaker`、`policy_denied`、`user_declined`、`approval_timeout` 等 | 模型收到诊断上下文、`user_hint` 与按优先级排序的 `recovery_suggestions`，再自行决定如何继续 |
 | **交付物未落盘** | `UnwrittenDeliverable` | 只出现在回复里、从未经写工具落盘的大段代码或文档 | 完成守卫扣下该回答，要求模型写入文件或如实说明未完成部分；强制结束时自动将草案保全至 `.myrm/staged_artifacts/`（最多保留 20 份，超出时清理最旧的） |
 
-每个失败步骤展示 `error_hint`、`error_category`（`ToolErrorCategory` 取值，WebUI 六种语言全覆盖）与建议的 `RecoveryAction` — GUI 显示为可点击按钮。跨层同步测试套件确保 harness 枚举与前端 i18n key 永不漂移。
+每个失败步骤展示 `error_hint`、`error_category`（`ToolErrorCategory` 取值，WebUI 中英双语全覆盖）与建议的 `RecoveryAction` — GUI 显示为可点击按钮。跨层同步测试套件确保 harness 枚举与前端 i18n key 永不漂移。
 
 ### 交互式恢复按钮
 
@@ -102,7 +102,7 @@ Myrm 实现全链路工业级政策阻断自愈闭环：
 | 余额不足 | "充值余额" | 跳转设置页 |
 | 模型不存在 | "切换模型" | 跳转设置 > 模型服务 |
 
-按钮标签支持 5 种语言（英/中/日/韩/德），自动匹配用户界面语言。如果诊断引擎遇到意外错误，会优雅降级 — 基础错误信息正常显示，不影响使用。
+按钮标签支持中英双语，自动匹配用户界面语言。如果诊断引擎遇到意外错误，会优雅降级 — 基础错误信息正常显示，不影响使用。
 
 ### 代码执行自动诊断
 
@@ -401,7 +401,7 @@ Myrm 的 Agent 能从失败中学习并自主进化技能：
 - **限流？** — Key 轮换或退避后重试
 - **API Key 过期？** — 错误卡片中一键跳转设置页更新
 - **Agent 循环？** — 早期检测，避免浪费预算
-- **响应截断？** — 文本截断：无缝 keep+continue 渐进输出提升（2x/3x/4x，上限 65536 且不超过模型自身输出上限）；工具调用截断：被截断的调用绝不执行，丢弃后以更大的输出预算重试 1 次，重试仍失败则上报；完整但格式有误的 JSON 参数本地修复。Output Cap 自适应恢复读取提供商拒绝 `max_tokens` 时印出的上限（Anthropic、OpenAI 与 Azure、OpenRouter、DeepSeek、DashScope、火山方舟、Groq、SiliconFlow、AWS Bedrock、Gemini、LM Studio、vLLM 及 OpenAI 兼容网关），在该上限内重试，请求的其余部分保持不变。SSE 状态通知支持5种语言。
+- **响应截断？** — 文本截断：无缝 keep+continue 渐进输出提升（2x/3x/4x，上限 65536 且不超过模型自身输出上限）；工具调用截断：被截断的调用绝不执行，丢弃后以更大的输出预算重试 1 次，重试仍失败则上报；完整但格式有误的 JSON 参数本地修复。Output Cap 自适应恢复读取提供商拒绝 `max_tokens` 时印出的上限（Anthropic、OpenAI 与 Azure、OpenRouter、DeepSeek、DashScope、火山方舟、Groq、SiliconFlow、AWS Bedrock、Gemini、LM Studio、vLLM 及 OpenAI 兼容网关），在该上限内重试，请求的其余部分保持不变。SSE 状态通知支持中英双语。
 - **升级中断？** — 迁移前快照自动恢复数据
 - **子Agent崩溃？** — 错误自动压缩，父Agent仅收到精简摘要，推理不受污染
 - **工具调用失败？** — 静默重试 + 心跳计时，你看到的是"执行中 15s"而非报错

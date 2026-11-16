@@ -102,11 +102,7 @@ const COMPRESSION_START =
 
 export const PERCENT_CLAIM_ALLOWANCES: readonly PercentClaimAllowance[] = [
   { snippet: '>=15% reduction in token usage', reason: VERDICT_THRESHOLD },
-  { snippet: '確定的に 15% 以上削減しました', reason: VERDICT_THRESHOLD },
-  { snippet: '확정적으로 15% 이상 절감했습니다', reason: VERDICT_THRESHOLD },
-  { snippet: '確定性降低超過 15% 的 Token 消耗', reason: VERDICT_THRESHOLD },
   { snippet: '确定性降低超过 15% 的 Token 消耗', reason: VERDICT_THRESHOLD },
-  { snippet: '上下文低於 50% 時模型推理品質最佳且成本最低', reason: COMPRESSION_START },
   { snippet: '上下文低于 50% 时模型推理质量最佳且成本最低', reason: COMPRESSION_START },
   { snippet: 'from 13.3% to 38.3%', reason: ARC_AGI_3_RESULT },
   { snippet: '从 13.3% 提升到 38.3%', reason: ARC_AGI_3_RESULT },

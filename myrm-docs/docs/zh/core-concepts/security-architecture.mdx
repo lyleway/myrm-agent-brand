@@ -538,7 +538,7 @@ AI 分类器（`TranscriptClassifier`）审查工具调用是否符合用户原�
 | **财务法务** | 财务指标、发票与税务信息、法务文件 | 3 | 否 |
 | **政治敏感** | 政治、军事与国家安全、极端主义相关表述 | 3 | 否 |
 
-**入站/出站对称门控**：IM 渠道消息在路由层通过 `RiskDetectionService.detect()` 检测，阻断后自动向发送方发送本地化通知（6 种语言）并记录审计日志。出站 Agent 响应通过 `apply_outbound_risk_gate` 使用同一引擎检测 —— 形成闭环防护。
+**入站/出站对称门控**：IM 渠道消息在路由层通过 `RiskDetectionService.detect()` 检测，阻断后自动向发送方发送本地化通知（中文或英文）并记录审计日志。出站 Agent 响应通过 `apply_outbound_risk_gate` 使用同一引擎检测 —— 形成闭环防护。
 
 **GUI 规则管理**：WebUI 设置面板完整 CRUD —— 创建自定义正则规则、单条/批量开关、部署前规则测试，无需编码。
 
@@ -621,7 +621,7 @@ Myrm 覆盖 6 种触发场景。
 - 纯规则引擎：不可被 prompt injection 操控（优于 LLM 方案）
 
 <Note>
-**前端 humanize SSOT** — 除 Harness 层 Shell 的 `humanize_command` 外，WebUI 模块 `lib/humanize/` 为 **进度步骤** 与 **三处审批出口**（Single / Polymorphic / ToolCall）生成 **同一套人话方言**。作用域提示（本地 vs 外部渠道）经 `resolveScopeNote` + `ApprovalScopeNoteLine` 六语展示；保存技能审批前提供结构化预览。
+**前端 humanize SSOT** — 除 Harness 层 Shell 的 `humanize_command` 外，WebUI 模块 `lib/humanize/` 为 **进度步骤** 与 **三处审批出口**（Single / Polymorphic / ToolCall）生成 **同一套人话方言**。作用域提示（本地 vs 外部渠道）经 `resolveScopeNote` + `ApprovalScopeNoteLine` 中英双语展示；保存技能审批前提供结构化预览。
 </Note>
 
 ### Install Slopcheck（防包名幻觉 / Anti-Slopsquatting）
@@ -654,7 +654,7 @@ Myrm 覆盖 6 种触发场景。
 - 内置的邮件技能（`imap-smtp-email`）的脚本跑在另一个进程里，这个设置够不到它：脚本按 Python 默认的 CA 包校验邮件服务器证书（macOS 上是一个文件，不是系统钥匙串），只认 `SSL_CERT_FILE`。在脚本里该变量替换默认 CA 包而不是追加，所以文件里还要包含脚本仍需信任的所有公共 CA；在运行智能体服务端的环境里设置它。证书被拒时会带着这条提示报错，不会跳过校验
 - **MCP 服务器级 TLS**：每个 MCP server 可独立配置 `ssl_verify`（true/false/自定义CA路径）和 `client_cert`/`client_key`/`client_key_password` 实现完整 mTLS 双向认证
 - 设置如何到达各个客户端：基础设施模块 `tls_compat.py` 在应用启动时装好信任策略，服务端的 `tls_config.py` 把偏好设置里的开关同步到 `MYRM_TLS_STRICT`。策略落在客户端取 TLS 上下文的地方：`ssl.create_default_context()`（httpx、`urllib`、asyncio，以及邮件渠道）和 `requests`、aiohttp 的上下文构建器，因此这些客户端无需各自带开关；S3 远程备份的客户端库自己构建上下文，直接读取这个设置
-- TLS 连接失败时自动诊断：区分「证书链被拒绝」与「握手被中断」两类故障，并给出 5 语言修复提示
+- TLS 连接失败时自动诊断：区分「证书链被拒绝」与「握手被中断」两类故障，并给出中英双语修复提示
 - **TLS 专项测试覆盖**：TLS 兼容核心、MCP 逐服务 TLS（真实连接集成测试）与 TLS 错误诊断
 
 ### 无痕模式深度解析

@@ -48,7 +48,7 @@ Agent 自动识别定时意图。周期性计划必须在对话中经你明确�
 
 ### GUI
 
-进入 **设置 > 定时任务**，点 **创建** 使用可视化对话框（计划选择器、模型、投递选项）。可从 **21 种蓝图模板**（每日简报、每周回顾、知识库晨间摘要、稍后读内化等）一键创建——与 Agent 通过 API 使用的模板完全一致。`GET /cron/blueprints` API 返回 **en/zh/ja/de/ko** 五语系的 title、description、prompt_template；目录仅从 API 加载（失败可重试），slot 标签使用前端 locale。
+进入 **设置 > 定时任务**，点 **创建** 使用可视化对话框（计划选择器、模型、投递选项）。可从 **21 种蓝图模板**（每日简报、每周回顾、知识库晨间摘要、稍后读内化等）一键创建——与 Agent 通过 API 使用的模板完全一致。`GET /cron/blueprints` API 返回 **en/zh** 双语的 title、description、prompt_template；目录仅从 API 加载（失败可重试），slot 标签使用前端 locale。
 
 ## 任务类型
 

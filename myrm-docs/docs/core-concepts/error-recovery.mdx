@@ -90,7 +90,7 @@ Errors are classified where they happen, so each failure gets the recovery path 
 | **Tool execution** | `ToolError` + `ToolErrorCategory` | `timeout`, `oom`, `not_found`, `sandbox_ro`, `network_blocked`, `permission_denied`, `syntax`, `import`, `output_limit`, `loop_guard`, `circuit_breaker`, `policy_denied`, `user_declined`, `approval_timeout` and more | The model receives the diagnostic context, a `user_hint` and ordered `recovery_suggestions`, then decides how to continue |
 | **Unwritten deliverable** | `UnwrittenDeliverable` | Substantial code or documents that appear only in the reply and were never written by a write tool | The completion guard holds the answer back and tells the model to write the file or state what was not done; on forced exit, drafts are auto-staged to `.myrm/staged_artifacts/` (at most 20 kept; older drafts are pruned) |
 
-Each failed step shows an `error_hint`, an `error_category` (a `ToolErrorCategory` value, translated in all six WebUI languages) and suggested `RecoveryAction`s — displayed as clickable buttons in the GUI. A cross-layer sync test suite ensures the harness enum and frontend i18n keys never drift.
+Each failed step shows an `error_hint`, an `error_category` (a `ToolErrorCategory` value, translated in both WebUI languages, English and Chinese) and suggested `RecoveryAction`s — displayed as clickable buttons in the GUI. A cross-layer sync test suite ensures the harness enum and frontend i18n keys never drift.
 
 ### Interactive Recovery Buttons
 
@@ -102,7 +102,7 @@ For common LLM errors, the error card includes one-click fix buttons that take y
 | Billing quota exceeded | "Top Up Balance" | Opens Settings page |
 | Model not found | "Change Model" | Opens Settings > Model Service |
 
-Button labels are localized into 5 languages (English, Chinese, Japanese, Korean, German) and automatically match your interface language. If the diagnostic engine encounters an unexpected error, it degrades gracefully — the base error message still displays without recovery buttons.
+Button labels are localized into English and Chinese and automatically match your interface language. If the diagnostic engine encounters an unexpected error, it degrades gracefully — the base error message still displays without recovery buttons.
 
 ### Code Execution Auto-Diagnosis
 
@@ -401,7 +401,7 @@ All recovery happens transparently:
 - **Rate limited?** — Key rotation or backoff, then retry
 - **API key expired?** — One-click button to update it, right in the error card
 - **Agent loops?** — Detected early, before wasting budget
-- **Response truncated?** — Text truncation: seamless keep+continue with progressive output boost (2x/3x/4x, capped at 65536 and at the model's own output limit); Tool-call truncation: the cut-off call is never executed — it is discarded and retried once with a larger output budget, and reported if the retry fails; malformed but complete JSON arguments are repaired locally. Output-cap auto-recovery reads the limit a provider prints when it rejects `max_tokens` (Anthropic, OpenAI and Azure, OpenRouter, DeepSeek, DashScope, Volcengine Ark, Groq, SiliconFlow, AWS Bedrock, Gemini, LM Studio, vLLM and OpenAI-compatible gateways) and retries within it, changing nothing else in the request. SSE status notification in 5 languages.
+- **Response truncated?** — Text truncation: seamless keep+continue with progressive output boost (2x/3x/4x, capped at 65536 and at the model's own output limit); Tool-call truncation: the cut-off call is never executed — it is discarded and retried once with a larger output budget, and reported if the retry fails; malformed but complete JSON arguments are repaired locally. Output-cap auto-recovery reads the limit a provider prints when it rejects `max_tokens` (Anthropic, OpenAI and Azure, OpenRouter, DeepSeek, DashScope, Volcengine Ark, Groq, SiliconFlow, AWS Bedrock, Gemini, LM Studio, vLLM and OpenAI-compatible gateways) and retries within it, changing nothing else in the request. SSE status notification in English and Chinese.
 - **Upgrade interrupted?** — Pre-migration snapshot restores your data automatically
 - **Child agent crashes?** — Error auto-compacted, parent receives a clean summary, reasoning stays unpolluted
 - **Tool call fails?** — Silent retry with heartbeat timer; you see "running... 15s" instead of an error
