@@ -813,25 +813,25 @@
         },
         "shellCompression": {
           "feature": "Terminal output compression · long logs won't blow up chat",
-          "hermes": "Not verified",
+          "hermes": "Core caps terminal output at 50,000 characters (first 40%, last 60%, full text spilled to disk); command-aware compaction comes from community plugins (tokenjuice, RTK rewrite)",
           "openclaw": "Optional Tokenjuice plugin compacts noisy exec / bash results",
           "myrmAgent": "3-layer progressive compression pipeline: 10 command-specific semantic compressors + YAML-configurable declarative filters + global MD5 dedup. Covers git/pytest/npm/docker/cargo/tsc and 14+ high-frequency commands. Users can extend via `.myrm/filters.yaml`., coverage gated by CI"
         },
         "toolOutputIntelligence": {
           "feature": "Universal tool output management · large results safe & recoverable",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Per-tool caps (terminal 50,000 characters, read_file 100,000, web_extract 15,000); terminal and web_extract keep head and tail and spill the full text to disk for paging; the compressor prunes old tool results before summarizing",
+          "openclaw": "Session pruning soft-trims tool results over 4,000 characters to 1,500 at each end, then hard-clears old ones once context use passes about 50% (on by default for Anthropic auth only); Tokenjuice plugin compacts exec output",
           "myrmAgent": "8-layer defense: sub-agent auto-Vault (summary + vault:// + file_read recovery hint) + VaultArtifactCard in chat + Bash instant eviction + smart filter + LLM summary + structural extraction + truncation recovery + search path-grouped densification (meaningful token savings); 606+ vault-closure regression tests (harness 591 + server 15, Jul 2026)"
         },
         "pixelDiff": {
           "feature": "Visual diff · detect page changes instantly",
-          "hermes": "Not verified",
+          "hermes": "No visual-diff step found; capture_screenshot() attaches the image to the tool result for a vision-capable model to inspect",
           "openclaw": "_no",
           "myrmAgent": "Dual-mode visual diff: dHash perceptual comparison (zero-cost change detection) + Canvas pixel-level analysis (anti-aliased diff image with YIQ color space) · password fields auto-masked in all screenshots · Retina 2x DPR capture for fine-detail verification · verify_goal: 3-layer auto-QA funnel (dHash → pixel diff → Vision LLM scoring 1-5) after every interaction · **Design Skill auto-verification**: ui-design/popular-web-designs/infographic skills auto-verify HTML artifacts via verify_goal before delivery (score ≥4 gate)"
         },
         "toolSecurity": {
           "feature": "MCP + tool security · triple-layer defense",
-          "hermes": "Not verified",
+          "hermes": "Eight documented layers (command approval, file-write denylist, container isolation, MCP subprocess env filtering, context-file injection scan...); OSV malware check before npx/uvx MCP launch (fail-open); MCP description scan only logs a warning",
           "openclaw": "Env filter",
           "myrmAgent": "3-layer security (117-rule Regex across 27 threat categories + Python AST structural analysis + LLM semantic audit with only-escalate policy) · **Default 127.0.0.1 Loopback Hardlock & HostAllowlist DNS Rebinding Guard** (eliminating the fatal open-source vulnerability where 0.0.0.0 binding leaves instances exposed as RCE botnets, with mandatory high-entropy tokens for LAN sharing) · **Protected Instruction Shield** (kernel read-only mounts + AST shell redirect analyzer with full-pipe inspection; writes to AGENTS.md/SOUL.md always raise a Monaco Diff approval request that \"Always allow\" can never release, guarding against persistent prompt-injection backdoors) · **Google OSV.dev malicious-package check** (a stdio MCP server whose npm/PyPI package has an OSV malware advisory is blocked before it is spawned and flagged during its configuration scan) · Streamable HTTP MCP DNS-Rebinding Guard (Layer 1 physical gateway strictly verifying Origin/Host RFC loopback & allowlist, eliminating Chromium 0.0.0.0 routing bypass while preserving zero-friction IDE tooling) · Child Process Sensitive Credential Isolation & TOCTOU Protection (CORE/ALL/NONE tri-state inheritance policies completely sanitizing tokens from subprocesses while preserving Git developer identity) · Control UI Surface Error Redaction & Egress Gate (client-side toast/API interceptors auto-masking high-entropy tokens and normalizing absolute home paths to `~/` + server serialization sanitization) · MCP config scan for 13 threat types (injection/concealment/exfiltration/supply-chain etc.) + MCP Stdio process env injection guard (case-insensitive normalization + 50+ dangerous variables runtime strip & static CRITICAL block) + Trust/Revoke mechanism + domain allowlist · GUI scan confirm + 4-tier trust badges (REJECT/UNTRUSTED/INSTALLED/TRUSTED) · runtime quarantine filter + tool attenuation · full-chain 5-layer content boundary defense (built-in + MCP + PTC tools all covered, third-party outputs auto-sandboxed) · **Bash AST Lexical Parser & Precision Approval Suite** (pure Python lexical state machine (coverage gated by CI), stripping leading env vars and extracting Git global flags, 4-tier capability classification, and approval cards with responsive break-all formatting) · **Unattended Read-Only Lease** (cron jobs and runs started by untrusted external channels automatically enter a read-only session: AST validation before submit requires every subagent spawn to be explicitly read-only; a parent without write capability forces its children read-only; MCP tools without a read-only annotation are stripped; subagent memory writes land only in an ephemeral layer and never pollute long-term memory. Each run gets its own lease with TTL expiry and graceful revoke, so parallel tasks never interfere)"
         },
@@ -843,14 +843,14 @@
         },
         "skillPermissionGate": {
           "feature": "Skill Preflight & Permission Gate · 27-Category / 117-Pattern Scanner + Runtime Boundary",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "skills_guard regex scan of external skills with a trust-aware install policy (builtin, trusted, community, agent-created; safe, caution, dangerous verdicts); community findings block unless forced",
+          "openclaw": "ClawHub shows its security scan state before install; operator-owned security.installPolicy command returns allow, warn or block for skill and plugin installs; no built-in local dangerous-code blocking",
           "myrmAgent": "**Preflight Threat Scanner (27 categories, 117 patterns; 94 rated CRITICAL/HIGH) & AST Call Inspection** (detects reverse shells, dynamic obfuscation, env sniffing & prompt jailbreaks; 512KB limit & `\\x00` null-byte OOM guard) · **0-100 Deterministic Quantitative Gate** (<50 auto-blocks, fail-closed zero/null falsy immunity, admin override triggers `SKILL_SECURITY_OVERRIDE` audit trail, UI dynamic `adoptWithRisk` destructive warning) · **Post-Install Fine-Grained Permission Gate** (unauthorized calls blocked at engine layer, SSOT authority, grant-once unattended execution, second-level revoke) · **Harness coverage gated by CI + Real Chrome 9333 E2E verified**"
         },
         "credentialVault": {
           "feature": "Credential Vault & Zero-Plaintext Gateway · passwords stay out of chat, zero keys on disk",
-          "hermes": "Plaintext config & plaintext typing · zero external vault integration",
-          "openclaw": "Not verified",
+          "hermes": "browser_vault: logins live in an encrypted local vault, 1Password or Bitwarden and are filled into pages so the model sees handles, never passwords; provider keys can resolve from op:// references or Bitwarden Secrets Manager at startup",
+          "openclaw": "SecretRefs (env, file, exec and store providers; 1Password and Vault resolver examples) keep provider keys out of config, with sentinel injection at egress; browser sign-in is manual, with cookie import and sync",
           "myrmAgent": "Label-only injection: browser + desktop unified `fill_credential` · **Enterprise External Vault (1Password / Bitwarden) Zero-Plaintext Gateway & 401 Dynamic Rotation** (native `op://`, `bw://`, `bws://` URI references with zero plaintext on disk; in-memory Single-Flight dogpile prevention & 600s TTL cache; 401/403 triggers instant cache eviction & transparent re-fetch upon credential rotation, eliminating manual secret copy-paste and downtime) · **Strictly Zero-Disk OS Keychain Storage** (macOS Keychain / Linux SecretService / Windows Credential Manager with zero plaintext disk footprint) + **Command-Scoped Credential Delivery** (a connected-account token or a one-time approved credential exists only in the environment of the one command entitled to it and is removed when that command ends; the long-lived shell holds none between commands) + AES-256-GCM Fail-Closed vault + TOTP auto-fill · Settings GUI · 5-layer credential defense (Vault label-ref + ContextVar coroutine isolation + LeakDetector 40+ patterns + risk-gate block on messages carrying pasted keys + prompt_guard) · passwords never enter LLM context · secret-named host environment variables never reach sandbox commands (process-level sandbox isolation) · **300+** credential and secret security tests (measured 2026-10-21) · (What Revolut AIR advertises as «card data stays inside the bank» becomes, here, «no credential of any kind enters the model» — not just cards, but passwords, one-time codes and API keys too.)"
         },
         "groupAccountSafety": {
@@ -861,8 +861,8 @@
         },
         "visionFusion": {
           "feature": "Voice + vision · agent sees your screen",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Desktop voice (dictation, live conversation, wake word) plus a floating HUD whose read_window_below tool reads the app under it; Computer Use drives the desktop in the background with any tool-capable model",
+          "openclaw": "computer tool sees and controls the Gateway desktop or a paired node's through screen snapshots; screen.record clips; Talk mode and voice wake for speech",
           "myrmAgent": "PTT auto-screenshot with app recognition · privacy blacklist · 30s expiry guard"
         },
         "searchIntelligence": {
@@ -879,14 +879,14 @@
         },
         "threeDGraph": {
           "feature": "3D Second Brain",
-          "hermes": "Obsidian Integration",
-          "openclaw": "Not verified",
+          "hermes": "Desktop Memory Graph: zoomable node graph of skills and memories with a timeline and shareable layout codes (no 3D view found); Obsidian skill for vault notes",
+          "openclaw": "No graph or 3D view found; memory-wiki dashboards list relationship edges as reports",
           "myrmAgent": "Built-in react-force-graph-3d (GraphStore galaxy visualization)"
         },
         "chatOpsIM": {
           "feature": "Multi-Channel DM Isolation Enclave & Anti-Poisoning Gateway · 26 Messaging Platforms",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Group chats get per-user sessions by default; DM pairing codes approved on the CLI plus allowlists; the docs state users are not separated inside one profile and session_search can read every allowlisted user's chats",
+          "openclaw": "session.dmScope isolates DMs by sender, by channel plus sender, or by account too (default: all DMs share the main session); pairing policy holds an unknown sender's message unprocessed until approved",
           "myrmAgent": "4-Tuple physical session enclave (`routing_enclave_key` strictly isolates by tenant/channel/sender/agent, eliminating cross-talk) · Stranger privilege escalation defense gate (OPEN policy strictly blocks `default_user_id` fallback, forcing guest identity) · Long-term memory anti-poisoning fence (unauthenticated messages marked `learning_eligible=False` blocking prompt injection in vector store) · Native Telegram/Discord/Slack/Feishu/WeChat/WhatsApp 26 channels + one-step onboarding · **Outbound Tool Noise Filter**: Automatically strips raw tool JSON dumps leaked into text streams by upstream gateways while preserving human narratives for clean IM chats."
         },
         "serverless": {

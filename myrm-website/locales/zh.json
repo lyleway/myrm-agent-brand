@@ -813,25 +813,25 @@
         },
         "shellCompression": {
           "feature": "终端输出压缩 · 长日志不撑爆对话",
-          "hermes": "未核实",
+          "hermes": "核心将终端输出限制在 5 万字符（前 40%、后 60%，全文落盘）；按命令压缩由社区插件提供（tokenjuice、RTK 改写）",
           "openclaw": "可选的 Tokenjuice 插件压缩冗长的 exec / bash 结果",
           "myrmAgent": "三层渐进压缩流水线：10 个命令专用语义压缩器 + YAML 可配置声明式过滤 + 全局 MD5 去重。覆盖 git/pytest/npm/docker/cargo/tsc 等 14+ 高频命令，用户可通过 `.myrm/filters.yaml` 自定义扩展。全通过，覆盖率受 CI 门禁约束"
         },
         "toolOutputIntelligence": {
           "feature": "全工具输出智能管理 · 大结果不丢不爆",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "按工具设置上限（终端 5 万字符、read_file 10 万、web_extract 1.5 万）；终端与 web_extract 保留头尾并把全文存盘供分页读取；压缩器先裁剪旧工具结果再做摘要",
+          "openclaw": "会话裁剪把超过 4000 字符的工具结果软裁剪为首尾各 1500 字符，上下文占用超过约 50% 时再硬清除旧结果（仅 Anthropic 认证默认开启）；Tokenjuice 插件压缩 exec 输出",
           "myrmAgent": "8层纵深：子 Agent 超大结果自动 Vault（摘要+vault://+file_read 恢复提示）+ 聊天 VaultArtifactCard + Bash 即时卸载 + 智能过滤 + 摘要提取 + 截断恢复 + 搜索路径分组密集化（明显节省 Token）；606+ 项 vault 闭环专项回归（harness 591 + server 15，2026-07）"
         },
         "pixelDiff": {
           "feature": "视觉差异检测 · 一眼发现页面变化",
-          "hermes": "未核实",
+          "hermes": "未发现画面差异比对步骤；capture_screenshot() 把截图附在工具结果里，由支持视觉的模型自行查看",
           "openclaw": "_no",
           "myrmAgent": "双模式视觉对比：dHash 感知哈希（零成本变化检测）+ Canvas 像素级分析（含抗锯齿的 YIQ 色彩空间 diff 图）· 截图自动遮蔽密码字段 · Retina 2x 高清截图 · verify_goal：3 层自动验收漏斗（dHash → 像素 diff → Vision LLM 1-5 分评判），每次操作后自动验证 · **设计技能自动验收**：ui-design/popular-web-designs/infographic 技能交付 HTML 前自动启动 verify_goal 验证（≥4分门禁）"
         },
         "toolSecurity": {
           "feature": "MCP+工具安全 · 三层纵深防御",
-          "hermes": "未核实",
+          "hermes": "文档列出八层防护（命令审批、文件写入黑名单、容器隔离、MCP 子进程环境变量过滤、上下文文件注入扫描等）；npx/uvx 启动 MCP 前做 OSV 恶意软件检查（失败放行）；MCP 工具描述扫描只记录警告",
           "openclaw": "env 过滤",
           "myrmAgent": "三层安全(117规则覆盖27种威胁类别Regex + Python AST语法树结构分析 + LLM语义审计only-escalate策略) · **默认物理锁死 127.0.0.1 回环硬门禁 + HostAllowlist DNS Rebinding 防护**（彻底杜绝开源智能体默认 0.0.0.0 导致公网裸奔沦为 RCE 肉鸡的隐患，局域网共享强制高熵 Token 握手） · **受保护指令文件防投毒（Protected Instruction Shield）**（内核只读挂载 + Shell 管道重定向 AST 语法树全扫描，写入 AGENTS.md/SOUL.md 一律升级为 Monaco Diff 审批请求，「始终允许」永远放不过，防住跨会话持久后门） · **Google OSV.dev 恶意包公告检查**（stdio MCP 服务器的 npm/PyPI 包命中 OSV 恶意包公告时，启动前即被拦截，配置扫描阶段也会标出严重风险） · Streamable HTTP MCP 传输层 DNS-Rebinding 专用物理门禁（最外层拦截 Origin/Host RFC loopback 与白名单，彻底阻断 Chromium 0.0.0.0 路由绕过，同时放行原生 Cursor/Claude Code/SDK） · 子进程敏感凭据隔离与脚本操作数 TOCTOU 防护（CORE/ALL/NONE 三档环境变量白名单模式，彻底杜绝凭证泄漏与替身攻击） · Control UI 错误展示安全脱敏与异常出口门禁（前端 Toast/API 响应高熵 Token 与本地绝对路径自动掩码归一化，服务端序列化出口自动净化） · MCP配置扫描13种威胁类型（注入/伪装/窃取/供应链等）+ MCP Stdio 进程环境变量注入防御门禁（大小写归一化 + 50+ 危险变量运行期剥离与静态 CRITICAL 阻断） + Trust/Revoke信任机制+域名白名单 · GUI扫描确认+信任四级徽章(REJECT/UNTRUSTED/INSTALLED/TRUSTED) · 运行时隔离过滤+工具衰减 · 全工具链5层内容边界防御(内置工具+MCP+PTC全覆盖，第三方工具输出自动安全隔离) · **Bash AST 语法树解析与精准审批套件**（纯 Python 词法状态机（覆盖率受 CI 门禁约束），精准解耦前置环境变量与 Git 全局参数，四级能力分类，前端审批卡零只读误报黄色警示并防窄屏溢出） · **无人值守只读租约（Read-Only Lease）**（定时任务与外部不可信渠道触发的任务自动进入只读会话：脚本提交前 AST 校验每个子代理必须显式只读、父代理无写权限时子代理强制降级、未声明只读的 MCP 工具直接摘除、子代理记忆写入只落临时层不污染长期记忆；租约按运行独立发放并带 TTL 自动过期与优雅回收，多任务并行互不干扰）"
         },
@@ -843,14 +843,14 @@
         },
         "skillPermissionGate": {
           "feature": "技能准入与权限门禁 · 安装前 27 类威胁 117 条模式体检 + 运行时敏感操作硬阻断",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "skills_guard 对外部技能做正则扫描，并按信任级别（内置、可信、社区、智能体创建）与判定（safe、caution、dangerous）决定能否安装；社区技能一有发现即拦截，除非强制安装",
+          "openclaw": "ClawHub 在安装前展示其安全扫描状态；运营方可配置 security.installPolicy 命令，对技能与插件安装返回放行、警告或拦截；不含内置的本地危险代码拦截",
           "myrmAgent": "**安装前 27 类威胁 · 117 条模式静态扫描（94 条 CRITICAL/HIGH 高危）与 AST 语法树穿透**（深度识别反弹 Shell、`eval`/动态混淆、环境变量嗅探与恶意 Prompt 注入，单文件 512KB 上限与 `\\x00` 空字节防崩溃守卫）· **0~100 确定性量化安全门禁**（<50 分自动硬阻断，Fail-Closed 严防 0 分/空值假值逃逸，管理员强制放行触发 `SKILL_SECURITY_OVERRIDE` 结构化合规审计日志，WebUI 动态绑定 `adoptWithRisk` 警告样式）· **装后敏感操作细粒度权限 Gate 硬拦截**（未授权直接拒，SSOT 单点解析杜绝漂移，授权一次自动执行，撤销秒级生效）· **Harness 覆盖率受 CI 门禁约束 + 真实 Chrome 9333 E2E 实测**"
         },
         "credentialVault": {
           "feature": "凭证金库与无明文网关 · 密码不进对话，密钥绝不落盘",
-          "hermes": "明文配置与键盘明文 type · 无外部密码管理器集成",
-          "openclaw": "未核实",
+          "hermes": "browser_vault：登录信息保存在本机加密保险库、1Password 或 Bitwarden 中并直接填入页面，模型只看到句柄而看不到密码；提供商密钥可在启动时从 op:// 引用或 Bitwarden Secrets Manager 解析",
+          "openclaw": "SecretRef（env、file、exec 与 store 提供方，附 1Password 与 Vault 解析示例）让提供商密钥不进配置，并在出口处注入占位符；浏览器登录以手动为主，可导入并同步 Cookie",
           "myrmAgent": "Label 引用注入：浏览器+桌面统一 `fill_credential` · **企业级外部密码管理器（1Password / Bitwarden）无明文凭据网关与 401 动态轮换**（原生支持 `op://`、`bw://`、`bws://` URI 引用，零明文落盘；内存 Single-Flight 锁级防击穿与 600s TTL 缓存；外部凭据轮换触发 401 自动毫秒级驱逐自愈重载，彻底告别明文复制与生产中断） · **Strictly Zero-Disk 操作系统级硬件钥匙串托管**（macOS Keychain / Linux SecretService / Windows Credential Manager 主密钥物理零落盘） + **按命令交付凭证**（用户账号令牌与为某条命令批准的一次性凭证，只存在于有权使用它的那条命令的环境变量里，命令结束即移除，长驻 Shell 在命令之间不持有任何凭证） + AES-256-GCM Fail-Closed 加密金库 + TOTP 自动填充 · Settings 统一管理 · 5层凭据纵深防护（Vault label引用 + ContextVar协程隔离 + LeakDetector 40+模式 + 风险闸门对含粘贴密钥消息的拦截 + prompt_guard） · 密码永不进入 LLM 上下文 · 带密钥名字的宿主环境变量不会进入沙箱命令（进程级沙箱隔离） · **300+** 项凭证与密钥安全测试（2026-10-21 实测口径） · （Revolut AIR 宣传的「卡数据不出银行」，在这里被升级为「所有凭据都不进模型」：不只银行卡，密码、验证码与 API Key 同样如此。）"
         },
         "groupAccountSafety": {
@@ -861,8 +861,8 @@
         },
         "visionFusion": {
           "feature": "语音+视觉融合 · 通话时 Agent 能看到你的屏幕",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "桌面端语音（听写、实时对话、唤醒词）与悬浮 HUD，read_window_below 可读取其下方应用的内容；Computer Use 在后台操作桌面，任何支持工具的模型都能用",
+          "openclaw": "computer 工具通过屏幕截图查看并控制 Gateway 或已配对节点的桌面；screen.record 录屏；语音对话模式与语音唤醒负责语音交互",
           "myrmAgent": "PTT按下自动截屏识别当前应用 · 隐私黑名单 · 30s防过期"
         },
         "searchIntelligence": {
@@ -879,14 +879,14 @@
         },
         "threeDGraph": {
           "feature": "3D 第二大脑",
-          "hermes": "Obsidian集成",
-          "openclaw": "未核实",
+          "hermes": "桌面端记忆图谱：可缩放的技能与记忆节点图，带时间线与可分享的布局码（未发现 3D 视图）；另有 Obsidian 技能处理笔记库",
+          "openclaw": "未发现图谱或 3D 视图；memory-wiki 仪表盘以报告形式列出关系边",
           "myrmAgent": "内置 react-force-graph-3d（知识图谱星系化）"
         },
         "chatOpsIM": {
           "feature": "多渠道多用户私信飞地与防投毒网关 · 26 消息平台无感直连",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "群聊默认按用户分会话；DM 配对码由 CLI 批准，另有允许名单；官方文档说明同一配置档内不隔离用户，session_search 可读取名单内所有用户的对话",
+          "openclaw": "session.dmScope 可按发送者、渠道加发送者、乃至账号维度隔离私聊（默认所有私聊共用主会话）；配对策略下陌生发送者的消息在批准前不会被处理",
           "myrmAgent": "4 元组物理隔离会话飞地（`routing_enclave_key` 按租户/渠道/用户/Agent 严格四重物理隔离，彻底根除私信串台）· 陌生人提权防御门禁（OPEN 策略禁止回退 `default_user_id` 超管，强制访客 guest 身份）· 长期记忆防投毒物理栅栏（访客与未配对消息强制 `learning_eligible=False` 阻断 Prompt 注入污染向量库）· 原生监听 Telegram/Discord/Slack/Feishu/WeChat/WhatsApp 等 26 渠道 + 一步式 Telegram/微信向导 · **出站流式工具噪音过滤**：智能拦截三方网关塞进文本流的大段工具 JSON 并剥离，提取真实自然语言旁白，微信与群聊消息永远干净整洁，杜绝代码刷屏与配额浪费"
         },
         "serverless": {
