@@ -651,14 +651,14 @@
         },
         "mcpToolCoercion": {
           "feature": "MCP 工具参数智能修复 · 连接即用零配置",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "为 OpenAI、Anthropic、Gemini 与 Moonshot 规范化 MCP schema（折叠可空联合类型、改写引用）；按 schema 纠正数字、布尔与 JSON 字符串参数，拿不准时保留原值",
+          "openclaw": "按提供商清洗 schema（Gemini、llama.cpp 语法），并按 schema 纠正数字、布尔与 JSON 字符串；超过 2^53 的整数字符串不转换",
           "myrmAgent": "框架层 strict-host 兼容：required+nullable 缺失自动补 null + union 对象/数组安全解析 + schema 规范化保障 Prompt Cache 稳定 · 数值参数零丢失：大整数/金额/ID 精确到每一位，2^53 以上也不丢精度 · **MCP 与 OpenAPI 双入口统一强转**：任意 REST API 的参数定义自动解析（含 $ref 指针内联），LLM 传错类型也自动修正——接上就能用，不因参数类型错误返回 400 · **模糊 schema 保真·字段零丢失**：悬空 $ref / 缺 type / anyOf-oneOf-allOf 复合 / 非规范键名（如 `issue_class~neq`）/ 深嵌套 schema 全部归一化，字段端到端永不丢 · **保留名参数安全**：参数恰好叫 `config`/`run_manager` 的工具（Stripe/Unreal/GitHub 等 MCP 常见）不再被框架静默吞掉"
         },
         "errorRecovery": {
           "feature": "4层自愈体系 · 7种循环检测 · 完成验证守卫 · 10种流恢复策略 · 流式 In-Flight 死循环断路器 · 无人值守 RunawayCircuitBreak 物理熔断 · 真实大模型 Task Flow 与 Browser Orchestrator E2E",
-          "hermes": "易陷入无限重试死循环 · 单 Turn 吐出 6 万字符刷屏（Issue #86581） · 缺乏真实浏览器隔离守护与无人值守防烧钱熔断",
-          "openclaw": "未核实",
+          "hermes": "重复守卫会中止退化成循环的回复；工具护栏对重复失败与无进展循环先警告，也可硬性中止（网关与定时任务默认启用硬性中止）；定时任务连续失败会提示你暂停",
+          "openclaw": "同一工具错误出现第三次即拦截，并给模型一次恢复机会；可选的循环检测（默认关闭）与压缩后重复守卫；先轮换认证档案，再切换备用模型",
           "myrmAgent": "**无人值守 RunawayCircuitBreak 物理硬熔断**：在离线定时任务与后台执行模式下，LoopGuard 识别失控特征抛出 RunawayCircuitBreakException 物理掐断执行；调度器捕获后阻断后续重试并置为 circuit_break 挂起态；WebUI 玫瑰红脉冲徽章实时排障 · **真实大模型任务流与 Browser Orchestrator 真实 Chrome 浏览器并行调度守护**：直连官方 MiniMax-M3 完成全流程架构设计与工件落盘（拒绝 Mock 伪通过）；RPC-only TabCreateTransaction 事务管理，支持单 Chrome 4 workers 并行隔离与自动崩溃自愈；全链路真实 Chrome E2E 绿灯通过，无僵尸进程残留 · **流式 In-Flight 语法感知死循环断路器（StreamRepetitionScrubber）**：单 Token 检测开销极低，不拖慢打字；大模型陷入复读死循环时自动跳闸断路，按预算断路器在阈值处止损（阈值可配），彻底杜绝打字机卡死与群聊刷屏；全局累加反引号语法感知，跨 Chunk 割裂自愈，大段 SQL/JSON/表格生成不会被误判为复读 · **中断回合崩溃自动续跑**（流开始前 write-ahead 标记 · 15 分钟 freshness · crash-loop 上限 2 次 · 服务重启 warmup 扫描 · Settings 可关闭 · resume 持久化 token_economics；诚实缺口：重开聊天页 + live SSE 触发 **尚未上线**）· **7层预防性会话修复**（去重→悬空自动修复→压缩后完整性守卫→溢出边界守卫→紧急压缩+LLM热切换→白名单修复服务→GUI Doctor仪表盘——每次 LLM 调用前自动修复，零用户干预）。**Anthropic 重复 tool_use id 自动修复**（单条消息内+跨 turn 重写 middleware · 400 oneshot 重试 · WebUI `tool_history_recovery` 进度 · Chrome READ E2E 2026-08）。底层透明自愈机制，自动清理无效工具调用。无论网络如何抖动、用户如何频繁取消，对话历史永远保持纯净。彻底告别因格式错误导致的崩溃。全链路UI进度反馈与异常重试，绝不静默吞噬错误。三层HITL人机共驾（前端多态审批+Harness 7层LoopGuard+Server审批中间件） · **六语 Humanize SSOT**（进度与审批同套人话方言；本地/外部作用域提示；技能保存预览） · **四级「始终允许」精确授权**（Permission/Tool/Exact-match/**命令模式**——Shell 默认精确匹配；pattern 可在设置页查看删除；复合 shell 永不保存；**Chrome LIVE_AGENT E2E 已签收 2026-07**） · **压缩后迭代预算智能重置**（上下文压缩后自动重置迭代预算，保留错误签名跨压缩追踪——长对话不再因历史累积被过早终止） · **文本截断自动恢复**（keep+continue+boost 2x/3x/4x, 上限32768——针对实时streaming UI的最优策略，CC的CLI silent retry在我们架构中会导致内容重复）+ 工具截断丢弃重试 + SSE状态通知含5语言i18n · **智能延迟Failover**（429限速永不切换模型——始终在同一模型上重试；529过载连续3次才切换——节省主模型配额，避免不必要地降级到弱模型） · **模型切换进度即时可见**（failover SSE 在首个 token 前自动占位 assistant 消息，ProgressSteps 展示已切换备用模型，对话不中断 · Chrome E2E 2026-08 验证） · **Output Cap自适应恢复**（覆盖5种提供商格式：Anthropic/OpenRouter/LM Studio/vLLM/DashScope，自动解析可用Token并重试） · **1,645项恢复/容错测试全通过**（2026-07: 386项会话修复 + 388项output-cap专项 + 871项恢复/容错验证） · **Shell 会话卡死自愈**（`cat`/`ssh`/`tail -f` 等阻塞命令毒化长驻 shell 时自动 kill 并透明重建——下一条命令直接可用，cwd/env 状态零丢失；环境变量经 ANSI-C 引号逐字节保真注入，含 `$`/反引号/引号的 token 永不二次展开或被执行；随机标记使输出解析永不碰撞） · **文件锁崩溃自愈**（OS 级锁随进程退出自动释放——无需心跳/TTL/人工清理，目录锁+meta.json+心跳方案会堆积陈旧锁文件；非法锁模式立即 fail-fast，绝不静默弱化互斥；消息投递 at-most-once 去重，服务重启也不重复执行） · **工具反馈忽视守卫**（弱模型无视工具错误反复撞墙？Myrm 首次失败即把结构性不可恢复错误注册为终止错误——API Key 失效/浏览器启动失败等场景，后续同类工具调用**直接熔断拦截**不再无脑重试烧 token；**家族隔离**保证搜索配置坏了绝不拖累浏览器、反之亦然；**God-Mode 运维注入**：写一个配置文件即可强制全局熔断（网络禁行/只读沙箱/全停），无需改代码、无需重启、跨重启生效） · **本项相关测试 1,300+ 项**（server + harness，2026-10-21 实测口径：按测试函数计数，参数化用例更多）"
         },
         "stopTransparency": {
@@ -670,25 +670,25 @@
         "gatewayToolcallResilience": {
           "feature": "未知网关自愈＋多轮工具不断链 · 严格网关报错一次自愈、工具调用原样回放",
           "hermes": "引擎措辞拒识并重试（guided_grammar/xgrammar）",
-          "openclaw": "未核实",
+          "openclaw": "每次运行前按提供商修复会话记录：清洗工具调用 id、修复调用与结果配对、处理畸形调用、清理思考签名",
           "myrmAgent": "schema 形状报错一次自愈＋端点记忆＋id/reasoning 原样回放"
         },
         "failureAttribution": {
           "feature": "失败归因分锅 · 6 类故障侧 · 恢复按钮 · 压缩丢约束审计",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "31 种 API 失败原因（认证、计费、限流、过载、上下文溢出、策略拦截等）决定恢复方式；未发现任务级归因",
+          "openclaw": "故障转移原因（rate_limit、overloaded、billing、auth、model_not_found 等）驱动轮换与回退；未发现任务级归因",
           "myrmAgent": "**失败即时分锅**（确定性规则归因，零 LLM 成本——任务失败后直接告诉你这锅是模型幻觉 / 工具执行 / 流程 / 环境 / 评测 / 用户指令的哪一类）· **实时归因徽章**（SSE 进度步骤直接标注 fault-side，执行轨迹可回看历史失败根因）· **一键恢复按钮**（更新 API Key / 切换模型 / 重装依赖，点击直达正确设置页）· **压缩丢约束审计**（上下文压缩删除了用户约束时，能区分「是压缩删了约束」还是「模型没遵守」——post-compaction 归因）。"
         },
         "toolIntegration": {
           "feature": "工具生态集成 · 37 项预配置服务 / 9 大类别 / 一键连接 / Keyless 零配置 / 130+ 预置技能",
-          "hermes": "未核实",
-          "openclaw": "Extensions，需开发",
+          "hermes": "一条命令安装的 66 个已审核 MCP 服务器目录（hermes mcp install）；内置 44 个、可选 141 个技能；插件目录 2,300 多条（固定 SHA，hermes plugins install）",
+          "openclaw": "插件通过命令行安装（openclaw plugins install，支持市场来源）；MCP 服务器用 openclaw mcp add 保存；技能可从 ClawHub 获取；内置 51 个技能",
           "myrmAgent": "坚守通用框架边界：MCP + OpenAPI + Skills + 37项预配置服务目录（Firecrawl 等支持 Keyless 免 API Key 一键连接 · UE5/Blender 含连接诊断+hostSerial串行保护）+ 130+ 预置技能涵盖多个分类（开发/研究/创意/效率/流水线/设计/数据科学/社交媒体/媒体/内容/自动化/运维/工作流/知识等）+ MCPBridgeProvider 自动桥接任意 MCP Server 为知识源。业务能力(Email/DB)全交由MCP生态，保持核心纯洁强大。**无需 Plugin SDK** — 四大扩展机制（Skills + MCP + 结构化表单 + Agent 模板）兼顾：安全性（6 层纵深防御）、一致性（本地/桌面/云三端同一体验）、标准性（MCP 行业标准协议 + 数百个社区 server）。全通过"
         },
         "toolProfileSsot": {
           "feature": "Tool Profile SSOT · 18 canonical 工具 ID + 28 预置角色矩阵",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "核心、复合与平台三类工具集；MCP 服务器与插件在运行时追加工具集；可按会话（--toolsets）、按平台（config.yaml）或用 hermes tools 配置",
+          "openclaw": "四种档位（minimal、coding、messaging、full）加工具组（group:fs、group:web、group:runtime 等），再叠加允许与拒绝列表",
           "myrmAgent": "前后端+DB 单源真相：18 canonical ID（16 UI 可切换 + 2 Agent 基线无开关）；CAPABILITY_GAP_REGISTRY 覆盖 16 个可切换项中的 14 项（含 cron）；legacy 写路径 422；每条消息 preflight SSE 预检 + discover miss 双路径；wrench 面板 SSE 展示本会话 Turn1 工具"
         },
         "unifiedToolGateway": {
