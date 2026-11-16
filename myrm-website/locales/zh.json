@@ -573,8 +573,8 @@
         },
         "securityLayers": {
           "feature": "纵深安全 · 隐私不泄露",
-          "hermes": "3处拦截",
-          "openclaw": "1层",
+          "hermes": "文档列出八层：用户授权、危险命令审批、文件写入安全、容器隔离、MCP 凭据过滤、上下文文件扫描、跨会话隔离、输入净化；文档注明写入防护并非硬边界，终端工具仍可触及被拒路径",
+          "openclaw": "未公布分层数量；默认值涵盖回环绑定并带认证的网关、私信配对与群聊白名单、工具策略与沙箱、浏览器 SSRF 策略、限定根目录的文件操作与不可信内容包裹，并提供 openclaw security audit 命令；每个网关一个信任边界，不适用于互不信任的用户",
           "myrmAgent": "22层纵深防御(5层洋葱架构+4安全维度) · **出网代理安全隔离与本地环回白名单强制豁免（Egress Proxy Isolation & Loopback Exemption）**（企业/开发者配置 HTTP_PROXY/ALL_PROXY 时，底核自动对 127.0.0.1、localhost、::1、Unix Socket 及沙箱通信端口执行硬编码强制直连；彻底阻断由全局代理引发的沙箱失联、内部探针卡死与级联死锁故障） · **子进程敏感凭据脱敏与内网 SSRF 防护（Subprocess Credential Sanitization & SSRF Defense）**（向 bash/python 等子执行环境派生命令时自动擦除 MYRM_MASTER_KEY/API Tokens，内网敏感网段 10.0.0.0/8、172.16.0.0/12、192.168.0.0/16 默认阻断探测） · **多 Key 凭据池与 429/401 账号风控自适应熔断（Multi-Key Credential Pool & Account Risk Breaker）**（支持多厂商多 API Key 轮换与健康评分；遭遇 429 配额耗尽自动带抖动指数退避，触发 401 立即标记失效并平滑 Failover 到备用 Key；熔断阈值自适应保护，彻底告别单点爆破与封号灾难） · **内核级物理阻断门禁与本地 Trace 零远程外发硬断言（MYRM_LOCAL_TRACE_ONLY）**（高敏内网/金融级调试模式下一行命令物理阻断向公网 OTLP 收集器外发遥测；结合 Doctor 诊断探针自动巡检并输出结构化自愈指引，实现物理隔离零泄露） · **三层渐进隐私脱敏过滤器与全自动化 Trace 合规审查门禁**（字段白名单精确划分 + Bearer/API Key/Token 敏感指纹脱敏 + 低熵安全截断保全，杜绝反推泄密，短任务退出批量安全落盘） · **受保护指令文件审批升级与持久化注入防线（Protected Instruction Shield）**（针对 AGENTS.md / SOUL.md / CLAUDE.md / .cursorrules 等智能体人设与规则基石的写入一律升级为审批请求；即使位于工作区内也一样；大小写折叠归一化与符号链接穿透追踪彻底防御绕过；Shell 重定向与命令篡改直接升级 ESCALATE 拦截；彻底禁止'永久免批'加入白名单，根除后门持久化风险） · **会话级时效授权隔离（拒绝永久特权漂移）与沙箱受控自适应放行留痕（SANDBOX_AUTO_BYPASS）**（session 作用域授权内存隔离不入库，会话重置即刻彻底失效；沙箱受控自动放行全链路结构化留痕与可视化显式标记，兼顾极致流畅与不可篡改因果追溯） · **使用中数据防泄漏（DLP）与确定性物理流向治理**（沙箱内核网络物理断开 `--unshare-net` + 40+ 凭据规则结合 Shannon 熵流式就地打码 `[REDACTED]` + Monaco Diff 物理断点审批，微秒级执行，零额外 LLM 延迟与开销） · **HTTP MCP 传输层洋葱门禁（DNS Rebinding 物理阻断）**（基于 RFC 回环与白名单前置拦截恶意网页穿透，免除本地知识库被窃；放行原生开发工具链与容器通配绑定） · **全结构会话凭证自动脱敏**（标题/消息/思考链/命令行参数 5 种导出形态递归脱敏，彻底杜绝凭证外泄） · **控制台全表面错误展示安全脱敏**（Toast/API 响应自动拦截 + 凭证掩码 + 本地路径 `~/` 归一化，彻底根治录屏与截屏泄密） · **已批准脚本变更防护（TOCTOU 散列验签）**（内容 SHA-256 执行边界实时重验，篡改立即阻断，彻底消除时间差命令替换攻击） · **前端图表 SVG 工业级 XSS 净化**（strict 级收敛 + DOM 属性白名单清洗 + 链接剥除，彻底防御恶意节点标签注入脚本） · **不可逆社会性外部操作硬防线与会话熔断防穿透**（彻底阻断 git push/npm publish/docker push/gh release 绕过白名单，强制单飞审批；跨轮会话拒绝计数持久追踪，彻底消除通过分批注入试探绕过 3/20 自动模式熔断的漏洞） · **子进程敏感凭据强力隔离门禁**（POSIX/Runtime 极简白名单 + 57 项动态链接注入黑名单 + 8 维词根通配净化，杜绝第三方依赖与用户脚本偷窥宿主环境凭证） · **缺席语义契约矩阵与Fail-Closed严禁裸跑门禁**（全局统一不可变Missing Semantics契约矩阵SSOT，定义FAIL_CLOSED/FAIL_FAST/FALLBACK三类策略，严格阻断容器提供商缺席时静默退回宿主机裸跑并下发结构化SSE诊断与审计记录） · **架构级零遥测**：Metrics/OTEL 默认 opt-in 关闭· 输入侧：PromptGuard 7+2中英注入检测+ContentBoundary 5层结构防护 · 执行侧：ShellCommandAnalyzer 6层命令分析(二进制注入→ANSI-C绕过→危险命令→SQL守卫→可疑模式→递归shell wrapper分析)+Python 40+模块黑名单+PEP 578 C级审计钩子+OS沙箱(seatbelt/bwrap)+TaintTracker污点追踪+CapabilityFence deny-by-default · 输出侧：CanaryGuard确定性金丝雀令牌+LeakDetector 40+凭证模式+ToolOutputRedact 20 条正则脱敏+PII 内置 27 条正则（S2 敏感 14 + S3 机密 13，含 IBAN 与卡号）双语识别 · AES-256-GCM凭证保险库(三层：Vault+Session+DB) · E2EE视觉背书(NaCl Box Curve25519) · 确定性安全审批(零Token/不可注入) · SQL语法级命令守卫(multi-statement注入+WITH CTE绕过防御) · SSRF盾(DNS Pinning+逐跳重定向+数据外泄检测+Domain HITL审批) · Per-Agent安全策略 · 3级PII敏感度+隐私感知路由 · 3档会话级安全预设一键切换（HITL/自动批准编辑+AI智能审查/只读模式，与YOLO双向互斥） · **预设生命周期管理**：每个 Agent 携带默认预设——绑定/切换 Agent 自动重置为默认（fail-closed，聊天间不串预设）；异步配置加载下 YOLO 互斥仍闭环执行（就绪重放 + 快路径持久化，零安全假象；经 live Chrome E2E 6 大场景 +） · OAuth自动告警+/freeze全局急停 · CSP防护 · **Agent 配置安全审计**：实时 6 维度 HealthScoreCard（工具暴露/MCP 认证/技能信任/子代理风险/定时任务风险/策略缺口）——按 checker 分组展示 + 独立颜色标识 + 策略缺口一键 Fix/Configure 按钮 · **智能意图守护出厂默认开启**：AI 智能审批开箱即用，无需任何配置。未配置专用审查模型时自动回退到用户默认模型。安全命令按默认阈值自动放行（阈值可配），危险操作仍需人工确认· **用户命令黑名单**：GUI glob 模式编辑器，永久拦截危险命令（git push --force*、rm -rf /*、DROP TABLE*）——YOLO 不可绕过的硬地板。全局 + Per-Agent 并集合并 · **透明内核拦截与会话目录授权（Prompt Cache 冻结）**：Agent 访问 workspace 外文件夹或向只读目录写入时，底核 PathPolicy 自动拦截触发动态提权卡片，彻底废弃暴露给 LLM 的冗余请求工具，Prompt Cache 零抖动；前端支持拖拽预授权与一键撤回 · **API 全入口会话标识白名单 fail-fast**：REST/WebSocket/Realtime 任意入口的用户可控 chat_id/session_id 在业务逻辑执行前即被拒（400/拒绝连接）——路径穿越防护在所有输入通道零死角 · **不可逆破坏性操作硬阻断与工作区影子快照回滚（Destructive Action Hard Stop & Workspace Snapshot Rollback）**（Bash AST 深度识别 rm -rf/git reset --hard/find -delete/mkfs/dd 等高危破坏性操作，物理升格红牌警示审批，强制显式键入 CONFIRM 放行且绝对剥离始终允许；毫秒级零拷贝 Git 影子快照与物理隔离临时索引 GIT_INDEX_FILE，100% 捕获未跟踪 Untracked 文件且零污染开发者工作区；前端自动挂载 10 分钟倒计时 DestructiveUndoCard，后端 600s TTL 物理防穿透，支持一键撤销并秒级回滚工作区，彻底消除手滑删库灾难；与真实 Chrome CDP E2E 实测跑通） · **本项相关测试 5,900+ 项**（server + harness，2026-10-21 实测口径：按测试函数计数，参数化用例更多）"
         },
         "goalMode": {
@@ -585,7 +585,7 @@
         },
         "skillEvolution": {
           "feature": "技能进化 · 越用越聪明，渐进按需加载",
-          "hermes": "后台复盘直接把技能写入技能库；安全扫描需手动开启",
+          "hermes": "默认情况下后台自我改进回顾直接把技能写入存储；可选的 skills.write_approval 把每次 skill_manage 写入暂存，待 /skills approve 或 reject 并可查看 diff；可选的 skills.guard_agent_created 增加危险模式内容扫描；hermes curator lock 可冻结单个技能",
           "openclaw": "Skill Workshop：关闭 / 提案 / 自动三种模式，带审阅页面",
           "myrmAgent": "**有预算的技能目录**：完整条目共用 2,000 token 预算，超出的技能只列名字并可通过技能搜索找到，装多少技能目录都有大小上限。**从完成的工作里学习**：轨迹生成的技能草稿要过 Rubric 评分、回归检查，写入时再过安全扫描；失败的工具调用会归因到已加载的技能，修复草稿等你审阅。**风险门控合并**：只有高置信度、改动小的提案才自行合并（运行 3 次以上且成功率低于 50% 的技能永不自动合并），其余都要经过 Diff 审阅，每次合并都能回滚。**进化质量守护（Improvement Gate）**：候选必须胜过原版技能才能取代它。**Curator**：按真实使用情况对 Agent 自建技能做陈旧与归档巡检，你安装的技能不会被动。另有设置页学习向导一键 `/learn`、会话级技能精选，以及集中管理、永不进入对话的技能密钥。"
         },
@@ -832,7 +832,7 @@
         "toolSecurity": {
           "feature": "MCP+工具安全 · 三层纵深防御",
           "hermes": "文档列出八层防护（命令审批、文件写入黑名单、容器隔离、MCP 子进程环境变量过滤、上下文文件注入扫描等）；npx/uvx 启动 MCP 前做 OSV 恶意软件检查（失败放行）；MCP 工具描述扫描只记录警告",
-          "openclaw": "env 过滤",
+          "openclaw": "工具策略含按智能体划分的访问档案与只读模式；命令审批与沙箱后端；按 MCP 服务器设置审批模式（approve、prompt、auto）；插件与技能的运营方安装策略（允许、警告或阻止）并配合 ClawHub 发布扫描；提供 openclaw security audit 命令；未发现 MCP 描述扫描",
           "myrmAgent": "三层安全(117规则覆盖27种威胁类别Regex + Python AST语法树结构分析 + LLM语义审计only-escalate策略) · **默认物理锁死 127.0.0.1 回环硬门禁 + HostAllowlist DNS Rebinding 防护**（彻底杜绝开源智能体默认 0.0.0.0 导致公网裸奔沦为 RCE 肉鸡的隐患，局域网共享强制高熵 Token 握手） · **受保护指令文件防投毒（Protected Instruction Shield）**（内核只读挂载 + Shell 管道重定向 AST 语法树全扫描，写入 AGENTS.md/SOUL.md 一律升级为 Monaco Diff 审批请求，「始终允许」永远放不过，防住跨会话持久后门） · **Google OSV.dev 恶意包公告检查**（stdio MCP 服务器的 npm/PyPI 包命中 OSV 恶意包公告时，启动前即被拦截，配置扫描阶段也会标出严重风险） · Streamable HTTP MCP 传输层 DNS-Rebinding 专用物理门禁（最外层拦截 Origin/Host RFC loopback 与白名单，彻底阻断 Chromium 0.0.0.0 路由绕过，同时放行原生 Cursor/Claude Code/SDK） · 子进程敏感凭据隔离与脚本操作数 TOCTOU 防护（CORE/ALL/NONE 三档环境变量白名单模式，彻底杜绝凭证泄漏与替身攻击） · Control UI 错误展示安全脱敏与异常出口门禁（前端 Toast/API 响应高熵 Token 与本地绝对路径自动掩码归一化，服务端序列化出口自动净化） · MCP配置扫描13种威胁类型（注入/伪装/窃取/供应链等）+ MCP Stdio 进程环境变量注入防御门禁（大小写归一化 + 50+ 危险变量运行期剥离与静态 CRITICAL 阻断） + Trust/Revoke信任机制+域名白名单 · GUI扫描确认+信任四级徽章(REJECT/UNTRUSTED/INSTALLED/TRUSTED) · 运行时隔离过滤+工具衰减 · 全工具链5层内容边界防御(内置工具+MCP+PTC全覆盖，第三方工具输出自动安全隔离) · **Bash AST 语法树解析与精准审批套件**（纯 Python 词法状态机（覆盖率受 CI 门禁约束），精准解耦前置环境变量与 Git 全局参数，四级能力分类，前端审批卡零只读误报黄色警示并防窄屏溢出） · **无人值守只读租约（Read-Only Lease）**（定时任务与外部不可信渠道触发的任务自动进入只读会话：脚本提交前 AST 校验每个子代理必须显式只读、父代理无写权限时子代理强制降级、未声明只读的 MCP 工具直接摘除、子代理记忆写入只落临时层不污染长期记忆；租约按运行独立发放并带 TTL 自动过期与优雅回收，多任务并行互不干扰）"
         },
         "approvalNoteToModel": {
@@ -1065,13 +1065,13 @@
         },
         "groundedClaims": {
           "feature": "执行断言接地 · 说完必须有据",
-          "hermes": "被动证据账本：只记录跑过的命令，不拦截无据声明",
+          "hermes": "被动账本记录代码工作区里跑过哪些验证命令；改过代码后收尾时有一次有界提示去补新证据；它不会阻止收尾，也未发现对结论文字的核对；社区插件 TruthGate 另对新增 Python 桩代码与内嵌密钥做收尾检查",
           "openclaw": "收尾靠提示词约定，无断言接地",
           "myrmAgent": "三类承重断言必须对上本轮真实执行轨迹：测试只认真跑（只收集/零用例不算）、外发只认发送动作（只读与写文件不算）、改码只认成功写操作；对不上就要求取证或如实改写 · 每条回答自带可见证据档（已验证 / 有工件 / 有来源 / 计划）"
         },
         "publishComplianceGate": {
           "feature": "发布前合规闸门 · 敏感词与诱导分享拦截 · 人工确认",
-          "hermes": "未见发布前合规闸门",
+          "hermes": "未发现内置的发布前合规闸；社区插件 Gatekeeper 按负责人设定的屏蔽、同意、免打扰时段与未批准措辞审批来检查已识别的外发消息（hermes send、imsg send），不检查浏览器、电脑操控或子进程发送",
           "openclaw": "未见发布前合规闸门",
           "myrmAgent": "**发布动作只能由人确认**：平台合规词扫描（敏感词 / 诱导分享 / 风险话术）命中即阻断；发布端点从不暴露给模型，只能由人在界面上触发。**「一键发出去」不等于「发对了」**——我方把它做成绕不过去的闸门。"
         },
@@ -1083,8 +1083,8 @@
         },
         "modelFailoverKeepsContext": {
           "feature": "一个引擎额度耗尽 · 自动接力另一引擎 · 上下文不丢",
-          "hermes": "未见额度耗尽自动接力",
-          "openclaw": "未见额度耗尽自动接力",
+          "hermes": "自动：先由凭据池轮换同一提供商的密钥，再由 fallback_providers 在会话中途切换到另一个提供商:模型而不丢失对话；402 欠费与日/月额度耗尽都会触发切换，被限流的主模型会按其声明的重置时间搁置",
+          "openclaw": "自动：先在同一提供商内轮换认证档案（认证失败、限流、额度不足），再切到 agents.defaults.model.fallbacks 中的下一个模型；备用请求复用原用户消息、附件与提示前缀，并遵循 Retry-After、额度重置响应头及档案冷却",
           "myrmAgent": "**换模型不用重讲一遍**：12 个模型槽位按任务角色自动分工；某个供应商额度耗尽或被限流时，自动切到备用模型并**完整保留对话上下文**同时用冷却与健康探针避免反复撞同一堵墙。"
         },
         "regressionGuard": {
@@ -1095,8 +1095,8 @@
         },
         "approvalDiffRollback": {
           "feature": "审批与回滚 · 计划预审 + 变更增量差异 + 一键退回",
-          "hermes": "CLI 审批提示，无变更预览，也无从退回",
-          "openclaw": "仅批准 / 拒绝，缺变更差异与快照回滚",
+          "hermes": "审批提示展示命令而非变更预览；/diff session 事后列出 Hermes 的全部改动；需手动开启的检查点在文件编辑与破坏性命令前快照，用 /rollback 恢复、/rollback diff 预览；桌面端审查面板可暂存与撤销改动",
+          "openclaw": "命令审批可选允许一次、始终允许或拒绝（始终允许条目绑定确切 argv 与工作目录）；控制台的会话差异面板事后展示检出目录的改动；未发现快照回滚",
           "myrmAgent": "**三段交接面（计划 → 变更 → 退回）**：① 计划先过目——首个多步待办（≥3 项）先给你确认再动手；② 变更看得见——每次改文件都有增量差异实时上屏，不是「已完成」四个字；③ 退回有把手——动手前自动留影子 Git 快照（与你自己的 git 仓库物理隔离、零污染），审批卡上挂一枚撤销按钮，后端一键回滚接口直接生效，改错了不用重做也不用翻历史 · **确定性权限闸门**：ALLOW / ASK / DENY 三档写死在代码里，评估过程零模型参与，DENY 连 LLM 都翻不动，`~/.ssh` 等敏感目录统一硬禁区 · **每个动作有账本**：放行 / 拒绝 / 升级逐条落库可查，审批有到期时间"
         },
         "skillEffectAttribution": {
@@ -1107,13 +1107,13 @@
         },
         "officeFidelity": {
           "feature": "办公文档改稿 · 改完自动体检，改坏能退回",
-          "hermes": "Excel 侧只有可选技能里的一支手动重算脚本",
+          "hermes": "内置 microsoft-office 技能可离线创建与编辑 .docx、.pptx、.xlsx，支持修订、批注与模板；检查是模型手动运行的脚本（docx_validate.py 包健康检查、xlsx_recalc.py 经 LibreOffice 重算、pptx_render.py 输出幻灯片 PNG）；社区 Sidecar 插件提供 Office 侧边栏；未发现每次写入后的自动检查",
           "openclaw": "没有办公文件改稿与写后校验（只纠正幻觉出的文件后缀）",
           "myrmAgent": "**写完自动体检**：改前改后比对 **Excel 公式集合**（公式被压成死值当场报出）、docx 包结构变化、LibreOffice 重算抓 `#REF!` / `#NAME?`、文件包读不出来直接告警而不是静默交付、docx 再跑一次排版检查 —— **坏掉的公式自己会冒出来，你不用逐个点开查**；**交付物是不可变版本 + 一键回退**，改坏能退到任意一版，不只是撤销最近几步；**浏览器内直接改 Excel**，公式不丢，含宏 / 图表 / 透视表的文件先给降级警告再动手。"
         },
         "controlledSpend": {
           "feature": "额度闸 · 单笔与每日上限，超额拒绝，一键冻结",
-          "hermes": "支持按对话为已声明成本的 MCP 工具设消费上限（超限调用需明确批准）",
+          "hermes": "对声明了费用的 MCP 工具设有按会话的花费上限（超限调用需明确同意）；插件目录中，社区插件 AgentPay Guard 提供单笔与每日限额、收款方白名单、账本与 /guard kill 开关，verified 的 pay 插件逐笔确认付款，hermes-mpp 在未设来源白名单前自动支付 402 挑战且无单笔上限",
           "openclaw": "仓库中未见付款额度闸",
           "myrmAgent": "**额度闸不持有卡号，也不发卡**：**预占—核销—释放三态**：先预占额度，再核销或释放；**整型美分记账**（零浮点误差）+ 单笔与日累计硬限额；**商户域名白名单**（不在名单内的域名，预占会被拒绝）；**紧急一键冻结**；**逐笔流水**；**重启自愈对账**（按账本重建当日水位，重启抹不掉当日已用额度）；「始终允许」、YOLO 模式与智能意图守护都放不过付款类工具调用：在你看着的对话里，每一笔都等你批准。**通俗说：上限由你定，随时叫得停，每一分钱都查得到，而且这套保护长在你自己手里，不绑定任何一家银行。** **不需要链上钱包、不付 gas、也不把私钥交给第三方。** 目前额度上限管的是经 REST 接口发起的预占；智能体自己的付款类工具调用不受这些额度约束，走审批流程。"
         },
