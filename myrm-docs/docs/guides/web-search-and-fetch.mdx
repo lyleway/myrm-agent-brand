@@ -57,7 +57,7 @@ OAuth tokens are AES-256-GCM encrypted at rest, auto-refreshed before expiry, an
 
 ### Queries Reach the Provider As Written
 
-The Agent writes the queries, and each one is sent to the provider as written. Only what the Agent states explicitly changes a request: `time_range`; `site:` operators (mapped to Tavily's domain filter); exact-phrase quoting of CVE ids and DOIs so engines match them whole (a phrase the Agent already quoted is left as written); and `site:bilibili.com` (or `site:bilibili.com/video`) in every question, which the Bilibili API answers instead of the provider (a set `time_range` sends every question to the provider as written, and so does an API that returns nothing for a question).
+The Agent writes the queries, and each one is sent to the provider as written. Only what the Agent states explicitly changes a request: `time_range`; `site:` operators (mapped to Tavily's domain filter); and exact-phrase quoting of CVE ids and DOIs so engines match them whole (a phrase the Agent already quoted is left as written).
 
 ### 4-Layer Intelligent Routing
 
