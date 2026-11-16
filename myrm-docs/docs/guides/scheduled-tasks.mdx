@@ -330,7 +330,7 @@ Myrm's scheduler auto-recovers after unexpected restarts with a 3-phase startup 
 ## Security
 
 - **Fail-closed by default**: tasks without declared `required_capabilities` are denied shell/code/MCP execution with clear guidance
-- **Per-job capability fence**: each task independently declares required permissions (`shell_exec`, `file_write`, `mcp_invoke`, etc.) — declared capabilities are pre-approved, undeclared ones are denied, and payment-like calls, integration writes, sending data out after a credential read and out-of-zone paths are denied even when declared
+- **Per-job capability fence**: each task independently declares required permissions (`shell_exec`, `file_write`, `mcp_invoke`, etc.) — declared capabilities are pre-approved, undeclared ones are denied, and payment-like calls, Google Workspace write commands, web requests after a credential file was read and out-of-zone paths are denied even when declared
 - **BLOCK-level absolute denial**: destructive commands (`rm -rf /`, `sudo`, `DROP DATABASE`, etc.) are always rejected even within approved capabilities
 - **Prompt injection scanning** (12 patterns) before every execution
 - **ContextVar self-scheduling guard** prevents infinite task chains (cron job cannot create new cron jobs)
@@ -423,46 +423,3 @@ Automated brand monitoring using browser automation — works on platforms witho
 
 - **[Growth Dashboard](/core-concepts/memory-system#growth-dashboard)** — AI Daily Wrap auto-generates a summary of your day's activity, keywords, and suggestions. The Growth Dashboard visualizes activity heatmaps, memory health radar, skill evolution events, and cost savings.
 - **[Statistics API](/api-reference/statistics)** — Programmatic access to daily wrap data, growth metrics, and usage analytics.
-
-
----
-
-## Doing Stuff Over Time: The Proactive Companion System
-
-True AI agents are differentiated from simple chatbots by their capacity to **act across time** rather than merely answering when spoken to. Myrm incorporates an enterprise-grade proactivity and scheduling architecture designed for cross-day continuity:
-
-### 1. Reverse Conditional Cancellation (`unless_replied`)
-
-Traditional scheduled reminders run mechanically even if the human already resolved the situation (e.g. "follow up in 3 days unless they reply"). In Myrm, scheduling intents can bind an event-driven sentinel:
-- When a response is detected from the target peer on any configured channel (Slack, Feishu, WeChat, Email), the pending schedule is **immediately self-terminated in real time**.
-- Eliminates robotic follow-ups and prevents automated communication embarrassment.
-
-### 2. Tri-State Missed-Run Recovery Policy
-
-When running on local NAS or desktop laptops, systems routinely sleep or shut down over weekends. Conventional cron systems blindly replay all missed intervals upon wake, resulting in instant notification storms. Myrm provides configurable recovery policies:
-- **`latest_only`** (Default for briefings/monitors): Collapses missed historical slots and executes only the single most recent iteration upon restart.
-- **`drop`** (For time-critical alerts like meeting reminders): Discards past-due tasks cleanly if the window has elapsed.
-- **`catch_up_all`** (For financial reconciliation/data audits): Sequentially replays missed intervals with rate-limiting.
-
-### 3. Pre-Execution Reality Check (0-LLM Fact Audit)
-
-Before waking an LLM and incurring token cost, the scheduler performs a sub-second scan over recent chat logs and the memory ledger:
-- If positive proof is found that the user already manually fulfilled the objective (e.g. "I already paid the invoice"), the task is silently pruned with an audit entry (`SKIPPED_REALITY_PRUNED`).
-
-### 4. One-Tap From Done (Return UX)
-
-Scheduled deliveries and morning briefings arrive not as passive dead text, but as **Interactive Action Cards**:
-- Embedded with atomic action buttons: `[One-Click Confirm]`, `[Snooze 1 Hour]`, `[Mark Fulfilled]`, and `[Handoff to Chat]`.
-- One click executes the desired action directly with zero need to re-explain context to the agent.
-
-### 5. Two-Stage Nightly Propose / Morning Approve Gate
-
-For unattended overnight tasks involving code merges, payment webhooks, or outward emails, Myrm enforces a strict safety boundary:
-- **Nightly Propose**: The agent runs in a read-only mock sandbox, drafting proposals and generating a cryptographic **Staged Execution Receipt**.
-- **Morning Approve**: The human reviews the visual receipt and signs off with a single click before any physical side-effect occurs, stamping out "Delayed YOLO" catastrophic risks.
-
-### 6. Out-of-Sandbox Scale-to-Zero
-
-In cloud multi-tenant deployments, keeping a heavy agent container running 24/7 just to wait for a 9 AM alarm wastes significant resources. Myrm's control-plane externalizes scheduling logic:
-- The container scales completely to zero (`SLEEPING`) when idle.
-- The control plane's `WakeScheduler` maintains semantic wakeup registers and hydrates the personal sandbox on-demand seconds before the task is due.
