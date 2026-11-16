@@ -957,8 +957,8 @@
         },
         "projectMilestone": {
           "feature": "Project Management & Milestone Roadmap · AI remembers your long-term goals across sessions",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Desktop Projects sidebar groups sessions by Git repository; Kanban boards isolate each project's tasks in a separate database; /goal keeps one objective alive across turns with a judge; no milestone tracker found",
+          "openclaw": "Optional Workboard plugin adds Kanban cards and a sessions board grouped by status, observer health and PR state; /goal keeps one durable objective per session with token budgets; no milestone tracker found",
           "myrmAgent": "Color-tag instant filter + Milestone panel (real-time progress bar + double-click inline rename) + Auto context injection (~100 tokens/turn) · Project-level shared memory · Agent always aware of project objectives · Multi-agent concurrency lock · Kanban→Milestone progress auto-tracking (batch-progress API fetches all active milestone completion rates in one call) · Batch session management · **Assessment Import**: one-click import from AI assessment reports into milestones/tasks (semantic candidate probe + ledger-aware deduplication + auto rollback on failure + structured error feedback + funnel observability + post-import value metrics) · ing"
         },
         "modelArenaRanking": {
@@ -969,8 +969,8 @@
         },
         "dynamicArtifacts": {
           "feature": "Dynamic Artifacts · Real-world receipts & interactive dashboards",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Desktop renders Mermaid fences inline, collects generated images, files and links in an Artifacts gallery, and previews HTML in an in-app browser with element annotation; no inline widget tool in core",
+          "openclaw": "show_widget renders self-contained HTML widgets inline in the Control UI and native chats and pins data reports (metrics, tables, charts) to dashboards; Mermaid fences render as zoomable diagrams in web and native clients",
           "myrmAgent": "Dynamic workspace: Mermaid 13+ chart types rendered live (mindmaps/timelines/flowcharts/sequence/gantt/state diagrams & more) with dark/light theme auto-adaptation. **Inline-First Visual Preview**: HTML/SVG/Mermaid artifacts auto-expand and render directly in the chat stream with zero clicks; built on useRef dedup-fetch + triple-renderer routing. Diagrams in chat via **Mermaid artifacts**; editable whiteboards via optional **Excalidraw/tldraw MCP** (industry-standard extension, not built into core). **In-chat structured forms (`structured_clarify`)**: the agent asks with choice buttons, multi-select checkboxes, and free-text questions rendered right in the conversation, and your answers resume the same run. On by default — turn it off and no `ask_question_tool` schema is sent at Turn1, so an unused capability costs zero prompt tokens; a 900-second backend guard auto-resumes if you never reply. **Version Diff View**: VS Code-grade Monaco DiffEditor lets you see exactly what the AI changed — line-by-line highlighted differences with Inline and Side-by-side mode toggle, mobile-responsive, and works in real-time even while the AI is still generating. **Large-File Inline Protection**: artifacts exceeding 1MB auto-degrade to a compact CTA card (file size hint + full-screen button) — zero OOM risk, no mis-perceived task failures; ArtifactPortal renders safely via isolated URL mode. **Full-Chain Delivery Bundle**: when a Goal completes, all session artifacts (Excel+PPT+Word+PDF in any combination) are auto-collected — download as a one-click ZIP or preview each individually. **What you get**: skip copying Markdown tables into spreadsheets — far fewer manual steps; deployment checklists, approvals, and live dashboards finish inside chat with actions flowing straight back to the Agent; complex office tasks deliver complete document bundles in a single conversation."
         },
         "officialDocuments": {
@@ -981,20 +981,20 @@
         },
         "longTaskOrchestration": {
           "feature": "Long-Task Closed Loop · Minimal review + graceful suspend + silent self-reflection",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Kanban tasks pick a scratch directory, Git worktree or pinned directory as workspace; blocked and review states with a reviewer handoff; the dispatcher reclaims crashed workers, and a consecutive-failure circuit breaker plus an unblock-loop breaker stop endless retries",
+          "openclaw": "Optional Workboard plugin (off by default): cards dispatch into a directory or Git workspace (managed worktrees for full-host dispatch); a settled run moves to review, failure or timeout to blocked, workboard_unblock moves it back to todo, workboard_verify records evidence only",
           "myrmAgent": "Optional per-task Git worktree isolation + Report Card minimal review + Blocked graceful suspend (deadlock-proof) + Adversarial retry closed loop"
         },
         "evalFramework": {
           "feature": "Smart evaluation · private regression cases, contamination isolation, statistical confidence",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Source-checkout evals only: dozens of probe scripts plus a compaction recall harness scored by an LLM judge; no user-facing eval engine, private regression cases or statistical confidence found",
+          "openclaw": "Private QA stack for contributors (qa-lab, a synthetic qa-channel, YAML scenarios, Mantis before/after proofs) needs a source checkout; no user-facing eval engine, private regression cases or statistical confidence found",
           "myrmAgent": "GUI-integrated eval engine — 7 assertion dimensions (tool / state / sandbox & task-native test suites / semantic LLM judge / retrieval quality / compaction continuity / post-episode acceptance — judge model and prompt configurable) · **Private regression cases**: right-click any solved task in a chat and \"distill it into a test case\" — a hard-won workflow becomes a permanent anti-regression asset; rerun it after switching models or editing prompts and compare pass rates · **Four-layer anti-contamination**: canary isolation (SWE-bench / BIG-bench aligned), hidden tests mounted read-only (the agent physically cannot read the answer), trajectory-level cheating audits, and proposer/test-set isolation (train/val/test split with stable hash assignment, never cherry-picked by score) · **Statistics, not vibes**: McNemar paired test plus 1000× paired bootstrap confidence intervals, so a regression claim arrives with an interval, not a flattering percentage · **Failures get attributed**: 9-class failure taxonomy with Pareto distribution — you learn WHERE the 30% failed, not just that it failed · **Honest reports**: model, judge model, harness version, sampling, aborts, budget ceilings and decontamination status are all printed in the report — no hiding \"half the suite ran\" behind \"passed\""
         },
         "gitPrPipeline": {
           "feature": "Git & PR Delivery Chain · Push-to-PR automation",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Desktop review pane stages, reverts, generates a commit message, then Commit or Commit & Push and Create PR through gh (or Ask Hermes to open PR); github skill adds an issue-to-PR loop with CI shepherding; no safe-commit fallback for missing credentials found",
+          "openclaw": "Managed worktrees plus Publish PR (github_publish, draft option) with the linked PR, checks and CI details in the conversation; opt-in CI monitoring auto-fixes failing checks and review comments, auto-merges and auto-archives",
           "myrmAgent": "Guided Git workflow: push / branch / create PR · safe-commit fallback when credentials are missing"
         },
         "securePushCredential": {
@@ -1005,14 +1005,14 @@
         },
         "codeReviewDiscipline": {
           "feature": "Code Review Discipline · Review Without Overreach",
-          "hermes": "Not verified",
-          "openclaw": "Scope Governor advisory",
+          "hermes": "requesting-code-review skill: static scan, baseline-aware gates (only new failures block), a fail-closed independent reviewer subagent with a JSON verdict, then an auto-fix loop that edits the code",
+          "openclaw": "github skill pins the reviewed head SHA when merging, never enables bypass_rules without authorization, and keeps the job open until the PR is verified MERGED; review findings are continuation work to patch, not a review-only contract",
           "myrmAgent": "Review-only contract: reports findings, never edits code · evidence-based attribution (introduced / pre-existing / unknown) via git diff & blame · rejects speculative risks · out-of-scope blockers escalated as Needs user decision instead of auto-fixed"
         },
         "workspaceReviewDiff": {
           "feature": "Change Review Workbench · Review & Revert at Scale",
-          "hermes": "Not verified",
-          "openclaw": "Inline terminal text diffs, page through to review",
+          "hermes": "Desktop review pane (Cmd/Ctrl+G): list or tree of changed files, diffs for uncommitted changes, the branch or the agent's last turn, plus stage, unstage and revert; opt-in checkpoints add /rollback",
+          "openclaw": "Control UI session diff panel: per-file viewer with unified or split layout and syntax highlighting, scopes for all changes, uncommitted work or single commits; binary and oversized files degrade to stats only",
           "myrmAgent": "Virtualized file list + search & filters · 300-line fold / 512KB cap for instant first paint · mobile drawer · one-click snapshot revert"
         },
         "autoCommitIdentity": {

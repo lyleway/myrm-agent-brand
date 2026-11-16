@@ -939,14 +939,14 @@
         },
         "longTaskOrchestration": {
           "feature": "长程任务闭环 · 极简审阅+优雅挂起+静默自省",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "Kanban 任务可选临时目录、Git 工作树或指定目录作为工作区；有 blocked 与 review 状态及评审交接；调度器回收崩溃的 worker，连续失败熔断与解封循环熔断阻止无休止重试",
+          "openclaw": "可选的 Workboard 插件（默认关闭）：卡片派发到目录或 Git 工作区（完整主机派发时使用托管工作树）；运行成功进入 review，失败或超时进入 blocked，workboard_unblock 把它移回 todo，workboard_verify 只记录证据",
           "myrmAgent": "可选的每任务 Git Worktree 隔离防冲突 + Report Card极简审阅 + Blocked优雅挂起防死锁 + Adversarial对抗重试闭环"
         },
         "evalFramework": {
           "feature": "智能评估 · 私有回归用例 + 防污染隔离 + 统计置信区间",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "仅源码检出内可用的评测：数十个探针脚本，以及由 LLM 评审打分的压缩召回评测；未发现面向用户的评测引擎、私有回归用例或统计置信度",
+          "openclaw": "面向贡献者的私有 QA 套件（qa-lab、合成的 qa-channel、YAML 场景、Mantis 前后对比证据）需要源码检出；未发现面向用户的评测引擎、私有回归用例或统计置信度",
           "myrmAgent": "GUI 集成评测引擎 — 7 维断言（工具 / 状态 / 沙箱与任务原生测试 / 语义 LLM 判官 / 检索质量 / 压缩续接 / 后置验收，判官模型与提示词可自定义）· **私有回归用例**：会话右键「淬炼为评测用例」，一次调通的业务场景立刻变成防倒退资产；换模型、改提示词后一键复跑对比通过率· **防作弊防污染四件套**：金丝雀隔离（对齐 SWE-bench / BIG-bench 口径）、隐藏测试只读挂载（Agent 跑的时候根本看不到答案）、轨迹级作弊审计、提案器与测试集物理隔离（Train/Val/Test 三分法 + 稳定哈希分层，不按分数挑用例）· **统计不靠感觉**：McNemar 配对检验 + 1000 次配对 Bootstrap 置信区间，回归结论带区间而不是一个好看的百分比 · **失败会分锅**：9 类失败模式归因 + Pareto 分布，告诉你 30% 到底败在哪而不是只给一个通过率 · **报告诚实**：模型、判官模型、harness 版本、抽样、中止、预算上限、去污染状态全部写在报告里，不用「跑通了」掩盖「只跑了一半」"
         },
         "kanbanUI": {
@@ -969,8 +969,8 @@
         },
         "projectMilestone": {
           "feature": "项目管理与里程碑路线图 · AI 跨会话记住你的长期目标",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "桌面端项目侧栏按 Git 仓库归组会话；Kanban 看板为每个项目维护独立任务库；/goal 用裁判模型让单个目标跨回合持续；未发现里程碑追踪",
+          "openclaw": "可选的 Workboard 插件提供 Kanban 卡片，以及按状态、观察者健康度与 PR 状态分组的会话看板；/goal 为每个会话保留一个持久目标并支持 token 预算；未发现里程碑追踪",
           "myrmAgent": "彩色标签一键过滤 + 里程碑面板（实时进度条 + 双击内联重命名）+ 自动上下文注入（~100 token/轮）· 项目级共享记忆 · Agent 始终感知项目目标 · 多 Agent 并发安全锁 · Kanban→里程碑进度自动关联（batch-progress API 一次获取所有活跃里程碑完成率）· 批量会话管理 · **评估导入**：AI 评估报告一键导入为里程碑/任务（语义候选探测 + 台账感知去重 + 失败自动回滚 + 结构化错误反馈 + 漏斗观测 + 导入后价值指标）· 覆盖"
         },
         "modelArenaRanking": {
@@ -981,8 +981,8 @@
         },
         "dynamicArtifacts": {
           "feature": "动态渲染 Artifacts · 实景发票与全交互数据看板",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "桌面端内联渲染 Mermaid 围栏，Artifacts 图库汇集生成的图片、文件与链接，HTML 在应用内浏览器预览并支持元素批注；核心中没有内联小组件工具",
+          "openclaw": "show_widget 在控制台与原生聊天中内联渲染自包含的 HTML 小组件，并把数据报告（指标、表格、图表）固定到仪表盘；Mermaid 围栏在网页端与原生客户端中渲染为可缩放图表",
           "myrmAgent": "动态工作区：Mermaid 13+ 种图表实时渲染（思维导图/时间线/流程图/序列图/甘特图/状态图等）+ 暗色/亮色主题自适应。**Inline-First 可视化预览**：HTML/SVG/Mermaid 三类工件在对话流中零点击自动展开渲染，基于 useRef 防重 fetch + 三渲染器路由。对话内 **Mermaid 工件** 覆盖大多数图表需求；可编辑白板通过可选 **Excalidraw/tldraw MCP** 接入（业界标准扩展，非核心内置）。**对话内结构化表单（`structured_clarify`）**：Agent 以选项按钮、多选复选框与开放文本提问，表单直接渲染在对话里，提交后同一个 run 携带答案续跑。默认开启——关闭后 Turn1 不下发 `ask_question_tool` schema，用不到的能力零 token 开销；后端 900 秒守护超时，用户未回复也会以 `no_answer` 自动续跑。**版本间 Diff View**：VS Code 同款 Monaco DiffEditor 一键查看 AI 修改了什么——逐行高亮差异，支持 Inline 单栏和 Side-by-side 双栏模式切换，移动端自适应，生成过程中也可实时查看变化。**大文件内联保护**：超过 1MB 的工件自动降级为精简卡片（文件大小提示 + 全屏查看按钮），零 OOM 风险，不会被误判为「任务失败」；ArtifactPortal 通过隔离 URL 模式安全渲染。**全链路交付 Bundle**：Goal 完成时自动收集 session 内所有交付物（Excel+PPT+Word+PDF 任意组合），前端聚合卡片一键 ZIP 打包下载或逐个预览。**你能得到什么**：告别复制 Markdown 表格再手动填表，大幅减少交互步骤；部署清单、审批表单、监控面板在对话内完成，操作即时回传 Agent；复杂办公任务一次对话交付全套文档套件。"
         },
         "officialDocuments": {
@@ -993,8 +993,8 @@
         },
         "gitPrPipeline": {
           "feature": "Git 与 PR 交付链路 · 推送即建 PR",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "桌面端评审面板可暂存、回退、生成提交信息，再提交或提交并推送，并通过 gh 创建 PR（或交给 Hermes 开 PR）；github 技能提供含 CI 跟进的 issue 到 PR 流程；未发现凭据缺失时的安全提交回退",
+          "openclaw": "托管工作树加 Publish PR（github_publish，可选草稿），会话内可看到关联 PR、检查与 CI 详情；可选的 CI 监控能自动修复失败检查与评审意见、自动合并并自动归档",
           "myrmAgent": "引导式 Git 工作流：push / 分支 / 创建 PR · 凭据缺失时安全兜底提交"
         },
         "securePushCredential": {
@@ -1005,14 +1005,14 @@
         },
         "codeReviewDiscipline": {
           "feature": "代码审查纪律 · 只审查不越权",
-          "hermes": "未核实",
-          "openclaw": "Scope Governor 建议",
+          "hermes": "requesting-code-review 技能：静态扫描、基线感知的质量门（只有新增失败才拦截）、独立评审子智能体给出 fail-closed 的 JSON 结论，未通过则进入会改代码的自动修复循环",
+          "openclaw": "github 技能合并时固定已评审的 head SHA，未经授权不启用 bypass_rules，并保持任务直到 PR 被验证为已合并；评审发现被当作需要修补的后续工作，而不是只评审的契约",
           "myrmAgent": "只报告不修改：审查只产出报告，绝不擅自改代码 · 基于 git diff/blame 证据归因（引入/既有/未知）· 拒绝臆想风险 · 跨范围阻塞项标记 Needs user decision 而非自动修复"
         },
         "workspaceReviewDiff": {
           "feature": "变更审查工作台 · 千文件可审可滚",
-          "hermes": "未核实",
-          "openclaw": "终端内联文本 diff，靠翻页查看",
+          "hermes": "桌面端评审面板（Cmd/Ctrl+G）：以列表或树形查看改动文件，可查看未提交改动、分支差异或智能体上一回合的 diff，并支持暂存、取消暂存与回退；可选的检查点提供 /rollback",
+          "openclaw": "控制台的会话 diff 面板：逐文件查看，支持统一或并排布局与语法高亮，可按全部改动、未提交改动或单个提交切换；二进制与超大文件仅显示统计",
           "myrmAgent": "文件头虚拟滚动+检索过滤 · 300行折叠/512KB熔断首屏秒开 · 移动端抽屉 · 快照一键撤销"
         },
         "autoCommitIdentity": {
