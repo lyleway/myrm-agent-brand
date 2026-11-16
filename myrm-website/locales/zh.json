@@ -975,8 +975,8 @@
         },
         "modelArenaRanking": {
           "feature": "盲测竞技场与风云榜 (Model Arena) · 生态化一键免费 API",
-          "hermes": "未核实",
-          "openclaw": "封闭模型池",
+          "hermes": "未发现模型竞技场、盲测或排行榜；模型来自你配置的提供商（Nous Portal 订阅、OpenRouter、自定义端点）",
+          "openclaw": "未发现竞技场、盲测或排行榜；数十个提供商文档页（OpenRouter、LiteLLM、Ollama、LM Studio 等），并支持任意 OpenAI 兼容地址的自定义提供商",
           "myrmAgent": "免费生态 API 预配置 · 支持潜行模型盲测路由 · 社区真实调用与胜率风云榜驱动模型优选"
         },
         "dynamicArtifacts": {
@@ -999,8 +999,8 @@
         },
         "securePushCredential": {
           "feature": "主机限定推送凭据 · Token 零泄露",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "github 技能通过 gh auth setup-git 接入 gh 的凭据助手，同时记载了明文凭据存储与把令牌嵌入远程 URL 的做法；未发现按主机限定的推送助手",
+          "openclaw": "托管 GitHub 身份只在启动的子进程里放置令牌（GH_TOKEN，企业版为 GH_ENTERPRISE_TOKEN），GH_HOST 仅作默认值；不安装凭据助手，也不改动仓库原有的 Git 网络凭据；未发现按主机白名单限定的推送助手",
           "myrmAgent": "主机限定凭据助手：token 只应答 github.com/www.github.com，绝不交给第三方 Git 服务器 · 命令内永不内联 token"
         },
         "codeReviewDiscipline": {
@@ -1017,38 +1017,38 @@
         },
         "autoCommitIdentity": {
           "feature": "自动提交身份 · 开箱即可提交",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "github 技能的认证指南让智能体手动设置 git config user.name 与 user.email；未发现从已连接 GitHub 账号自动解析",
+          "openclaw": "托管 GitHub 身份默认把 Git 作者设为该账号的 GitHub noreply 地址，并为智能体运行设置作者与提交者字段；未托管时作者取自智能体工作区的 Git 配置",
           "myrmAgent": "从已连接的 GitHub 账号解析 user.name/email（缓存 + 5 秒超时 + 本地兜底），全新沙箱内 git commit 永不失败"
         },
         "parallelE2eSignoff": {
           "feature": "发布前并行质量签收 · 真机不造假绿",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "稳定版发布执行发布声明里列出的 lane：完整 CI、Docker、Nix、安装与更新 E2E、签名升级验收；声明为关闭的 lane 若实际运行则发布失败；每日 canary 构建只做各安装包的原生冒烟",
+          "openclaw": "Full Release Validation 总控工作流：beta、stable、full 三档配置，可复用此前全绿运行的证据，故障分为产品、测试工具、基础设施与封装四类，发布以其结论为前提",
           "myrmAgent": "每次发版前自动跑 **多路真实 Chrome 并行 E2E 质量签收（DGEP Phase C）**：真实浏览器 + 真实登录态 + 后台调度器并行 · 机械签收 JSON（bootstrap worst≤45s SLO · quality_rc 判定 · unobserved fail-closed）· 任何 lane 超 SLO 或指标未观测 → 自动降级标注，绝不「全绿假象」"
         },
         "perAgentIterationBudget": {
           "feature": "每智能体独立迭代预算 · 各自干活轮数单独设",
-          "hermes": "未核实",
+          "hermes": "agent.max_turns（默认不限）与 delegation.max_iterations（默认 250）按配置档全局生效，适用于所有子智能体，不是单次调用的参数",
           "openclaw": "全局深度/轮次限制",
           "myrmAgent": "每个 Agent（内置搜索/自建/子代理）**独立设置工具调用轮数（5-500）**WebUI 可视化配置 · 深度任务给足轮数不被打断，简单任务限住轮数不烧钱 · **轮数真实生效**（配 100 轮就是真实 100 轮，不静默减半）· 子代理预算独立（父配置不误伤深度子任务）· 达到上限自动**优雅总结保留已完成结果**绝不硬停丢工作"
         },
         "agentPluginMemory": {
           "feature": "Agent Plugins 记忆插件 · 一份便携插件覆盖所有 IDE / 编码智能体",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "未发现可移植的记忆插件包；mcp-serve 插件（hermes mcp-serve）让 Claude Code、Claude Desktop、Cursor 与 Codex 通过 stdio 读取会话、发送消息并处理审批，hermes acp 则面向编辑器",
+          "openclaw": "未发现可移植的记忆插件包；openclaw mcp serve 通过 stdio 向 Codex、Claude Code 等 MCP 客户端开放 Gateway 的渠道会话，openclaw acp 则承载编码工具会话",
           "myrmAgent": "符合 Agent Plugins 1.0.0 标准的便携插件（plugin.json + mcp.json + 记忆 SKILL.md），将 Myrm 长期记忆接入任意 Agent Plugins 客户端 —— VS Code、Copilot、Kiro、Cursor、ChatGPT、Codex。Streamable HTTP + Bearer token，支持内联或环境变量两种 token 模式，一键撤销。**一键生成 + 「下载全部 (.zip)」**：zip 内自动保持 `skills/myrm-memory/` 标准目录结构，文件名含 Agent 标识（`myrm-memory-[agent].zip`）多 Agent 不混淆；**Tauri 桌面端走系统保存对话框**Web/桌面一套下载入口。"
         },
         "agentPluginRuntime": {
           "feature": "Agent Plugins 1.0.0 标准插件运行时 · 导入 → 持久化 → 注入 → 卸载",
-          "hermes": "未核实",
+          "hermes": "Agent Plugins v1.0.0 包（plugin.json、skills、mcp.json）通过 hermes plugins install 安装，启用前保持禁用；提供 PLUGIN_ROOT 与按配置档划分的 PLUGIN_DATA，技能以 plugin:skill 形式加载，支持 stdio 与 Streamable HTTP 的 MCP 服务器",
           "openclaw": "可把 Agent Plugins、Codex、Claude、Cursor 插件包作为插件安装",
           "myrmAgent": "GUI 向导导入标准 Agent Plugins 1.0.0 bundle（plugin.json + skills/ + mcp.json + 自带可执行文件），自带文件持久化到隔离的 `plugins/[name]/` 目录，外加一个**跨更新保留的数据目录**（`[name]_data/`），并向每个插件子进程注入保留环境变量 `PLUGIN_ROOT` / `PLUGIN_DATA`（§9.1）—— 插件自带程序开箱定位文件，升级数据不丢。`PLUGIN_ROOT` / `PLUGIN_DATA` 两个占位符 占位符在 cwd/args/env 三处展开，`./` 相对命令自动以插件根为工作目录，单个坏插件按规范跳过（不拖垮其余），卸载一键删除文件并解绑 Agent。**打包完整性前置校验门禁（PluginPackagingIntegrityGuard）**：解压阶段第一时间静态比对构建产物与入口脚本，坏服务自动跳过并弹出双语醒目警示徽章（带 npm run build 指引），全选自动防误触，彻底根绝未打包导致的运行时 ENOENT 崩溃。导入的插件 MCP 服务默认不自动激活（安全默认）；「插件管理」对话框绿点/琥珀点一眼看清每个服务的启停状态并附引导提示；运行时只加载已启用服务——某个服务坏了不会拖垮插件其余部分，也不阻塞 Agent 启动。"
         },
         "smartCommandInput": {
           "feature": "智能指令输入 · 任意位置斜杠命令，@引用永不泄漏",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "桌面端输入框会把文本中的斜杠命令与技能变成 chip（/usr/local 这类路径不会被当作命令），但命令只有在 / 位于消息开头时才会执行；对 Bot 的 @ 提及带自动补全，发送时按实时名单解析，未知 @ 或邮箱原样透传",
+          "openclaw": "控制台允许在草稿中间选取任何非技能斜杠命令：命令单独执行，只移除命令标记，其余草稿保留不发送；技能会插入 $skill-name 引用；未选中的斜杠类文字不会被执行",
           "myrmAgent": "斜杠命令可在输入**任意位置**触发（如 `fix it /systematic-d` 唤起面板）· 命令名支持连字符（`/systematic-debugging`）· 选中/执行/Esc 关闭时只移除命令 token，**保留前后文本作为你的指令** · `@` 引用发送前会做**存活校验**——删除 @文本后引用绝不泄漏进请求，避免误委派给其他 Agent 或误注入 wiki/chat 引用 · 手输/粘贴的内联 token（`@wiki:概念`、`@文件:12-20`、`@folder:`、`@url:`、`@staged`、`@diff`、`@codebase`）即时解析，无需打开面板"
         },
         "memoryEvolutionAudit": {

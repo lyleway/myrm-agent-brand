@@ -963,8 +963,8 @@
         },
         "modelArenaRanking": {
           "feature": "Model Arena & Leaderboard · Ecosystem for Free APIs",
-          "hermes": "Not verified",
-          "openclaw": "Closed model pool",
+          "hermes": "No model arena, blind testing or leaderboard found; models come from the provider you configure (Nous Portal subscription, OpenRouter, custom endpoints)",
+          "openclaw": "No arena, blind testing or leaderboard found; dozens of provider pages (OpenRouter, LiteLLM, Ollama, LM Studio...) plus custom providers on any OpenAI-compatible base URL",
           "myrmAgent": "Pre-configured free ecosystem APIs · Stealth model blind testing · Community usage & win-rate leaderboards for model selection"
         },
         "dynamicArtifacts": {
@@ -999,8 +999,8 @@
         },
         "securePushCredential": {
           "feature": "Host-Scoped Push Credentials · No Token Leakage",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "github skill wires gh's credential helper (gh auth setup-git) and also documents the plaintext credential store and embedding the token in the remote URL; no host-scoped push helper found",
+          "openclaw": "Managed GitHub identity places the token only in the launched child process (GH_TOKEN, or GH_ENTERPRISE_TOKEN for Enterprise Server) with GH_HOST pinned as a default; it installs no credential helper and leaves a repository's Git network credentials untouched; no host-allowlisted push helper found",
           "myrmAgent": "Host-scoped credential helper: token answers only to github.com/www.github.com, never handed to third-party Git servers · token never inlined in commands"
         },
         "codeReviewDiscipline": {
@@ -1017,38 +1017,38 @@
         },
         "autoCommitIdentity": {
           "feature": "Auto Commit Identity · First-push-ready",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "github skill's auth guide has the agent set git config user.name and user.email by hand; no automatic resolution from the connected GitHub account found",
+          "openclaw": "Managed GitHub identity defaults the Git author to the account's GitHub noreply address and sets author and committer fields for agent runs; without it the author comes from the agent workspace's Git config",
           "myrmAgent": "Resolves user.name/user.email from the connected GitHub account (cached + 5s timeout + local fallback), so git commit never fails in a fresh sandbox"
         },
         "parallelE2eSignoff": {
           "feature": "Pre-release Parallel Quality Sign-off · Honest Green",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Stable releases run the lanes named in the release claim: full CI, Docker, Nix, install and update E2E, signed-upgrade acceptance; a job that runs although its lane is off fails the release; daily canary builds get native bundle smokes",
+          "openclaw": "Full Release Validation umbrella workflow with beta, stable and full profiles, evidence reuse from a prior green run, failure classification (product, harness, infrastructure, wrapper), and publication gated on its conclusion",
           "myrmAgent": "Every release auto-runs **multi-lane real-Chrome parallel E2E quality sign-off (DGEP Phase C)**: real browser + real login state + background orchestrator parallelism · mechanical sign-off JSON (bootstrap worst ≤45s SLO · quality_rc verdict · unobserved fail-closed) · any lane over SLO or unobserved metric → auto-downgrade, never a fake all-green"
         },
         "perAgentIterationBudget": {
           "feature": "Per-Agent Iteration Budget · set each agent's workload separately",
-          "hermes": "Not verified",
+          "hermes": "agent.max_turns (unlimited by default) and delegation.max_iterations (default 250) are global per profile and apply to every subagent; not a per-call parameter",
           "openclaw": "Global depth/step limits",
           "myrmAgent": "Every agent (built-in search/custom/sub-agent) gets its **own tool-call budget (5-500)**, configured visually in the WebUI · deep tasks get enough rounds to finish, simple tasks are capped to save tokens · **budget is honored literally** (set 100 rounds → real 100 rounds, never silently halved) · sub-agent budgets are independent (parent config never throttles a deep sub-task) · hitting the cap triggers an **automatic graceful summary that keeps completed work**, never a hard stop that loses progress"
         },
         "agentPluginMemory": {
           "feature": "Agent Plugins memory bundle · one portable plugin for every IDE / coding agent",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "No portable memory bundle found; the mcp-serve plugin (hermes mcp-serve) lets Claude Code, Claude Desktop, Cursor and Codex read conversations, send messages and answer approvals over stdio, and hermes acp serves editors",
+          "openclaw": "No portable memory bundle found; openclaw mcp serve exposes Gateway-backed channel conversations to Codex, Claude Code or any MCP client over stdio, and openclaw acp hosts coding-harness sessions",
           "myrmAgent": "Standards-compliant Agent Plugins 1.0.0 bundle (plugin.json + mcp.json + memory SKILL.md) attaches Myrm's long-term memory to any Agent Plugins client — VS Code, Copilot, Kiro, Cursor, ChatGPT, Codex. Streamable HTTP + Bearer token, inline or env-var token mode, one-click revoke. **One-click generate + \"Download All (.zip)\"**: the zip keeps the standard `skills/myrm-memory/` layout and the filename carries the agent id (`myrm-memory-[agent].zip`) so multiple agents never mix; **the Tauri desktop uses the native save dialog** — one download entry for web and desktop."
         },
         "agentPluginRuntime": {
           "feature": "Agent Plugins 1.0.0 standard plugin runtime · import → persist → inject → uninstall",
-          "hermes": "Not verified",
+          "hermes": "Agent Plugins v1.0.0 packages (plugin.json, skills, mcp.json) install with hermes plugins install and stay disabled until enabled; PLUGIN_ROOT and a profile-scoped PLUGIN_DATA are set, skills load as plugin:skill, stdio and Streamable HTTP MCP servers are supported",
           "openclaw": "Installs Agent Plugins, Codex, Claude and Cursor bundles as plugins",
           "myrmAgent": "Imports a standard Agent Plugins 1.0.0 bundle (plugin.json + skills/ + mcp.json + bundled executables) via a **GUI wizard**, persists bundled files to an isolated `plugins/[name]/` root plus a **data directory that survives updates** (`[name]_data/`), and injects the reserved `PLUGIN_ROOT` / `PLUGIN_DATA` env vars (§9.1) into every plugin subprocess — bundled scripts find their files out of the box and keep user data across upgrades. the `PLUGIN_ROOT` / `PLUGIN_DATA` placeholders placeholders expand in cwd/args/env, `./`-relative commands run from the plugin root, a broken plugin is skipped per spec (never blocks the rest), and uninstall removes files + agent bindings in one click. **Packaging Integrity Guard**: statically verifies referenced build artifacts and entrypoint scripts at ingest time, skips broken servers with clear bilingual warning badges (and npm run build guidance), protects against accidental select-all installs, and eliminates runtime ENOENT crashes from unbuilt plugins. Imported plugin MCP servers stay disabled by default (secure default); the Plugin Manager dialog shows a green/amber dot per server with a guiding hint so you can see which are active at a glance; only enabled servers load at runtime — a broken server never takes down the rest of the plugin or blocks agent startup."
         },
         "smartCommandInput": {
           "feature": "Smart command input · slash anywhere, mentions that never leak",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Desktop composer turns slash commands and skills into chips inside the text (a path like /usr/local is not a command), but a command only executes when / starts the message; @ mentions of Bots get autocomplete and are resolved against the live roster on send, and unknown @ or email text passes through untouched",
+          "openclaw": "Control UI lets any non-skill slash command be picked mid-draft: it runs on its own, only the command token is removed and the rest of the draft stays unsent; skills insert a $skill-name reference; unselected slash-like prose never executes",
           "myrmAgent": "Slash commands trigger **anywhere in the input** (e.g. `fix it /systematic-d` opens the palette) · command names support hyphens (`/systematic-debugging`) · selecting, executing, or pressing Esc removes only the command token and **keeps the surrounding text as your instruction** · `@` mentions are **alive-checked before send** — delete the `@text` and the reference never leaks into the request, so you can't accidentally delegate to another agent or inject a wiki/chat reference · typed/pasted inline tokens (`@wiki:Concept`, `@file:12-20`, `@folder:`, `@url:`, `@staged`, `@diff`, `@codebase`) are parsed on the fly, no picker needed"
         },
         "memoryEvolutionAudit": {
