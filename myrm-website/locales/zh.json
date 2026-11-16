@@ -711,26 +711,26 @@
         },
         "webFetch": {
           "feature": "网页抓取与数据感知 · 智能字符集自适应 + API 结构化直通 + 4 层阶梯降级 + 语料复用",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "web_extract 经由提供商抓取（默认 Firecrawl；无密钥时在 Exa、Parallel、Firecrawl、Keenable 间轮换）；默认 15000 字符预算，保留头尾，全文存盘供分页读取",
+          "openclaw": "web_fetch：普通 HTTP GET 加 Readability 正文提取，不执行 JavaScript；字符集依次取 BOM、响应头、页面元数据（兜底 UTF-8）；拦截内网主机并复查重定向；可选 Firecrawl 兜底；缓存 15 分钟",
           "myrmAgent": "三级字符集智能探测（Header→HTML Meta 4KB 极速嗅探→CJK 全语系自适应解码，彻底终结 GBK/Big5/Shift_JIS 乱码）+ REST API / JSON / XML 结构化数据直通解析（自动美化为 Markdown 代码块，绕过 HTML 标签密度剪裁，零结构破坏）+ HTTP→浏览器→隐身三层自动降级（用户无感）· 按域名的层级熔断（跳过反复失败的层级并定期回探） · 反爬绕过主流 WAF · 可选 L4 远程兜底（Jina/Firecrawl v2 Keyless 免费层——无需 Key 即用，1000次/月免费 + 自定义 api_base 自托管，默认关闭+会话次数上限，本地优先）· 搜索合并（同会话 coalescing）+ sessions corpus 跨会话 recall + 批量抓取· YouTube 字幕 · 3500+ 广告拦截 · 智能分工：只读内容优先 web_fetch，少开浏览器（Dynamic Hints + Loop Guard，不耦合 System Prompt）· 44+ 项 WFEL 测试验证 · 无需 MCP 外挂"
         },
         "desktopApp": {
           "feature": "桌面客户端 · 25+项原生OS能力",
           "hermes": "Electron",
-          "openclaw": "未核实",
+          "openclaw": "macOS 菜单栏应用（原生托盘、Option-Space 快速对话、语音唤醒、system.run 等节点工具；需 macOS 26.2）；Windows 有原生 WinUI 的 Windows Hub（托盘、聊天、诊断）；Windows 与 Linux 另有承载 Control UI 的 Tauri 应用",
           "myrmAgent": "Tauri+25项OS API+8080自动对齐 · 原生通知+Dock弹跳+截屏+防休眠+跨标签页零重复通知+快捷键原子注册(冲突自动回滚)+流式完成/澄清自动OS弹窗+**Windows进程树递归销毁+幸存者智能识别Re-kill与端口自愈**（彻底杜绝OTA升级文件句柄占用与重启端口冲突）+**工业级跨平台发布流水线**（macOS/Win/Linux 4端并行打包+Apple Notarization公证+Authenticode时间戳签名+OTA签名自动化交叉校验+运行时解包烟测，发版链路含签名校验与运行时烟测）+**原生文件夹拖拽即授权**（直接拖入本地项目目录毫秒级注入会话白名单，零权限打断直读直写）+**任务栏进度条**（Agent运行时Dock图标显示进度指示）+**SubagentDashboard桌面端零额外代码天然可用**（WebView渲染完整Next.js前端，cancel/steer/Gantt/排序/过滤/停滞告警全部可用） · **窗口位置/尺寸跨重启自动恢复**（官方插件三平台） · **冷启动零白屏**（暗色背景预设，启动即舒适） · **Tab路由跨重启记忆**（崩溃/更新后自动回到上次页面） · **Per-Thread 草稿持久化**（localStorage+LRU 淘汰，切线程写到一半不丢）· **11 项右键操作**（Pin/Fork/Handoff/导出4格式/定时任务/移动项目等） · **远程服务器网关**：设置页一键切换连接远程VPS/NAS服务器——所有API/SSE/通知透明重定向至远端；本地Token自动备份/恢复；断连时Banner+一键切回本地；NavBar状态指示器；（前端URL路由+后端安全体系：host白名单、信任区、E2EE、配对、Mobile门控） · **跨设备遥控中心**：E2EE加密穿透(Curve25519)+CF Tunnel一键公网穿透+Mobile Hub手机控制面(SSE实时流+HITL审批+Steer追加指令+Stop+Live Preview+语音)+QR码扫码即连——零安装零品牌绑定，任何浏览器/17个IM均可远程操控Agent · **一键数据搬家：**磁盘满了？在设置里一点即可搬迁数据目录——空间预检、实时进度、拷贝校验、失败自动回滚全程护航，无需重装，记忆零丢失。"
         },
         "desktopNativeBridge": {
           "feature": "Zero-Chrome 纯净外壳与声明式扩展插槽 · 零套娃无缝同构",
           "hermes": "Electron 桌面端有原生 IPC（文件 / 通知 / 托盘）；网页端与桌面端是两套独立前端",
-          "openclaw": "未核实",
+          "openclaw": "macOS 应用内嵌由 Gateway 提供的 Dashboard；原生代码负责权限弹窗、通知、相机与屏幕采集、命令审批和 SSH 隧道，Dashboard 通过应用修改设备偏好",
           "myrmAgent": "Zero-Chrome 纯净沉浸容器 + macOS 交通灯留白自适应（`useTrafficLightInsets`）彻底消除顶部重叠 + 强类型 `desktopBridge` 统一门面与安全 Web 降级 + 声明式 `ExtensionSlot` 插件插槽动态挂载，一套代码 Web/Desktop/Cloud 100% 同构"
         },
         "tunnel": {
           "feature": "公网连通+企业私网MCP隧道+Tailscale零信任",
           "hermes": "文档/Skill",
-          "openclaw": "未核实",
+          "openclaw": "Gateway 保持回环监听：可自动配置 Tailscale Serve 或 Funnel（Funnel 需共享密码）；Cloudflare Tunnel 加 Access 单点登录有配置指南；远程客户端可走 SSH 隧道",
           "myrmAgent": "Ingress SSOT+渠道徽章+一键 Cloudflare 隧道+Mobile Hub 二维码+E2EE NaCl Box 端到端加密+6级 TrustZone+DNS 重绑定防护+**企业私网MCP反向隧道**（云Agent零公网暴露访问内网MCP）+**原生 Tailscale 零信任网络**（全链路 WireGuard 加密直连，零公网暴露；带 1.0s 超时主动探测与自适应双模降级，根治未开 serve 导致 ERR_CONNECTION_REFUSED 死路径，开箱即得 HTTPS Secure Context 麦克风与 PWA 访问）"
         },
         "mobileRemote": {
@@ -741,20 +741,20 @@
         },
         "agentTemplates": {
           "feature": "智能体 · 模板+导出导入",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "可克隆的独立配置档；整套智能体可导出/导入为单个文件（/export、/import），也可从 git 仓库安装并更新（hermes profile install）",
+          "openclaw": "内置 4 个角色模板（coordinator、researcher、writer、reviewer），用 agents add --role 创建，另有 agents team create 组队；备份针对整个安装，未发现单个智能体的导出",
           "myrmAgent": "26预设（每个预设配备专属场景引导提示，即选即用）+ 20 个模板（16 个个人 + 4 个团队，原子创建含回滚，含财务经营与对账分析专员模板）+ 一键克隆完整Agent配置 + Profile Time Machine（10版本历史回溯）+ 17种沟通风格 + 导出导入"
         },
         "companion": {
           "feature": "AI 伴侣 · 15 物种 + Hermes 7 态 Petdex + HITL waiting + 游戏化进化",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "Petdex 宠物（hermes pets、/pet）在 CLI、TUI 与桌面端随智能体状态反应：空闲、运行、思考、完成、失败、等你确认；/hatch 可按文字描述生成新宠物；仅作装饰，默认关闭",
+          "openclaw": "龙虾小动物会造访 Control UI 的输入框区域，附带仅存于浏览器的 Lobsterdex 图鉴与可选音效；纯装饰，可关闭",
           "myrmAgent": "15 物种 + Tauri 原生桌宠 + **PSUA 外置透明窗**（置顶 · 状态气泡 · mini-composer · 离屏完成 mail · 透明穿透 · 主窗 SSOT 同步 · **外置窗不加载壁纸**）+ Petdex 画廊（安装/切换/移除）+ /pet 0-token 面板 + **Web 画廊**（社区包如 Nous Girl · 当前走 Settings 路径）+ **R05 审批/澄清 waiting 行（五源 GUI 阻塞，不再误挥手）** + 离线 fail-open + 卸载同步 config + **Atlas 画质预检**（Codex 8×9 / Legacy 8×8 / 非标准 warn / 不合格 fail 阻断劣质素材） + **GUI Doctor 6 项健康检查**（feature gate / 配置 / 磁盘 / atlas / SHA / serve，中英双语 i18n） + 已安装格式 chip + **零配置主题联动**（桌宠强调色通过 Theme Profile CSS 变量派生自动跟随工作区主题 · #12 gate） + **自适应 Camera Rig 景深与一键 0MB 显存生产力折叠**（通话根据语气自适应中景/全身平滑运镜，彻底告别竞品贴脸大头畸变压迫；专注编码看文档时一键完全卸载 Canvas，显存直降 0MB 算力全留给工作）+ **对话语气韵律驱动的拟人化微表情**（思考眼神上扬、倾听聚焦颔首、微笑共鸣，彻底跨越僵硬恐怖谷）+ **双模可插拔化身引擎**（除了预置二次元萌宠，更支持一键导入私有 Live2D 与 VRM 3D 骨骼模型）+ **本地优先零账号锁死数据主权保险库**（所有记忆画像与声纹保存在本地 SQLite 或私有沙箱，与大厂社交账号彻底解耦，一键 .myrmvault 强加密导出，告别竞品算法误封号导致多年记忆瞬间蒸发）"
         },
         "multiModelConsensus": {
           "feature": "多模型顾问与自适应风控破局 · 会话级 opt-in，主 Agent 不变",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "Mixture of Agents 预设作为模型提供商出现：参考模型默认每轮用户消息只提一次建议，随后由一个聚合模型执行并调用工具；CLI、仪表盘与桌面端均可选择；聚合模型承担整次运行的计费",
+          "openclaw": "Advisor 插件（默认关闭）用会话自身的模型审查运行并给出一条简短纠正；未发现多模型共识",
           "myrmAgent": "**GUI 模型选择器四档 preset（标准/深度审查/快速/自适应风控触发 risk_triggered）+ Settings 顾问叠加** · **AdvisorRiskTriggerRouter 自适应风控破局**：连续 2 次工具失败或 LoopGuard 循环异常毫秒级唤醒异构高阶参谋，401/403 快速旁路，3 轮冷却 + 3 次会话硬限，顾问建议写一次、整次运行内原位不动，不改写已缓存的前缀 · **40+ 凭据模式深度脱敏过滤（leak_detector）** 彻底消除跨厂商敏感数据泄露 · **参谋输出 600 tokens 物理截断 + low 推理档位** 防止账单失控 · **构建期根智能体专属特权物理剔除** 严禁子 Agent 弹窗骚扰且省掉这部分架构 Token · 未选 preset 不跑 ref（无 silent 计费）· 主模型不变 · **chat DB + PATCH 失败自动回滚** · **云 org-policy 覆盖 MoA ref 模型** · 无痕不持久化 · SSE ConsensusThinkingPanel · **Lane-A/B/C 全栈真机 E2E 满分全绿 PASS**"
         },
         "fileEditSafety": {
@@ -771,14 +771,14 @@
         },
         "cjkMigration": {
           "feature": "全量资产与会话零摩擦平滑迁移 · 换工具不丢记忆、规则与多轮历史",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "hermes import-agent（官方插件）可导入 OpenClaw、Claude Code、Codex CLI、Cursor、Grok Bot 与 OpenBot 的配置：指令、技能、MCP 服务器、记忆；先出逐项计划，支持 --dry-run；未发现会话历史导入",
+          "openclaw": "openclaw migrate 可导入 Claude、Codex CLI 与 Hermes 的配置（工作区文件、记忆、技能、可选凭据），带计划预览、dry-run 与迁移前备份；Hermes 会话只归档供人工查看，不会加载",
           "myrmAgent": "多车道图形向导：本地版/桌面版自动发现本机的 Hermes、OpenClaw、Claude Code、Codex、Pi 数据，云托管版上传压缩包即可识别 · Dry-run 预演/一键生效/原子回滚 · Claude Code/Codex 会话高保真转录解析 + 沙箱路径重锚（零 FileNotFoundError）+ 工具输出两阶段安全压缩 + 导入即刻一键续聊 · 诚实边界：Hermes 历史会话目前只能导入导出的 JSON/JSONL，Kanban 不自动迁移"
         },
         "workspaceRulesCompat": {
           "feature": "项目规则兼容 · 你的 AGENTS.md / .cursorrules / CLAUDE.md 直接生效",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "读取 .hermes.md、AGENTS.md（沿 git 根目录链合并，浏览子目录时渐进发现）、CLAUDE.md、.cursorrules 与 Cursor 的 .mdc 规则；每个会话只加载一种项目上下文，先匹配者生效；带提示注入扫描",
+          "openclaw": "固定的工作区文件（AGENTS.md、SOUL.md、USER.md、IDENTITY.md）；CLAUDE.md 的内容通过迁移导入；未发现对 .cursorrules 的支持",
           "myrmAgent": "15+ 格式原生识别（AGENTS.md·CLAUDE.md·SOUL.md·MEMORY.md·.cursorrules·.clinerules·.windsurfrules·.hermes.md 等）+ 4 种目录规则（.myrm/rules·.cursor/rules·.claude/·.github/）+ 注入安全扫描防投毒 + 5 级向上继承（monorepo 友好）+ 渐进式子目录发现 + KV Cache 最优注入位置 · 覆盖率受 CI 门禁约束"
         },
         "smartDesktopDistribution": {

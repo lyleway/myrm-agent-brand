@@ -711,26 +711,26 @@
         },
         "webFetch": {
           "feature": "Web Fetch & Data Perception · Adaptive Charset Probe + Structured API Passthrough + 4-Tier Degradation + Corpus Reuse",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "web_extract through a provider (Firecrawl by default, keyless rotation across Exa, Parallel, Firecrawl and Keenable); 15,000-character budget keeps head and tail, full text saved to disk for paging",
+          "openclaw": "web_fetch: plain HTTP GET with Readability extraction, no JavaScript; charset from BOM, header, then page metadata (UTF-8 fallback); private hosts blocked and redirects re-checked; optional Firecrawl fallback; 15-minute cache",
           "myrmAgent": "3-tier smart charset probe (Header → HTML Meta 4KB fast scan → CJK all-language adaptive decoding, completely eliminating GBK/Big5/Shift_JIS garbled text) + REST API / JSON / XML structured data bypass parser (auto-formatted as clean Markdown code blocks, skipping HTML tag-density pruning with zero structural distortion) + HTTP→browser→stealth 3-tier auto-degradation (invisible to users) · per-domain tier breaker (skips a tier that keeps failing, re-probes it periodically) · anti-bot bypass · optional L4 remote fallback (Jina/Firecrawl v2 keyless free-tier — zero API key needed, 1000 req/mo free + custom api_base for self-hosted, OFF by default + per-session cap, local-first) · search coalescing (same-session dedupe) + sessions corpus cross-session recall + batch fetch · YouTube captions · 3500+ ad domains blocked · Smart routing: read-only content prefers web_fetch over browser (Dynamic Hints + Loop Guard, no System Prompt coupling) · no MCP sidecar needed"
         },
         "desktopApp": {
           "feature": "Desktop app · 25+ native OS capabilities",
           "hermes": "Electron",
-          "openclaw": "Not verified",
+          "openclaw": "macOS menu bar app (native tray, Quick Chat on Option-Space, Voice Wake, node tools such as system.run; needs macOS 26.2); Windows Hub (native WinUI: tray, chat, diagnostics); a Tauri app for Windows and Linux hosts the Control UI",
           "myrmAgent": "Tauri+25 OS APIs+8080 auto-align · Native notification+Dock bounce+Appshot+PowerLock+Cross-tab dedup+Atomic shortcut registration with auto-rollback+Stream completion/clarification auto OS popup+**Windows Process Tree Recursive Termination + Intelligent Survivor Re-kill & Port Drain** (completely prevents OTA upgrade file lock crashes & port conflicts on reboot)+**Industrial-Grade Cross-Platform Release Pipeline** (macOS/Win/Linux 4-target parallel bundling + Apple Notarization + Authenticode RFC 3161 timestamping + automated OTA signature cross-validation + unpack runtime smoke tests, signed releases with a runtime smoke gate)+**Zero-Friction Folder Drag-and-Drop** (drag local project folders into chat for instant millisecond session whitelisting, zero permission interruption)+**Taskbar progress bar** (Dock icon shows progress while agents run)+**Full SubagentDashboard on desktop with zero extra code** (WebView renders complete Next.js frontend — cancel/steer/Gantt/sort/filter/staleness alerts all work) · **Window position/size auto-restore across restarts** (official plugin, cross-platform) · **Zero white-flash cold start** (dark background preset, instant comfort) · **Tab route memory across restarts** (crash/update recovery auto-returns to last page) · **Per-Thread draft persistence** (localStorage+LRU eviction, switch threads without losing drafts) · **11 context-menu actions** (Pin/Fork/Handoff/Export 4 formats/Automation/MoveToProject etc.) · **242 desktop-specific tests passing** · **Remote Server Gateway**: Settings one-click toggle to connect Desktop to a remote VPS/NAS server — all API/SSE/notifications transparently redirect to remote; local auth token auto-backup/restore on switch; inline banner + one-click fallback to local on disconnect; NavBar status indicator; (frontend URL routing + backend security: host allowlist, trust zone, E2EE, pairing, mobile gate) · **Cross-Device Command Center**: E2EE encryption (Curve25519) + CF Tunnel one-click public access + Mobile Hub control surface (SSE real-time stream + HITL approval + Steer + Stop + Live Preview + Voice) + QR code scan-to-connect — zero install, zero brand lock-in, any browser/17 IM apps can remotely control Agent · **401 cross-device full-stack tests passingOne-click data move:** running out of disk? Point the data directory elsewhere from Settings — guided move with space preflight, live progress, copy verification and automatic rollback. No reinstall, no lost memories."
         },
         "desktopNativeBridge": {
           "feature": "Zero-Chrome Shell & Declarative Extension Slots · Seamless Web/Desktop/Cloud Isomorphism",
           "hermes": "Electron desktop has native IPC (files / notifications / tray); web and desktop are two separate frontends",
-          "openclaw": "Not verified",
+          "openclaw": "macOS app embeds the Gateway-served Dashboard; native code owns permission prompts, notifications, camera and screen capture, exec approvals and SSH tunnels, and the Dashboard asks the app to change device preferences",
           "myrmAgent": "Zero-Chrome pure container + macOS traffic-light dynamic insets (`useTrafficLightInsets`) eliminating header collision + strongly-typed `desktopBridge` facade with safe Web fallbacks + declarative `ExtensionSlot` system for dynamic plugin mounting with zero code duplication"
         },
         "tunnel": {
           "feature": "Public access + Enterprise MCP tunnel + Zero-Trust Tailscale",
           "hermes": "Docs/skill",
-          "openclaw": "Not verified",
+          "openclaw": "Gateway stays on loopback: Tailscale Serve or Funnel can be configured automatically (Funnel needs a shared password); Cloudflare Tunnel with Access SSO has a setup guide; SSH tunnels for remote clients",
           "myrmAgent": "Ingress SSOT + channel badges + one-click Cloudflare tunnel + Mobile Hub QR + E2EE NaCl Box encryption + 6-level TrustZone + DNS rebinding protection + **Enterprise Private MCP Reverse TunnelNative Tailscale Zero-Trust Guard** (end-to-end WireGuard hardware encryption, zero public exposure, active 1.0s probe preventing ERR_CONNECTION_REFUSED dead paths with auto dual-mode fallback, out-of-the-box HTTPS Secure Context for mic/PWA)"
         },
         "mobileRemote": {
@@ -741,20 +741,20 @@
         },
         "agentTemplates": {
           "feature": "Agents · templates + export/import",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Isolated profiles you can clone; export or import a whole agent as one file (/export, /import), or install and update it from a git repo (hermes profile install)",
+          "openclaw": "Four bundled role templates (coordinator, researcher, writer, reviewer) via agents add --role, plus agents team create; backups cover the whole install, no per-agent export found",
           "myrmAgent": "26 presets (each with tailored starter prompts for instant onboarding) + 20 templates (16 individual + 4 team, created atomically with rollback, including a Financial Analysis & Reconciliation Specialist) + 1-click clone full Agent config + Profile Time Machine (10-version history rollback) + 17 comm styles + export/import"
         },
         "companion": {
           "feature": "AI companion · 15 species + Hermes 7-state Petdex + HITL waiting + gamified evolution",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Petdex pets (hermes pets, /pet) react to agent activity in CLI, TUI and desktop: idle, running, thinking, done, failed, waiting on you; /hatch generates a new pet from text; purely cosmetic, off by default",
+          "openclaw": "Lobster critters visit the Control UI composer, with a browser-local Lobsterdex collection and optional sounds; cosmetic, can be turned off",
           "myrmAgent": "15 species + Tauri native pet + **PSUA pop-out overlay** (transparent always-on-top · status bubble · mini-composer · mail unread · alpha click-through · main-window SSOT · **overlay skips wallpaper load**) + Petdex gallery (install/switch/remove) + /pet 0-token palette + **Web Gallery** (community packs e.g. Nous Girl · Settings path today) + **R05 waiting row on approval/clarify (5 GUI blocked sources, not false waving)** + offline fail-open + config sync on uninstall + **Atlas quality pre-check** (Codex 8×9 / Legacy 8×8 / non-standard / fail-block bad spritesheets) + **GUI Doctor 6-item health check** (feature gate / config / disk / atlas / SHA / serve, bilingual i18n) + format chip on installed pets + **zero-config theme sync** (companion accents auto-follow workspace Theme Profile CSS tokens · #12 gate) + **291/** (+, Aug 2026) + **Dynamic Camera Rig FOV & 1-Click 0MB VRAM Productivity Mode** (Adaptive medium/full shot framing eliminates claustrophobic avatar closeup; 1-click Canvas unload drops VRAM to 0MB for heavy coding) + **Prosody-Driven Micro-Expressions** (Subconscious thinking gaze, attentive nods, and warm smile overcoming uncanny valley) + **Pluggable Live2D & VRM 3D Avatar Engine** (Custom avatar import alongside built-in companions) + **Local-First Zero-Lockout Data Sovereignty** (Local encrypted storage and .myrmvault export completely decoupled from Big Tech social accounts, immune to unexpected account bans)"
         },
         "multiModelConsensus": {
           "feature": "Multi-model advisors & adaptive risk breakthrough · session opt-in, main agent unchanged",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Mixture of Agents presets appear as a model provider: reference models advise once per user turn by default, then one aggregator model acts and calls tools; selectable in CLI, dashboard and desktop; the aggregator is billed for the whole run",
+          "openclaw": "Advisor plugin (off by default) reviews the run on the session's own model and steers with one short correction; no multi-model consensus found",
           "myrmAgent": "**GUI model picker: 4 presets (Standard / Deep Review / Fast / risk_triggered) + Settings overlay** · **AdvisorRiskTriggerRouter Adaptive Risk Breakthrough**: dynamically awakens high-tier heterogeneous advisors upon 2 consecutive tool failures or LoopGuard deadlock warnings, 401/403 fast bypass, 3-turn cooldown + 3 triggers hard cap, advice written once and kept in place, so the cached prefix is not rewritten within a run · **40+ credential patterns deep privacy redaction (leak_detector)** eliminates multi-vendor sensitive data exposure · **600 tokens physical truncation + low reasoning effort** prevents runaway bills · **Build-time root privilege physical pruning** prevents subagent popups and removes that schema-token overhead · No preset selected = no ref fan-out (no silent billing) · Main model unchanged · **Chat DB + PATCH rollback on save failure** · **Cloud org-policy covers MoA ref models** · Incognito skips persist · SSE ConsensusThinkingPanel · **Lane-A/B/C full-stack real Chrome E2E passed**"
         },
         "fileEditSafety": {
@@ -771,14 +771,14 @@
         },
         "cjkMigration": {
           "feature": "Zero-friction full-asset & session migration · switch tools without losing history",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "hermes import-agent (official plugin) imports OpenClaw, Claude Code, Codex CLI, Cursor, Grok Bot and OpenBot setups: instructions, skills, MCP servers, memories; per-item plan and --dry-run; no session history import found",
+          "openclaw": "openclaw migrate imports Claude, Codex CLI and Hermes setups (workspace files, memories, skills, optional credentials) with plan, dry-run and a pre-migration backup; Hermes sessions are archived for manual review, not loaded",
           "myrmAgent": "Multi-lane GUI wizard: local and desktop builds auto-discover Hermes, OpenClaw, Claude Code, Codex and Pi data on your machine, and cloud-hosted builds recognize an uploaded archive · dry-run preview / one-click apply / atomic rollback · High-fidelity Claude Code/Codex transcript parsing + sandbox workspace path remapping + 2-stage tool output compactor + instant 1-click session resume · Honest boundary: Hermes session history imports only from exported JSON/JSONL files, and Kanban is not auto-migrated"
         },
         "workspaceRulesCompat": {
           "feature": "Project rules compat · your AGENTS.md / .cursorrules / CLAUDE.md just work",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Reads .hermes.md, AGENTS.md (merged along the git-root chain, subdirectories found as the agent browses), CLAUDE.md, .cursorrules and Cursor .mdc rules; one project context type per session, first match wins; prompt-injection scan",
+          "openclaw": "Fixed workspace files (AGENTS.md, SOUL.md, USER.md, IDENTITY.md); CLAUDE.md content is imported by migration; no .cursorrules support found",
           "myrmAgent": "15+ formats natively recognized (AGENTS.md · CLAUDE.md · SOUL.md · MEMORY.md.cursorrules.clinerules.windsurfrules.hermes.md etc.) + 4 directory rule sources (.myrm/rules.cursor/rules.claude/.github/) + injection safety scan (anti-poisoning) + 5-level upward inheritance (monorepo-friendly) + progressive subdirectory discovery + KV Cache-optimal injection position · coverage gated by CI"
         },
         "smartDesktopDistribution": {
