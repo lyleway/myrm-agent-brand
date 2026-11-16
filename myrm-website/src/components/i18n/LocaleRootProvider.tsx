@@ -2,7 +2,7 @@
  * [INPUT]
  * - i18n/config.ts (POS: locale 配置单一入口)
  * - i18n/detectBrowserLocale.ts (POS: 首访浏览器语言检测 SSOT)
- * - locales/en.json、locales/zh.json、locales/ko.json、locales/ja.json（部分键，缺键回退 en）
+ * - locales/en.json、locales/zh.json
  *
  * [OUTPUT]
  * - LocaleRootProvider: 客户端 locale 切换与 NextIntlClientProvider 注入
@@ -17,42 +17,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { NextIntlClientProvider } from 'next-intl';
 
 import enMessages from '#locales/en.json';
-import jaMessages from '#locales/ja.json';
-import koMessages from '#locales/ko.json';
 import zhMessages from '#locales/zh.json';
 import { defaultTimeZone, type Locale } from '@/i18n/config';
 import { LOCALE_STORAGE_KEY, readInitialAppLocale } from '@/i18n/detectBrowserLocale';
 
-type Messages = typeof enMessages;
-type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
-
-/** Deep-merge overlay onto base: partial locales (ja) fall back to en per key. */
-function mergeMessages(base: Messages, overlay: DeepPartial<Messages>): Messages {
-  const out: Record<string, unknown> = { ...base };
-  for (const [key, value] of Object.entries(overlay)) {
-    if (
-      value !== null &&
-      typeof value === 'object' &&
-      !Array.isArray(value) &&
-      typeof out[key] === 'object' &&
-      out[key] !== null
-    ) {
-      out[key] = mergeMessages(
-        out[key] as Messages,
-        value as DeepPartial<Messages>,
-      );
-    } else if (value !== undefined) {
-      out[key] = value;
-    }
-  }
-  return out as Messages;
-}
-
 const messagesByLocale = {
   en: enMessages,
-  ko: koMessages,
   zh: zhMessages,
-  ja: mergeMessages(enMessages, jaMessages as DeepPartial<Messages>),
 } as const;
 
 type LocaleContextValue = {

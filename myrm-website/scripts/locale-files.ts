@@ -1,6 +1,7 @@
 /**
  * [INPUT]
- * - locales/{zh,en,ko}.json
+ * - src/i18n/config.ts::locales (POS: locale 配置单一入口)
+ * - locales/{zh,en}.json
  *
  * [OUTPUT]
  * - ROOT, LOCALES, loadMarketing, loadCloud, loadNotFound, getAt, assertKey
@@ -10,9 +11,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { locales } from '../src/i18n/config';
 
 export const ROOT = join(import.meta.dir, '..');
-export const LOCALES = ['zh', 'en', 'ko'] as const;
+export const LOCALES = locales;
 
 export function loadMarketing(locale: (typeof LOCALES)[number]): Record<string, unknown> {
   const raw = readFileSync(join(ROOT, 'locales', `${locale}.json`), 'utf8');

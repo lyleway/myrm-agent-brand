@@ -75,7 +75,7 @@ export function readNavigatorLanguage(): string | null {
   return language ?? null;
 }
 
-/** Parse `?locale=` from a search string such as `?locale=ko&utm=...`. */
+/** Parse `?locale=` from a search string such as `?locale=en&utm=...`. */
 export function parseUrlLocaleParam(search: string | null | undefined): Locale | null {
   if (!search) {
     return null;

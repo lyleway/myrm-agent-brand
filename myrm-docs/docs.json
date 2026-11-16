@@ -435,66 +435,6 @@
             }
           ]
         }
-      },
-      {
-        "language": "ja",
-        "tabs": [
-          {
-            "tab": "ドキュメント",
-            "groups": [
-              {
-                "group": "はじめに",
-                "pages": [
-                  "docs/ja/getting-started/introduction",
-                  "docs/ja/getting-started/quickstart",
-                  "docs/ja/getting-started/product-architecture",
-                  "docs/ja/getting-started/desktop-app",
-                  "docs/ja/getting-started/competitor-comparison",
-                  "docs/ja/getting-started/builtin-skills",
-                  "docs/ja/getting-started/saas-cloud",
-                  "docs/ja/getting-started/local-deployment",
-                  "docs/ja/getting-started/why-myrm-agent"
-                ]
-              },
-              {
-                "group": "コアコンセプト",
-                "pages": [
-                  "docs/ja/core-concepts/sandbox-runtime",
-                  "docs/ja/core-concepts/work-units",
-                  "docs/ja/core-concepts/dynamic-workflow",
-                  "docs/ja/core-concepts/dialectic-profiling"
-                ]
-              },
-              {
-                "group": "ガイド",
-                "pages": [
-                  "docs/ja/guides/multi-channel",
-                  "docs/ja/guides/wechat-official-publishing",
-                  "docs/ja/guides/data-migration",
-                  "docs/ja/guides/diagram-via-mcp",
-                  "docs/ja/guides/workspace-file-preview",
-                  "docs/ja/guides/google-workspace",
-                  "docs/ja/guides/batch-directories",
-                  "docs/ja/guides/memory-plugin-agent-plugins",
-                  "docs/ja/guides/code-review",
-                  "docs/ja/guides/interactive-ui",
-                  "docs/ja/guides/evidence-discipline",
-                  "docs/ja/guides/skill-discovery",
-                  "docs/ja/guides/workspace-organize",
-                  "docs/ja/guides/voice-interaction",
-                  "docs/ja/guides/tunnel",
-                  "docs/ja/guides/research-studio",
-                  "docs/ja/guides/function-hooks",
-                  "docs/ja/guides/theme-studio",
-                  "docs/ja/guides/vision-interaction",
-                  "docs/ja/guides/artifact-sharing",
-                  "docs/ja/guides/layered-verification-playbook",
-                  "docs/ja/guides/companion-system"
-                ]
-              }
-            ]
-          }
-        ]
       }
     ]
   },
@@ -523,8 +463,12 @@
       "destination": "/docs/guides/:slug*"
     },
     {
+      "source": "/docs/ja/:slug*",
+      "destination": "/docs/:slug*"
+    },
+    {
       "source": "/ja/:slug*",
-      "destination": "/docs/ja/:slug*"
+      "destination": "/docs/:slug*"
     },
     {
       "source": "/self-hosting/:slug*",

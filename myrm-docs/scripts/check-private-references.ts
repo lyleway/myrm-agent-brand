@@ -18,7 +18,7 @@ const MAX_REPORTED_HITS = 20;
 
 const PLANNING_DIR = 'temp-' + 'docs';
 const MATERIALS_FILE = '_ADVANT' + 'AGE\\.md';
-// 条目编号两侧用显式的非单词边界而不是 \b，贴着中日韩文字的编号也能命中；下划线开头的会话键和更长的数字串不算。
+// 条目编号两侧用显式的非单词边界而不是 \b，贴着中文文字的编号也能命中；下划线开头的会话键和更长的数字串不算。
 const ITEM_ID = '(^|[^A-Za-z0-9_])topic' + '_[0-9]{2}([^0-9]|$)';
 
 export const PRIVATE_REFERENCE_PATTERN = `${PLANNING_DIR}|${MATERIALS_FILE}|${ITEM_ID}`;

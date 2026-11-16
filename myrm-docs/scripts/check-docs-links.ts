@@ -3,15 +3,12 @@
  * - myrm-docs/docs/**\/*.mdx（全部语言的文档页）
  *
  * [OUTPUT]
- * - CI 校验：文档内部链接必须能落到真实页面；ja 页面允许回退到同路径的英语页（但必须显式标注「英語」）
+ * - CI 校验：文档内部链接必须能落到真实页面；docs.json 的顶层目录重定向齐全
  *
  * [POS]
- * 文档站链接守门人。ja 页面是英文页面的子集，指向尚未翻译页面的链接若仍写 ja 路径，读者点进去就是 404。
- * 本脚本做三件事：
+ * 文档站链接守门人。本脚本做两件事：
  * ① 任意语言页面里的站内链接必须解析到某个真实页面；
- * ② ja 页面若指向尚未存在的 ja 路径，必须已经回退到英语路径并在链接文字上标注「英語」，
- *     避免「看起来是日文链接、点进去却是英文页」这种无提示的降级；
- * ③ Mintlify 把页面发布在 /docs 下，而站内链接按「去掉 docs/ 的页面路径」书写，
+ * ② Mintlify 把页面发布在 /docs 下，而站内链接按「去掉 docs/ 的页面路径」书写，
  *     这些路径靠 docs.json 的 redirects（每个顶层目录一条 → /docs/…）落到真实页面，缺一条就是线上 404。
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -72,21 +69,11 @@ function main(): void {
   for (const file of collectMdx(DOCS_DIR)) {
     const rel = relative(DOCS_ROOT, file);
     const text = readFileSync(file, 'utf8');
-    const isJa = rel.startsWith('docs/ja/');
     for (const m of text.matchAll(LINK_RE)) {
       const href = m[1];
       if (!href.startsWith('/')) continue;
       checked += 1;
-      const target = href.replace(/\/$/, '');
-      if (ids.has(target)) continue;
-      if (isJa && target.startsWith('/ja/')) {
-        // ja 路径尚不存在：必须已回退到英语路径（由链接文字上的「英語」标注）
-        const en = target.slice(3);
-        if (ids.has(en) && text.includes(`${href.slice(4)}（英語）`)) continue;
-        errors.push(`${rel}: ja 链接未回退或未标注「英語」→ ${href}`);
-        continue;
-      }
-      errors.push(`${rel}: 站内链接无对应页面 → ${href}`);
+      if (!ids.has(href.replace(/\/$/, ''))) errors.push(`${rel}: 站内链接无对应页面 → ${href}`);
     }
   }
 

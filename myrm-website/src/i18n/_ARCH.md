@@ -16,10 +16,8 @@ next-intl 配置；静态 export 下 build 固定 `defaultLocale`，运行时由
 
 | 路径 | 职责 |
 |------|------|
-| `locales/en.json` | 英文文案（`marketing.*`、`cloud.*`、`notFound.*`、`metadata.*`）；全量 tier 回退基线 |
+| `locales/en.json` | 英文文案（`marketing.*`、`cloud.*`、`notFound.*`、`metadata.*`） |
 | `locales/zh.json` | 中文文案 |
-| `locales/ko.json` | 韩文文案 |
-| `locales/ja.json` | 日文文案（部分 tier：`marketing.download` + `metadata` + `notFound`；缺键经 `LocaleRootProvider` deep-merge 回退 en） |
 | `src/components/marketing/landing/marketing-keys.ts` | OSS 页 i18n 键契约 |
 | `src/components/marketing/cloud/cloud-marketing-keys.ts` | 云页 i18n 键契约 |
 

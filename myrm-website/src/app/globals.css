@@ -96,10 +96,3 @@ button:not(:disabled),
 label[for] {
   cursor: pointer;
 }
-
-/* Japanese locale: system JP stack (latin display fonts lack JP glyphs). */
-html:lang(ja) body {
-  font-family:
-    'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', YuGothic, Meiryo,
-    'Noto Sans JP', sans-serif;
-}

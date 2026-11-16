@@ -1,6 +1,6 @@
 /**
  * [INPUT]
- * - locales/{zh,en,ko}.json 的 cloud.pricingPreview.plans.*.{price,wu}
+ * - locales/{zh,en}.json 的 cloud.pricingPreview.plans.*.{price,wu}
  * - myrm-control-plane/src/myrm_control_plane/billing/{catalog,plans}.py (POS: 存在时优先读取的计费目录)
  * - scripts/cp-billing-contract.json (POS: 独立仓 CI 定价回退契约)
  *

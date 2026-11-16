@@ -1,6 +1,6 @@
 /**
  * [INPUT]
- * - myrm-docs/docs/**\/*.mdx（全部语言的文档页）与 myrm-website/locales/{zh,en,ko,ja}.json（官网文案）
+ * - myrm-docs/docs/**\/*.mdx（全部语言的文档页）与 myrm-website/locales/{zh,en}.json（官网文案）
  * - myrm-agent 全部代码与配置文件（标识符语料）；其中 server / frontend / harness 的 .py / .ts / .tsx 另存为文件清单
  *   （锚点解析）；指标名按 create_counter / create_histogram / create_gauge 的 `myrm_` 前缀补全为运行时导出的名字
  * - external-symbols.ts：不属于 myrm-agent 代码的合法标识符（逐项登记原因）
@@ -20,7 +20,7 @@
  * 逐项登记在 EXTERNAL_SYMBOLS。
  *
  * 锚点形态：同一处文案里一个标识符 span 与一个 .py / .ts / .tsx 路径 span 以固定连接词相邻——
- * `符号` in `路径`、`路径` 的 `符号`、`路径` の `符号`、`路径`의 `符号`、`符号` (`路径`)、`路径` `符号`。
+ * `符号` in `路径`、`路径` 的 `符号`、`符号` (`路径`)、`路径` `符号`。
  * 路径可以是后缀（`app/x/y.py`、`y.py`），也可以用 `...` 省略中间目录；配置文件（mcp.json 等）不是代码文件，
  * 不构成锚点；列表、解释性的相邻不是锚点。
  *
@@ -71,7 +71,7 @@ const NOT_IDENTIFIER_CHARS_RE = /[\s/:@#,;|<>{}[\]"'\\=]/;
 const CODE_PATH_RE = /^(?:[\w@.-]+\/|\.\.\.\/)*[\w@.-]+\.(?:py|tsx?)$/;
 const SYMBOL_SPAN_RE = /^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*(?:\(\))?$/;
 /** 两个反引号 span 之间只有这些连接词才算锚点；用「、」「与」等连接的是列表，不是锚点。 */
-const ANCHOR_PAIR_RE = /`([^`\n]+)`(?: (?:in|of) | ?(?:的|の|의) ?| ?[(（] ?| )`([^`\n]+)`/g;
+const ANCHOR_PAIR_RE = /`([^`\n]+)`(?: (?:in|of) | ?的 ?| ?[(（] ?| )`([^`\n]+)`/g;
 
 export interface CodeAnchor {
   symbol: string;

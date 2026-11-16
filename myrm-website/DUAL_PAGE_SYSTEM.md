@@ -81,7 +81,7 @@
 | `src/components/marketing/cloud/CloudFaqSection.tsx` | FAQ |
 | `src/components/marketing/cloud/CloudFinalCtaSection.tsx` | Final CTA |
 | `src/components/marketing/cloud/cloud-marketing-keys.ts` | 云页 i18n 键 SSOT |
-| `locales/*.json` | `marketing.*` + `cloud.*`（ja 仅含下载页，见 `src/i18n/_ARCH.md`） |
+| `locales/*.json` | `marketing.*` + `cloud.*`（zh / en，见 `src/i18n/_ARCH.md`） |
 
 ## 云页上线清单
 

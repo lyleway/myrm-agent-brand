@@ -29,8 +29,7 @@ bun run validate:fractal-docs  # 分形 _ARCH + 核心 IOP 门禁
 bun run dev                      # Mintlify 本地预览
 bun run validate:mdx             # 每个页面可被 MDX 解析（托管站只要有一页解析失败就整次不部署）
 bun run validate:private-refs    # 公开文档不含私有规划目录、内部素材文件名、规划条目编号
-bun run validate:links           # 站内链接可达；ja 页面指向未翻译页面时须回退英文并标注「英語」
-bun run validate:ja-translation  # ja 页面不得混入韩文与中文专有虚词
+bun run validate:links           # 站内链接可达
 bun run validate:doc-refs        # 架构文档里的文件路径、脚本名、目录登记与仓库一致
 bun run validate:symbols         # 文档引用的指标 / 工具 / 符号锚点存在于代码（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
 bun run validate:fractal-docs    # 分形 _ARCH + 导航页 + 分区门禁

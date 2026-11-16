@@ -14,7 +14,6 @@ describe('roadmap citation claims', () => {
     'a capability (with detail, #326) |',
     'both are on the roadmap (#123 / #456 / #78) and not shipped',
     '回滚入口都在路线图上（#123 / #456 / #78），在那之前请自行备份',
-    'これらはロードマップ（#123 / #456 / #78）にあり、出荷前は主張しません',
   ])('flags "%s"', (content) => {
     expect(violations(content)).toHaveLength(1);
   });
@@ -22,7 +21,6 @@ describe('roadmap citation claims', () => {
   test.each([
     'both are on the roadmap and not shipped',
     '回滚入口都在路线图上，在那之前请自行备份',
-    'これらはロードマップにあり、出荷前は主張しません',
     'see issue #7 and the #12 follow-up',
     'a single-digit reference (#7)',
     'a four-digit reference (#1234)',

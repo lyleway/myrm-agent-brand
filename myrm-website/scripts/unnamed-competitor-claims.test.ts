@@ -62,18 +62,6 @@ describe('unnamed competitor claims', () => {
     '具备 57+ 种检测能力 — 市场上隐私保护最深的 AI Agent 平台',
     '会导致朴素 Agent 盲目使用失效上下文并反复失败',
     '独家快照引擎',
-    // Korean.
-    '경쟁사는 되돌리기를 지원하지 않습니다',
-    '타사는 대화만 저장합니다',
-    '대부분의 에이전트는 되돌릴 수 없습니다',
-    '업계 최초 파일 되돌리기',
-    '업계에서 가장 투명한 청구 패널입니다',
-    // Japanese.
-    '競合は巻き戻しに対応していません',
-    '多くのエージェントは取り消せません',
-    '従来のツールでは手作業が必要です',
-    '業界初のファイル巻き戻し',
-    'これは AI Agent 市場で最も透明な課金パネルです',
   ])('flags "%s"', (content) => {
     expect(violations(content)).toContain('Unnamed competitor claim');
   });
@@ -93,7 +81,6 @@ describe('unnamed competitor claims', () => {
     // A competitor-research task is the user's own work, not a claim about competitors.
     '如果竞品调研任务失败，你会收到告警',
     '3 家竞品中的 2 家数据已抓取',
-    '競合の価格を毎朝まとめます',
     // 其他 + Agent names peer sub-agents and migration sources, and 其他 inside a clause is a plain determiner.
     '其它 Agent 不受影响',
     '避免误委派给其他 Agent 或误注入 wiki 引用',

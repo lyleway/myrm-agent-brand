@@ -16,7 +16,7 @@ describe('compare cell markers', () => {
 
   test('a translated marker and a marker with a trailing note are flagged', () => {
     const errors = violationsFor({
-      a: { feature: 'F', hermes: '_아니요', openclaw: '_no (note)', myrmAgent: 'M' },
+      a: { feature: 'F', hermes: '_否', openclaw: '_no (note)', myrmAgent: 'M' },
     });
     expect(errors).toHaveLength(2);
     expect(errors[0]).toContain('rows.a.hermes');

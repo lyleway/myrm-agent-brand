@@ -81,25 +81,25 @@
 ## 模块依赖
 
 - 官网桌面下载元数据：`myrm-website/src/lib/desktop-release.ts` → GitHub Releases `Pursue-LLL/myrm-agent`；无 release 时 `/download` SaaS 优先、`CliInstallFallback` 诚实标注 localWebui 终端路径（非桌面 App），主 CTA 不暴露 GitHub Releases
-- 营销 ↔ 文档 slug 契约：`myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX + 文本禁止项 grep：legacy URL `myrm.ai`、`app.myrm.ai`、`github.com/myrm-ai`，已撤回的宣称（未实测的数字，以及代码里不存在的能力说法，后者报错为「缺机制」），以及「效果词 + 百分数」形态的未实测百分比宣称——通用句式门禁 `unmeasured-percent-claims.ts`，有公开出处的数字登记在它的允许清单；耗时（毫秒/微秒/带估计的秒数）、「N 倍」与「翻倍」「3 times faster」类倍数说法，以及「零误杀」「零延迟」「零停机」「零数据丢失」类绝对宣称由同类门禁 `unmeasured-performance-claims.ts` 拦截，配置常量与写明测量方法的数字登记在它的允许清单；无具名的竞品绝对化断言（「竞品没有 / 只有…」「大多数 Agent 不支持…」「其他工具需要…」「most competitors lack…」及韩日同形态，以及「唯一」「Myrm 独有」类最高级、「市场上最…」「the most … in the market」类限定在整个市场的最高级、「naive agents」「朴素 Agent」类假想的对照对象）由 `unnamed-competitor-claims.ts` 拦截，指名产品的对比不在它的范围内，只否定该说法的句子登记在它的允许清单；三张允许清单由 `claim-allowances-live.test.ts` 保鲜，改文案后残留的陈旧条目会让测试失败；竞品对比页另扫括号内的路线图条目号（`roadmap-citation-claims.ts`），一律拒绝，页面只写「在路线图上」而不写编号）
+- 营销 ↔ 文档 slug 契约：`myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX + 文本禁止项 grep：legacy URL `myrm.ai`、`app.myrm.ai`、`github.com/myrm-ai`，已撤回的宣称（未实测的数字，以及代码里不存在的能力说法，后者报错为「缺机制」），以及「效果词 + 百分数」形态的未实测百分比宣称——通用句式门禁 `unmeasured-percent-claims.ts`，有公开出处的数字登记在它的允许清单；耗时（毫秒/微秒/带估计的秒数）、「N 倍」与「翻倍」「3 times faster」类倍数说法，以及「零误杀」「零延迟」「零停机」「零数据丢失」类绝对宣称由同类门禁 `unmeasured-performance-claims.ts` 拦截，配置常量与写明测量方法的数字登记在它的允许清单；无具名的竞品绝对化断言（「竞品没有 / 只有…」「大多数 Agent 不支持…」「其他工具需要…」「most competitors lack…」，以及「唯一」「Myrm 独有」类最高级、「市场上最…」「the most … in the market」类限定在整个市场的最高级、「naive agents」「朴素 Agent」类假想的对照对象）由 `unnamed-competitor-claims.ts` 拦截，指名产品的对比不在它的范围内，只否定该说法的句子登记在它的允许清单；三张允许清单由 `claim-allowances-live.test.ts` 保鲜，改文案后残留的陈旧条目会让测试失败；竞品对比页另扫括号内的路线图条目号（`roadmap-citation-claims.ts`），一律拒绝，页面只写「在路线图上」而不写编号）
 - 分形文档门禁：`myrm-website/scripts/check-fractal-docs.ts`（`bun run test` / `validate:fractal-docs`）；`myrm-docs/scripts/check-fractal-docs.ts`（`cd myrm-docs && bun run validate:fractal-docs` / `bun run test`）
 - 架构文档引用门禁：`myrm-docs/scripts/check-doc-references.ts`（`validate:doc-refs`）——`ARCHITECTURE.md` / `README.md` / `CONTRIBUTING.md` / `*_SYSTEM.md` / 各 `_ARCH.md` 里引用的文件路径与 `bun run` 脚本名必须真实存在，每个 `_ARCH.md` 必须登记所在目录的全部条目
-- 文档 ↔ 代码事实门禁：`myrm-docs/scripts/check-docs-symbols.ts`（`validate:symbols`）——文档与官网文案里的指标名、工具名、`符号 in 路径` 锚点必须能在 `myrm-agent/` 代码里找到，需要 `myrm-agent/` 与 `myrm-agent-brand/` 并列的布局（本地 monorepo；`brand-check.yml` 把公开仓库浅克隆到检出目录旁）；`check-docs-links.ts`（`validate:links`）——站内链接必须可达，ja 页面指向未翻译页面时须回退英文页并标注「英語」；`check-ja-translation-residue.ts`（`validate:ja-translation`）——ja 页面不得混入韩文与中文专有虚词
+- 文档 ↔ 代码事实门禁：`myrm-docs/scripts/check-docs-symbols.ts`（`validate:symbols`）——文档与官网文案里的指标名、工具名、`符号 in 路径` 锚点必须能在 `myrm-agent/` 代码里找到，需要 `myrm-agent/` 与 `myrm-agent-brand/` 并列的布局（本地 monorepo；`brand-check.yml` 把公开仓库浅克隆到检出目录旁）；`check-docs-links.ts`（`validate:links`）——站内链接必须可达
 - `public/desktop-release.json`：构建链 `bake:release` 产物（CF Pages / 本地 build），静态 export 首屏用；**不入库**（见 `myrm-website/.gitignore`），本地 dev 可选 `bun run bake:release` 或依赖 live GitHub fetch
 
 ## 文档与官网 i18n
 
 | 项 | 约定 |
 |----|------|
-| 语种范围 | 文档站（`myrm-docs`）：en + zh + ja，zh 与 en 页面一一对应，ja 是 en 的子集；官网（`myrm-website/locales`）：zh + en + ko 全量，ja 仅含下载页、`metadata`、`notFound`，缺键回退 en |
-| Mintlify | `docs.json` → `navigation.languages[en, zh, ja]` |
-| URL | EN：`/getting-started/...`；ZH：`/zh/getting-started/...`；JA：`/ja/getting-started/...` |
-| 官网跳转 | `getDocsUrl(path, locale)`、`localizedDocsPath()`、`useDocsLocale`；ko 用户跳转英文文档 |
+| 语种范围 | 文档站（`myrm-docs`）：en + zh，zh 与 en 页面一一对应；官网（`myrm-website/locales`）：zh + en 全量；官网与文档只支持中英，产品应用界面的语种由 `myrm-agent` 决定 |
+| Mintlify | `docs.json` → `navigation.languages[en, zh]`；`/ja/:slug*`、`/docs/ja/:slug*` 重定向到对应英文页 |
+| URL | EN：`/getting-started/...`；ZH：`/zh/getting-started/...` |
+| 官网跳转 | `getDocsUrl(path, locale)`、`localizedDocsPath()`、`useDocsLocale`；非中文用户跳转英文文档 |
 | App locale 接力 | `getAppUrl(path, locale)` → **主产品** `myrm-agent/myrm-agent-frontend` 的 `middleware.ts` 写 cookie → 登录后 `locale-personal-sync` 写 `personalSettings` |
 | 营销站首访 locale | 静态 export 无 middleware；`detectBrowserLocale.ts` 优先级 `?locale=` > localStorage > navigator；`LocaleRootProvider` 首 render 同步读取 |
-| 营销契约 | `MARKETING_DOC_PATHS` + `validate-docs-slugs` 覆盖文档三语（en/zh/ja；`bun run build` 门禁） |
-| zh/ja MDX 内链 | `/zh/...`、`/ja/...`（非 `/docs/...`）；ja 页面指向尚未翻译的页面时链到英文页并标注「英語」 |
-| 脚本 | `myrm-docs/package.json`：`validate:fractal-docs` / `validate:private-refs` / `validate:mdx` / `validate:links` / `validate:ja-translation` / `validate:symbols` / `validate:doc-refs` / `test` / `build-zh-nav`；`check-fractal-docs.ts`（分形 `_ARCH` + 导航页 + EN/zh 分区对齐、ja 分区不越界）；`build-zh-navigation.ts`（从 EN 导航打印 zh 页面路径）。官网文案 ko：`myrm-website/scripts/i18n-ko-bulk-translate.py`（从 en 批量机翻 `locales/ko.json`） |
+| 营销契约 | `MARKETING_DOC_PATHS` + `validate-docs-slugs` 覆盖文档双语（en/zh；`bun run build` 门禁） |
+| zh MDX 内链 | `/zh/...`（非 `/docs/...`） |
+| 脚本 | `myrm-docs/package.json`：`validate:fractal-docs` / `validate:private-refs` / `validate:mdx` / `validate:links` / `validate:symbols` / `validate:doc-refs` / `test` / `build-zh-nav`；`check-fractal-docs.ts`（分形 `_ARCH` + 导航页 + EN/zh 分区对齐、zh 分区不含未登记分区）；`build-zh-navigation.ts`（从 EN 导航打印 zh 页面路径） |
 
 ## 约束
 

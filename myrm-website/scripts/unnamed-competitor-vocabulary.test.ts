@@ -4,7 +4,7 @@ import { findUnnamedCompetitorClaims } from './unnamed-competitor-claims';
 /**
  * Vocabulary contract of the unnamed-competitor gate for English: one sample per recognised word, so that
  * dropping a word from a gate regex fails a test here instead of silently letting a claim through. The
- * Chinese, Korean and Japanese contract lives in unnamed-competitor-vocabulary-cjk.test.ts.
+ * Chinese contract lives in unnamed-competitor-vocabulary-zh.test.ts.
  */
 const flagged = (line: string): boolean => findUnnamedCompetitorClaims(line).length > 0;
 const list = (csv: string): string[] => csv.split(',').map((word) => word.trim());

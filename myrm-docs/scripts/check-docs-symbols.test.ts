@@ -35,8 +35,6 @@ describe('extractAnchors', () => {
   test.each([
     ['`PinnedSection` in `ChatHistorySections.tsx`', 'PinnedSection', 'ChatHistorySections.tsx'],
     ['`ChatHistorySections.tsx` 的 `PinnedSection`', 'PinnedSection', 'ChatHistorySections.tsx'],
-    ['`shell_bleed.py` の `scan_content_for_env_leaks`', 'scan_content_for_env_leaks', 'shell_bleed.py'],
-    ['`app/api/turn.py`의 `avg_count`', 'avg_count', 'app/api/turn.py'],
     ['`model_override` (`decompose/orchestrator.py`)', 'model_override', 'decompose/orchestrator.py'],
     ['`goals/trigger.py`（`trigger_goal_stream`）', 'trigger_goal_stream', 'goals/trigger.py'],
     ['`app/services/agent/wakeup_handler.py` `on_async_wakeup`', 'on_async_wakeup', 'app/services/agent/wakeup_handler.py'],
@@ -47,7 +45,7 @@ describe('extractAnchors', () => {
   });
 
   test.each([
-    ['config file is not a code file', '`mcp.json` の `url`'],
+    ['config file is not a code file', '`mcp.json` 的 `url`'],
     ['list joined by a comma', '`GlobalBrowserPool`, `doctor.py`'],
     ['list joined by a Chinese enumeration mark', '`GlobalBrowserPool` 健康检测、`doctor.py`'],
     ['two code files', '`a.py` in `b.py`'],

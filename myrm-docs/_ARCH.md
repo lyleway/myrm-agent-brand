@@ -10,10 +10,9 @@ Mintlify 文档站源码；导航与主题由 `docs.json` 定义。对外域名 
 |------|------|------|-------|
 | `package.json` | 配置 | Mintlify dev、导航维护与校验脚本入口；开发依赖仅服务 MDX 语法门禁 | — |
 | `bun.lock` | 配置 | MDX 语法门禁依赖的锁定版本（CI 用 `bun install --frozen-lockfile`） | — |
-| `docs.json` | 核心 | 站点配置、侧栏、主题色；`navigation.languages[en,zh,ja]` | — |
+| `docs.json` | 核心 | 站点配置、侧栏、主题色；`navigation.languages[en,zh]`；`/ja/:slug*`、`/docs/ja/:slug*` 重定向到对应英文页 | — |
 | `docs/**/*.mdx` | 核心 | 英文文档正文 | — |
 | `docs/zh/**/*.mdx` | 核心 | 中文文档（URL 前缀 `/zh/`） | — |
-| `docs/ja/` | 核心 | 日文文档（URL 前缀 `/ja/`；英文页面的子集，未翻译的页面回退英文页并标注「英語」） | — |
 | `images/logo-icon.webp` | 辅助 | Mintlify nav logo（透明底，light/dark 共用，源自官网 brand） | — |
 | `images/favicon.png` | 辅助 | 站点 favicon | — |
 | `scripts/` | 辅助 | 文档校验门禁 + 导航维护脚本 | [scripts/_ARCH.md](scripts/_ARCH.md) |
@@ -26,5 +25,5 @@ Mintlify 文档站源码；导航与主题由 `docs.json` 定义。对外域名 
 - 分形 `_ARCH` 门禁：`scripts/check-fractal-docs.ts`（`bun run validate:fractal-docs`）
 - MDX 语法门禁：`scripts/check-mdx-syntax.ts`（`bun run validate:mdx`）；任何页面解析失败，托管站整次推送都不部署
 - 私有引用门禁：`scripts/check-private-references.ts`（`bun run validate:private-refs`）
-- 站内链接与 ja 译文门禁：`scripts/check-docs-links.ts`（`validate:links`）、`scripts/check-ja-translation-residue.ts`（`validate:ja-translation`）
+- 站内链接门禁：`scripts/check-docs-links.ts`（`validate:links`）
 - 架构文档引用门禁：`scripts/check-doc-references.ts`（`validate:doc-refs`）；文档 ↔ 代码符号锚点门禁：`scripts/check-docs-symbols.ts`（`validate:symbols`，需 `myrm-agent/` 与本仓库并列；`brand-check.yml` 自动并列检出公开仓库）

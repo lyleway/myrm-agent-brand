@@ -77,7 +77,7 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
   { pattern: /(?<![\d.%])97\s*[%％]/, label: '97% cache hit or savings' },
   { pattern: /~\s*7\s*[x×]/i, label: '~7x tasks' },
-  { pattern: /(?<![\d.%])7\s*[倍배]/, label: '7x tasks, zh/ja/ko wording' },
+  { pattern: /(?<![\d.%])7\s*倍/, label: '7x tasks, zh wording' },
   {
     pattern: /(?<![\d,.])(?:1,765|2,167|15,520|8,063)(?!\d|,\d)|~\s*18,000(?!\d|,\d)/,
     label: 'first-turn prompt-token counts of Myrm, Hermes Agent or OpenClaw',
@@ -88,7 +88,7 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     label: 'PTC speed or token-saving percentages',
   },
   {
-    pattern: /about half the input tokens|再省约一半输入用量|입력 토큰을 약 절반/i,
+    pattern: /about half the input tokens|再省约一半输入用量/i,
     label: 'orchestrated execution saving about half of the input tokens',
   },
   {
@@ -97,17 +97,17 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   },
   {
     pattern:
-      /(?<![\d.])(?:95|99|100)\s*[%％]\+?[^\n;；。]{0,28}?(?:cache|缓存|캐시|キャッシュ)|(?:cache|缓存|캐시|キャッシュ)[^\n;；。]{0,28}?(?<![\d.])(?:95|99|100)\s*[%％]/i,
+      /(?<![\d.])(?:95|99|100)\s*[%％]\+?[^\n;；。]{0,28}?(?:cache|缓存)|(?:cache|缓存)[^\n;；。]{0,28}?(?<![\d.])(?:95|99|100)\s*[%％]/i,
     label: 'prompt-cache hit or lock rate of 95%+, 99%+ or 100%',
   },
   {
     pattern:
-      /(?:hit rates?|命中率|적중률|ヒット率)[^\n;；。]{0,20}?(?<![\d.])(?:80|90)\s*[%％]|(?<![\d.])(?:80|90)\s*[%％]\+?[^\n;；。]{0,28}?(?:hit rates?|命中率|적중률|ヒット率)|(?<![\d.])(?:80|90)\s*[%％]\+[^\n;；。]{0,24}?(?:cache|缓存|캐시|キャッシュ)/i,
+      /(?:hit rates?|命中率)[^\n;；。]{0,20}?(?<![\d.])(?:80|90)\s*[%％]|(?<![\d.])(?:80|90)\s*[%％]\+?[^\n;；。]{0,28}?(?:hit rates?|命中率)|(?<![\d.])(?:80|90)\s*[%％]\+[^\n;；。]{0,24}?(?:cache|缓存)/i,
     label: 'prompt-cache hit rate of 80%+ or 90%+',
   },
   {
     pattern:
-      /(?:token bills?|task costs?|visual token costs?|vision token costs?|iteration costs?)\s[^\n;；。]{0,14}?(?<![\d.])(?:70|80)\s*[%％]|\b(?:saving|saves|cutting|cuts|reducing|reduces)\s(?:up to\s)?(?:60|70|80)\s*[%％]\+?\s[^\n;；。]{0,24}?tokens?\b|(?:降本|省下|立省|成本降低|成本暴降|成本压降|成本直降|支出直降|直降|暴降)[^\n;；。]{0,10}?(?<![\d.])(?:60|70|80)\s*[%％]|(?<![\d.])80\s*[%％]\+?\s*(?:이상\s*)?(?:절감|줄입니다)|(?<![\d.])80\s*[%％]\s*まで下げ/i,
+      /(?:token bills?|task costs?|visual token costs?|vision token costs?|iteration costs?)\s[^\n;；。]{0,14}?(?<![\d.])(?:70|80)\s*[%％]|\b(?:saving|saves|cutting|cuts|reducing|reduces)\s(?:up to\s)?(?:60|70|80)\s*[%％]\+?\s[^\n;；。]{0,24}?tokens?\b|(?:降本|省下|立省|成本降低|成本暴降|成本压降|成本直降|支出直降|直降|暴降)[^\n;；。]{0,10}?(?<![\d.])(?:60|70|80)\s*[%％]/i,
     label: 'token-bill or task-cost saving of 60%-80%',
   },
   {
@@ -117,7 +117,7 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   },
   {
     pattern:
-      /(?:compress(?:es|ed|ion)?|压缩|速压|圧縮)[^\n;；。]{0,16}?(?<![\d.])98\s*[%％]|(?<![\d.])98\s*[%％][^\n;；。]{0,10}?압축/i,
+      /(?:compress(?:es|ed|ion)?|压缩|速压)[^\n;；。]{0,16}?(?<![\d.])98\s*[%％]/i,
     label: '98% client-side image compression',
   },
   {
@@ -131,7 +131,7 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     label: 'Frugal recipe token-spend cut of 85%',
   },
   {
-    pattern: /(?<![\d.,])0\s?(?:ms|毫秒|ミリ秒|밀리초)(?![a-z])/i,
+    pattern: /(?<![\d.,])0\s?(?:ms|毫秒)(?![a-z])/i,
     label: 'literal 0ms latency',
   },
   {
@@ -155,22 +155,22 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     reason: NO_MECHANISM,
   },
   {
-    pattern: /Agents?\s+Hub\b|智能体中心|エージェントセンター|エージェント管理ハブ|에이전트\s*(?:허브|센터)/i,
+    pattern: /Agents?\s+Hub\b|智能体中心/i,
     label: 'Agents Hub page',
     reason: NO_MECHANISM,
   },
   {
-    pattern: /Agent governance|助手治理|어시스턴트 거버넌스|merge wizard|合并向导/i,
+    pattern: /Agent governance|助手治理|merge wizard|合并向导/i,
     label: 'agent governance (health check, overlap detection, merge wizard)',
     reason: NO_MECHANISM,
   },
   {
-    pattern: /Fleet\s+(?:KPI|Pending)|Fleet\s*概览|舰队概览|플리트\s*개요|フリート概要/i,
+    pattern: /Fleet\s+(?:KPI|Pending)|Fleet\s*概览|舰队概览/i,
     label: 'Fleet KPI board or Pending card',
     reason: NO_MECHANISM,
   },
   {
-    pattern: /Template\s+Marketplace|模板市场|템플릿\s*마켓|テンプレート(?:マーケット|市場)/i,
+    pattern: /Template\s+Marketplace|模板市场/i,
     label: 'agent template marketplace',
     reason: NO_MECHANISM,
   },
@@ -180,23 +180,23 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     reason: NO_MECHANISM,
   },
   {
-    pattern: /0 initial token pollution|首轮\s*0\s*(?:Token\s*)?污染|Zero Turn-1 schema bloat|Turn1 스키마 팽창 없음|초기 토큰 오염이 0/i,
+    pattern: /0 initial token pollution|首轮\s*0\s*(?:Token\s*)?污染|Zero Turn-1 schema bloat/i,
     label: 'zero first-turn tokens for skills',
     reason: 'the first turn carries a token-budgeted skill catalog, not zero; describe the budget instead',
   },
   {
     pattern:
-      /eliminat\w*\s+(?:LLM\s+)?(?:context bloat|Tool Confusion)|ultra-low token consumption|极低\s*Token\s*消耗|告别上下文爆炸|根治\s*Tool Confusion|拒绝上下文爆炸|컨텍스트 팽창을 제거|매우 낮은 토큰 소비|Zero Context Bloat|コンテキスト爆発を拒否|ツール混同[^\n]{0,20}を根絶/i,
+      /eliminat\w*\s+(?:LLM\s+)?(?:context bloat|Tool Confusion)|ultra-low token consumption|极低\s*Token\s*消耗|告别上下文爆炸|根治\s*Tool Confusion|拒绝上下文爆炸|Zero Context Bloat/i,
     label: 'progressive loading that ends context bloat or tool confusion',
     reason: 'no measurement shows it; describe the bounded catalog and on-demand loading instead',
   },
   {
-    pattern: /On\/off toggle only|仅布尔开关|켜기\/끄기 토글만 가능/i,
+    pattern: /On\/off toggle only|仅布尔开关/i,
     label: 'OpenClaw skill learning as an on/off toggle only',
     reason: 'OpenClaw ships Skill Workshop with off, propose and auto modes and a review page',
   },
   {
-    pattern: /Hard Switch \(Error Prone\)|硬切换\s*\(易报错\)|하드 스위치\(오류/i,
+    pattern: /Hard Switch \(Error Prone\)|硬切换\s*\(易报错\)/i,
     label: 'Hermes skill loading as an error-prone hard switch',
     reason: 'Hermes lists skills by category and loads a skill by name on demand; state that instead',
   },
@@ -213,7 +213,7 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   },
   {
     pattern:
-      /Token Economics: Compare token usage before and after migration|对比迁移前后的 token 用量|移行前後のトークン使用量を比較/i,
+      /Token Economics: Compare token usage before and after migration|对比迁移前后的 token 用量/i,
     label: 'migration token-comparison card',
     reason: NO_MECHANISM,
   },

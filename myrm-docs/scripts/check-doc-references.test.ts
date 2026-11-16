@@ -65,8 +65,8 @@ describe('findDeadReferences', () => {
   });
 
   test('flags a file that does not exist', () => {
-    const dead = findDeadReferences(MARKETING_ARCH, '见 `apply-ko-docs-json.ts`', INDEX);
-    expect(dead).toEqual(['`apply-ko-docs-json.ts` 不是仓库里的文件']);
+    const dead = findDeadReferences(MARKETING_ARCH, '见 `apply-docs-nav.ts`', INDEX);
+    expect(dead).toEqual(['`apply-docs-nav.ts` 不是仓库里的文件']);
   });
 
   test('flags a suffix that only matches inside a path segment', () => {
@@ -88,8 +88,8 @@ describe('findUnknownScripts', () => {
   });
 
   test('flags scripts that no package.json defines, once each', () => {
-    const text = 'bun run translate:ko\n`validate:docs-nav`\nbun run translate:ko';
-    expect(findUnknownScripts(text, scripts)).toEqual(['translate:ko', 'validate:docs-nav']);
+    const text = 'bun run translate:docs\n`validate:docs-nav`\nbun run translate:docs';
+    expect(findUnknownScripts(text, scripts)).toEqual(['translate:docs', 'validate:docs-nav']);
   });
 
   test('a script file path after `bun run` is not a script name', () => {

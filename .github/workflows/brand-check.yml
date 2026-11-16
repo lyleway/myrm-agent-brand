@@ -115,9 +115,6 @@ jobs:
       - name: Validate internal links
         run: bun run validate:links
 
-      - name: Validate ja translation residue
-        run: bun run validate:ja-translation
-
       - name: Validate code symbols and anchors
         run: bun run validate:symbols
 

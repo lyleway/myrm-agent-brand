@@ -116,12 +116,7 @@ export function getDeployPathHref(pathId: DeployPathId, docsLocale: DocsLocale =
 }
 
 export function getMobileHubDocsUrl(docsLocale: DocsLocale = 'en'): string {
-  const anchor =
-    docsLocale === 'ja'
-      ? '#リモートアクセスmobile-hub'
-      : docsLocale === 'zh'
-        ? '#远程访问mobile-hub'
-        : '#remote-access-mobile-hub';
+  const anchor = docsLocale === 'zh' ? '#远程访问mobile-hub' : '#remote-access-mobile-hub';
   return `${getDocsUrl('/getting-started/desktop-app', docsLocale)}${anchor}`;
 }
 

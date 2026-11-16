@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { findUnnamedCompetitorClaims } from './unnamed-competitor-claims';
 
 /**
- * Vocabulary contract of the unnamed-competitor gate for Chinese, Korean and Japanese: one sample per
+ * Vocabulary contract of the unnamed-competitor gate for Chinese: one sample per
  * recognised word, so that dropping a word from a gate regex fails a test here instead of silently letting a
  * claim through. The English contract lives in unnamed-competitor-vocabulary.test.ts.
  */
@@ -145,93 +145,5 @@ describe('Chinese competitor and generic subjects', () => {
     ]) {
       expect(flagged(phrase)).toBe(false);
     }
-  });
-});
-
-describe('Korean competitor and generic subjects', () => {
-  test.each(list('경쟁사,경쟁업체,경쟁자,경쟁 제품,경쟁제품'))('flags "%s" with a particle', (noun) => {
-    for (const particle of list('는,은,들,이,가,의,들은,들이,들의,과,와,도,만')) {
-      expect(flagged(`${noun}${particle} 지원하지 않습니다`)).toBe(true);
-    }
-  });
-
-  test.each(list('는,가,의,들,제품'))('flags "타사%s"', (particle) => {
-    expect(flagged(`타사${particle} 이렇게 합니다`)).toBe(true);
-  });
-
-  test.each(list('다른,대부분의,많은,일반적인,기존'))('flags "%s 에이전트는" opening a sentence', (word) => {
-    for (const noun of list('에이전트,제품,프레임워크,도구,서비스,메모리 시스템,플랫폼,솔루션')) {
-      expect(flagged(`${word} ${noun}는 되돌릴 수 없습니다`)).toBe(true);
-    }
-    expect(flagged(`${word} AI 에이전트들은 되돌릴 수 없습니다`)).toBe(true);
-  });
-
-  test.each(list('전통적인,기존의,기존'))('flags "%s 방식은"', (word) => {
-    for (const noun of list('에이전트,제품,프레임워크,도구,서비스,플랫폼,솔루션,방식')) {
-      expect(flagged(`${word} ${noun}은 되돌릴 수 없습니다`)).toBe(true);
-    }
-  });
-
-  test.each(['업계 최초', '업계 유일', '업계 최고', '업계 선도', '세계 최초', '유일무이', '(독점)', '독점 기능', '독자 기술'])(
-    'flags "%s"',
-    (phrase) => {
-      expect(flagged(`Myrm은 ${phrase}입니다`)).toBe(true);
-    },
-  );
-
-  test.each(list('시장,업계'))('flags a superlative scoped by "%s"', (scope) => {
-    for (const particle of list('에서,내,에서는')) {
-      expect(flagged(`${scope}${particle} 가장 투명한 청구 패널입니다`)).toBe(true);
-    }
-  });
-});
-
-describe('Japanese competitor and generic subjects', () => {
-  test.each(['競合は', '他社は', '競合製品は', '他社ツールは', '他社のほとんど', '競合と違い', '他社にはない'])('flags "%s"', (phrase) => {
-    expect(flagged(`${phrase}巻き戻せません`)).toBe(true);
-  });
-
-  test.each(list('他の,ほとんどの,多くの,従来の,一般的な'))('flags "%sエージェントは"', (word) => {
-    for (const noun of list('エージェント,製品,ツール,フレームワーク,サービス,システム,プラットフォーム,アーキテクチャ,アシスタント')) {
-      for (const particle of list('は,が,では')) {
-        expect(flagged(`${word}${noun}${particle}巻き戻せません`)).toBe(true);
-      }
-    }
-    expect(flagged(`${word}AIエージェントは巻き戻せません`)).toBe(true);
-  });
-
-  test.each(list('多くの,ほとんどの,大半の,一部の,従来の,一般的な,典型的な'))('flags "%s…ツールの"', (word) => {
-    for (const noun of list('SaaS,構成,ワークフロー,検証者,UI,エージェント')) {
-      expect(flagged(`${word}自動化${noun}では巻き戻せません`)).toBe(true);
-    }
-  });
-
-  test.each(list('多くは,ほとんどは,大半は'))('flags "%s" opening a sentence or a cell', (word) => {
-    expect(flagged(`${word}巻き戻せません`)).toBe(true);
-    expect(flagged(`| 項目 | ${word}巻き戻せません |`)).toBe(true);
-    expect(flagged(`理由です。${word}巻き戻せません`)).toBe(true);
-  });
-
-  test.each(['どこにもない', 'どこにも無い', 'どこもない', 'どこも無い'])('flags "%s"', (phrase) => {
-    expect(flagged(`この機能は${phrase}`)).toBe(true);
-  });
-
-  test.each(['業界初', '業界唯一', '業界最高', '業界最先端', '世界初', '唯一無二', '他に類を見ない'])('flags "%s"', (phrase) => {
-    expect(flagged(`これは${phrase}の機能です`)).toBe(true);
-  });
-
-  test.each(list('市場,業界'))('flags a superlative scoped by "%s"', (scope) => {
-    for (const particle of list('で,において,の中で,では')) {
-      expect(flagged(`これは AI Agent ${scope}${particle}最も透明な課金パネルです`)).toBe(true);
-    }
-  });
-
-  test('flags 業界最 before a size or rank', () => {
-    expect(flagged('業界最大級の対応です')).toBe(true);
-  });
-
-  test('keeps 最近 and an unscoped 最も', () => {
-    expect(flagged('業界では最近、対応が進んでいます')).toBe(false);
-    expect(flagged('最も重要な永続化点を覆います')).toBe(false);
   });
 });

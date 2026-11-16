@@ -8,16 +8,15 @@ Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 `brand-
 
 | 文件 | 地位 | 职责 | I/O/P |
 |------|------|------|-------|
-| `check-fractal-docs.ts` | 核心 | 分形 `_ARCH.md` + 导航页 + EN/zh 分区对齐、ja 分区不越界门禁 | ✅ |
+| `check-fractal-docs.ts` | 核心 | 分形 `_ARCH.md` + 导航页 + EN/zh 分区对齐、zh 分区不含未登记分区门禁 | ✅ |
 | `check-fractal-docs.test.ts` | 测试 | 门禁 smoke test | — |
 | `check-doc-references.ts` | 核心 | 架构文档引用门禁：文档里的文件路径、相对链接、`bun run` 脚本名必须存在，每个 `_ARCH.md` 登记所在目录的全部条目；文件清单取工作树现状（已跟踪文件减去已删除文件，再加未跟踪且未忽略的文件）（整个品牌仓，PR 里的 docs-check 运行） | ✅ |
 | `check-doc-references.test.ts` | 测试 | 死路径 / 死链接 / 未知脚本名 / 未登记条目的判定单测、已删除但未暂存的文件不算存在 + 全仓无违规 | — |
 | `check-private-references.ts` | 核心 | 私有引用门禁：被跟踪文件里不得出现私有规划目录、内部素材文件名、规划条目编号（整个品牌仓，PR 里的 docs-check 运行） | ✅ |
-| `check-private-references.test.ts` | 测试 | 匹配形状单测（含贴着中日韩文字的编号）+ 全仓无命中 | — |
+| `check-private-references.test.ts` | 测试 | 匹配形状单测（含贴着中文文字的编号）+ 全仓无命中 | — |
 | `check-mdx-syntax.ts` | 核心 | MDX 语法门禁：全部页面用 MDX 编译器（GFM + 行内公式）解析，失败逐页打印「文件:行:列 原因」（PR 里的 docs-check 运行） | ✅ |
 | `check-mdx-syntax.test.ts` | 测试 | 裸 `<5ms` / `<=600` / `<http://…>` 被拒并带位置；转义写法通过；全站页面可解析 | — |
-| `check-docs-links.ts` | 核心 | 站内链接门禁：任意语言页面的站内链接必须落到真实页面；ja 页面指向未翻译页面时须回退英文页并标注「英語」；`docs.json` 须为每个顶层目录配置 `/x/:slug*` → `/docs/x/:slug*` 重定向（站点把页面发布在 `/docs` 下，站内路径靠它落到真实页面）（PR 里的 docs-check 运行） | ✅ |
-| `check-ja-translation-residue.ts` | 核心 | 日译质检：ja 页面里的韩文与中文专有虚词是硬错误，中日共用词只作警告（PR 里的 docs-check 运行） | ✅ |
+| `check-docs-links.ts` | 核心 | 站内链接门禁：任意语言页面的站内链接必须落到真实页面；`docs.json` 须为每个顶层目录配置 `/x/:slug*` → `/docs/x/:slug*` 重定向（站点把页面发布在 `/docs` 下，站内路径靠它落到真实页面）（PR 里的 docs-check 运行） | ✅ |
 | `check-docs-symbols.ts` | 核心 | 符号门禁：文档与官网文案里每个行内代码标识符（函数、类、工具、环境变量、指标、配置键，含 `*` 通配）、以及「符号 + 代码文件」锚点，必须在并列的 `myrm-agent/` 代码、配置或文档文件名中存在，或在 `external-symbols.ts` 登记 | ✅ |
 | `external-symbols.ts` | 数据 | 不属于 `myrm-agent/` 的标识符白名单（闭源控制面部署项、发行 compose 变量、竞品、第三方 API、示例取值），每一项登记原因 | — |
 | `check-docs-symbols.test.ts` | 测试 | 标识符提取与解析、锚点提取、路径后缀解析、符号整词匹配、白名单理由单测；monorepo 布局下对真实文案做全量核对 | — |
@@ -32,7 +31,6 @@ bun run validate:fractal-docs
 bun run validate:private-refs
 bun run validate:mdx             # 需先 bun install
 bun run validate:links
-bun run validate:ja-translation
 bun run validate:doc-refs
 bun run validate:symbols         # 需要 myrm-agent/ 与 myrm-agent-brand/ 并列的布局
 bun run test
@@ -43,11 +41,11 @@ bun run build-zh-nav             # 新增 EN 页面后同步 zh 路径
 
 ## 约束
 
-- 新增 `docs/`、`docs/zh/` 或 `docs/ja/` 顶层分区时，须同步更新 `check-fractal-docs.ts` 内 `DOC_SECTIONS` 常量
+- 新增 `docs/` 或 `docs/zh/` 顶层分区时，须同步更新 `check-fractal-docs.ts` 内 `DOC_SECTIONS` 常量
 - orphan MDX 仍以 `validate-docs-slugs.ts` 为 SSOT；本门禁不替代 slug 契约校验
 - 正文里的字面小于号写成 `&lt;`（或放进行内代码），网址写成 `[文字](网址)`；托管站只要有一个被改动的页面解析失败，整次推送都不会部署，`validate:mdx` 在推送前拦下这类页面
 - 架构文档里的文件路径写成仓库里真实存在的后缀；不在本仓的构建产物与其他仓库的文件，须在 `check-doc-references.ts` 的 `EXTERNAL_FILE_MENTIONS` 里登记原因
-- 文档引用代码位置时写 `符号` in `路径`（zh 写 `路径` 的 `符号`，ja 写 `路径` の `符号`），不写行号；`validate:symbols` 逐条核对符号仍在该文件里
+- 文档引用代码位置时写 `符号` in `路径`（zh 写 `路径` 的 `符号`），不写行号；`validate:symbols` 逐条核对符号仍在该文件里
 - `符号` 与 `路径` 紧邻（连接词见 `check-docs-symbols.ts` 头部，至多隔一个空格）就会被当作锚点；只是并列提到两者时用顿号或逗号隔开
 - 行内代码里的标识符都会被当作对代码的断言：写在围栏代码块外的 snake_case、UPPER_SNAKE、CamelCase、camelCase 名字必须能在 `myrm-agent/` 里找到；确属闭源控制面、发行 compose、竞品或第三方 API 的名字，在 `external-symbols.ts` 按类别登记原因；登记项不再被任何文案使用时门禁报错，须删除该项
 

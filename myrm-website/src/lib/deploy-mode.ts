@@ -35,12 +35,7 @@ export function getAppUrl(path: string = '/', appLocale?: Locale): string {
 
 export function getDocsUrl(path: string = '/', locale: DocsLocale = 'en'): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
-  let localized = normalized;
-  if (locale === 'zh' && !normalized.startsWith('/zh/')) {
-    localized = `/zh${normalized}`;
-  } else if (locale === 'ja' && !normalized.startsWith('/ja/')) {
-    localized = `/ja${normalized}`;
-  }
+  const localized = locale === 'zh' && !normalized.startsWith('/zh/') ? `/zh${normalized}` : normalized;
   return `${DOCS_BASE_URL}${localized}`;
 }
 

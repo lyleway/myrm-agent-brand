@@ -15,7 +15,7 @@
  * A sentence that holds "competitors do X", "most agents lack Y", "traditional approaches Z", "naive agents fail",
  * "the only agent that W" or "the most transparent panel in the market" compares Myrm with nobody in particular:
  * no reader can check it and nothing stands behind it. The gate
- * flags the claim shape in English, Chinese, Korean and Japanese; the author either names the product and the
+ * flags the claim shape in English and Chinese; the author either names the product and the
  * source or states only what Myrm does.
  *
  * Not claims, and therefore not flagged: a named product ("Hermes has no GUI"), headings and links that merely
@@ -103,27 +103,7 @@ const ZH: readonly RegExp[] = [
   /最(?:完整|全面|先进|强大|安全|透明|私密|可靠|成熟)的[^。！？；\n|]{0,8}?(?:实现|平台|方案|系统|产品|工具|框架|Agent|助手)/gu,
 ];
 
-const KO: readonly RegExp[] = [
-  /경쟁(?:사|업체|자|\s?제품)(?:는|은|들|이|가|의|들은|들이|들의|과|와|도|만)/gu,
-  /타사(?:는|가|의|들|제품)/gu,
-  /(?:^|(?<=[.!?;:,—·"“*(]))\s*(?:\*\*)?(?:다른|대부분의|많은|일반적인|기존)\s?(?:AI\s)?(?:에이전트|제품|프레임워크|도구|서비스|메모리 시스템|플랫폼|솔루션)(?:는|은|들은)/gu,
-  /(?:전통적인|기존의?)\s?(?:AI\s)?(?:에이전트|제품|프레임워크|도구|서비스|플랫폼|솔루션|방식)(?:는|은|들은)/gu,
-  /업계 (?:최초|유일|최고|선도)|세계 최초|유일무이|\(독점\)|독점 기능|독자 기술/gu,
-  /(?:시장|업계)(?:에서|내|에서는)\s?[^.\n|]{0,20}?가장/gu,
-];
-
-const JA_NOUN = String.raw`(?:AI)?(?:エージェント|製品|ツール|フレームワーク|サービス|システム|プラットフォーム|アーキテクチャ|アシスタント)`;
-
-const JA: readonly RegExp[] = [
-  /(?:競合|他社)(?:製品|ツール)?(?:は|のほとんど)|(?:競合|他社)(?:と違|にはない)/gu,
-  new RegExp(String.raw`(?:他の|ほとんどの|多くの|従来の|一般的な)${JA_NOUN}(?:は|が|では)`, 'gu'),
-  /(?:多くの|ほとんどの|大半の|一部の|従来の|一般的な|典型的な)[^。\n|]{0,24}?(?:エージェント|製品|ツール|フレームワーク|サービス|システム|プラットフォーム|アーキテクチャ|アシスタント|SaaS|構成|ワークフロー|検証者|UI)(?:は|が|では|の)/gu,
-  /(?:^|(?<=[|。]))\s*(?:多くは|ほとんどは|大半は)|どこにも(?:ない|無い)|どこも(?:ない|無い)/gu,
-  /業界(?:初|唯一|最高|最先端)|世界初|唯一無二|他に類を見ない/gu,
-  /(?:市場|業界)(?:で|において|の中で|では)[^。\n|]{0,20}?最も|業界最(?!近)/gu,
-];
-
-const CLAIM_SHAPES: readonly RegExp[] = [...EN, ...ZH, ...KO, ...JA];
+const CLAIM_SHAPES: readonly RegExp[] = [...EN, ...ZH];
 
 /**
  * Sentences that contain a claim shape without making the claim. `snippet` is the exact text around the shape;

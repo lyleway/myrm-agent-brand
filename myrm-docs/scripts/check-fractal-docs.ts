@@ -2,10 +2,10 @@
  * [INPUT]
  * - myrm-docs/_ARCH.md, scripts/_ARCH.md (POS: Mintlify 模块分形文档)
  * - docs.json navigation page ids
- * - docs/**, docs/zh/** and docs/ja/** section directories
+ * - docs/** and docs/zh/** section directories
  *
  * [OUTPUT]
- * - 分形文档门禁：必检 _ARCH 存在、无 stub 占位符、导航页可解析、EN/zh 分区对齐、ja 分区不越界
+ * - 分形文档门禁：必检 _ARCH 存在、无 stub 占位符、导航页可解析、EN/zh 分区对齐、zh 分区不含未登记分区
  *
  * [POS]
  * Mintlify 文档站轻量分形 CI 守门；导航 orphan 仍由 myrm-website validate-docs-slugs 负责。
@@ -31,8 +31,8 @@ const DOC_SECTIONS = [
   'self-hosting',
 ] as const;
 
-/** docs/ 下的语言子目录：zh 与英文分区一一对应，ja 是英文分区的子集。 */
-const LOCALE_DIRS = ['zh', 'ja'] as const;
+/** docs/ 下的语言子目录：zh 与英文分区一一对应。 */
+const LOCALE_DIRS = ['zh'] as const;
 
 const STUB_MARKERS = ['待补', '（见目录）'] as const;
 
@@ -172,6 +172,6 @@ if (import.meta.main) {
     process.exit(1);
   }
   console.log(
-    `Fractal docs OK (${REQUIRED_ARCH_PATHS.length} arch paths, ${DOC_SECTIONS.length} doc sections across en/zh/ja)`,
+    `Fractal docs OK (${REQUIRED_ARCH_PATHS.length} arch paths, ${DOC_SECTIONS.length} doc sections across en/zh)`,
   );
 }

@@ -3,7 +3,7 @@
  * - myrm-docs/docs.json navigation pages (validated by scripts/validate-docs-slugs.ts)
  *
  * [OUTPUT]
- * - MARKETING_DOC_PATHS, localizedDocsPath, appLocaleToDocsLocale (en | zh | ja)
+ * - MARKETING_DOC_PATHS, DOCS_LOCALES, localizedDocsPath, appLocaleToDocsLocale (en | zh)
  *
  * [POS]
  * Single source of truth for marketing → Mintlify slug contract.
@@ -29,25 +29,16 @@ export const DESKTOP_APP_DOC_PATH: MarketingDocPath =
 /** Mintlify zh locale prefix on docs.myrmagent.ai (see myrm-docs/docs/zh/). */
 export const DOCS_ZH_URL_PREFIX = '/zh';
 
-/** Mintlify ja locale prefix on docs.myrmagent.ai (see myrm-docs/docs/ja/). */
-export const DOCS_JA_URL_PREFIX = '/ja';
+export const DOCS_LOCALES = ['en', 'zh'] as const;
 
-export type DocsLocale = 'en' | 'zh' | 'ja';
-
-const DOCS_LOCALE_PREFIX: Record<Exclude<DocsLocale, 'en'>, string> = {
-  zh: DOCS_ZH_URL_PREFIX,
-  ja: DOCS_JA_URL_PREFIX,
-};
+export type DocsLocale = (typeof DOCS_LOCALES)[number];
 
 /** Map canonical marketing doc path to docs.myrmagent.ai URL path for the given locale. */
 export function localizedDocsPath(path: MarketingDocPath, locale: DocsLocale): string {
-  if (locale === 'en') return path;
-  return `${DOCS_LOCALE_PREFIX[locale]}${path}`;
+  return locale === 'zh' ? `${DOCS_ZH_URL_PREFIX}${path}` : path;
 }
 
-/** Map next-intl app locale to Mintlify docs locale (ko UI falls back to English docs). */
+/** Map next-intl app locale to the Mintlify docs locale. */
 export function appLocaleToDocsLocale(appLocale: string): DocsLocale {
-  if (appLocale === 'zh') return 'zh';
-  if (appLocale === 'ja') return 'ja';
-  return 'en';
+  return appLocale === 'zh' ? 'zh' : 'en';
 }

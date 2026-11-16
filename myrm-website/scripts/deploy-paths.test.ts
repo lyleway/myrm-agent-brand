@@ -77,10 +77,6 @@ describe('getMobileHubDocsUrl', () => {
   test('returns chinese anchor for zh locale', () => {
     expect(getMobileHubDocsUrl('zh')).toContain('/zh/getting-started/desktop-app#远程访问mobile-hub');
   });
-
-  test('returns japanese anchor for ja locale', () => {
-    expect(getMobileHubDocsUrl('ja')).toContain('/ja/getting-started/desktop-app#リモートアクセスmobile-hub');
-  });
 });
 
 describe('readDeployPathFromLocation', () => {

@@ -1,6 +1,6 @@
 /**
  * [INPUT]
- * - src/lib/docs-contract.ts::MARKETING_DOC_PATHS, localizedDocsPath (POS: 营销站 → Mintlify slug 契约)
+ * - src/lib/docs-contract.ts::MARKETING_DOC_PATHS, DOCS_LOCALES, localizedDocsPath (POS: 营销站 → Mintlify slug 契约)
  * - src/lib/deploy-paths.ts::getMobileHubDocsUrl (POS: Tauri / Local WebUI 部署路径单一来源)
  * - scripts/brand-url-patterns.ts::appendLegacyUrlViolations (POS: 品牌仓对外 URL 禁止项)
  * - scripts/retired-claim-patterns.ts::appendRetiredClaimViolations (POS: 已撤回宣称禁止项（未实测的数字、代码里不存在的能力说法）)
@@ -20,9 +20,9 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  DOCS_LOCALES,
   localizedDocsPath,
   MARKETING_DOC_PATHS,
-  type DocsLocale,
 } from '../src/lib/docs-contract';
 import { getMobileHubDocsUrl } from '../src/lib/deploy-paths';
 import { appendLegacyUrlViolations } from './brand-url-patterns';
@@ -228,14 +228,13 @@ function scanForbiddenContent(docsRoot: string, errors: string[]): void {
 function slugifyHeading(heading: string): string {
   return heading
     .toLowerCase()
-    .replace(/[^\w\u4e00-\u9fa5\u3040-\u309f\u30a0-\u30ff\uac00-\ud7af\s-]/g, '')
+    .replace(/[^\w\u4e00-\u9fa5\s-]/g, '')
     .trim()
     .replace(/[-\s]+/g, '-');
 }
 
 function scanMobileHubHeadingAnchors(docsRoot: string, errors: string[]): void {
-  const marketingLocales: DocsLocale[] = ['en', 'zh', 'ja'];
-  for (const locale of marketingLocales) {
+  for (const locale of DOCS_LOCALES) {
     const expectedUrl = getMobileHubDocsUrl(locale);
     const hashIndex = expectedUrl.indexOf('#');
     if (hashIndex === -1) {
@@ -281,8 +280,14 @@ function main(): void {
 
   const errors: string[] = [];
 
-  const marketingLocales: DocsLocale[] = ['en', 'zh', 'ja'];
-  for (const locale of marketingLocales) {
+  const docsLanguages = (doc.navigation?.languages ?? []).map((lang) => lang.language);
+  if (docsLanguages.join() !== DOCS_LOCALES.join()) {
+    errors.push(
+      `docs.json navigation.languages must be exactly ${DOCS_LOCALES.join(', ')} (found ${docsLanguages.join(', ') || 'none'}); the docs ship only en and zh`,
+    );
+  }
+
+  for (const locale of DOCS_LOCALES) {
     for (const marketingPath of MARKETING_DOC_PATHS) {
       const urlPath = localizedDocsPath(marketingPath, locale);
       const pageId = urlPathToPageId.get(urlPath);
@@ -315,9 +320,8 @@ function main(): void {
     process.exit(1);
   }
 
-  const langCount = doc.navigation?.languages?.length ?? 1;
   console.log(
-    `Docs slug contract OK (${MARKETING_DOC_PATHS.length} marketing paths × ${langCount} locales, ${mintlifyPages.size} Mintlify pages, ${diskPageIds.size} MDX files)`,
+    `Docs slug contract OK (${MARKETING_DOC_PATHS.length} marketing paths × ${DOCS_LOCALES.length} locales, ${mintlifyPages.size} Mintlify pages, ${diskPageIds.size} MDX files)`,
   );
 }
 
