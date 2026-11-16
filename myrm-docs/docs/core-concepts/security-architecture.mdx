@@ -94,7 +94,7 @@ Every tool call passes through up to 10 layers of deterministic and intelligent 
 | L5 | **Fast-Path Read-Only MCP** | Auto-allows MCP tools with `readOnlyHint=true` and no destructive/open-world flags |
 | L6 | **Allowlist Persistence** | 4-level matching: permission → tool → exact args hash → command glob pattern |
 | L7 | **Taint-Aware Escalation** | Escalates already-ALLOW tools to ASK when session contains tainted data (PII, credentials) |
-| L8 | **Cron Capability Pre-Approval** | Auto-allows declared capabilities in scheduled tasks; fail-closed without declarations |
+| L8 | **Cron Capability Pre-Approval** | Auto-allows declared capabilities in scheduled tasks, except payment-like tool calls, credential egress, out-of-zone paths and integration writes (denied); fail-closed without declarations |
 | L9 | **Domain HITL Runtime** | Auto-allows previously-approved domains within the same session |
 | L10 | **LLM Security Review** | AI classifier for ASK/Taint/Shell-Escalation/Outbound-Check scenarios |
 
@@ -1261,7 +1261,7 @@ To eliminate cross-talk between multi-user conversations, open-mode superuser pr
 
 ## Controlled Micro-budget Spending Limit Gate (Commerce)
 
-Myrm ships a deterministic spending limit gate that keeps payment-style actions inside a budget you set. The gate is a pure state machine configured from the Settings page and exposed through a REST API; it holds no card numbers and issues no cards. None of "Always allow", YOLO mode or Smart Intent Guard can release a payment-like tool call: in a chat you are watching, every one waits for your approval, while a scheduled job runs unattended within the capabilities you declared for it. Today the caps are applied to reservations made through the REST API; the agent's own payment-like tool calls are not capped by them and go through the approval flow instead.
+Myrm ships a deterministic spending limit gate that keeps payment-style actions inside a budget you set. The gate is a pure state machine configured from the Settings page and exposed through a REST API; it holds no card numbers and issues no cards. None of "Always allow", YOLO mode or Smart Intent Guard can release a payment-like tool call: in a chat you are watching, every one waits for your approval, and a scheduled job cannot release one either: nobody is present to approve it, so the call is denied. Today the caps are applied to reservations made through the REST API; the agent's own payment-like tool calls are not capped by them and go through the approval flow instead.
 
 1. **Deterministic `SpendGovernor` Pure State Machine (`spend_governor.py`)**:
    - **Zero External I/O**: Designed as a pure state machine decoupled from specific payment providers, ensuring minimal latency and zero vendor lock-in.
