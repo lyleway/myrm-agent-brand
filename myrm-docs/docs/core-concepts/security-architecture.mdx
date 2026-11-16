@@ -1087,7 +1087,7 @@ Scheduled Agent jobs support a **dual-layer policy** independent of the bound Ag
 **Where to edit:** Settings → Scheduled Tasks → open a job → **Execution policy** editor in run history (same placement pattern as allowed filesystem roots). New jobs start with an empty capability fence and an unrestricted tool scope, unless a blueprint fills them in.
 
 **Built-in safeguards:**
-- **Fail-closed by default** — jobs without explicit capability declarations deny dangerous operations (shell, code execution, MCP) automatically. YOLO mode does not change that for a scheduled run: nobody watches it, so only the job's own declaration can approve a step.
+- **Fail-closed by default** — jobs without explicit capability declarations deny dangerous operations (shell, code execution, MCP) automatically. YOLO mode does not change that for a scheduled run: nobody watches it, so only the job's own declaration can approve a step. Payment-like calls, integration writes, sending data out after a credential read and paths outside the job's directories stay refused even when the job declared the capability, and even when an "Always Allow" entry or Smart Intent Guard would allow them.
 - **Preset packs** (web-only / research / devops) dual-write capability fence + tool scope, aligned with blueprint SSOT.
 - **Read-it-Later blueprint** uses **router mode** (`__wiki_source_sync__`) with **empty tools** — deterministic server-side pull, zero LLM agent turns, no browser or code execution.
 - **Lifecycle guard** rejects cron prompts/commands/**pre-flight probe scripts**/**shell acceptance criteria** containing Myrm restart/stop or `pkill myrm-agent` patterns — prevents self-inflicted outage loops.
