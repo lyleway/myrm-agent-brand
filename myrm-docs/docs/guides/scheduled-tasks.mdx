@@ -228,7 +228,7 @@ The `POST /cron/jobs` and `PATCH /cron/jobs/:id` endpoints accept an `acceptance
 
 | Layer | Mechanism | Effect |
 |-------|-----------|--------|
-| 1 | Active Hours | Only runs within configured time window |
+| 1 | Active Hours | Only runs within the configured time window; a schedule that can never land inside it is refused when the task is created, edited or resumed |
 | 2 | [SILENT] instruction | AI self-judges no-value content, skips push |
 | 3 | Output Hash dedup | Identical results not re-pushed |
 | 4 | Cooldown period | Enforced minimum interval between pushes |
@@ -323,9 +323,11 @@ Our HTTP-based approach needs no persistent WebSocket connection and fires only 
 
 Myrm's scheduler auto-recovers after unexpected restarts with a 3-phase startup recovery:
 
-1. **Stale-Run Recovery** — detects tasks marked "running" that never completed (process crash) and reschedules
+1. **Interrupted Runs** — every run still in flight when the process died is written to the run history as an error ("Interrupted: the server stopped before this run finished") and counts as one failure. A task whose runs keep killing the process is paused once its consecutive failures exceed its retry limit, instead of restarting forever. Each interrupted run also sends a failure notification (unless the task's delivery is switched off). A recurring task keeps its next scheduled slot and the interrupted run is not repeated; a one-shot task is delivered again if it is still within its grace window
 2. **Missed-Slot Replay** — identifies cron slots that were missed during downtime and replays them
 3. **Grace Window** — tasks within the misfire grace window execute immediately; expired ones skip to next cycle
+
+A normal shutdown is not a crash: runs still in flight when the app stops are recorded as interrupted too, but they count no failure and send no notification.
 
 ## Security
 
