@@ -861,7 +861,7 @@
         },
         "visionFusion": {
           "feature": "Voice + vision · agent sees your screen",
-          "hermes": "Desktop voice (dictation, live conversation, wake word) plus a floating HUD whose read_window_below tool reads the app under it; Computer Use drives the desktop in the background with any tool-capable model",
+          "hermes": "Desktop voice (dictation, live conversation, wake word) plus a floating HUD whose read_window_below tool names the app window under it (metadata only, no pixels); Computer Use drives the desktop in the background with any tool-capable model",
           "openclaw": "computer tool sees and controls the Gateway desktop or a paired node's through screen snapshots; screen.record clips; Talk mode and voice wake for speech",
           "myrmAgent": "PTT auto-screenshot with app recognition · privacy blacklist · 30s expiry guard"
         },
@@ -892,13 +892,13 @@
         "serverless": {
           "feature": "Serverless Hibernation",
           "hermes": "Supported (Modal/Daytona)",
-          "openclaw": "Not verified",
+          "openclaw": "Cloud workers run sessions on disposable Crabbox machines; warm-image snapshots are forked per session, and the suggested profile suspends after 45 idle minutes with a 4-hour lifetime cap",
           "myrmAgent": "Native Checkpoint persistence for seamless sandbox resume"
         },
         "datasetsExport": {
           "feature": "Batch Trajectory Fine-Tuning Export · Three-Tier Tracing & Causal Retry Visibility",
           "hermes": "Supported",
-          "openclaw": "Not verified",
+          "openclaw": "/export-trajectory writes a redacted per-session debug bundle (prompt, tools, timeline, usage); no fine-tuning dataset export found",
           "myrmAgent": "Native Event Log 3-format export (ShareGPT/Alpaca/OpenAI JSONL) + PII auto-redaction + quality filtering + incremental export + file download API · **Standard Three-Tier Tracing & Causal Retry Visibility** (Gantt chart isolates pure inference from backoff retries, pure-functional heuristics auto-attribute tool loops & token surges, non-blocking async Prompt Cache radar quantifies dollar savings) · 217 export/share tests all PASS"
         },
         "agentSkills": {
@@ -909,32 +909,32 @@
         },
         "antiBlockingTitle": {
           "feature": "Title Generation · O(1) Anti-Block & Redact",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Instant deterministic title (48 characters max) first, then one small-model upgrade call off the critical path; provenance ranks derived < llm < user; no secret redaction step found",
+          "openclaw": "Utility-model call (3-6 words, 60 characters max) on the first message runs as tracked async work, input capped at 1,000 characters; an explicit session name wins; no secret redaction step found",
           "myrmAgent": "O(1) trunc+redact"
         },
         "appshotFlowPad": {
           "feature": "Global Quick Capture · Screenshot+Inline Input+Quick Actions+Voice+Text without leaving your app",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Quick Entry composer on a global hotkey (default Ctrl/Cmd+Shift+Space) and a floating HUD that tells the agent which app window sits under it; screenshots only when the agent is asked to take one; no selected-text capture found",
+          "openclaw": "Quick Chat (Option-Space on macOS) is a floating composer with an area-screenshot picker, Accessibility text capture of the focused window (up to 20,000 characters), dictation, model and thinking controls, and paste-back of the final reply",
           "myrmAgent": "macOS+Windows dual-platform capture+UI text extraction+**Selected text auto-injected as priority context** (AXSelectedText/Ctrl+C→Priority prompt injection+Context Chip)+Quick Actions (Reply/Summarize/Translate/Explain)+Inline Input (Option+I: AI streams result→one-click Paste back→window auto-hides)+Voice+FlowPad+Privacy blacklist+Auto-resize+request-id stream pinning+route-switch abort+deep-link dedupe (real Chrome MCP /intent flow validated)"
         },
         "crossPlatformHandoff": {
           "feature": "Cross-Platform Handoff · Seamless Web↔IM transfer + group chat sharing",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "/handoff <platform> in the CLI or the desktop app moves the live session to a messaging home channel (fresh thread on Telegram, Discord, Slack and Matrix; same session id and full transcript); /resume brings it back to the CLI",
+          "openclaw": "The Gateway owns the session, so the Control UI, terminal, mobile and coding harnesses attach to the same one; session.identityLinks shares a person's DM session across channels; manual /dock-* channel moves were removed",
           "myrmAgent": "Handoff REST API + right-click 'Transfer to...' Dialog (auto-discovers connected channels with icons & status) + IM /handoff bidirectional command + 3 SessionPolicies (Persistent/Daily/Idle) + Agent identity preserved + UNIQUE conflict auto-unbind + "
         },
         "configSync": {
           "feature": "Enterprise Config Sync · Offline queue + 3-Way Merge + version rollback",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Git-based profile distributions (hermes profile install and update) move a profile between machines while memories stay per-machine; pre-update snapshots keep config.yaml and other state files; no live sync, offline queue or merge found",
+          "openclaw": "Gateway-owned config: config.patch (JSON merge patch) and config.apply need a baseHash once a config exists; .bak ring, last-known-good copy restored by doctor --fix, clobber guard; no multi-device sync or offline queue found",
           "myrmAgent": "24 config types+optimistic lock+3-way merge+same-device silent resolve+no false conflict on refresh+offline queue+AES encryption+Time-Machine+providers SSOT key consolidation+legacy JSON auto-heal"
         },
         "taskResilience": {
           "feature": "Task Execution Resilience · Offline guardian+Catchup Inbox+IM notify+sleep prevention",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Desktop Keep computer awake (off, while working, always) with a one-time offer after a timed sleep interrupts a turn; the gateway resumes each restart-interrupted turn once and redelivers unsent replies; no offline catch-up inbox found",
+          "openclaw": "Restart recovery gives each interrupted root execution one system input to inspect state and continue (no replay); Computer runs hold a keep-awake for up to an hour, and Keep computer awake is an opt-in setting; no catch-up inbox found",
           "myrmAgent": "5-layer protection+Catchup Inbox+26 channel notify+Stream completion/clarification OS popup(auto-alert on tab switch)+structured multi-question clarify forms(per-agent GUI toggle·0 schema when OFF·amber danger confirmation·single-turn clarify guard blocks parallel tools·LangGraph resume verified live E2E)+3-platform sleep inhibitor+Kanban persistence+server restart recovery+smart silence reassurance (progress-aware i18n messages during long tasks)+single-track Planning (`todo_write` + Capability Gap one-click enable + Kanban off by default·on-demand·CompletionGuard+sandbox todos SSOT·resume on reconnect verified·live :8080 E2E 3/3·**anti-runaway constraints**: MAX_TODOS=20 prevents over-planning+single in_progress enforced focus+intelligent correction over hard rejection+note feedback loop)+SSE reconnect zero-residue (auto-clear ghost progress on disconnect/error/cancel·fetchId race guard·preserve completed steps)+**Offline Guardian smart notification** (SSE error chunk detection → precise success/error notification split · durable resume failure alerts · user-friendly messages with zero technical detail leakage · NotificationBell click-to-chat routing · Tauri desktop OS push)+**Blocked task instant IM push** (repeated failures or human-blocked tasks → 4-locale IM push with block reason · scheduled retry quietly filtered · completed/failed/blocked 3-status notification templates)"
         },
         "kanbanUI": {
@@ -951,8 +951,8 @@
         },
         "taskSkillConfig": {
           "feature": "Per-task Skill Config · Skill picker + validation + running-task semantics",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Cron jobs attach any number of skills (repeatable --skill), each loading with its resolved config block; a pre-dispatch check confirms attached skills are ready (environment variables, commands, credential files) before each scheduled run",
+          "openclaw": "No per-job skill setting found in the cron docs; skills are filtered per agent through agents.defaults.skills and agents.entries.*.skills allowlists",
           "myrmAgent": "GUI skill picker (same skill library as the agent panel, search + multi-select) · API existence validation — invalid skill id returns 400 with an available-skills hint, no more silent \"configured but not applied\" · editing a running task shows \"takes effect on next run\" so changes never silently no-op · removed skill ids stay visible labeled \"unknown\" instead of being silently dropped"
         },
         "projectMilestone": {
