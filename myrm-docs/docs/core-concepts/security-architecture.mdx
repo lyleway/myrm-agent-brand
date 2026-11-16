@@ -85,7 +85,7 @@ Every tool call passes through up to 10 layers of deterministic and intelligent 
 
 | Layer | Mechanism | What it does |
 |-------|-----------|--------------|
-| L0 | **YOLO Full-Auto** | Auto-approves everything except hard DENY rules, payment-like calls, destructive commands and irreversible outbound actions (those still wait for your approval) |
+| L0 | **YOLO Full-Auto** | In a run you watch, auto-approves everything except hard DENY rules, payment-like calls, destructive commands and irreversible outbound actions (those still wait for your approval). A scheduled run has nobody to ask: what would wait is settled by L8, and YOLO answers none of it |
 | L1 | **CapabilitySet** | Checks declared capabilities with negative-priority deny rules |
 | L2 | **Command Risk Classifier** | Categorizes shell commands by risk level (SAFE / UNKNOWN / DANGEROUS) |
 | L3 | **URL Domain Allowlist** | Auto-allows network access to trusted domains |
@@ -1084,10 +1084,10 @@ Scheduled Agent jobs support a **dual-layer policy** independent of the bound Ag
 | **Capability fence** (`required_capabilities`) | PermissionEngine gates shell, file write, MCP, code, etc. | Block dangerous operations even if the Agent profile is broad |
 | **Tool scope** (`tools_allowed`) | Narrows which builtin tools mount at Turn1 (intersected with Agent tools at runtime) | Smaller schema, prompt-cache friendly, least-privilege unattended runs |
 
-**Where to edit:** Settings → Scheduled Tasks → open a job → **Execution policy** editor in run history (same placement pattern as allowed filesystem roots). New jobs stay unrestricted by default.
+**Where to edit:** Settings → Scheduled Tasks → open a job → **Execution policy** editor in run history (same placement pattern as allowed filesystem roots). New jobs start with an empty capability fence and an unrestricted tool scope, unless a blueprint fills them in.
 
 **Built-in safeguards:**
-- **Fail-closed by default** — jobs without explicit capability declarations deny dangerous operations (shell, code execution, MCP) automatically. A warning banner guides users to configure the capability fence or enable YOLO mode per-agent.
+- **Fail-closed by default** — jobs without explicit capability declarations deny dangerous operations (shell, code execution, MCP) automatically. YOLO mode does not change that for a scheduled run: nobody watches it, so only the job's own declaration can approve a step.
 - **Preset packs** (web-only / research / devops) dual-write capability fence + tool scope, aligned with blueprint SSOT.
 - **Read-it-Later blueprint** uses **router mode** (`__wiki_source_sync__`) with **empty tools** — deterministic server-side pull, zero LLM agent turns, no browser or code execution.
 - **Lifecycle guard** rejects cron prompts/commands/**pre-flight probe scripts**/**shell acceptance criteria** containing Myrm restart/stop or `pkill myrm-agent` patterns — prevents self-inflicted outage loops.
