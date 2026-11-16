@@ -56,20 +56,9 @@ Agent 级 MCP 选择不是提示词建议，而是可执行边界：
 
 Myrm 强调的是组合能力：**Agent 级 MCP 运行时门禁 + server 侧技能版本 SSOT**。竞品可能具备其中一项，但组合不同。完整对比见[竞品对比](/zh/getting-started/competitor-comparison)。
 
-## 输出 Locale 与敬语（SSOT）
-
-Saved Agent 可在 `engine_params.response_locale_policy` 声明输出 locale 与 formality。Myrm 在 **全部生产入口**（Web 聊天、渠道、Cron、Kanban、Goal 续跑）向 `user_instructions` 追加紧凑后缀，保证多轮语气一致。
-
-| 能力 | Myrm |
-|------|------|
-| Agent 输出敬语 SSOT | 有（profile + guard） |
-| Goal 第 2 轮起保留 profile | 有（`goals/unattended/trigger`） |
-
-内置预设 **`builtin-ko-office`** 默认韩国正式敬语（**합니다体**）。聊天 **Formality** 开关可会话级覆盖；均走同一后缀管道（尾部追加，cache 友好）。
-
 ## 内置智能体本地化
 
-28 个内置智能体的名称与职责描述全部本地化为 **中英双语**（简体中文 / English）。本地化覆盖全链路界面——聊天、看板、记忆面板、设置以及每个下拉框、选择器与 `@mention`，本地化界面中绝不混入生硬的英文内置智能体名。
+27 个内置智能体的名称与职责描述全部本地化为 **中英双语**（简体中文 / English）。本地化覆盖全链路界面——聊天、看板、记忆面板、设置以及每个下拉框、选择器与 `@mention`，本地化界面中绝不混入生硬的英文内置智能体名。
 
 本地化也覆盖**服务端写入的运行时消息**，而不只是静态界面：通知中心里的投递失败通知以「目录键 + 参数」存储，按读者的语言渲染；聊天流内的文案（预算耗尽暂停、隐私与安全门禁拦截报告、执行阶段步骤标签）同样跟随会话语言。中文读者看到原有中文措辞，其他语言拿到英文基准——不会出现「半句母语半句英文」的对话。
 
@@ -289,7 +278,7 @@ GUI 配置编辑器提供 5 个独立面板（技能 / MCP / 内置工具 / 子�
 ### Built-in Tools SSOT
 
 - **18 canonical IDs**：`web_search`、`memory`、**`structured_clarify`** 等 **16 项**在 UI 可切换；`file_ops`、`code_execute` 为 **Agent 基线**（服务端强制 Turn1 eager，面板不展示开关）。
-- **28 预置 Agent 工具矩阵**：服务启动时 initializer 幂等同步全部规格；Agent 指示器菜单与设置页智能体列表仅展示产品开放的 built-in（隐藏的不列出）。
+- **27 预置 Agent 工具矩阵**：服务启动时 initializer 幂等同步全部规格；Agent 指示器菜单与设置页智能体列表仅展示产品开放的 built-in（隐藏的不列出）。
 - **写路径单入口**：`persist_enabled_builtin_tools` 校验后再落库；legacy ID 返回 422，避免 silent 失效。
 - **默认 profile**：UI 默认开启 `web_search` + `memory` + **`structured_clarify`（结构化多题澄清表单）**；**文件/代码执行能力始终可用**（Agent 基线，无需用户勾选）。表单 payload 使用 **`requires_confirmation: bool`**；`true` 时 WebUI 以琥珀色强调风险确认。
 - **用户开关 ON → Turn1 直接可用**：默认或手动开启的内置工具（含 **cron（需手动开启）**、**structured_clarify**、computer_use、x_search、invoke_acp_agent_tool 等）、已绑定 skill 对应工具，首轮即出现在 LLM schema，无需先调 `discover_capability`。**Cron 默认关闭（可发现加载）**——仅开启的用户承担约 2,100–2,300 tok 的 eager schema（区间对应英文与中文工具描述）。**`structured_clarify` 关闭时不暴露 `ask_question_tool` schema**。Harness **`ClarificationGuardMiddleware`** 保证每轮至多一次 `ask_question_tool`，且与并行工具互斥。

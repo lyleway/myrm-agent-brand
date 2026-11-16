@@ -56,20 +56,9 @@ Agent-level MCP selection is not just a prompt hint:
 
 This is the combination Myrm focuses on: **agent-scoped MCP runtime enforcement + server-side skill version SSOT**. See the [Competitor Comparison](/getting-started/competitor-comparison) for the honest matrix.
 
-## Response Locale & Formality (SSOT)
-
-Saved Agents can declare an output locale policy in `engine_params.response_locale_policy` (locale + formality). Myrm appends a compact suffix to `user_instructions` at **every production entry point** — Web chat, channels, cron, Kanban, and Goal continuation — so the model keeps the same tone across turns.
-
-| Capability | Myrm |
-|------------|------|
-| Agent output honorific SSOT | Yes (profile + guard) |
-| Goal turn 2+ keeps profile | Yes (`goals/unattended/trigger`) |
-
-Built-in preset **`builtin-ko-office`** ships with Korean formal polite (**합니다体**). Use the chat **Formality** switch for per-session overrides; both flow through the same suffix pipeline (tail append, cache-friendly).
-
 ## Built-in Agent Localization
 
-All 28 built-in agents ship with **localized names and descriptions in English and Simplified Chinese**. Localization covers the entire UI surface — chat, kanban, memory panels, settings, and every dropdown, picker and `@mention` — so a localized interface never mixes in a raw English agent name.
+All 27 built-in agents ship with **localized names and descriptions in English and Simplified Chinese**. Localization covers the entire UI surface — chat, kanban, memory panels, settings, and every dropdown, picker and `@mention` — so a localized interface never mixes in a raw English agent name.
 
 It also covers **runtime messages the server writes**, not just static UI: delivery-failure notices in the notification center are stored as catalog keys plus parameters and rendered in the reader's language, and in-chat copy (budget-exhausted pause, privacy and safety-gate block reports, execution phase labels) follows the conversation's language. Chinese readers see the original wording; other languages get the English baseline — never a half-translated conversation.
 
@@ -289,7 +278,7 @@ When an agent has too many skills loaded, the LLM may invoke irrelevant ones —
 ### Built-in Tools SSOT
 
 - **18 canonical IDs** — **16 UI-togglable** IDs plus **agent baseline** `file_ops` / `code_execute` (always Turn1 eager, no panel toggle).
-- **28 preset agent matrices** — the initializer syncs every spec on startup; the Agent indicator menu and the settings agent list show only the built-ins exposed in the product (hidden ones are not listed).
+- **27 preset agent matrices** — the initializer syncs every spec on startup; the Agent indicator menu and the settings agent list show only the built-ins exposed in the product (hidden ones are not listed).
 - **Single write path** — `persist_enabled_builtin_tools` validates before DB writes; legacy IDs return 422 instead of silent failure.
 - **Default profile** — UI defaults to `web_search` + `memory` + **`structured_clarify`** (structured multi-question forms); file/shell capabilities are always on via agent baseline. Form payload uses **`requires_confirmation: bool`**; when `true`, WebUI renders an amber risk-confirmation emphasis.
 - **User switch ON → Turn1 direct use** — default or manually enabled builtins (including **cron** when opted in, **structured_clarify**, computer_use, x_search, invoke_acp_agent_tool) and bound-skill tools appear in the first-turn LLM schema without calling `discover_capability` first. **Cron default is OFF (discoverable)** — only users who enable it pay ~2,100–2,300 tok of eager schema (the range spans English and Chinese tool descriptions). **`structured_clarify` OFF → zero `ask_question_tool` schema.** Harness **`ClarificationGuardMiddleware`** enforces at most one `ask_question_tool` per turn and blocks parallel tools.

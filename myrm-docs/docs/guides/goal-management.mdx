@@ -194,12 +194,12 @@ When a goal auto-continues (queue dequeue, background WAIT resume, or loop resta
 | Field | Why it matters |
 |-------|----------------|
 | `agent_id` | Preserves the agent you selected in chat |
-| `user_instructions` | System prompt + team Leader protocol (when `agent_type=team`) + output locale suffixes |
+| `user_instructions` | System prompt + team Leader protocol (when `agent_type=team`) |
 | `subagent_ids` | Keeps delegation tools bound on team leaders |
 | `agent_skill_ids` | Keeps skill-scoped tools available |
 | Tool mount + security | Builtin tool flags and `enable_web_fetch` follow the saved agent's security profile |
 
-This means long-running goals keep formal tone (e.g., Korean **합니다体** via `builtin-ko-office` or a custom `response_locale_policy`), team roster text, and tool scope across every unattended turn — not just turn 1.
+This means long-running goals keep the system prompt, team roster text, and tool scope across every unattended turn — not just turn 1.
 
 Implementation entry point: `goals/unattended/trigger.py` (`trigger_goal_stream` / `_resolve_goal_stream_agent_context`).
 

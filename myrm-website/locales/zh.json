@@ -581,7 +581,7 @@
           "feature": "目标驱动 · 复杂项目全程管控",
           "hermes": "/goal",
           "openclaw": "/goal 会话级持久目标 · 暂停 / 恢复 / 阻塞 / 完成 · 目标工具 · token 预算",
-          "myrmAgent": "12状态机 · 4维预算(tokens/USD/时间/轮次) · GUI配置向导 · **Fast-Path 物理验收 Exit 0 即时完工短路**（全绿且无篡改毫秒级收敛，免去多轮机械空转（Token 节省幅度随任务而异）） · **动态工件防作弊不可变快照（Dynamic Invariant Snapshot）**（动态测试工件 SHA-256 即刻锁定，彻底阻断模型偷改弱化断言作弊） · **自愈预算独立解耦（max_verification_retries）**（创建预算与自愈预算分离，彻底消除死循环重试风险） · **反口头免责·大规模业务数据阶梯计时压测门禁（Scale Benchmarking Gate）**（彻底消灭写出 O(N^2) 慢算法仅靠末尾口头免责的敷衍恶习，沙箱内强制生成 10^2~10^5 阶梯规模真实数据计时压测，耗时超标即刻阻断验收并逼迫推倒算法重构） · **续跑继承 Saved Agent**（dequeue/后台WAIT/循环重启 — 敬语后缀如韩国합니다体、Team名册、工具绑定不丢） · 17层无人值守安全网(9步守卫链：预算→抑制→取消→转向→收敛→循环重启→**沙箱边界HITL**→**轨迹偏离检测**→**逐步人工确认**→语义Judge + shell+semantic验收网关熔断 + Judge解析熔断器 + 优雅收尾轮 + 零进度自动暂停 + interactive工具标签过滤 + 保护路径不变性验证 + 上下文溢出保护) · **轨迹偏离检测**(每5轮LITE_MODEL评估偏离分0-10, ≥3纠偏/≥7暂停, fail-open) · **沙箱边界HITL**(连续3次PERMISSION_DENIED→优雅暂停而非暴力中断，前端红色警报) · **Per-Todo逐步确认**(opt-in开关，每完成一个todo自动暂停等待用户确认后继续，高风险任务每步可控) · 逐条验收pass/fail(含耗时+错误日志+历史时间线) · 文件篡改检测 · IM约束管理 · 队列系统 · Git分支保存/恢复 · 全局实时NavBar追踪(badge+SSE推送+OS通知) · 跨会话Goal概览面板 · Goal Chrome E2E 2/2 通过(~3分钟)"
+          "myrmAgent": "12状态机 · 4维预算(tokens/USD/时间/轮次) · GUI配置向导 · **Fast-Path 物理验收 Exit 0 即时完工短路**（全绿且无篡改毫秒级收敛，免去多轮机械空转（Token 节省幅度随任务而异）） · **动态工件防作弊不可变快照（Dynamic Invariant Snapshot）**（动态测试工件 SHA-256 即刻锁定，彻底阻断模型偷改弱化断言作弊） · **自愈预算独立解耦（max_verification_retries）**（创建预算与自愈预算分离，彻底消除死循环重试风险） · **反口头免责·大规模业务数据阶梯计时压测门禁（Scale Benchmarking Gate）**（彻底消灭写出 O(N^2) 慢算法仅靠末尾口头免责的敷衍恶习，沙箱内强制生成 10^2~10^5 阶梯规模真实数据计时压测，耗时超标即刻阻断验收并逼迫推倒算法重构） · **续跑继承 Saved Agent**（dequeue/后台WAIT/循环重启 — Team名册、工具绑定不丢） · 17层无人值守安全网(9步守卫链：预算→抑制→取消→转向→收敛→循环重启→**沙箱边界HITL**→**轨迹偏离检测**→**逐步人工确认**→语义Judge + shell+semantic验收网关熔断 + Judge解析熔断器 + 优雅收尾轮 + 零进度自动暂停 + interactive工具标签过滤 + 保护路径不变性验证 + 上下文溢出保护) · **轨迹偏离检测**(每5轮LITE_MODEL评估偏离分0-10, ≥3纠偏/≥7暂停, fail-open) · **沙箱边界HITL**(连续3次PERMISSION_DENIED→优雅暂停而非暴力中断，前端红色警报) · **Per-Todo逐步确认**(opt-in开关，每完成一个todo自动暂停等待用户确认后继续，高风险任务每步可控) · 逐条验收pass/fail(含耗时+错误日志+历史时间线) · 文件篡改检测 · IM约束管理 · 队列系统 · Git分支保存/恢复 · 全局实时NavBar追踪(badge+SSE推送+OS通知) · 跨会话Goal概览面板 · Goal Chrome E2E 2/2 通过(~3分钟)"
         },
         "skillEvolution": {
           "feature": "技能进化 · 越用越聪明，渐进按需加载",
@@ -686,7 +686,7 @@
           "myrmAgent": "坚守通用框架边界：MCP + OpenAPI + Skills + 37项预配置服务目录（Firecrawl 等支持 Keyless 免 API Key 一键连接 · UE5/Blender 含连接诊断+hostSerial串行保护）+ 130+ 预置技能涵盖多个分类（开发/研究/创意/效率/流水线/设计/数据科学/社交媒体/媒体/内容/自动化/运维/工作流/知识等）+ MCPBridgeProvider 自动桥接任意 MCP Server 为知识源。业务能力(Email/DB)全交由MCP生态，保持核心纯洁强大。**无需 Plugin SDK** — 四大扩展机制（Skills + MCP + 结构化表单 + Agent 模板）兼顾：安全性（6 层纵深防御）、一致性（本地/桌面/云三端同一体验）、标准性（MCP 行业标准协议 + 数百个社区 server）。全通过"
         },
         "toolProfileSsot": {
-          "feature": "Tool Profile SSOT · 18 canonical 工具 ID + 28 预置角色矩阵",
+          "feature": "Tool Profile SSOT · 18 canonical 工具 ID + 27 预置角色矩阵",
           "hermes": "核心、复合与平台三类工具集；MCP 服务器与插件在运行时追加工具集；可按会话（--toolsets）、按平台（config.yaml）或用 hermes tools 配置",
           "openclaw": "四种档位（minimal、coding、messaging、full）加工具组（group:fs、group:web、group:runtime 等），再叠加允许与拒绝列表",
           "myrmAgent": "前后端+DB 单源真相：18 canonical ID（16 UI 可切换 + 2 Agent 基线无开关）；CAPABILITY_GAP_REGISTRY 覆盖 16 个可切换项中的 14 项（含 cron）；legacy 写路径 422；每条消息 preflight SSE 预检 + discover miss 双路径；wrench 面板 SSE 展示本会话 Turn1 工具"
@@ -1628,8 +1628,8 @@
         "i18nLocalization": {
           "label": "中英双语全覆盖",
           "title": "每个内置智能体都说你的语言",
-          "desc": "28 个内置智能体的名称与职责描述全部本地化为中英双语（简体中文 / English），聊天、看板、记忆、设置以及每个下拉、选择器、@提及都一致呈现，绝不泄漏生硬英文。本地化还覆盖服务端写入的运行时消息——通知中心的投递失败通知，以及聊天流内的预算暂停、隐私与安全门禁拦截报告、执行阶段标签，都跟随会话语言，无论使用中文还是英文，都不会看到半句母语半句英文的对话。 CI 工业级 i18n 门禁自动拦截「未翻译泄漏」与「翻译漂移」，每次发布本地化质量都不掉队。",
-          "stat": "28×2",
+          "desc": "27 个内置智能体的名称与职责描述全部本地化为中英双语（简体中文 / English），聊天、看板、记忆、设置以及每个下拉、选择器、@提及都一致呈现，绝不泄漏生硬英文。本地化还覆盖服务端写入的运行时消息——通知中心的投递失败通知，以及聊天流内的预算暂停、隐私与安全门禁拦截报告、执行阶段标签，都跟随会话语言，无论使用中文还是英文，都不会看到半句母语半句英文的对话。 CI 工业级 i18n 门禁自动拦截「未翻译泄漏」与「翻译漂移」，每次发布本地化质量都不掉队。",
+          "stat": "27×2",
           "statLabel": "内置智能体 × 语言",
           "tag1": "名称+描述全链路本地化",
           "tag2": "CI 门禁拦截英文泄漏与漂移",

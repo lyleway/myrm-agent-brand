@@ -159,12 +159,12 @@ Keep all changes backward compatible
 | 字段 | 作用 |
 |------|------|
 | `agent_id` | 保留你在聊天中选择的智能体 |
-| `user_instructions` | 系统提示 + Team Leader 协议（`agent_type=team` 时）+ 输出 locale 后缀 |
+| `user_instructions` | 系统提示 + Team Leader 协议（`agent_type=team` 时） |
 | `subagent_ids` | Team Leader 续跑时保持 delegate 工具绑定 |
 | `agent_skill_ids` | 保持技能范围工具 |
 | 工具挂载与安全 | builtin 工具与 `enable_web_fetch` 跟随 Saved Agent 安全策略 |
 
-长 Goal 的每一轮无人值守续跑都会保持正式语体（如 `builtin-ko-office` 的韩国 **합니다体**）、Team 名册与工具范围。入口：`goals/unattended/trigger.py`。
+长 Goal 的每一轮无人值守续跑都会保持系统提示、Team 名册与工具范围。入口：`goals/unattended/trigger.py`。
 
 ## 自适应收敛与自动续跑
 
