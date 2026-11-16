@@ -122,12 +122,12 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   },
   {
     pattern:
-      /(?:token bills?|token economic(?:s| advantage)?)[^\n;；。]{0,20}?(?<![\d.])4\s*[x×](?![\w])|(?<![\d.])4\s*[x×](?![\w])[^\n;；。]{0,16}?(?:token economic|经济学|经济优势|economic advantage)|Token\s*(?:账单|帳單)[^\n;；。]{0,10}?4\s*倍/i,
+      /(?:token bills?|token economic(?:s| advantage)?)[^\n;；。]{0,20}?(?<![\d.])4\s*[x×](?![\w])|(?<![\d.])4\s*[x×](?![\w])[^\n;；。]{0,16}?(?:token economic|经济学|经济优势|economic advantage)|Token\s*账单[^\n;；。]{0,10}?4\s*倍/i,
     label: '4x token-economics advantage of Brain and Hands',
   },
   {
     pattern:
-      /(?:cuts?|reduc(?:es?|ing)|lowers?|saves?)\s+(?:the\s+)?token\s+(?:spend|costs?|bills?)\s+by\s+(?:~|about\s+|up to\s+)?85\s*[%％]|Token\s*(?:账单|帳單|成本|费用|費用)[^\n;；。，,]{0,6}?(?:立降|降低|直降)\s*~?\s*85\s*[%％]/i,
+      /(?:cuts?|reduc(?:es?|ing)|lowers?|saves?)\s+(?:the\s+)?token\s+(?:spend|costs?|bills?)\s+by\s+(?:~|about\s+|up to\s+)?85\s*[%％]|Token\s*(?:账单|成本|费用)[^\n;；。，,]{0,6}?(?:立降|降低|直降)\s*~?\s*85\s*[%％]/i,
     label: 'Frugal recipe token-spend cut of 85%',
   },
   {

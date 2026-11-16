@@ -27,26 +27,25 @@
  * One percentage token, not part of a longer number (186%, 0.86%); a trailing "+" belongs to it.
  * A confidence level ("95% confidence", "95% 置信区间") is a statistical term, not a result.
  */
-const PCT = String.raw`(?<![\d.])\d{1,3}(?:\.\d+)?\s?[%％]\+?(?!\s*(?:confidence|CI\b|置信|信[賴頼赖]|신뢰))`;
+const PCT = String.raw`(?<![\d.])\d{1,3}(?:\.\d+)?\s?[%％]\+?(?!\s*(?:confidence|CI\b|置信|信赖))`;
 
 const EN_EFFECT_VERB = String.raw`(?:rais(?:e|es|ed|ing)|increas(?:e|es|ed|ing)|reduc(?:e|es|ed|ing|tion)|sav(?:e|es|ed|ing|ings)|cut(?:s|ting)?|slash(?:es|ed|ing)?|shav(?:e|es|ed|ing)|trim(?:s|med|ming)?|shrink(?:s|ing)?|lower(?:s|ed|ing)?|decreas(?:e|es|ed|ing)|improv(?:e|es|ed|ing|ement)|boost(?:s|ed|ing)?|speed(?:s|ed|ing)?[- ]?up|faster|quicker|soar(?:s|ed|ing)?|surg(?:e|es|ed|ing)|skyrocket(?:s|ed|ing)?|leap(?:s|ed|ing)?)`;
 const EN_EFFECT_NOUN = String.raw`(?:faster|quicker|fewer|less|smaller|cheaper|lower|higher|better|reduction|saving|savings|saved|speedup|improvement|increase|boost|gain|uplift|lift|drop|decrease|shorter|leaner|off|overhead)`;
 const EN_EFFECT_FILLER = String.raw`(?:more|token|cost|size|latency|bandwidth|CPU|memory|performance|extra)`;
 const EN_COVERAGE_COMPARATOR = String.raw`(?:is\s+|are\s+)?(?:below|above|under|over|exceeds?|at least|[<>≥≤])`;
-const ZH_EFFECT_VERB = String.raw`(?:降(?!至|级|权)|减(?!至)|节约|省|缩减|缩短|削减|压降|提升|提高|提速|加速|加快|骤降|暴降|直降|立降|下降|飙升|飙涨|暴涨|猛增|激增|跃升|增长|(?<![至最])少(?!数|量|许|于|於))`;
+const ZH_EFFECT_VERB = String.raw`(?:降(?!至|级|权)|减(?!至)|节约|省|缩减|缩短|削减|压降|提升|提高|提速|加速|加快|骤降|暴降|直降|立降|下降|飙升|飙涨|暴涨|猛增|激增|跃升|增长|(?<![至最])少(?!数|量|许|于))`;
 const ZH_EFFECT_NOUN = String.raw`(?:提速|加速|节省|降低|减少|缩短|更快|更少|更省|更小|提升|提高|缩减|下降|削减|算力|成本|开销|体积|带宽)`;
-const JA_KO_EFFECT = String.raw`(?:削減|節約|短縮|向上|高速化|軽減|改善|低減|절감|감소|단축|향상|절약|개선|줄|빨라)`;
 const RATE_NOUN_EN = String.raw`(?:(?:success|hit|pass|conversion|retention|error|failure|completion|detection|block(?:ing)?|reuse|adoption|resolution|false[- ]positive|false[- ]negative)\s+rates?|(?:accuracy|recall|precision|uptime|availability|reliability)(?!\s*[(（]\s*\d))`;
-const RATE_NOUN_CJK = String.raw`(?:成功率|命中率|准确率|準確率|精确率|精確率|召回率|可用性|可用率|可靠性|稼働率|가용성|신뢰성|通过率|通過率|转化率|轉化率|留存率|错误率|錯誤率|失败率|失敗率|拦截率|攔截率|识别率|識別率|完成率|采纳率|採納率|复用率|複用率|误报率|誤報率|漏报率|漏報率|解决率|解決率|正解率|再現率|エラー率|성공률|적중률|정확도|재현율|통과율|오류율|실패율)`;
+const RATE_NOUN_ZH = String.raw`(?:成功率|命中率|准确率|精确率|召回率|可用性|可用率|可靠性|通过率|转化率|留存率|错误率|失败率|拦截率|识别率|完成率|采纳率|复用率|误报率|漏报率|解决率)`;
 // A comparator between a rate and its percentage turns the figure into a threshold ("success rate below 30%").
 // "≥70% success rate" and "at least 70% success rate" set a bar; they do not report a result.
 const NOT_AFTER_COMPARATOR = String.raw`(?<![<>≥≤]\s?)(?<!\b(?:at least|at most|below|above|under|over|more than|less than)\s)(?<!(?:至少|至多|低于|高于|超过|不足)\s?)`;
 // A period ends the scope of a phrase only at a sentence end; the dots in "5.6", "v1.2" and "e.g" stay inside it.
 const SCOPE_CHAR = String.raw`(?!\.\s)[^\n;。；]`;
 const EN_RATE_GAP = String.raw`(?:(?!\b(?:below|above|under|over|exceeds?|at least|at most|less than|more than|threshold|default)\b|[<>≥≤])${SCOPE_CHAR}){0,40}?`;
-const CJK_RATE_GAP = String.raw`(?:(?!低于|低於|高于|高於|少于|少於|多于|多於|大于|大於|小于|小於|不足|不到|不满|不滿|超过|超過|至少|至多|阈值|閾值|门槛|門檻|上限|下限|默认|預設|초과|[<>≥≤])[^\n;。；]){0,14}?`;
-// "30% 未満" / "30% 이하" put the comparator after the figure.
-const CJK_RATE_TAIL = String.raw`(?!\s*(?:未満|以下|以上|以内|以內|미만|이하|이상|이내))`;
+const ZH_RATE_GAP = String.raw`(?:(?!低于|高于|少于|多于|大于|小于|不足|不到|不满|超过|至少|至多|阈值|门槛|上限|下限|默认|[<>≥≤])[^\n;。；]){0,14}?`;
+// "30% 以下" puts the comparator after the figure.
+const ZH_RATE_TAIL = String.raw`(?!\s*(?:以下|以上|以内))`;
 
 const PATTERN_SOURCES: readonly { source: string; flags: string }[] = [
   // English: effect verb, then the percentage ("cutting bandwidth by 90%", "saves up to 85%").
@@ -70,10 +69,8 @@ const PATTERN_SOURCES: readonly { source: string; flags: string }[] = [
   { source: String.raw`${PCT}\s*(?:的)?\s*(?:页面|请求|场景|案例|站点|消息|会话|调用)`, flags: 'g' },
   { source: String.raw`(?:暴跌|骤跌|跌)[^\n;。；]{0,10}?${PCT}`, flags: 'g' },
   { source: String.raw`(?:(?:测试|单元|语句|行|分支|代码)覆盖(?:率)?|覆盖率)(?!\S{0,6}(?:低于|高于|不足|超过|达到|至少|[<>≥≤]))[^\n;。；]{0,20}?${PCT}|${PCT}[^\n;。；]{0,8}覆盖`, flags: 'g' },
-  { source: String.raw`${RATE_NOUN_CJK}${CJK_RATE_GAP}${PCT}${CJK_RATE_TAIL}`, flags: 'g' },
-  { source: String.raw`${NOT_AFTER_COMPARATOR}${PCT}\s*的?\s*${RATE_NOUN_CJK}`, flags: 'g' },
-  // Japanese and Korean.
-  { source: String.raw`${JA_KO_EFFECT}[^\n;。；]{0,16}${PCT}|${PCT}[^\n;。；]{0,12}${JA_KO_EFFECT}`, flags: 'g' },
+  { source: String.raw`${RATE_NOUN_ZH}${ZH_RATE_GAP}${PCT}${ZH_RATE_TAIL}`, flags: 'g' },
+  { source: String.raw`${NOT_AFTER_COMPARATOR}${PCT}\s*的?\s*${RATE_NOUN_ZH}`, flags: 'g' },
   // A signed or arrowed delta states a change by itself ("success rate +85%", "(-99%)", "↓ 40%");
   // a range ("0%-100%", "10-20%") and a list bullet ("- 25% of the quota") are not deltas.
   { source: String.raw`(?:(?<![\w.%])[+＋\-−–]|[↑↓⬆⬇▲▼]\s?)\d{1,3}(?:\.\d+)?\s?[%％]`, flags: 'g' },

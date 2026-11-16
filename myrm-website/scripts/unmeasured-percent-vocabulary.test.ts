@@ -31,13 +31,6 @@ describe('effect verbs followed by a percentage', () => {
     expect(flagged(`${verb}延迟 40%`)).toBe(true);
   });
 
-  test.each(list('削減,節約,短縮,向上,高速化,軽減,改善,低減,절감,감소,단축,향상,절약,개선,줄,빨라'))(
-    'flags "%s" on either side of a Japanese or Korean percentage',
-    (word) => {
-      expect(flagged(`${word} 40%`)).toBe(true);
-      expect(flagged(`40% ${word}`)).toBe(true);
-    },
-  );
 });
 
 describe('a percentage followed by an effect noun', () => {
@@ -82,9 +75,8 @@ describe('named rates with a value', () => {
 
   test.each(
     list(
-      '成功率,命中率,准确率,準確率,精确率,精確率,召回率,可用性,可用率,可靠性,稼働率,가용성,신뢰성,通过率,通過率,转化率,轉化率,' +
-        '留存率,错误率,錯誤率,失败率,失敗率,拦截率,攔截率,识别率,識別率,完成率,采纳率,採納率,复用率,複用率,误报率,誤報率,' +
-        '漏报率,漏報率,解决率,解決率,正解率,再現率,エラー率,성공률,적중률,정확도,재현율,통과율,오류율,실패율',
+      '成功率,命中率,准确率,精确率,召回率,可用性,可用率,可靠性,通过率,转化率,留存率,错误率,失败率,拦截率,识别率,完成率,' +
+        '采纳率,复用率,误报率,漏报率,解决率',
     ),
   )('flags "%s 85%%"', (name) => {
     expect(flagged(`${name} 85%`)).toBe(true);
@@ -114,14 +106,13 @@ describe('thresholds, bars and statistical terms are not results', () => {
 
   test.each(
     list(
-      '低于,低於,高于,高於,少于,少於,多于,多於,大于,大於,小于,小於,不足,不到,不满,不滿,超过,超過,至少,至多,不超过,不低于,' +
-        '阈值,閾值,门槛,門檻,上限,下限,默认,預設,초과,≥,≤,<,>',
+      '低于,高于,少于,多于,大于,小于,不足,不到,不满,超过,至少,至多,不超过,不低于,阈值,门槛,上限,下限,默认,≥,≤,<,>',
     ),
   )('keeps "成功率%s 30%%"', (gap) => {
     expect(flagged(`成功率${gap} 30%`)).toBe(false);
   });
 
-  test.each(list('未満,以下,以上,以内,以內,미만,이하,이상,이내'))('keeps "成功率 30%% %s"', (tail) => {
+  test.each(list('以下,以上,以内'))('keeps "成功率 30%% %s"', (tail) => {
     expect(flagged(`成功率 30% ${tail}`)).toBe(false);
   });
 
@@ -129,7 +120,7 @@ describe('thresholds, bars and statistical terms are not results', () => {
     expect(flagged(`accuracy at 95% ${term}`)).toBe(false);
   });
 
-  test.each(['置信区间', '信賴區間', '信頼区間', '信赖区间', '신뢰구간'])('keeps "准确率 95%% %s"', (term) => {
+  test.each(['置信区间', '信赖区间'])('keeps "准确率 95%% %s"', (term) => {
     expect(flagged(`准确率 95% ${term}`)).toBe(false);
   });
 
@@ -214,7 +205,7 @@ describe('verbs that name a setting rather than a result', () => {
     expect(flagged(line)).toBe(false);
   });
 
-  test.each(['少量请求占 40%', '少数用户占 40%', '少许 40%', '少于 40%', '少於 40%', '至少 40%', '最少 40%'])(
+  test.each(['少量请求占 40%', '少数用户占 40%', '少许 40%', '少于 40%', '至少 40%', '最少 40%'])(
     'keeps "%s": 少 is a quantity word here, not a reduction',
     (line) => {
       expect(flagged(line)).toBe(false);

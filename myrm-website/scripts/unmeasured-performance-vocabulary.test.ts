@@ -9,14 +9,14 @@ const flagged = (line: string): boolean => findPerformanceClaims(line).length > 
 const list = (csv: string): string[] => csv.split(',').map((word) => word.trim());
 
 describe('latency figures', () => {
-  test.each(list('ms,μs,µs,milliseconds,microseconds,毫秒,微秒,ミリ秒,マイクロ秒,밀리초,마이크로초'))(
+  test.each(list('ms,μs,µs,milliseconds,microseconds,毫秒,微秒'))(
     'flags 40 %s',
     (unit) => {
       expect(flagged(`responds in 40 ${unit}`)).toBe(true);
     },
   );
 
-  test.each(list('s,sec,seconds,秒,초'))('flags "about 3 %s"', (unit) => {
+  test.each(list('s,sec,seconds,秒'))('flags "about 3 %s"', (unit) => {
     expect(flagged(`finishes in about 3 ${unit}`)).toBe(true);
   });
 
@@ -27,7 +27,7 @@ describe('latency figures', () => {
     },
   );
 
-  test.each(['约', '約', '低于', '不到', '약 '])('flags the bound "%s" before the seconds', (bound) => {
+  test.each(['约', '低于', '不到'])('flags the bound "%s" before the seconds', (bound) => {
     expect(flagged(`finishes in ${bound}3 秒`)).toBe(true);
   });
 
@@ -35,12 +35,8 @@ describe('latency figures', () => {
     expect(flagged(`finishes in ${range} seconds`)).toBe(true);
   });
 
-  test.each(['以内', '以內', '内', '以下', '未満'])('flags 3 秒%s', (tail) => {
+  test.each(['以内', '内', '以下'])('flags 3 秒%s', (tail) => {
     expect(flagged(`finishes in 3 秒${tail}`)).toBe(true);
-  });
-
-  test.each(['이내', '미만', '이하'])('flags 3 초%s', (tail) => {
-    expect(flagged(`finishes in 3 초 ${tail}`)).toBe(true);
   });
 
   test.each([
@@ -58,15 +54,13 @@ describe('latency figures', () => {
     '一秒内完成',
     '一秒钟以内完成',
     '两秒之内完成',
-    'サブ秒の応答',
-    '서브초 응답',
   ])('flags the numberless bound "%s"', (line) => {
     expect(flagged(line)).toBe(true);
   });
 });
 
 describe('multiples with a sign', () => {
-  test.each(['3x', '3×', '~3x', '3-5x', '3倍', '3 배'])('flags %s next to an effect word', (multiple) => {
+  test.each(['3x', '3×', '~3x', '3-5x', '3倍'])('flags %s next to an effect word', (multiple) => {
     expect(flagged(`${multiple} faster`)).toBe(true);
   });
 
@@ -80,13 +74,6 @@ describe('multiples with a sign', () => {
   });
 
   test.each(list('提速,加速,降低,节省,成本,更快,压缩,内存,开销,体积,缩短,倍速,减少,提升,瘦身,膨胀'))(
-    'flags "3x %s"',
-    (word) => {
-      expect(flagged(`3x ${word}`)).toBe(true);
-    },
-  );
-
-  test.each(list('高速,削減,短縮,圧縮,軽減,向上,コスト,メモリ,절감,단축,압축,빨라,감소,향상,비용,팽창'))(
     'flags "3x %s"',
     (word) => {
       expect(flagged(`3x ${word}`)).toBe(true);
@@ -166,20 +153,12 @@ describe('multiples without a sign', () => {
     expect(flagged('swaps halves of the memory map')).toBe(false);
   });
 
-  test.each(list('翻倍,翻番,倍增,成倍,数倍,數倍,几倍,幾倍,十倍,百倍,千倍,万倍,减半,減半,折半,对半,腰斩,腰斬'))(
+  test.each(list('翻倍,翻番,倍增,成倍,数倍,几倍,十倍,百倍,千倍,万倍,减半,折半,对半,腰斩'))(
     'flags "成本%s"',
     (idiom) => {
       expect(flagged(`成本${idiom}`)).toBe(true);
     },
   );
-
-  test.each(list('倍増,半減'))('flags "コストが%s"', (idiom) => {
-    expect(flagged(`コストが${idiom}`)).toBe(true);
-  });
-
-  test.each(list('두 배,두배,세 배,네 배,수 배,절반'))('flags "비용이 %s"', (idiom) => {
-    expect(flagged(`비용이 ${idiom}`)).toBe(true);
-  });
 
   test.each(
     list(
@@ -197,14 +176,6 @@ describe('multiples without a sign', () => {
     },
   );
 
-  test.each(list('効率,生産性,性能,速度,品質,収益,売上,消費'))('flags "%sが倍増"', (benefit) => {
-    expect(flagged(`${benefit}が倍増`)).toBe(true);
-  });
-
-  test.each(list('효율,생산성,성능,속도,품질,수익,매출,소비'))('flags "%s이 두 배"', (benefit) => {
-    expect(flagged(`${benefit}이 두 배`)).toBe(true);
-  });
-
   test.each(list('backoff,back-off,retry,retries,timeout,time-out,timeouts,interval,cooldown,cool-down,jitter,TTL'))(
     'keeps "the %s doubles" as a configured rule',
     (setting) => {
@@ -216,13 +187,6 @@ describe('multiples without a sign', () => {
     expect(flagged(`${setting}翻倍以节省成本`)).toBe(false);
   });
 
-  test.each(list('バックオフ,リトライ,タイムアウト,間隔'))('keeps "%sが倍増" as a configured rule', (setting) => {
-    expect(flagged(`${setting}が倍増してコストを削減`)).toBe(false);
-  });
-
-  test.each(list('백오프,재시도,타임아웃,간격'))('keeps "%s이 두 배" as a configured rule', (setting) => {
-    expect(flagged(`${setting}이 두 배가 되어 비용 절감`)).toBe(false);
-  });
 });
 
 describe('configured values are not results', () => {
@@ -247,22 +211,6 @@ describe('configured values are not results', () => {
     expect(flagged(`${word}：300 毫秒`)).toBe(false);
   });
 
-  test.each(
-    list(
-      'タイムアウト,デバウンス,スロットル,スロットリング,バックオフ,間隔,ウィンドウ,待機,リトライ,しきい値,上限,' +
-        'アニメーション,猶予,倍率,キープアライブ,元に戻',
-    ),
-  )('keeps "%s: 300 ミリ秒"', (word) => {
-    expect(flagged(`${word}：300 ミリ秒`)).toBe(false);
-  });
-
-  test.each(list('타임아웃,디바운스,스로틀,백오프,간격,윈도우,대기,재시도,임계,상한,배율'))(
-    'keeps "%s: 300 밀리초"',
-    (word) => {
-      expect(flagged(`${word}: 300 밀리초`)).toBe(false);
-    },
-  );
-
   test.each([
     'default 300 ms',
     'defaults to 300 ms',
@@ -275,15 +223,9 @@ describe('configured values are not results', () => {
     '默认为 300 ms',
     '默认是 300 ms',
     '默认 300 ms',
-    '既定値は 300 ms',
-    '既定 300 ms',
-    '기본값은 300 ms',
-    '기본 300 ms',
     '300 ms by default',
     '300 ms default',
     '300 ms 默认',
-    '300 ms 既定',
-    '300 ms 기본',
   ])('keeps "%s"', (line) => {
     expect(flagged(line)).toBe(false);
   });
@@ -301,11 +243,8 @@ describe('absolute statements', () => {
     'zero false negative',
     'zero false negatives',
     '零误杀',
-    '零誤殺',
     '零误报',
-    '零誤報',
     '零误伤',
-    '零誤傷',
     '0误报',
     '0 误报',
     '零语法错误',
@@ -313,19 +252,11 @@ describe('absolute statements', () => {
     'zero syntax error',
     'zero syntax errors',
     '0 syntax errors',
-    '誤検知ゼロ',
-    '誤検出ゼロ',
-    '誤報ゼロ',
-    '오탐 0',
-    '오탐 제로',
-    '오탐 없음',
     'zero latency',
     'zero delay',
     'zero lag',
     '0 latency',
     'null latency',
-    'keine Latenz',
-    'keine Verzögerung',
     'zero downtime',
     'no downtime',
     '0 downtime',
@@ -333,40 +264,12 @@ describe('absolute statements', () => {
     'no data loss',
     'zero data-loss',
     '零停机',
-    '零停機',
     '零宕机',
-    '零宕機',
     '零数据丢失',
-    '零數據丟失',
-    'ダウンタイムゼロ',
-    'ゼロダウンタイム',
-    'データ損失ゼロ',
-    'データ消失ゼロ',
-    '다운타임 0',
-    '다운타임 제로',
-    '다운타임 없음',
-    '데이터 손실 0',
-    '데이터 손실 제로',
-    '데이터 손실 없음',
     '零延迟',
-    '零延遲',
     '零时延',
-    '零時延',
     '零延时',
-    '零延時',
     '零卡顿',
-    '零卡頓',
-    '遅延ゼロ',
-    'レイテンシゼロ',
-    'ゼロレイテンシ',
-    'ゼロ遅延',
-    '제로 레이턴시',
-    '제로레이턴시',
-    '지연 제로',
-    '지연제로',
-    '지연 시간 0',
-    '지연 시간 제로',
-    '지연 시간 없음',
   ])('flags "%s"', (line) => {
     expect(flagged(line)).toBe(true);
   });

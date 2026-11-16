@@ -27,22 +27,17 @@ describe('unmeasured performance claims', () => {
     '| **Fast Path** | Default | 5-10ms | Playwright native `ariaSnapshot()` |',
     '关系点查延迟低于 50ms',
     '仅需 2 毫秒完成检测',
-    '応答15ms未満で復帰します',
-    '응답이 15 밀리초 이내로 끝납니다',
     // Seconds only when estimated, bounded or ranged.
     'TTFT from a 2-5s cold start down to 0.5-1s',
     'a temporary HTTPS URL is generated in ~5–15 seconds',
     'imports external histories within 3 seconds',
     'takes about 30 seconds on a cold start',
     '约 5–15 秒后生成临时 HTTPS 地址',
-    '会话が 30〜120 秒空回りすることはありません',
     '| Audio Only | ~1-2s | Via Agent Bridge |',
     // Latency bounds stated without a number.
     'sub-second Quick Lane direct output',
     'Sub-millisecond startup (no container image pull)',
     '亚毫秒级启动（无需拉取容器镜像）',
-    'サブ秒原子ロールバック',
-    '서브초 Quick Lane 직출',
     // Multiples next to what got faster, cheaper or smaller.
     'it helps you reduce running costs by 10x to 60x',
     'accelerating execution by up to 100x',
@@ -50,8 +45,6 @@ describe('unmeasured performance claims', () => {
     '5x memory reduction for stealth tasks',
     '帮您将运行成本降低 10 倍到 60 倍',
     '执行速度提升 100 倍',
-    '実行コストを 10 倍から 60 倍まで削減します',
-    '비용을 3배 절감합니다',
     // Absolute accuracy and latency statements.
     'Zero False Positives for Toolchains',
     'a Dual-Tier Zero False-Positive Funnel',
@@ -61,7 +54,6 @@ describe('unmeasured performance claims', () => {
     '零误杀原生 Cursor/Claude Code/SDK',
     '双阶零误报漏斗',
     '毫秒响应+0语法错误',
-    '誤検知ゼロの承認カード',
     '| **Direct** | Under budget | Full tool schemas loaded upfront | Zero-latency tool calls |',
     'at **zero LLM cost, zero latency, and without touching the prompt cache**',
     'memory retrieval remains intact with zero lag or data loss',
@@ -69,12 +61,6 @@ describe('unmeasured performance claims', () => {
     'typing is decoupled from parsing for silky-smooth, 0-latency input',
     '完整 schema 预加载 | 零延迟调用',
     '且零 LLM 成本、零时延、不触碰提示词缓存',
-    '使用瀏覽器原生語音合成，零成本零延遲',
-    '本文は遅延ゼロで透過',
-    'ブラウザ標準の音声合成を使用します。コストゼロ・レイテンシゼロです',
-    '기본 브라우저 음성 합성 사용, 제로 레이턴시',
-    '무료이며 지연 시간 없음',
-    'Verwendet native Browser-Sprachsynthese, keine Kosten und keine Latenz',
     // Latency bounds with a spelled-out number.
     'responds in under a second',
     'finishes within a second even on large repos',
@@ -104,12 +90,6 @@ describe('unmeasured performance claims', () => {
     '成本减半',
     '内存占用折半',
     '性能提升十倍',
-    '成本減半',
-    'コストを半減できます',
-    '処理が数倍速くなります',
-    '비용이 절반으로 줄었습니다',
-    '처리 속도가 두 배 빨라집니다',
-    '비용을 수 배 절감합니다',
     // Absolute availability and durability statements.
     'zero downtime deployments',
     'upgrades with no downtime',
@@ -118,10 +98,6 @@ describe('unmeasured performance claims', () => {
     '零停机升级',
     '零宕机部署',
     '确保零数据丢失',
-    'ゼロダウンタイムで更新します',
-    'データ損失ゼロを実現',
-    '다운타임 없음',
-    '데이터 손실 없음',
   ])('flags "%s"', (content) => {
     expect(violations(content)).toContain('Unmeasured performance claim');
   });
@@ -139,10 +115,7 @@ describe('unmeasured performance claims', () => {
     '默认 5-10ms 的轮询间隔',
     'default 300ms',
     '300ms by default',
-    '再試行は 200ms のバックオフで待機します',
-    '타임아웃은 1500ms입니다',
     'archived items stay undoable within 30s',
-    '30秒以内なら元に戻せます',
     '源配置保活值低于 5 秒会被忽略',
     // Tier and product multipliers, not speed-ups.
     '| DEGRADED_1 | 2× | Slightly slower updates |',

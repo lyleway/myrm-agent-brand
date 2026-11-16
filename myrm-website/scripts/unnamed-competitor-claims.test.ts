@@ -75,7 +75,7 @@ describe('unnamed competitor claims', () => {
     'See [Competitor Comparison](/getting-started/competitor-comparison) for the sources',
     'Typical use: a daily briefing',
     'Typical Workflows',
-    'Traditional Chinese (zh-TW) is supported',
+    'Traditional Chinese text is shown as typed',
     'Monitor competitors on a schedule',
     "scraping the competitors' pricing pages every morning",
     // A competitor-research task is the user's own work, not a claim about competitors.
