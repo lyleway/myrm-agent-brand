@@ -48,7 +48,7 @@ Enable or disable in **Agent config → Built-in tools → Scheduled tasks (Cron
 
 ### Via GUI
 
-Navigate to **Settings > Scheduled Tasks** and click **Create** to use the visual configuration dialog with schedule picker, model selector, and delivery options. Choose from **21 blueprint templates** (morning briefing, weekly review, wiki morning delta, read-it-later ingestion, etc.) for one-click setup — the same templates the Agent uses via API. The `GET /cron/blueprints` API returns localized **title**, **description**, and **prompt_template** for **en, zh, ja, de, and ko**; the catalog loads exclusively from this API (retry on failure). Slot labels use frontend locale keys.
+Navigate to **Settings > Scheduled Tasks** and click **Create** to use the visual configuration dialog with schedule picker, model selector, and delivery options. Choose from **21 blueprint templates** (morning briefing, weekly review, wiki morning delta, read-it-later ingestion, etc.) for one-click setup — the same templates the Agent uses via API. The `GET /cron/blueprints` API returns localized **title**, **description**, and **prompt_template** for **en and zh**; the catalog loads exclusively from this API (retry on failure). Slot labels use frontend locale keys.
 
 ## Task Types
 

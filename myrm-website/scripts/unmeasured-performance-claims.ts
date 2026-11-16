@@ -184,9 +184,6 @@ export const PERFORMANCE_CLAIM_ALLOWANCES: readonly PerformanceClaimAllowance[] 
   { snippet: 'compile 熔断状态（约 5s）', reason: WIKI_POLL },
   { snippet: '若后端 10 秒内无响应', reason: STOP_THINKING_ABORT },
   { snippet: 'Cost scales by roughly 4× the sampled tasks', reason: EVAL_LAYERS },
-  { snippet: 'コストはサンプル数の約4倍になります', reason: EVAL_LAYERS },
-  { snippet: '비용은 샘플 작업 수의 약 4배', reason: EVAL_LAYERS },
-  { snippet: '成本約為抽樣任務數的 4 倍', reason: EVAL_LAYERS },
   { snippet: '成本约为抽样任务数的 4 倍', reason: EVAL_LAYERS },
 ];
 

@@ -518,7 +518,7 @@ Start a task in Discord, switch to something else, and come back to find the res
 When you start a Goal via `/goal set` in any IM channel, the completion result is automatically pushed back to your original conversation when the goal finishes:
 
 - **Thread-precise delivery** — replies land in the exact thread where you started the goal
-- **Localized notifications** — messages respect the language you used when creating the goal (English, Chinese, Japanese, Traditional Chinese)
+- **Localized notifications** — messages respect the language you used when creating the goal (English or Chinese)
 - **Deeplink button** — "Continue in browser" opens the full Goal detail with execution summary in WebUI
 - **Success & failure coverage** — both completed and failed goals trigger a notification
 - **Consistent infrastructure** — uses the same delivery pipeline as `/btw` background task notifications
@@ -564,7 +564,7 @@ If an edit operation fails (e.g., message too old to edit), the system gracefull
 | Max heartbeats | 3 per task (configurable via `_MAX_REASSURANCE_COUNT`) |
 | Update mode | Edit-in-place (falls back to single send for channels without edit support) |
 | Priority | NORMAL — silent delivery, no push notification |
-| Language | Fully internationalized (English, Simplified Chinese, Traditional Chinese, Japanese — extensible via `.ftl` files) |
+| Language | Fully internationalized (English and Simplified Chinese — extensible via `.ftl` files) |
 | Typing indicator | Runs in parallel — "Typing..." keeps showing during the silence window |
 | Prompt cache | Zero impact — heartbeat is outbound-only, never modifies the system prompt |
 | Error handling | Send/edit failures are logged silently; the main task is never interrupted |
@@ -987,7 +987,7 @@ Managing token usage, rate limits, and member permissions across messaging chann
 3. **High-Signal Visual Progress & Dual-Time Display**:
    - Renders standard 10-char ASCII progress bars (`[████████░░] 80%`) for consistent cross-channel rendering;
    - Displays UTC reset time alongside dynamic relative countdown (`Resets at: 00:00 UTC (in ~X hours Y minutes)`);
-   - Fully localized across English, Simplified Chinese, Traditional Chinese, and Japanese;
+   - Fully localized in English and Simplified Chinese;
 4. **Mobile Responsive Management in WebUI**:
    - Administrators can review and inline-edit member quotas under **Settings → Channels → Pairing**, with full mobile `flex-wrap` responsive adaptation.
 

@@ -595,7 +595,7 @@ A comprehensive 40+ component interactive GUI replaces hand-editing plain-text m
 - **Injection Safety** — every write is scanned before it is stored (`scan_memory_content`): a high-confidence prompt injection is rejected with no approval path, credential leaks and password-like secrets are redacted, invisible Unicode is stripped, and instruction-shaped or low-score injection text is stored with a warning (verdicts BLOCKED / REDACTED / WARN / CLEAN). When memory is injected, stored text passes through `defang_markup`, so a stored value can neither close the `<user_memory_context>` block nor open an instructions block, and the block states that agent instructions take precedence over memory content
 - **Export/Import** — full memory export with dry-run preview before import (supports 18 import sources, including Claude Code, Claude, Cursor, Hermes, Codex, and **mem0** — upload a mem0 export JSON in Settings → Memory for auto-detect, translated source label, and mapping preview before confirm)
 - **New User Guide** — built-in MemoryGuide walks first-time users through the system
-- **Save to Memory Button** — one-click save any AI reply to long-term semantic memory directly from the chat action bar. 3-state feedback (idle → saving → saved), duplicate prevention, and 5-language i18n.
+- **Save to Memory Button** — one-click save any AI reply to long-term semantic memory directly from the chat action bar. 3-state feedback (idle → saving → saved), duplicate prevention, and bilingual i18n (English / Chinese).
 
 ## Memory Health
 
@@ -670,7 +670,7 @@ When the agent silently learns from your conversations, Myrm keeps you in the lo
 - **One-click review**: Every notification includes a "View Memory" action button that jumps directly to Memory Center
 - **Recall scope updates**: When conversation recall inclusion/exclusion changes, a toast confirms the action with a human-readable description
 - **Silent failure**: If the SSE push fails, memory extraction continues uninterrupted — notifications are best-effort, never blocking
-- **5-language i18n**: Notifications are fully localized in Chinese, English, Japanese, Korean, and German
+- **Bilingual i18n**: Notifications are fully localized in Chinese and English
 
 This ensures the "getting smarter over time" experience is **transparent and trustworthy** — users always know what the agent learned and can review it instantly.
 
