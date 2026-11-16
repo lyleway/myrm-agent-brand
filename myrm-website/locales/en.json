@@ -1053,8 +1053,8 @@
         },
         "memoryEvolutionAudit": {
           "feature": "White-Box Memory Evolution & Anti-Tampering Audit · 4-Phase Lifecycle + Correction Chain + User Lock",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Optional write_approval gate stages memory writes for /memory approve or reject, pins each patch or remove to its exact target entry and shows the text it overwrites; entries are scanned for injection and invisible Unicode; no lifecycle timeline or correction chain found",
+          "openclaw": "Dreaming consolidates with merges and supersessions (append-only fallback), keeps untrusted candidates out of the prompt, and writes phase summaries with rewrite counts to DREAMS.md for review; source-session lineage powers memory forget with --dry-run; no field-level diff or user lock found",
           "myrmAgent": "**Full-Lifecycle White-Box Evolution Timeline**: Tracks 4-phase state transitions (Created, Corroborated, Expanded, Corrected) so users see exactly why and how facts evolve; **Single-Turn Merge Audit Sheet**: Field-level visual semantic diffs between pre- and post-merge versions, eliminating silent overwrite disasters; **Bidirectional Correction Chain (`correction_of`/`superseded_by`)**: Archived provenance keeps original evidence intact with 1-click lineage traversal; **Physical Anti-Tampering User Lock (`is_user_locked`)**: 1-click freeze of critical preferences blocks unwanted automated rewrites and prompt injection poisoning (**Chrome E2E PASS**)"
         },
         "parallelSessionIsolation": {
@@ -1090,7 +1090,7 @@
         "regressionGuard": {
           "feature": "No silent regressions on model swaps & prompt edits · private regression guardrails",
           "hermes": "Bring your own comparison scripts",
-          "openclaw": "Not verified",
+          "openclaw": "Source-checkout QA: character-eval runs one scenario across several model refs and ranks them with blind LLM judges, and a ten-scenario personal agent pack checks reminders, redaction and recovery; no user-facing regression-case capture found",
           "myrmAgent": "Rerun your own regression cases before changing anything: right-click a solved task in a chat and \"distill it into a test case\" — it becomes a private asset, with no Python test writing · **Cross-profile matrix eval names the cases that only fail under some configurations** (point-blank regression points after a model or profile switch, no manual spreadsheet digging) · **Layered ablation**: bare base → core → skills → memory, so you can see what each extra layer is actually worth · **Memory on/off and three-arm skill A/B**, all readable in one GUI view · **Every report carries a full environment disclosure grid** (model, judge model, harness version, case-set fingerprint, run budget, decontamination status) — whether two scores are comparable is visible at a glance, not remembered"
         },
         "approvalDiffRollback": {
@@ -1120,25 +1120,25 @@
         "agentPublicIdentity": {
           "feature": "Agent outward identity · a passport you can revoke at any time",
           "hermes": "Has an outbound-communication plugin and a trusted-peer allowlist",
-          "openclaw": "Not verified",
+          "openclaw": "Reef channel: one handle per claw with Ed25519/X25519 keys; friends pair after comparing safety fingerprints, with the peer's public keys pinned and a per-friend autonomy tier; removing a friend clears local trust first, then blocks the relay; inbound messages are untrusted data screened by a guard model, outbound goes through DLP",
           "myrmAgent": "**Every one of your agents carries an outward passport: displayable, revocable at any moment, auditable — and it never leaks the agent's internal instructions.** When another agent reaches out, inbound authorisation is checked first: **a per-agent switch** and a **trusted-peer list** that you control; **a peer that is not on the list does not get silently believed — the task it sends lands in the approval queue first**."
         },
         "desktopStateVisibility": {
           "feature": "Desktop visibility · concurrent subagents in plain sight, no credential leaks, desktop behaviour stays put",
           "hermes": "Community reports: the sidebar loses its \"in progress\" state while a subagent works (confirmed by its author); messages occasionally show twice",
-          "openclaw": "Not verified",
+          "openclaw": "Control UI Desktop panel shows the agent's desktop live, Details lists running subagents with elapsed time, and the macOS menu bar icon carries a tool-activity badge; credentials stay in the secret store with sentinels injected at egress",
           "myrmAgent": "**You can see your agent working, backed by real non-invasive Computer Use**: without rewriting APIs for legacy industrial or desktop software, it signs in, inspects screens, clicks and types just like a human operator — while respecting safety boundaries by tuning setpoints instead of touching safety interlocks, complete with millisecond Esc physical killswitches. A horizontal swimlane strip for concurrent subagents sits right in the chat, so you can steer them instead of guessing; in the sidebar pinned conversations are drag-sortable and time groups collapsible, so the ones you care about stay one drag away. **Switch tools, switch machines, and your credentials still do not travel with it** (commands your agent runs in a terminal cannot reach your machine's login credentials by default). **Desktop-only instructions are injected only when desktop control is actually needed**, so your agent behaves the same everywhere else."
         },
         "approvalPayloadAudit": {
           "feature": "Real work requires real boundaries · What you approve is recorded verbatim, and an expired approval is rejected, never silently let through",
           "hermes": "Has approvals with a timeout",
-          "openclaw": "Has approval routing and notice timeouts; the expiry behaviour of the approval itself was not verified",
+          "openclaw": "Approval routing with notice timeouts; a prompt that times out or has no reachable UI is resolved by askFallback (deny by default, allowlist or full selectable); always-allow grants list the exact command, use count and state, with optional expiry and revoke",
           "myrmAgent": "**When an action needs your sign-off, Myrm keeps a verbatim record of exactly what you approved**, risk-tiered. A tool call that needs approval never executes before it, so nothing it would send leaves until you sign off. If you walk away, it is auto-rejected on expiry — never silently executed, never left hanging."
         },
         "reversibleFileChanges": {
           "feature": "Revertible file changes · automatic snapshots",
           "hermes": "/rollback lists or restores filesystem checkpoints",
-          "openclaw": "Not verified",
+          "openclaw": "Rewind repoints a session to before a message but keeps the managed workspace and its accepted edits; forks neither clone the workspace nor undo file effects; no automatic file snapshots found",
           "myrmAgent": "Every write, delete, patch and command execution is snapshotted first; rewind the conversation or the conversation and the files together; any folder, no git repository required, nothing to enable"
         },
         "taskWorkspaceRow": {
