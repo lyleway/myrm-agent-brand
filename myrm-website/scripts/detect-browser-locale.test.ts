@@ -67,7 +67,7 @@ describe('resolveInitialAppLocale', () => {
     expect(resolveInitialAppLocale(null, 'en-US', null)).toBe('en');
   });
 
-  test('ignores an invalid or retired stored locale and falls back to browser detection', () => {
+  test('ignores an invalid or unsupported stored locale and falls back to browser detection', () => {
     expect(resolveInitialAppLocale('fr', 'zh-CN', null)).toBe('zh');
     expect(resolveInitialAppLocale('ko', 'en-US', null)).toBe('en');
     expect(resolveInitialAppLocale('ja', 'en-US', null)).toBe('en');
