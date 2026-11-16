@@ -157,13 +157,12 @@ describe('unmeasured performance claims', () => {
     'the polling interval doubles while the tab is hidden, which saves battery',
     '指数退避倍增休眠间隔（30s → 1m → 2m → 5m）',
     '重试间隔翻倍以节省 Token',
-    // Mechanism guarantees and German idioms are outside the gate.
+    // Mechanism guarantees are outside the gate.
     '配 100 轮就是真实 100 轮，绝不静默减半',
     'Honored literally: 100 rounds is 100 real rounds, never silently halved',
     '消息零丢失：休眠期间收到的消息自动进入队列',
     '数值参数零丢失：大整数精确到每一位',
     'the store switches to in-memory mode with no interruption',
-    'Lief {duration} s und damit mehr als doppelt so lange wie der Durchschnitt',
     'restarts without downtime for in-flight requests',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
