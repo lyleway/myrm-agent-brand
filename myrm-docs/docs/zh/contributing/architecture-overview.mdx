@@ -106,7 +106,7 @@ Harness 引擎零业务逻辑，提供通用 Agent 能力（工具、记忆、�
 | 门禁 | 强制内容 |
 |------|----------|
 | Server `run_architecture_gates.sh` | Ruff lint + 4 路分形文档 + Prometheus 规则语义 + 架构 pytest |
-| Frontend `frontend-build.yml` | Oxlint（error 即失败）、`tsc` 严格零回归、barrel 导出白名单、i18n 完整性、>400 行模块预算、Next.js 构建、Service Worker Push |
+| Frontend `frontend-build.yml` | Oxlint（error 即失败）、`tsc` 严格零回归、barrel 导出白名单、i18n 完整性、>400 行模块预算、Next.js 构建 |
 | `test_memory_injection_contract_parity` | 前端 `MemoryBriefInjectionStatus` 的 state/source/reason union **必须逐字等于** harness 记忆注入契约 |
 | `test_sse_event_type_parity` | 前端 SSE 事件清单必须覆盖全部 harness `AgentEventType` |
 | `test_tool_group_factory_parity` | 工具分组 factory 键与 tool group map 1:1 对齐 |

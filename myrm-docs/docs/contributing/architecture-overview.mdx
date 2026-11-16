@@ -106,7 +106,7 @@ Beyond docs, the open product layer enforces **machine-checkable contracts** so 
 | Gate | What it enforces |
 |------|------------------|
 | Server `run_architecture_gates.sh` | Ruff lint + 4-way fractal docs + Prometheus rule semantics + architecture pytest |
-| Frontend `frontend-build.yml` | Oxlint (errors fail), `tsc` strict zero-regression, barrel-export whitelist, i18n completeness, >400-line module budget, Next.js build, Service Worker Push |
+| Frontend `frontend-build.yml` | Oxlint (errors fail), `tsc` strict zero-regression, barrel-export whitelist, i18n completeness, >400-line module budget, Next.js build |
 | `test_memory_injection_contract_parity` | Frontend `MemoryBriefInjectionStatus` state/source/reason unions **must equal** the harness memory-injection contract |
 | `test_sse_event_type_parity` | Frontend SSE event manifest must cover every harness `AgentEventType` |
 | `test_tool_group_factory_parity` | Tool-group factory keys align 1:1 with the tool-group map |
