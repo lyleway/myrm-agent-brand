@@ -72,6 +72,11 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * Hermes /learn also runs from its gateway and dashboard), the claim that every skill
  * change waits for approval (a low-risk, high-confidence change merges on its own),
  * and the migration preview card that compared token use before and after.
+ *
+ * "Test coverage gated by CI" is retired as well: harness sets fail_under=80, but no
+ * workflow runs pytest with --cov and none calls the coverage scripts, so the threshold
+ * only binds a coverage run started by hand. Copy leaves coverage out; the entry is
+ * deleted in the commit that wires a CI job to evaluate it.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -216,6 +221,13 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
       /Token Economics: Compare token usage before and after migration|对比迁移前后的 token 用量/i,
     label: 'migration token-comparison card',
     reason: NO_MECHANISM,
+  },
+  {
+    pattern:
+      /coverage\s+(?:is\s+)?(?:gated|enforced)\s+(?:by|in)\s+CI|CI[-\s](?:gated|enforced)\s+(?:test\s+)?coverage|覆盖率?\s*受\s*CI\s*门禁约束|CI\s*覆盖率门禁/i,
+    label: 'test coverage gated by CI',
+    reason:
+      'no CI workflow evaluates a coverage threshold (fail_under only applies to a manual --cov run); leave coverage out of the copy',
   },
 ];
 

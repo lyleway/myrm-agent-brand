@@ -117,6 +117,12 @@ describe('retired claim patterns', () => {
     ['未经你同意，任何技能都不会上线。', 'every skill change waits for approval'],
     ['Token Economics: Compare token usage before and after migration', 'migration token-comparison card'],
     ['对比迁移前后的 token 用量', 'migration token-comparison card'],
+    ['test coverage gated by CI', 'test coverage gated by CI'],
+    ['Harness coverage is enforced in CI', 'test coverage gated by CI'],
+    ['a CI-enforced test coverage floor', 'test coverage gated by CI'],
+    ['核心模块覆盖率受 CI 门禁约束', 'test coverage gated by CI'],
+    ['测试覆盖受 CI 门禁约束', 'test coverage gated by CI'],
+    ['有 CI 覆盖率门禁', 'test coverage gated by CI'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -166,6 +172,11 @@ describe('retired claim patterns', () => {
     'Skill index by category in the prompt; full text loaded on demand',
     'a low-risk, high-confidence change merges on its own and every other change waits for your approval',
     'Hermes `/learn` also runs from the gateway and the dashboard',
+    'CI gates block English leaks & drift',
+    'CI 门禁拦截英文泄漏与漂移',
+    'the default Turn-1 tool layer is held under a CI-enforced token budget',
+    '默认 Turn1 工具层受 CI 门禁约束：超出预算即构建失败',
+    'run pytest --cov by hand to read the coverage of one module',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });
