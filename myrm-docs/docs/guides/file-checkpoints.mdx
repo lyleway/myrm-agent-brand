@@ -13,7 +13,7 @@ When the Agent needs to change multiple regions in one file (rename imports, upd
 
 - **One read, one write** — all replacements happen in memory before a single disk commit
 - **Overlap protection** — edits whose search spans overlap in the original file are rejected up front
-- **All-or-nothing verify** — if `verify_command` fails (e.g. syntax check), **every** edit in the batch rolls back
+- **All-or-nothing syntax check** — if the batch leaves a `.py`, `.json`, `.yaml`/`.yml` or `.toml` file with a new syntax error, **every** edit in the batch rolls back and the file stays unchanged
 - **UI** — the progress panel shows a merged diff with `--- edit 1 ---`, `--- edit 2 ---` sections
 
 This avoids the classic multi-call failure mode where edit 3 fails but edits 1–2 already corrupted your file.
