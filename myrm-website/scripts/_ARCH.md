@@ -12,10 +12,11 @@
 | `roadmap-citation-claims.ts` | 核心 | 竞品对比页的路线图条目号门禁：`(#251)`、`（#167 / #215 / #478）` 这类括号内的两三位条目号一律拒绝；条目号属于私有规划，贴在能力描述旁等于把待分析的草案当成现货，放在别处则暴露内部路线图的规模与进度，对比页只写「在路线图上」；单位数与四位数不算条目号；`validate-docs-slugs.ts` 只对各语言的 `competitor-comparison.mdx` 调用 | ✅ |
 | `emphasis-markers.ts` | 核心 | locale 里 `**加粗**` 标记的契约：标记成对（集成列表按 chip 成对），且只出现在经 `<Emphasis>` 渲染的字段（`EMPHASIS_RENDER_SITES`）；给新字段写标记前，先让它的组件走 `Emphasis` 再登记路径；validate 脚本共用 | ✅ |
 | `compare-cell-markers.ts` | 核心 | 对比表竞品格的 `_no` / `_yes` 标记契约：组件只把这两个整串值渲染成图标，其余带下划线前缀的文案（译成别的语言的标记、`_no` 后面跟说明）会原样印在页面上，因此一律拒绝；只检查竞品列，行标题与 Myrm 列不检查；validate 脚本共用 | ✅ |
+| `native-emoji.ts` | 核心 | locale 文案不得带原生 emoji：各平台渲染不一致，页面用文字或图标组件表达；按行报告默认以 emoji 呈现的字符与把文字符号变成 emoji 的 U+FE0F 选择符，`©`、`™`、箭头与间隔号是普通文字，放行；只扫 locale 原文，文档站页面不在其内；validate-marketing-locales.ts 使用 | ✅ |
 | `cp-billing-contract.json` | 核心 | 独立仓 CI 云定价回退（对齐 CP catalog/plans） | — |
 | `cloud-pricing-contract.ts` | 核心 | cloud 定价文案（美元价、WU 额度）与 CP `catalog.py`/`plans.py` 数值对账（本地优先读 CP，否则读 contract） | ✅ |
 | `locale-files.ts` | 核心 | locale JSON 读取（`ROOT`、取自 `src/i18n/config.ts` 的 `LOCALES`、loaders）+ 点路径取值与键断言；locale 校验脚本共用 | ✅ |
-| `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en 全量；`locales/` 只允许 `en.json` 与 `zh.json`）+ legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 / 无具名竞品断言 / 加粗标记 / 竞品格标记契约扫描；cloud 定价对账委托 `cloud-pricing-contract.ts` | ✅ |
+| `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en 全量；`locales/` 只允许 `en.json` 与 `zh.json`）+ legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 / 无具名竞品断言 / 加粗标记 / 竞品格标记契约 / 原生 emoji 扫描；cloud 定价对账委托 `cloud-pricing-contract.ts` | ✅ |
 | `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh 双语，`docs.json` 的 `navigation.languages` 必须恰为 en、zh）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数、无具名竞品断言；竞品对比页另扫括号内的路线图条目号，一律拒绝） | ✅ |
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |
 | `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook） | ✅ |
@@ -41,6 +42,7 @@
 | `claim-allowances-live.test.ts` | 辅助 | 允许清单保鲜：百分比、性能与无具名竞品断言三张清单的每一条都必须仍在官网文案、文档站或并列检出的应用内 locales 里放行一条真实宣称句式，句子改写或删除后留下的陈旧条目会失败；应用内 locales 缺席时只校验其余条目 | — |
 | `emphasis.test.ts` | 辅助 | 加粗标记切分、`Emphasis` 组件渲染与字段登记契约单测 | — |
 | `compare-cell-markers.test.ts` | 辅助 | 竞品格标记契约单测：整串 `_no` / `_yes` 与普通文案放行，译成别的语言的标记与带说明的 `_no` 被拒绝，只检查竞品列，缺失或畸形行忽略，各 locale 的现有文案全部可渲染 | — |
+| `native-emoji.test.ts` | 辅助 | 原生 emoji 门禁单测：灯泡、放大镜、回形针、对勾与叉、带选择符的盾牌与警告符号被拒绝，版权与商标符号、箭头、间隔号、乘号、CJK 文字与数学符号放行，逐行报告行号 | — |
 
 ## 构建链
 
