@@ -75,14 +75,13 @@ MEM_LIMIT=3g CPUS=2.0 docker compose --profile app up -d
 
 完整变量列表见[环境变量参考](/zh/self-hosting/environment-variables)。
 
-## 与竞品的诚实对比
+## 与 OpenClaw 的最低规格对比
 
-各平台官方自托管最低规格（浏览器自动化对所有平台的 RAM 要求提升幅度大致相当）：
+OpenClaw 自己的 FAQ 给出了 VPS 的最低与推荐规格（2026-11-15 读取源码）：
 
 | 平台 | 最低规格 | 说明 |
 |------|---------|------|
 | **Myrm** | 2 核 / 4 GB / 10 GB | 无 GPU；模型走 API；资源限制可配置 |
-| **MonkeyCode** | 控制台 2C/4G/40G + 开发主机 8C/16G/100G | 开发主机随团队规模扩展；本地推理可能需要 GPU |
-| **OpenClaw** | 2 vCPU / 4 GB / 20 GB+（社区评估） | 官方文档仅注明 Node 运行时、未公布硬件最低要求；浏览器自动化需 4C/8G；本地模型需 16 GB+ 内存 |
+| **OpenClaw** | 1 vCPU / 1 GB 内存 / 约 500 MB 磁盘 | 推荐 1–2 vCPU、2 GB+ 内存；FAQ 提到 Node 工具与浏览器自动化可能很吃资源；本地构建源码镜像至少需要 6 GB 内存 |
 
-来源：[MonkeyCode README](https://github.com/chaitin/MonkeyCode)（官方自托管规格）与 [OpenClaw 文档](https://docs.openclaw.ai/install)（仅 Node），OpenClaw 硬件规格为社区评估（[1](https://provision.ai/openclaw-hardware-requirements)、[2](https://clawtrust.ai/blog/openclaw-server-requirements)）。
+来源：OpenClaw 仓库中的 `docs/help/faq-first-run/providers-and-hosting.md`（「最低 VPS 要求」一问）与 `docs/install/docker.md`。

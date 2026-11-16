@@ -4,9 +4,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PERCENT_CLAIM_ALLOWANCES, findRawPercentClaims } from './unmeasured-percent-claims';
 import { PERFORMANCE_CLAIM_ALLOWANCES, findRawPerformanceClaims } from './unmeasured-performance-claims';
+import { UNNAMED_COMPETITOR_ALLOWANCES, findRawUnnamedCompetitorClaims } from './unnamed-competitor-claims';
 
 /**
- * An allowance excuses one figure in shipped copy. Once the sentence is reworded or removed, a leftover
+ * An allowance excuses one figure or sentence in shipped copy. Once the sentence is reworded or removed, a leftover
  * entry would silently excuse any future claim that reuses its text, so every entry must still excuse a
  * claim somewhere in the copy the validators scan. Entries that live in the public app locales can only
  * be verified while that checkout sits beside this one (CI clones it); without it they are skipped.
@@ -56,6 +57,7 @@ describe('the copy under test is present', () => {
 describe.each([
   ['percent', PERCENT_CLAIM_ALLOWANCES, findRawPercentClaims],
   ['performance', PERFORMANCE_CLAIM_ALLOWANCES, findRawPerformanceClaims],
+  ['unnamed competitor', UNNAMED_COMPETITOR_ALLOWANCES, findRawUnnamedCompetitorClaims],
 ] as const)('%s allowances', (_gate, allowances, findRaw) => {
   test.each(allowances.map(({ snippet }) => snippet))('"%s" still excuses a claim in the shipped copy', (snippet) => {
     if (excusesAClaim(snippet, BRAND_LINES, findRaw)) return;

@@ -9,7 +9,7 @@ Myrm includes **web_search** and **web_fetch** as built-in tools. They work toge
 
 ## Why It Matters
 
-Most agents pass raw search snippets or full HTML into the model. That wastes tokens and hurts answer quality. Myrm cleans content locally before it reaches the LLM:
+Passing raw search snippets or full HTML into the model wastes tokens and hurts answer quality. Myrm cleans content locally before it reaches the LLM:
 
 ```
 Query → multi-engine search → merge + dedup (round-robin across questions) → top results
@@ -21,7 +21,7 @@ URL   → 3-tier fetch → DOM prune → (optional) BM25+vector+Reranker → cle
 :::note Honest comparison
 Hermes, OpenClaw, OpenCode, and Claude Code all have basic web search/fetch tools. Myrm's advantage is the **full local filter pipeline** — not merely having the tools, but cleaning content before it hits the LLM.
 
-**Hermes + wigolo MCP users**: the community often adds `npx wigolo` for multi-engine search, fetch, and research. Myrm **ships this built-in** — no extra Node sidecar; same-session search uses **in-process coalescing**; cross-session recall uses **sessions corpus**; page watch via **Cron PollTrigger**. See [competitor comparison](/getting-started/competitor-comparison).
+**Coming from Hermes with a wigolo MCP server?** Myrm **ships multi-engine search, fetch, and research built in** — no extra Node sidecar; same-session search uses **in-process coalescing**; cross-session recall uses **sessions corpus**; page watch via **Cron PollTrigger**. See [competitor comparison](/getting-started/competitor-comparison).
 :::
 
 ## Web Search

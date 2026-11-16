@@ -171,11 +171,11 @@ export default function WhyMyrmAgentSection() {
                       {t(`whyMyrmAgent.pillars.items.${pillarKey}.title`)}
                     </h4>
 
-                    {/* Competitor pain point */}
+                    {/* Pain point */}
                     <div className="mt-3 text-[12px] leading-relaxed p-2.5 rounded-lg border border-red-500/15 bg-red-500/5">
-                      <span className="font-semibold text-red-400 block mb-0.5">{t('whyMyrmAgent.pillars.competitorLabel')}</span>
+                      <span className="font-semibold text-red-400 block mb-0.5">{t('whyMyrmAgent.pillars.painLabel')}</span>
                       <span className="text-red-300/80 font-light">
-                        {t(`whyMyrmAgent.pillars.items.${pillarKey}.competitorPain`)}
+                        {t(`whyMyrmAgent.pillars.items.${pillarKey}.pain`)}
                       </span>
                     </div>
 

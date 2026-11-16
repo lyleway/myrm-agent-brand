@@ -26,7 +26,7 @@ Most migrations are not "move a chat history". They are a chance to replace five
 | A hosted memory service with application-level scoping | Per-user sandbox and local memory, conflict review, edit/delete/export, CJK keyword fallback | Import supported formats; use the memory API for custom data, then reindex and run a conflict check |
 | An automation stack with no audit trail | Deterministic permissions, approval cards, incremental diff, shadow Git snapshot, one-click rollback | High-risk actions remain human-gated; a file over 2 MB cannot be undone per message, and snapshots skip files over 10 MB |
 
-**The honest part:** there is no one-click import from closed Personal Agents, because their memory and bot graph have no public export format. Migration means keeping the portable assets and rebuilding the private ones. We say that before you commit, not after.
+**The honest part:** there is no one-click import from closed Personal Agents: Myrm cannot read their private memory or bot graph. Migration means keeping the portable assets and rebuilding the private ones. We say that before you commit, not after.
 
 ## At a Glance
 
@@ -83,7 +83,7 @@ Muse's November 2026 changelog is a useful public checklist: 18 capabilities sin
 |---|---|
 | Model keys, `SKILL.md`, MCP servers, prompts, rules, exported memory | Vendor-private memory, bot relationships, subscription compute |
 
-There is no one-click import from Muse because its private memory and bot graph have no public export format. Any "100% seamless" claim would be false. What you gain is ownership: MIT product layers, self-hosting, BYOK, 26 channels, white-box memory, deterministic approvals, diff/rollback, and the same data model on local, desktop, and cloud.
+There is no one-click import from Muse: Myrm cannot read its private memory or bot graph. Any "100% seamless" claim would be false. What you gain is ownership: MIT product layers, self-hosting, BYOK, 26 channels, white-box memory, deterministic approvals, diff/rollback, and the same data model on local, desktop, and cloud.
 
 ### Where Muse is still ahead (honest)
 
@@ -94,9 +94,7 @@ There is no one-click import from Muse because its private memory and bot graph 
 
 **The trade**: if you want the most polished consumer app today, Muse is a strong choice. If you want an agent workspace you can own, audit, extend, self-host, and take with you — including your keys, skills, MCP servers, rules, and exported memory — Myrm is built for that. We name the gaps instead of hiding them.
 
-### Running a closed agent inside Discord (Muse / Grok Bot connectors)
-
-There is no official Discord entry point for Muse or Grok Bot. Users install a community connector, create a Discord application in the developer portal, enable the privileged Message Content Intent (without it the bot silently receives nothing), and paste the bot token into the chat. The connector's permission model is "owner" or "everyone else": the owner unlocks web search or image generation for other members by asking in the chat. Long tasks go quiet until they finish, and quotas are set by the vendor.
+### Running inside Discord
 
 Myrm treats channels as a product surface, not a bridge:
 
@@ -121,20 +119,20 @@ A recurring complaint about subsidized consumer agents is the cycle: heavy usage
 
 **Honest boundary:** platform WU plans can change; we cannot promise "never change". What we can promise is that the platform does not depend on "give it away, then nerf it" as a growth model, and that BYOK is always the exit.
 
-## Team Bot, Data Bot, and why Slack matters
+## Team bots, data work, and why chat channels matter
 
-Grok Bot's November 2026 Team Bot post is a useful adoption signal: a company-wide Data Bot handled an estimated 70 hours of data-scientist work in a week, and its own analysis found that **60% of messages for "broad and sticky" bots came from Slack, versus 12% for low-retention bots**.
+Teams usually want the agent where they already talk. Here is how Myrm handles that:
 
 - **Channel-native, not another app**: Myrm ships 26 channel providers (Slack, Feishu, WeChat, Telegram, Discord, email, and more) with the same memory, approvals, artifacts, and task state. A Slack thread can start a task; the result can come back to the same thread.
 - **Data work is a template, not a separate product**: code execution, datasets, spreadsheets, interactive canvas, and artifacts cover the data-analyst workflow; the 20 role and team templates include a financial analyst, a competitor analyst and a deep researcher. A dedicated "Data Bot" template is content work, not a missing core capability.
 - **Shared team bots are a deployment mode**: Myrm's model is one Agent cloud computer per user. Cross-employee shared agents belong to the enterprise multi-tenant publishing path (permissioned app, read-only shared knowledge, per-member memory isolation); we do not claim a "one shared bot computer for the whole company" today.
 - **Usage metrics stay aggregate**: token, cost, and call counts are aggregated per agent; prompt content is not part of the metrics. The Data Flow & Privacy Disclosure panel shows what egresses.
 
-**Honest boundary:** if your requirement is literally "everyone in the company uses one shared bot on one computer", we do not ship that; our isolation model is per user, and shared publishing is on the roadmap. If your requirement is "the agent lives in Slack/Feishu/WeChat and keeps one memory and one approval surface", Myrm's channel-native design is broader than a Slack-only Team Bot.
+**Honest boundary:** if your requirement is literally "everyone in the company uses one shared bot on one computer", we do not ship that; our isolation model is per user, and shared publishing is on the roadmap. If your requirement is "the agent lives in Slack/Feishu/WeChat and keeps one memory and one approval surface", that is what Myrm's channel-native design is for.
 
 ## Reasoning: visible, stoppable, replayable
 
-Most agents leave a static skeleton while the model thinks. Myrm makes the chain part of the message:
+Reasoning should not be a static skeleton while the model thinks. Myrm makes the chain part of the message:
 
 - **Live**: reasoning deltas stream into the assistant message with a real-time timer.
 - **Stoppable**: "Stop thinking" ends reasoning early and answers with what is known; bounded to 10 s so the button cannot get stuck.
@@ -145,12 +143,12 @@ Most agents leave a static skeleton while the model thinks. Myrm makes the chain
 
 ## Model routing & provenance
 
-Most agents pick a model for you but do not tell you which one answered. Myrm exposes the routing decision per answer:
+When a router picks the model for you, you should be able to see which one answered. Myrm exposes the routing decision per answer:
 
 - **Two routing engines in production**: task-complexity routing (SIMPLE / STANDARD / REASONING) and task-specialty routing (CODE / LONG_DOC / REASONING / MULTIMODAL / CASUAL / GENERAL), each with a fallback chain.
 - **Per-answer provenance**: the usage popover shows the actual model, routing tier, task specialty, routing reason, and cost.
 - **Opt-in per Agent**: pick light/reasoning models under Smart Routing (3 Pareto presets ship configured). Not default-on for every Agent.
-- **Deterministic approvals**: whether an action needs your approval is computed from rules, not by a classifier. Spend and irreversible actions have no "always allow" button; a secret typed into the masked card is bound to one command and consumed once.
+- **Deterministic approvals**: whether an action raises an approval request is computed from rules, not by a classifier; with Smart Intent Guard on (the default), a model may then approve a request that clearly matches your ask. Spend and irreversible actions have no "always allow" button; a secret typed into the masked card is bound to one command and consumed once.
 
 ## Hands-off delegation
 
@@ -170,22 +168,22 @@ Installing a skill adds text to the context — it does not change the model. Th
 
 ## Agent teams: verification over headcount
 
-Competitors market agent counts. Agent count is not capability — **a team that cannot verify its work is just noise**.
+Agent count is not capability — **a team that cannot verify its work is just noise**.
 
 - **Shipped**: 5 team templates, Kanban task DAG, goals acceptance criteria with shell/semantic checks, completion delivery over 26 channels.
 - Unattended approvals are bounded to a declared capability set.
 
 ## Complex work: completion, verification, handoff
 
-| Breakpoint | What users hit | Myrm today |
+| Breakpoint | What goes wrong | Myrm today |
 |---|---|---|
-| No definition of done | "vague asks are where they all fall apart" | Kanban task DAG + editable completion criteria; goals pause when criteria fail |
-| Agent says done, but isn't | "all 6 said done, none passed every hidden test" | CompletionVerifier: shell hard checks + semantic judge; the model cannot declare done by itself |
-| Context dies with the session | "most agents restart cold every run" | Durable session log + context compression + ACP CLI session resume |
-| No in-flight registry | "one registry of everything in flight so nothing gets built twice" | Kanban task graph with dependencies, owners, heartbeat/zombie detection |
-| Handoff loses fidelity | "each interaction the idea gets lost" | Structured AgentHandoverState + Kanban handoff metadata |
-| The human is the bottleneck | "more permissions requested, intervention more often" | 3-tier autonomy (strict / semi-auto / full-auto), TOTP vault, mobile HITL |
-| Agent is not in your environment | "you must control the substrate" | Local WebUI, Tauri desktop, per-user sandbox + persistent volume |
+| No definition of done | A vague ask has no finish line | Kanban task DAG + editable completion criteria; goals pause when criteria fail |
+| Agent says done, but isn't | The agent reports done while hidden tests still fail | CompletionVerifier: shell hard checks + semantic judge; the model cannot declare done by itself |
+| Context dies with the session | Each run restarts cold, without the previous session's context | Durable session log + context compression + ACP CLI session resume |
+| No in-flight registry | Without one registry of everything in flight, the same thing gets built twice | Kanban task graph with dependencies, owners, heartbeat/zombie detection |
+| Handoff loses fidelity | The idea gets lost at each handoff | Structured AgentHandoverState + Kanban handoff metadata |
+| The human is the bottleneck | More permissions requested means more interventions | 3-tier autonomy (strict / semi-auto / full-auto), TOTP vault, mobile HITL |
+| Agent is not in your environment | The agent has to run where you control the substrate | Local WebUI, Tauri desktop, per-user sandbox + persistent volume |
 
 ## Memory backends: Myrm vs hosted memory services (GBrain)
 
@@ -202,23 +200,23 @@ OpenClaw's patch release is entirely about update failures: rollbacks that prese
 
 We are candid about where we stand: our **data layer is stronger** (page-level salvage, checksummed backups, reversible state swaps), while our source/CLI updater is still a plain git pull with no staged validation or rollback. Staged upgrades, a cross-version regression gate and a rollback entry point are on the roadmap; we do not claim them until they ship.
 
-## Personal Agent era: Myrm vs Muse / Today / GrokBot / Instinct / Dots
+## Personal Agent era: what Myrm optimizes for
 
 Closed Personal Agents (Meta Muse, Today, xAI GrokBot, Instinct, OpenAI Dots) are optimized for emotional polish and zero-config onboarding. Myrm is optimized for **ownership, control, and extensibility**. We are explicit about the trade-off: if you want the most polished consumer companion today, those products are ahead on 3D avatar, calm replies, message reactions, naming rituals, and single-assistant presentation. Those details are on our roadmap — we do not claim them as shipped.
 
-| Dimension | Myrm Agent | Closed Personal Agents |
-|---|---|---|
-| **Source & hosting** | WebUI, API server, Tauri desktop, and harness are MIT-licensed; self-host locally or run your own cloud | Closed cloud/app; model and data path controlled by the vendor |
-| **Deployment** | Local WebUI, Tauri desktop, or per-user cloud sandbox — one server, three modes | Usually cloud-only or a single desktop client |
-| **Models & cost** | BYOK, 28 built-in providers plus compatible endpoints, local models, smart routing, prompt-cache savings | Model choice hidden or fixed; subscription tiers |
-| **Data** | Local/desktop data stays on your machine; cloud uses a per-user persistent sandbox | Vendor cloud; retention/training policy set by the vendor |
-| **Persistent computer** | Browser, terminal, files, installed software survive sessions | Often a cloud computer tied to the vendor account |
-| **Memory** | 8 memory types, white-box editable, conflict review, export/import | Often black-box; export is rare |
-| **Multi-agent** | Configurable agents, per-agent + shared memory, default agent bound to web/cron/channels | Usually one perceived assistant; multi-bot flows can be complex |
-| **Extensibility** | Skill market, progressive disclosure, evolution/permission gates, MCP | Built-in skills/plugins; extension surface controlled by the vendor |
-| **Safety** | Layered permissions, HITL approvals, sandbox isolation, credential vault, audit | Account-level security; action-level approval varies |
-| **Channels** | 26 providers (Telegram, Slack, Discord, Feishu, WeChat, email, etc.) | Usually a few primary channels |
-| **Observability** | Token/cost HUD, OTel traces, Eval Lab, Doctor diagnostics | Usage dashboards; cost/quality often opaque |
+| Dimension | Myrm Agent |
+|---|---|
+| **Source & hosting** | WebUI, API server, Tauri desktop, and harness are MIT-licensed; self-host locally or run your own cloud |
+| **Deployment** | Local WebUI, Tauri desktop, or per-user cloud sandbox — one server, three modes |
+| **Models & cost** | BYOK, 28 built-in providers plus compatible endpoints, local models, smart routing, prompt-cache savings |
+| **Data** | Local/desktop data stays on your machine; cloud uses a per-user persistent sandbox |
+| **Persistent computer** | Browser, terminal, files, installed software survive sessions |
+| **Memory** | 8 memory types, white-box editable, conflict review, export/import |
+| **Multi-agent** | Configurable agents, per-agent + shared memory, default agent bound to web/cron/channels |
+| **Extensibility** | Skill market, progressive disclosure, evolution/permission gates, MCP |
+| **Safety** | Layered permissions, HITL approvals, sandbox isolation, credential vault, audit |
+| **Channels** | 26 providers (Telegram, Slack, Discord, Feishu, WeChat, email, etc.) |
+| **Observability** | Token/cost HUD, OTel traces, Eval Lab, Doctor diagnostics |
 
 ### What actually carries over
 
@@ -228,13 +226,13 @@ Closed Personal Agents (Meta Muse, Today, xAI GrokBot, Instinct, OpenAI Dots) ar
 | Hermes / OpenClaw | Skills ZIP, MCP, `USER.md` / memory rules, BYOK keys | Vendor-specific plugins/runtimes |
 | Codex / Claude Code | BYOK keys, MCP, project context | IDE-only workflows |
 
-> There is **no one-click import** from a closed Personal Agent: their memory and bot graph have no public export format. Migrating means rebuilding those parts while keeping your keys, skills, MCP, prompts, and channels. We do not claim otherwise.
+> There is **no one-click import** from a closed Personal Agent: Myrm cannot read their private memory or bot graph. Migrating means rebuilding those parts while keeping your keys, skills, MCP, prompts, and channels. We do not claim otherwise.
 
 ## 2026-11 Architecture Resilience: Why Migrating to Myrm is More Stable
 
 The table below compares failure modes that AI agents commonly hit in production: opaque subagent invocations, redirect-based SSRF probing of cloud metadata, SSE streams that hang on flaky networks, and repeated desktop launches that collide on ports. It lists only the mechanisms Myrm already ships; anything not shipped is not claimed here:
 
-| Dimension | Common Competitor Failure Mode | Myrm Production Solution | User Migration Benefit |
+| Dimension | Failure Mode | Myrm Production Solution | User Migration Benefit |
 |---|---|---|---|
 | **Multi-Agent Visibility** | Subagent invocations remain opaque blackboxes, so it is hard to see who is working and what each one costs | **Subagent topology graph** (nodes show status, cost and tokens) and **task execution timeline** (tree and waterfall views) | See at a glance which subagents are running and what each one costs |
 | **Network Perimeter & Sandbox Security** | Following 302 redirects during Git import or URL preview without per-hop checks allows SSRF bypasses probing AWS/GCP metadata (`169.254.169.254`); webhooks silently pass unsigned calls | **Redirect hop validation**: web fetches, skill installs and scheduled-task deliveries re-validate every redirect hop and pin the DNS result, and private or cloud-metadata addresses are refused; inbound webhooks (cron triggers and the major IM channels) verify signatures with constant-time comparison | A fetched page that redirects to a private-network or cloud-metadata address is blocked, and webhook calls with a bad signature are rejected |
@@ -270,12 +268,12 @@ A comparison page that never says "they are better here" is a brochure, not a co
 | **Previewing and scoping a memory purge** | OpenClaw, Codex | OpenClaw's `memory forget` previews a purge (`--dry-run`), selects sessions by participant or hook source, and keeps forgotten sessions from being learned again; Codex's consolidation pass keeps the still-supported part of a memory whose evidence was partly deleted. Myrm shows a count when you delete one chat and removes a memory built from several chats whole when any one of them goes; it has no purge preview and no selection by participant or source, and Empty Trash and the 30-day auto-purge show no count. |
 | **Durable queue, and steering a queued message** | Hermes, OpenClaw, OpenCode, DeepSeek-Harness | Their queued messages sit in a durable store on the server and survive closing the app; Hermes, OpenClaw and OpenCode also turn a queued message into a steer in one click. Myrm's queue lives in the browser tab and a queued message has no steer-now action. Pi hands queued text back to the editor on abort, where Myrm's Stop ends instructions the run had accepted but not yet read. |
 | **Emotional polish and zero-config onboarding** | Muse, Today, GrokBot, Instinct, Dots | 3D presence, calm replies, naming rituals, message reactions, and consumer-grade first-run polish are stronger there. Several are on our roadmap; they are not shipped. |
-| **Hardware and open device SDK** | Hermes Gadget | Hermes already ships an open SDK, a desktop simulator, and a per-board verification matrix. We do not produce firmware and do not market hardware support we do not have. |
+| **Small ESP32 device companions** | Hermes Gadget (community plugin) | Hermes's plugin catalog lists a community plugin that talks to Hermes from small ESP32 devices with a screen, microphone and speaker (`plugin-catalog/gadget.yaml`). We do not produce firmware and do not market hardware support we do not have. |
 | **Splitting a long chat reply** | Hermes | Hermes's chat splitter also keeps inline code and Markdown links whole, repeats a table's header on later messages and numbers the parts (1/3). Myrm's general splitter does none of the three (measured 2026-11-14); Telegram rich messages use a separate splitter that this page does not compare. |
 | **Plugin and skill ecosystem size** | OpenClaw, Hermes | Their communities have more third-party plugins and skills. We compete on install-time scanning, permission gates, progressive disclosure, and rollback, not on raw count. |
 | **Size of the skill list in the prompt** | Hermes, Codex, OpenCode | Hermes's 60-character list is smaller than Myrm's default at every library size we measured (about 2,360 against 2,710 tokens at 129 skills) and still describes every skill; Codex sizes its budget from the model's context window; OpenCode sends only the entries that changed. Myrm's list is bounded and keeps the skills past its budget selectable by name, but it is not the smallest; marking no skill as core in Agent settings shrinks it to names only (837 tokens at 129 skills). |
 | **Fitting the output budget to the window before sending** | Pi, OpenClaw; Hermes for some provider wordings | Pi and OpenClaw lower `max_tokens` to what the window has left before the request leaves, so a window-based rejection does not happen. Myrm sends the documented and already-learned limits and reads the room left in the window only after a provider rejects the request, which costs one extra round trip. Hermes also reads provider wordings that Myrm's parser does not (Scaleway, Switchyard, SGLang); on those endpoints Myrm keeps the original failure rather than guess. |
-| **One-click migration from closed apps** | Nobody, honestly | Closed Personal Agents do not publish a portable memory/bot format. Any vendor claiming a true one-click import of another closed assistant's private memory should be asked for the export file. |
+| **One-click migration from closed apps** | — | We do not offer it: Myrm cannot read another closed assistant's private memory. Any vendor claiming a true one-click import of it should be asked for the export file. |
 
 **How to read the rest of this page:** `✅` means we found the capability in the product or source we inspected; `—` means it was outside the verified scope, not proof that the competitor lacks it. We update the "as of" dates when we re-check.
 

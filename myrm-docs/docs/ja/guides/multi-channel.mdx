@@ -882,16 +882,14 @@ MyrmのFeishu対応は基本送信にとどまらない——組込SDKが文書�
 
 ### 複数アプリ並行 instance
 
-既定1 app を超え、Myrmは**複数Feishuアプリを同時 online**維持（チャネル種ごと最大5 instance）。 named プロファイル切替のCLIツールと違い（同時1 app のみ）、全 app instance が独立送受信：
+既定1 app を超え、Myrmは**複数Feishuアプリを同時 online**維持（チャネル種ごと最大5 instance）。全 app instance が独立送受信：
 
-| 機能 | Myrm | lark-cli named profiles |
-|------------|:----:|:-----------------------:|
-| 複数app同時 online | ✅ | ❌（切替式） |
-| instance ごと暗号化認証情報永続 | ✅ | ⚠️ 平文プロファイル |
-| 再起動なし hot 認証情報編集 | ✅ atomic `swap_channel` | ❌ 再起動要 |
-| 編集失敗の旧 instance 自動ロールバック | ✅ | ❌ |
-| QR走査の新 app 登録 | ✅ | ❌ |
-| 削除確定（不可逆動作ガード） | ✅ | ❌ |
+- 複数 app 同時 online
+- instance ごと暗号化認証情報永続
+- 再起動なし hot 認証情報編集（atomic `swap_channel`）
+- 編集失敗の旧 instance 自動ロールバック
+- QR走査の新 app 登録
+- 削除確定（不可逆動作ガード）
 
 他 app instance を追加：
 

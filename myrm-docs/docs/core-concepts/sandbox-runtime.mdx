@@ -31,7 +31,7 @@ A direct overwrite write (`open(path, "w")`) truncates the original file before 
 
 ### Dedicated Persistent Volumes vs Ephemeral Cloud Wipes
 
-Conventional stateless cloud agents (like some public cloud VMs) frequently restart containers in the background, causing tasks to "fake run" for days while silently wiping workspace data.
+In a stateless cloud container, the provider can restart the container in the background, causing tasks to "fake run" for days while workspace data is silently wiped.
 
 Myrm deploys **Per-User Dedicated Persistent Volumes**:
 
@@ -207,4 +207,4 @@ Myrm adopts a dual-layer explicit resource lifecycle and lock-free Actor concurr
 
 1. **Explicit Async Teardown**: Code executors implement an explicit `close()` protocol with async context manager support (`async with executor:`). Teardown cascades through middleware down to native OS sandbox handles (revoking Windows AppContainer ACLs, releasing Seatbelt sandbox instances, closing background bash subprocesses).
 2. **Session Stash Eviction**: Stashed execution sessions are automatically evicted and cleaned up upon chat turn completion, completely eliminating orphaned processes and file descriptor leaks under heavy multi-agent workloads.
-3. **Lock-Free MCP Session Actor**: Unlike traditional implementations that rely on mutex locks and manual synchronization, Myrm coordinates all tool executions and resource reads via single-owner FIFO queues in persistent `MCPSessionActor` instances, guaranteeing deadlock-free, high-concurrency safety.
+3. **Lock-Free MCP Session Actor**: Instead of mutex locks and manual synchronization, Myrm coordinates all tool executions and resource reads via single-owner FIFO queues in persistent `MCPSessionActor` instances, guaranteeing deadlock-free, high-concurrency safety.

@@ -946,8 +946,8 @@ Side Panel 与 Extension Bridge 共用同一个扩展，一次安装同时获得
 
 每份归档 PDF 都是自包含的——即使数月后查看，仍能知道来源和时间。
 
-| 能力 | 其他 Agent 工具 | Myrm |
-|------|----------------|------|
+| 能力 | 浏览器默认 PDF 导出 | Myrm |
+|------|----------------------|------|
 | PDF 保留背景色 | ❌ 丢失（浏览器默认行为） | ✅ 完整保留 |
 | PDF 中显示来源 URL | ❌ 需手动记录 | ✅ 自动注入页脚 |
 | 页码 | ❌ | ✅ 自动 |
@@ -1056,7 +1056,7 @@ Myrm 将浏览器管理关注点分离到最合适的位置，而非塞入单一
 
 ## 三轨操作决策树与富文本探针写入（Browser Automation SOP）
 
-面对现代 Web 应用中 Canvas 画布与现代富文本编辑器（飞书文档、Google Docs、Notion、Figma 等）DOM 节点缺失、常规输入假写入等行业通病，Myrm 内置官方级工业规程：
+面对现代 Web 应用中 Canvas 画布与现代富文本编辑器（飞书文档、Google Docs、Notion、Figma 等）DOM 节点缺失、常规输入假写入等问题，Myrm 内置官方级工业规程：
 
 1. **三轨决策树**：自动识别 Standard DOM（原生 refs 交互）、Visual Coordinate（视口坐标 `interact_at`）与 Script-First Batch（声明式同页表单批处理）三条路径；
 2. **Write Probe 写入探测与 Clear & Replace 规程**：坐标点击聚焦后，通过真实物理按键（keydown/press）探测光标激活态，利用 `Control+a` + `Backspace` 彻底清空默认占位符，结合 `verify_goal` 视觉目标进行前后闭环验证，从根本上杜绝“假输入”和文字静默丢失；

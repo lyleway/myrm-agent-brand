@@ -32,7 +32,7 @@ Open-source **server** code must integrate through `myrm_agent_harness.api` — 
 
 Architecture CI in `myrm-agent-server` blocks `from myrm_agent_harness.*._*` imports so harness internals can evolve while the public `api.__all__` stays stable. Release wheels ship readable `.py` stubs plus compiled core extensions.
 
-**Why it matters for SaaS:** the control plane rolls a new **runtime Docker image tag** per user sandbox (server + harness bundled in the image). Server glue imports only `api.hooks` / `api.skills`, so the glue layer stays stable across image rolls — a pattern most monolithic open-source agents do not support.
+**Why it matters for SaaS:** the control plane rolls a new **runtime Docker image tag** per user sandbox (server + harness bundled in the image). Server glue imports only `api.hooks` / `api.skills`, so the glue layer stays stable across image rolls.
 
 ## Request flow (typical chat)
 
@@ -62,7 +62,7 @@ Architecture CI in `myrm-agent-server` blocks `from myrm_agent_harness.*._*` imp
 
 ## Device & hardware layer: what works today, what does not
 
-"Personal AI companion" competitors put the agent onto your own board, watch, or old phone. Here is our split, stated plainly:
+If you want the agent to live on your own board, watch, or old phone, here is our split, stated plainly:
 
 | Form factor | Status | What you get |
 |-------------|--------|--------------|
@@ -70,7 +70,7 @@ Architecture CI in `myrm-agent-server` blocks `from myrm_agent_harness.*._*` imp
 | **Phone as command deck** | ✅ Shipped | Once paired, the phone dispatches tasks, watches progress, approves, and emergency-stops; the host keeps full capability |
 | **Custom hardware (ESP32 / watch / your own board)** | ⛔ Not shipped | We do **not** produce device firmware and we do not claim support we do not have. The open device protocol, the hardware-free simulator, and the per-model verification matrix are on the roadmap and their status is **planned**, not delivered |
 
-**Honest difference from the competition**: Hermes Gadget already ships an open SDK, a desktop simulator (the same firmware core runs in a desktop window, so you can develop and accept without hardware), and a per-model physical verification matrix. We agree with that path and plan the same discipline (a passing build is not a working device; unverified items must be written down explicitly) — but it is **not shipped today**, so we do not market it.
+**Honest boundary**: Hermes's plugin catalog lists Hermes Gadget, a community plugin that talks to Hermes from small ESP32 devices with a screen, microphone and speaker (`plugin-catalog/gadget.yaml`). We plan a device path built on one rule — a passing build is not a working device, and unverified items must be written down explicitly — but it is **not shipped today**, so we do not market it.
 
 ## Platform support & verification status: every capability is labelled
 

@@ -181,8 +181,6 @@ Migrating between Local WebUI, Tauri Desktop, and Cloud-hosted goes through a ba
 
 Don't copy individual database files between deployments: your data lives in several databases and files, and part of it is bound to the machine it was created on.
 
-Among the open-source agents we inspected, we did not find an equivalent end-to-end backup/restore path across local, desktop, and cloud; most are designed around a single deployment mode. That is an observation from the sources we read, not a claim that no competitor could add it later.
-
 ### Memory Archive Export
 
 Export your Myrm memories as a structured JSON archive (`myrm_memory_archive` format) that can be imported into another Myrm instance or shared. Restoring one lists its sections (memory, shared context, conversations, replay, audit) so you choose which to write; items that already exist are skipped, and a rollback ledger lets you undo the restore.
@@ -235,7 +233,7 @@ As projects accumulate over long operational cycles, session memory, vector inde
 
 ## Coming from WorkBuddy or Tencent WeKnora?
 
-There is no one-click importer yet (WorkBuddy is closed-source with no export format; WeKnora stores data in its own Go/Postgres stack) — but every workflow has a counterpart in Myrm. Where one is still partial the row says so, and the gaps are listed under the table:
+There is no one-click importer yet — Myrm does not read WorkBuddy's or WeKnora's own data stores — but every workflow has a counterpart in Myrm. Where one is still partial the row says so, and the gaps are listed under the table:
 
 | Your workflow | What you get in Myrm |
 |---|---|

@@ -11,7 +11,7 @@ MyRM Agent 的 Dynamic Workflow 引擎是系统的第三代编排层，旨在打
 MyRM 采用 **Code-as-Orchestrator** 模式。大模型会根据任务动态生成 Python 编排脚本，并在 PTC (Programmatic Tool Calling) 安全沙箱中执行。大模型可以自由使用 `for` 循环、`if` 条件分支和并发线程池，灵活性远超静态的 DAG (有向无环图) 工作流。
 
 ### 2. 容错与持久化：四层 Durable Execution
-在执行耗时数小时的大型任务时，如果网络断开或电脑休眠，传统工作流会直接崩溃。MyRM Agent 提供**四层持久化**：(1) `WorkflowEventStore` — SQLite 持久化执行缓存，重放已完成的子代理结果而非重新执行；(2) `SubagentCheckpointStorage` — 完整执行状态快照（消息、工具输出、变量、进度），带文件级锁保护，支持真正的**断点恢复**（强制停止或崩溃后从中断处继续）；(3) Chat DB `progressSteps` — 每个工具执行步骤作为消息元数据持久化，支持事后审查；(4) `event_log/` — 结构化 JSONL 审计日志，用于合规和调试。即使网络断开或服务器重启，工作流也能从断点瞬间恢复，自动跳过已完成的子任务，并在中断的子代理精确断点处继续执行。
+在执行耗时数小时的大型任务时，如果网络断开或电脑休眠，任务可能直接崩溃。MyRM Agent 提供**四层持久化**：(1) `WorkflowEventStore` — SQLite 持久化执行缓存，重放已完成的子代理结果而非重新执行；(2) `SubagentCheckpointStorage` — 完整执行状态快照（消息、工具输出、变量、进度），带文件级锁保护，支持真正的**断点恢复**（强制停止或崩溃后从中断处继续）；(3) Chat DB `progressSteps` — 每个工具执行步骤作为消息元数据持久化，支持事后审查；(4) `event_log/` — 结构化 JSONL 审计日志，用于合规和调试。即使网络断开或服务器重启，工作流也能从断点瞬间恢复，自动跳过已完成的子任务，并在中断的子代理精确断点处继续执行。
 
 ### 3. 成本控制与可见性：告别隐形账单
 几十个子代理在后台并发烧 Token，很容易产生"隐形账单"。我们提供了 **5 层硬性预算约束**（Token/USD/时间/后代数/并发数），并在前端提供了 **Subagent Dashboard 实时拓扑树** 和 **Live Token 计价器**。您可以清晰地看到每一个并发子任务的进度、耗时和花销。事件驱动的**停滞探测 (Staleness Probe)** 会自动检测子代理是否停止进展——Dashboard 弹出红色告警、IM 推送通知、桌面通知三管齐下，零额外开销（搭载已有 token 使用事件检查，工具执行中 4 倍容忍避免慢工具误报）。每个子代理还通过四个并行通道流式推送**实时工作证明**：`SUBAGENT_LOG`（实时工具执行流）、`FILE_DIFF`（含完整 diff 内容与一键回滚）、`SUBAGENT_PROGRESS`（token/成本/ETA 计数器）和 `ARTIFACT_CONTENT`（生成工件即时推送）——让您随时清楚每个子代理在做什么、改了什么、花了多少，全程实时可见。Dashboard 还配备**高级可视化**功能：**Header Summary** 一览总代理数、活跃数、失败数、累计成本和模型分布；**排序与过滤**控件（按创建顺序/成本/耗时/状态排序；按运行中/失败/叶子节点过滤）；每个分支节点的**子树聚合徽章**显示后代数量、累计成本和 token 用量；以及可折叠的 **Mini Gantt 时间线**——用 CSS 色条渲染每个子代理的执行跨度——全部 GUI 原生实现，零后端改动、零 prompt token 影响。
@@ -90,7 +90,7 @@ MyRM 用 **Code-as-Orchestrator** 保留 Python 编排的完整表达力（for/i
 
 ### 12. 跨会话与跨 Fork 语义指纹断点重放：Identity-Hash Journal Resume
 
-在复杂多代理工作流中，用户经常在 WebUI 中 Fork 分支会话或修改前置 Prompt 进行方案微调。在传统框架中，Session ID 的变更会导致所有昂贵的子任务（如全库分析、代码检索）全部失效重跑，造成巨大的 Token 浪费与漫长等待。
+在复杂多代理工作流中，用户经常在 WebUI 中 Fork 分支会话或修改前置 Prompt 进行方案微调。一旦 Session ID 变更，所有昂贵的子任务（如全库分析、代码检索）都会失效重跑，造成巨大的 Token 浪费与漫长等待。
 
 MyRM 引入了基于 `identity_hash` 语义指纹的持久化执行恢复机制：
 - **只读任务秒级复用（0 Token 消耗）**：对所有声明为 `readonly=True` 的子任务，系统基于入参特征（`agent_type`、`prompt`、`verification_mode` 等）计算确定性 SHA-256 指纹。只要入参相同，跨会话/跨 Fork 均可直接从 `WorkflowEventStore` 中读取已有结果，无需重新执行。
@@ -99,7 +99,7 @@ MyRM 引入了基于 `identity_hash` 语义指纹的持久化执行恢复机制�
 
 ### 13. 对抗式审计与多怀疑者无偏见验证库：DW Verification Pattern Library
 
-在长程多智能体协作与代码重构场景中，子智能体（Worker）完成任务后往往会输出“所有功能均已完美修复”等主观叙述，传统审查者（Verifier）极易受到误导产生确认偏误（Confirmation Bias）。此外，审查过程中编写的临时测试脚本往往污染代码库，且沙箱崩溃时缺乏硬拦截。
+在长程多智能体协作与代码重构场景中，子智能体（Worker）完成任务后往往会输出“所有功能均已完美修复”等主观叙述，审查者（Verifier）极易受到误导产生确认偏误（Confirmation Bias）。此外，审查过程中编写的临时测试脚本往往污染代码库，沙箱崩溃时也需要硬拦截（fail-closed）。
 
 MyRM 提供了工业级对抗审查与模式库：
 - **物理级 Auditor Blind 盲审脱敏**：算法级物理剥离 Worker 的自我吹嘘描述，审查者仅能依据真实工作区 Git Diff 与独立测试断言进行客观裁决。
@@ -120,7 +120,7 @@ MyRM 确立了不可变的结构化交接协议（`AgentHandoverState` SSOT）�
 
 ### 15. 输入区内联统一上下文胶囊流与超载治理：Composer Inline Context Chip Strip
 
-在复杂的智能体交互中，用户常常需要同时挂载工作流模板、指定 Slash 技能、动态裁剪单轮 MCP/Skill 权限以及引用多份文件或历史上下文。传统聊天界面分散渲染各类悬浮标或依赖长提示词，容易导致输入区拥挤失控与 Prompt 上下文无序膨胀。
+在复杂的智能体交互中，用户常常需要同时挂载工作流模板、指定 Slash 技能、动态裁剪单轮 MCP/Skill 权限以及引用多份文件或历史上下文。分散渲染各类悬浮标或依赖长提示词，容易导致输入区拥挤失控与 Prompt 上下文无序膨胀。
 
 MyRM 创新推出统一内联上下文胶囊流（`ComposerInlineContextChipStrip`）：
 - **全上下文单真理源聚合**：优雅聚合 4 大类发射前（Pre-flight）上下文——工作流模板、显式 Slash 激活技能、单轮能力范围（Turn Capability）与 `@` 提及引用，动静分层将多媒体附件交由专职缩略图渲染，逻辑上下文整齐归一。

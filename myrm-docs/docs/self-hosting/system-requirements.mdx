@@ -75,14 +75,13 @@ On a NAS or shared host, always set a memory limit so the agent can never take d
 
 See the [Environment Variables](/self-hosting/environment-variables) reference for the full variable list.
 
-## Honest Comparison with Competitors
+## How OpenClaw's minimum spec compares
 
-Official self-hosted minimum specs (browser automation raises RAM demands roughly equally for all platforms):
+OpenClaw's own FAQ lists a minimum and a recommended VPS size (source read 2026-11-15):
 
 | Platform | Minimum spec | Notes |
 |----------|--------------|-------|
 | **Myrm** | 2 CPU / 4 GB / 10 GB | No GPU; models via API; resource limits configurable |
-| **MonkeyCode** | console 2C/4G/40G + dev-host 8C/16G/100G | Dev-host scales with team size; local inference may need a GPU |
-| **OpenClaw** | 2 vCPU / 4 GB / 20 GB+ (community estimate) | Official docs only specify Node runtime, no hardware minimum; browser automation: 4C/8G; local models need 16 GB+ RAM |
+| **OpenClaw** | 1 vCPU / 1 GB RAM / ~500 MB disk | Recommended 1–2 vCPU and 2 GB+ RAM; the FAQ notes that Node tools and browser automation can be resource hungry; a local source-image build needs at least 6 GB RAM |
 
-Sources: [MonkeyCode README](https://github.com/chaitin/MonkeyCode) (official self-hosted specs) and [OpenClaw docs](https://docs.openclaw.ai/install) (Node only) with community hardware estimates ([1](https://provision.ai/openclaw-hardware-requirements), [2](https://clawtrust.ai/blog/openclaw-server-requirements)).
+Sources: `docs/help/faq-first-run/providers-and-hosting.md` ("What are the minimum VPS requirements") and `docs/install/docker.md` in the OpenClaw repository.

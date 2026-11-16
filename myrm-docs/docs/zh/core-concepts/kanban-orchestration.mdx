@@ -34,7 +34,7 @@ Myrm 提供可视化看板跟踪复杂多步任务，以及强大的子 Agent �
 - **可通知**：`REVIEW_REQUESTED` 经 `BACKGROUND_TASK_DONE` 路由到源会话
 - **可追溯**：reject reason + review history 出现在 worker 上下文中
 
-「待审」列并非 Myrm 独有：Hermes 的 Kanban 同样有 Review 列（由 worker 申请评审，纯人工评审看板是一项配置），OpenClaw 的 Sessions 看板则按运行状态与 PR 状态给会话分列。Myrm 的审批门多出来的是：要求属于任务本身——`require_approval=true` 在创建任务时设定，验证通过的任务由 Dispatcher 自己停在 In Review，唯一的出口是 approve 或 reject。在 2026-11-15 读到的 Hermes 源码里，卡片可以创建成 `blocked`（CLI 说明里是给需要人立即处理的卡片用的），但没有找到「创建时设定、做完后必须等人评审」的标记。Kanban 生命周期现为 **9 态 + 27 种事件**。
+「待审」列不是 Myrm 才有的：Hermes 的 Kanban 同样有 Review 列（由 worker 申请评审，纯人工评审看板是一项配置），OpenClaw 的 Sessions 看板则按运行状态与 PR 状态给会话分列。Myrm 的审批门多出来的是：要求属于任务本身——`require_approval=true` 在创建任务时设定，验证通过的任务由 Dispatcher 自己停在 In Review，唯一的出口是 approve 或 reject。在 2026-11-15 读到的 Hermes 源码里，卡片可以创建成 `blocked`（CLI 说明里是给需要人立即处理的卡片用的），但没有找到「创建时设定、做完后必须等人评审」的标记。Kanban 生命周期现为 **9 态 + 27 种事件**。
 
 ### 待审可见与直达
 
@@ -274,9 +274,9 @@ Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任�
 
 ### 非致命超时
 
-大多数 Agent 框架在子 Agent 超时后直接强杀——所有进度归零，只能从头再来。
+在子 Agent 超时时直接强杀，会让所有进度归零，只能从头再来。
 
-Myrm 采用截然不同的方案：**超时的子 Agent 继续在后台运行**。
+Myrm 不强杀：**超时的子 Agent 继续在后台运行**。
 
 - 父 Agent 收到 `still_running: true` 的部分结果，可立即处理其他任务
 - 子 Agent 完成后，**事件驱动回调**自动唤醒父 Agent——无需轮询、无需手动检查

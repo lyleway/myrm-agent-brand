@@ -73,7 +73,7 @@ Every interactive element gets a stable **ref ID** that the agent uses for preci
 
 ### Why Not Occlusion Detection?
 
-Some tools (like OpenCLI) scan every element with `elementFromPoint` to prune occluded elements. We deliberately don't do this because:
+Scanning every element with `elementFromPoint` is one way to prune occluded elements. We deliberately don't do this because:
 
 1. It slows every snapshot (reflow for every element)
 2. It can accidentally prune valid elements (dropdown menus, tooltips)
@@ -954,8 +954,8 @@ When the agent saves a page as PDF, Myrm automatically injects provenance metada
 
 This means every archived PDF is self-contained — you always know where it came from and when, even months later.
 
-| Feature | Other Agent tools | Myrm |
-|---------|-------------------|------|
+| Feature | Default browser PDF export | Myrm |
+|---------|----------------------------|------|
 | Background colors in PDF | ❌ Lost (default browser behavior) | ✅ Preserved |
 | Source URL in PDF | ❌ Must remember manually | ✅ Automatic in footer |
 | Page numbers | ❌ | ✅ Automatic |
