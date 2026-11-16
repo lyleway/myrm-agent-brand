@@ -254,14 +254,6 @@ Baseline auto-resets after TTL expiration, ensuring long-running monitors don't 
 
 **Agent dialogue control:** Monitoring can be fully configured through conversation — tell the Agent "only notify me when the price changes" to enable set-based monitoring, or "notify me every time" to disable it. The Agent supports `monitor_type` values `set`, `hash`, `timeseries`, and `off` (to disable).
 
-## Integrity Verification (Merkle Chain)
-
-Every execution is hash-chained to its predecessor using SHA-256, creating a tamper-evident audit trail:
-
-- Verify chain integrity via `POST /api/v1/cron/{job_id}/verify-integrity`
-- Detects gaps (missing runs), tampering (modified outputs), or reordering
-- Enterprise compliance: cryptographic proof that scheduled tasks ran as expected
-
 ## Event-Driven Triggers
 
 Beyond time-based scheduling, tasks can be triggered by external events:
