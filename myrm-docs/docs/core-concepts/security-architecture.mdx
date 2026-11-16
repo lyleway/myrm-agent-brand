@@ -1224,7 +1224,7 @@ To counter adversarial prompt injection and multi-turn jailbreak attempts (e.g.,
 
 1. **Untrusted Data Envelope**: Wraps untrusted external data (web content, attachments) in strict physical envelopes, stripping instruction privileges at the system prompt protocol layer to defeat indirect injection.
 2. **Non-Bypassable Layer 1–5 Onion Physical Guard**: Bypasses fragile, slow, and evadable external LLM evaluators by enforcing fail-closed physical barriers at the system call boundary. Even if a model is semantically jailbroken, destructive operations and credential exfiltration are physically halted before OS execution.
-3. **Immutable Causal Audit Trail**: Tracks all tool calls, approval decisions, and blocks with tamper-evident cryptographic metadata, fulfilling enterprise compliance and auditability requirements out of the box.
+3. **Causal Audit Trail**: Tracks all tool calls, approval decisions, and blocks, fulfilling enterprise compliance and auditability requirements out of the box.
 
 ## Kernel-Level Sandbox & Supply Chain Defense (Bubblewrap / Seatbelt & Google OSV)
 
