@@ -616,7 +616,7 @@
         "tokenEfficiency": {
           "feature": "Token 消耗 · 零 LLM 规则压缩",
           "hermes": "压缩器先在不调用 LLM 的情况下裁剪旧工具结果，再做摘要；可选的 Tool Search 通过三个桥接工具按需加载 MCP 与插件工具的 schema",
-          "openclaw": "cache-ttl 会话裁剪可清理旧工具结果（需开启）；Code Mode 把工具 schema 藏在 exec 与 wait 之后（实验特性）",
+          "openclaw": "cache-ttl 会话裁剪可清理旧工具结果（Anthropic 认证默认开启，其他提供商默认关闭）；Code Mode 把工具 schema 藏在 exec 与 wait 之后（实验特性）",
           "myrmAgent": "**零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）；内置工具 Turn1 直出零代理开销 + MCP 技能 discover→skill_select 渐进加载（首轮只带有上限的技能目录，而不是全部工具 Schema）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化，杜绝 Schema 频繁微抖击穿提示词缓存"
         },
         "costRouting": {
@@ -759,8 +759,8 @@
         },
         "fileEditSafety": {
           "feature": "文件系统智能 · 19 种原生操作、11 模块解析引擎、5 层自动观察者、6 层多代理文件保护",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "跨智能体文件状态守卫（读取时间戳、路径锁、拒绝覆盖已变更内容）、敏感路径写保护、模糊匹配补丁、编辑后语法检查与 LSP 诊断；read_file 可转换 PDF、Office 与 notebook；可选的影子 git 检查点",
+          "openclaw": "按文件的变更队列串行化对同一文件的读写；编辑要求唯一精确匹配，写入后校验；多文件修改用 apply_patch；带 pdf 工具；可选仅限工作区路径",
           "myrmAgent": "11模块文档解析引擎（PDF 3策略智能编排 · 500页默认/2000页上限+并行解析+截断透明 · 书签+字体标题双模检测 · 表格L0/L2 RAG反碎片 · OCR · 噪点过滤 · Office全格式 · Excel智能分析：结构探查+公式审计+大文件自动策略按需抽样，避免整文件入上下文 · Jupyter Notebook含kernel语言检测+语法高亮+全栈拖拽入库）+ 未知格式附件感知兜底 + **Harness Office 写保真**（bash 后 OPC/公式 diff + 损坏文件 warn + 可选自动 recalc）+ **6层多代理文件保护**（先读后写 + 版本匹配 + 完整读取前置 + 行级冲突检测 + 跨代理活动追踪 + 完成自动清理）+ **batch atomic file_edit（edits[] 最多20处 · 单次落盘 · overlap预检 · verify全批回滚 · Chrome LIVE WebUI E2E已验）** + **交付物未落盘拦截与自愈（CompletionGuard 中英双模嗅探写盘声称+零写调用硬拦截+反向注入 _completion_check 逼迫真正写盘落盘，彻底根除 Antigravity 等只吐代码不存盘的纯 Chat 假智能体漏洞）** + **写前必读门禁与 CAS 版本哈希乐观锁（FileIntegrityGuard 杜绝盲目覆盖，未读禁止写，局部读取禁止编辑，写入比对 MD5 冲突返回 800 字符锚点单轮自愈）** + **首位快照观察者与秒级逆序原子撤销（SnapshotObserver .myrm/snapshots/ 单文件 2MB / 总量 50MB 防爆 + RevertService 消息级倒序回滚与前端 Monaco Diff 实时对比）** + **空/隐形 write 拒绝** + Turn 级 FileMutationWarning 诚实横幅+ **刷新后横幅仍保留** + 写后三层防呆（内存语法校验+CLI深度诊断+12种自动格式化）+ 语法错误自动回滚 + **Turn 级 Undo（消息+会话 chips）Honest UX** — 无变更/超大文件诚实提示，不虚假承诺 · IM `/undo`/`/retry` 联动 · **Undo 后 Agent 下轮自动 re-read（restore_inbox，WebUI+IM 对称）** · **44 harness + 32 server/inbox + 15 IM + Chrome E2E 5/5 验证** · Shadow Git快照恢复 + 多Agent快照归属标识+按智能体过滤+SSE实时刷新 + 实时Diff可视化（SSE推送 · Unified/Split双视图 · Prism语法高亮 · 行号+增删统计 · 2000行截断保护 · 测试覆盖受 CI 门禁约束）+ 上传自动同步workspace + **智能文件检索**：glob通配递归搜索 + grep三级引擎（ripgrep>mmap>Python）正则全文搜索 + ReDoS防护 + token节约格式化 + 前端typeahead路径补全 · **163项file_search+suggest全栈测试全通过** + **工作区智能整理 HITL**（可审阅搬家计划 → 批量执行 → job 回滚，wikilink 同步）"
         },
         "ptcEngine": {
@@ -783,32 +783,32 @@
         },
         "smartDesktopDistribution": {
           "feature": "智能桌面分发 · 自动识别硬件 + 应用内静默升级",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "桌面端发布包仅面向 Apple Silicon（Intel Mac 收不到桌面更新）；Hermes-Setup.dmg 引导安装器；应用内更新器",
+          "openclaw": "提供 Apple Silicon、Intel 与 Universal 三种 DMG 供自行选择；Sparkle 应用内更新，并同步更新本地 Gateway；Windows Hub 提供已签名的 x64 与 ARM64 安装包",
           "myrmAgent": "一键装对安装包 · 后台自动更新 · Mac 芯片识别"
         },
         "configRuntime": {
           "feature": "配置即生效 · GUI 配什么运行时就用什么",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "网关每轮都会重新读取 .env，并热加载部分设置（压缩、上下文长度）；其他项（如 Webapp 开关）需要重启网关",
+          "openclaw": "Gateway 监听 openclaw.json；默认的 hybrid 模式能热应用的立即应用，需要时自动重启；无效修改会被跳过，旧配置继续运行",
           "myrmAgent": "界面所见即所用 · 改设置立刻生效 · 后端未启动时有清晰指引，不会出现乱码报错 · 离线仍可查看已保存的设置"
         },
         "harnessUpgradeContract": {
           "feature": "Harness 升级契约 · 稳定 API + CI 门禁 + 防提权天花板",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "插件契约只增不改，弃用须保留至少两个次版本，并用冻结的外部插件夹具测试；无全局插件 API 版本号；目录准入会拒绝覆盖核心的插件",
+          "openclaw": "插件兼容注册表（每个契约记录状态与归属，移除前保留命名适配层）；lint 门禁禁止扩展依赖核心内部（plugin-sdk 边界、禁止跨扩展导入）；所有插件 API 均标注为实验性",
           "myrmAgent": "独立 myrm_agent_harness.api 集成面 + CI 门禁 · 运行时单向收敛天花板（Least Privilege Ceiling：Agent 预设只能收紧不能放宽，YOLO 强制用户双锁）· Marketplace 导入脱敏 + AST CI 静态提权阻断 · 零运维数据库迁移引擎（SHA-256 防篡改 + 5种幂等跳过 + Baseline 初始化）· 升级前自动热备份 + 损坏自动恢复 · Agent 配置快照回滚（保留 MCP 配置）· 全通过"
         },
         "benchmarkProfile": {
           "feature": "基准评测 Headless Profile · 公平标准化评测",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "batch_runner.py 并行运行 JSONL 提示集，带断点续跑与工具集分布，用于生成轨迹；未发现会剥离提示词与工具的基准档位",
+          "openclaw": "openclaw agent exec 在临时状态目录上无头运行单次对话（--json，面向 CI）；可关闭 AGENTS.md 注入；有仓库内的 QA 场景包；未发现基准档位",
           "myrmAgent": "一键 GUI 开关：空 System Prompt + 仅 CORE 工具 + 禁用 MCP/技能/子 Agent/记忆/搜索/Replan/上下文压缩 · 跨次评测结果可复现 · Eval Lab 仪表盘内 A/B 对比（Benchmark vs 常规模式）· **内置 WorkBuddy Bench 四赛道**（Code 80 / Web 70 / Office 50 / Security 60）：UI 下载 + SHA-256 校验 + 原子安装 · SSE 实时进度 · 运行/下载可中止 · 对齐论文的 native/composite 双评分 · **确定性分层验收引擎（CompositeVerifier）**：在种子工作区内运行任务自带测试，解析 JUnit/reward 得每轮 pass_rate（排除 skipped，部分通过按比例计分而非非黑即白，零 LLM 判分成本），赛道卡片双口径徽标（通过率/测试通过率）+ 报告 avg_pass_rate 聚合 · **白盒检索评测与长文本穿透引擎（RetrievalAssertion）**：同一文档多 Chunk 自动折叠去重（collapse_hits）、正文 Body 剥离与 Head/Tail 深层穿透断言，零 LLM 成本精准暴露 RAG 检索死角 · **跨配置矩阵评测**：同一用例集在多个 Agent Profile 上运行，自动检测稳定/回归边界 · **环境可复现性**：EvalManifest 快照 profile_id + benchmark_mode + model + tools（frozen dataclass）· 历史表格含 Profile/Model 列 + 点击查看完整报告 · **一键记忆 A/B**：同一批任务分别跑记忆开/关，报告并排对比通过率与成本 + `memory_tool_calls` 行为指标 + embedding 前置探测 + 诚实提示单轮任务收益有限 + 临时记忆卷评测后清理（绝不污染真实记忆）· **5层 Skill 自进化与发布质量防线**（L1 EvolutionScreener 四档策略机+Phase 0 物理锁 + L2 EvalCase 确定性回归断言矩阵 + L3 Improvement Gate 原版 baseline + L4 SandboxValidator 子进程真实编译沙箱 + L5 ConfidenceApprovalFlow GUI 逐项审批）+ Shadow AB 灰度 + 一键 rollback · 全绿"
         },
         "cacheObservability": {
           "feature": "缓存可观测与时间线导航 · 知道 Token 花在哪，长会话穿梭秒级直达",
-          "hermes": "未核实",
-          "openclaw": "未核实",
+          "hermes": "桌面端时间线导轨每条提示一个标记（悬停看列表，点击跳转）；状态栏显示缓存命中；/usage 拆分令牌与费用",
+          "openclaw": "Control UI 用量页：令牌与费用汇总，附可拖动的会话时间线、按日图表与导出、提供商额度卡片；/status 与 /usage 显示缓存读写",
           "myrmAgent": "全会话轻量纯折叠大纲投影（纯内存提取百轮会话骨架，下发的是极轻量大纲）+ 固定 10px 步长带渐变遮罩的垂直导轨 TurnTimelineRail（杜绝 50+ 轮小圆点挤爆，桌面悬浮秒览 50 字意图与 120 字核心回复，移动端专属全屏大纲抽屉）+ loadThroughTurn 连续静默分页与零抖动精准定位 + 双层消息级可视化（内嵌缓存节省 banner + 成本明细 tooltip：5 类 Token、缓存命中率与节省、cache-break 归因+修复建议、per-model/per-tool 成本分解、TTFT/P95/TPS、会话基线对比、上下文预算圆环、路由层级、隐私路由、View Trace）+ 单轮 Skill/MCP 覆写全链路埋点（提交/生效/noop/排队/busy/终态）+ 14 维统计大屏 + Per-Agent 成本归因"
         },
         "shellCompression": {

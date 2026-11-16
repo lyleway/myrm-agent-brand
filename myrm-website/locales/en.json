@@ -616,7 +616,7 @@
         "tokenEfficiency": {
           "feature": "Token cost · zero-LLM rule compression",
           "hermes": "Compressor first prunes old tool results with no LLM call, then summarizes; opt-in Tool Search loads MCP and plugin tool schemas on demand through three bridge tools",
-          "openclaw": "Cache-TTL session pruning trims old tool results (opt-in); Code Mode hides tool schemas behind exec and wait (experimental)",
+          "openclaw": "Cache-TTL session pruning trims old tool results (on by default for Anthropic auth, off for other providers); Code Mode hides tool schemas behind exec and wait (experimental)",
           "myrmAgent": "**zero-LLM rule engine** (session dedup + semantic output compression (graded by content type) + image/data-URI strip + checkpoint archive); Turn1 built-in tools + MCP discover→skill_select progressive load (a bounded skill catalog instead of every tool schema); **real-time token observability** (dedup savings + cached_tokens + CacheBreakDetector attribution) + model-switch compression preflight + transparent SaaS tier multipliers · **Tool Search Prompt Cache Alignment**: Keeps tool schemas and prompt prefixes strictly stable, preventing cache churn."
         },
         "costRouting": {
@@ -759,8 +759,8 @@
         },
         "fileEditSafety": {
           "feature": "File system intelligence · 19 native ops, 11-module parsing engine, 5 auto-observers, 6-layer multi-agent file protection",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Cross-agent file-state guard (read stamps, per-path lock, stale-overwrite refusal), sensitive-path write guards, fuzzy patch matching, lint and LSP diagnostics after edits; read_file converts PDF, Office and notebooks; opt-in shadow-git checkpoints",
+          "openclaw": "Per-file mutation queue serializes reads and writes of the same file; edits need a unique exact match and are verified after writing; apply_patch for multi-file changes; pdf tool; optional workspace-only path restriction",
           "myrmAgent": "11-module document parsing engine (PDF 3-strategy smart pipeline · 500pg default/2000pg max + parallel parsing + truncation transparency · bookmark+font dual heading detection · table L0/L2 RAG anti-fragmentation · OCR · noise filter · full Office + Excel smart analysis: structure probing + formula audit + large-file auto-strategy samples on demand instead of ingesting the whole file · Jupyter Notebook with kernel-aware syntax highlight + drag-and-drop full-stack) + otherFiles attachment awareness + **Harness Office write fidelity** (post-bash OPC/formula diff + corrupt-file warn + optional auto recalc —, only OSS harness-level in-place guard) + **6-layer multi-agent file protection** (read-before-write + version match + full-read-before-edit + line-level conflict detection + cross-agent activity tracking + auto-cleanup) + **batch atomic file_edit (edits[] up to 20 · single disk commit · overlap precheck · verify all-or-rollback · Chrome LIVE WebUI E2E verified)empty/invisible-only file_write rejected at runtime** + FileMutationWarning honest banner (persists after reload) + 3-tier post-write safety (in-memory syntax check + CLI deep diagnostics + 12 auto-formatters) + syntax error auto-rollback + **Turn-level Undo (per-message + session chips) with Honest UX** — no fake \"nothing to undo\" when files were skipped (>2MB/store full); IM `/undo`/`/retry` linked · **After Undo, Agent auto re-reads on next turn (restore_inbox — WebUI + IM symmetric)** · **44 harness + 32 server/inbox + 15 IM + Chrome E2E 5/5 verified** · Shadow Git snapshot restore + multi-agent snapshot attribution + per-agent filtering + SSE real-time refresh + real-time diff visualization (SSE push · Unified/Split dual view · Prism syntax highlight · line numbers + add/remove stats · 2000-line truncation guard · test coverage gated by CI) + upload auto-sync to workspace + **Smart file search**: glob wildcard recursive search + grep 3-tier engine (ripgrep>mmap>Python) regex full-text search + ReDoS protection + token-saving formatter + frontend typeahead path completion · **163 file_search+suggest full-stack tests passedWorkspace auto-organize HITL** (reviewable move plan → batch apply → job rollback, wikilink-safe)"
         },
         "ptcEngine": {
@@ -783,32 +783,32 @@
         },
         "smartDesktopDistribution": {
           "feature": "Smart Distribution · Auto hardware match + silent in-app updates",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Desktop release builds target Apple Silicon only (Intel Macs get no desktop update); Hermes-Setup.dmg bootstrap installer; in-app updater",
+          "openclaw": "Separate Apple Silicon, Intel and Universal DMGs to choose from; Sparkle in-app updates that also update the local Gateway; Windows Hub ships signed x64 and ARM64 installers",
           "myrmAgent": "One-click correct installer · background auto-update · Mac chip detect"
         },
         "configRuntime": {
           "feature": "Config = runtime · what you set in GUI is what runs",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Gateway re-reads .env at every turn and hot-reloads some settings (compression, context length); other keys, such as the Webapp switch, need a gateway restart",
+          "openclaw": "Gateway watches openclaw.json; default hybrid mode hot-applies what it can and restarts automatically when a change requires it; an invalid edit is skipped while the old config keeps running",
           "myrmAgent": "What you configure is what runs · Settings apply instantly · Clear guidance if the backend is offline—no cryptic errors · Saved settings stay readable offline"
         },
         "harnessUpgradeContract": {
           "feature": "Harness upgrade contract · stable API + CI import gate + Privilege Ceiling",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Additive-only plugin contract with a two-minor-release deprecation window, tested against frozen external-plugin fixtures; no global plugin API version; catalog admission rejects core overrides",
+          "openclaw": "Plugin compatibility registry (status and owner per contract, named adapters before removal); lint gates keep extensions off core internals (plugin-sdk boundary, no cross-extension imports); all plugin APIs are labeled experimental",
           "myrmAgent": "Dedicated myrm_agent_harness.api surface + CI gate · Runtime Least Privilege Ceiling (Agent overrides can only tighten security, never relax; YOLO enforced via user double-lock) · Marketplace import sanitization + AST CI capability escalation gate · Zero-ops DB migration engine (SHA-256 tamper-proof + 5 idempotent skip patterns + Baseline init) · Pre-upgrade auto hot-backup + auto-recovery from corruption · Agent config snapshot rollback (preserves MCP config) · 114 backward-compat tests passed"
         },
         "benchmarkProfile": {
           "feature": "Benchmark headless profile · fair standardized eval",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "batch_runner.py runs JSONL prompt datasets in parallel with checkpointing and toolset distributions to produce trajectories; no benchmark profile that strips prompt and tools found",
+          "openclaw": "openclaw agent exec runs a headless one-shot turn on a temporary state directory (--json, for CI); AGENTS.md injection can be switched off; repo-backed QA scenario packs; no benchmark profile found",
           "myrmAgent": "One-click GUI toggle: empty system prompt + CORE-only tools + disable MCP/Skills/SubAgents/Memory/WebSearch/Replan/Compression · reproducible scores across runs · A/B comparison (benchmark vs normal) in Eval Lab dashboard · **WorkBuddy Bench 4-track built-in** (Code 80 / Web 70 / Office 50 / Security 60): UI download with SHA-256 verify + atomic install, SSE progress, mid-run abort, paper-aligned native/composite scoring · **Deterministic layered acceptance (CompositeVerifier)**: runs each task's own tests inside the seeded workspace and parses JUnit/reward into per-turn pass_rate with skipped-tests excluded — partial credit instead of binary pass/fail, zero-LLM scoring, per-track test-pass-rate badge + avg_pass_rate in reports · **White-box Retrieval & Long-doc Penetration Engine (RetrievalAssertion)**: automatic chunk collapsing / dedup (collapse_hits), body-only span stripping, and Head vs Tail penetration assertions for zero-LLM RAG diagnostics · **Cross-profile Matrix Eval**: run same cases across multiple agent configs, auto-detect stable/regression boundaries · **Environment Reproducibility**: EvalManifest snapshots profile_id + benchmark_mode + model + tools (frozen dataclass) · History table with Profile/Model columns + click-to-detail report loading · **One-click Memory A/B**: run the same tasks with memory on vs off, side-by-side pass-rate/cost report + `memory_tool_calls` behavior metric + embedding preflight + honest single-turn caveat + isolated temp memory (never pollutes real memory) · **5-Layer Skill Self-Evolution & Publish Guard** (L1 EvolutionScreener 4-tier strategy + Phase 0 physical lock + L2 EvalCase deterministic regression assertion matrix + L3 Improvement Gate original-as-baseline + L4 SandboxValidator subprocess py_compile sandbox dry-run + L5 ConfidenceApprovalFlow GUI per-proposal review) + Shadow AB + one-click rollback · all green"
         },
         "cacheObservability": {
           "feature": "Cache observability & timeline rail · see where tokens go, jump across turns",
-          "hermes": "Not verified",
-          "openclaw": "Not verified",
+          "hermes": "Desktop timeline rail with one marker per prompt (hover for the list, click to jump); status line shows cache hit; /usage splits tokens and cost",
+          "openclaw": "Control UI Usage page: token and cost totals with a draggable session timeline, daily charts and exports, provider quota cards; /status and /usage show cache reads and writes",
           "myrmAgent": "Full-session deterministic fold projection (memory-pure outline extraction for hundred-turn chats, compact payload) + Fixed 10px pitch timeline rail with adaptive fade mask (TurnTimelineRail, eliminating dot overcrowding, instant hover preview of 50-char intent and 120-char reply, full-screen mobile drawer) + loadThroughTurn seamless silent pagination with zero-thrashing scroll anchor + dual-layer per-message visualization (inline cache-savings banner + cost breakdown tooltip: 5 token types, cache hit rate & savings, cache-break attribution with fix suggestions, per-model/tool cost breakdown, TTFT/P95/TPS, session baseline comparison, context budget ring, routing tier, privacy route, View Trace) + per-turn Skill/MCP override telemetry (submit/apply/noop/queue/busy/final outcome) + 14-dim analytics dashboard + per-agent cost attribution"
         },
         "shellCompression": {
