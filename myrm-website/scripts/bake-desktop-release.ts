@@ -9,7 +9,8 @@
  * [POS]
  * 构建链 bake 步骤。CI 与本地 build 前拉取 GitHub Releases 并写入同域 manifest。
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -112,7 +113,14 @@ async function fetchReleaseFromGitHub(token?: string): Promise<DesktopReleaseInf
 }
 
 async function main(): Promise<void> {
-  const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN;
+  let token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN;
+  if (!token) {
+    try {
+      token = execSync('gh auth token', { stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' }).trim() || undefined;
+    } catch {
+      // gh CLI not authenticated or not installed
+    }
+  }
   let release: DesktopReleaseInfo = EMPTY_RELEASE;
 
   try {
@@ -127,6 +135,17 @@ async function main(): Promise<void> {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+    if (existsSync(outputPath) && !requireNonEmptyBake()) {
+      try {
+        const cached = JSON.parse(readFileSync(outputPath, 'utf8')) as DesktopReleaseInfo;
+        if (isBakeableRelease(cached)) {
+          console.warn(`[bake-desktop-release] GitHub fetch failed (${message}); falling back to existing baked manifest.`);
+          return;
+        }
+      } catch {
+        // invalid cached JSON, continue to fail
+      }
+    }
     console.error(`[bake-desktop-release] Failed: ${message}`);
     process.exit(1);
   }

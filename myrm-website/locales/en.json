@@ -1207,14 +1207,14 @@
           "desc": "Sensitive actions require your confirmation — runtime risks visible, credentials kept out of chat, new capabilities pre-scanned, fully auditable. Smart Approval progressively learns your trust, so interruptions vanish after the first click.",
           "point1": "Auto-detect risky pages and terminal commands with clear explanation before approval; 'Always Allow' remembers your choice; destructive commands (e.g. bulk deletion/hard resets) are never released by YOLO Mode or \"Always Allow\", their approval card requires typing CONFIRM, and a workspace snapshot is taken first so a 10-minute undo card can roll back catastrophic repository wipes",
           "point2": "Hardware-backed credential vault & encryption-at-rest: LLM API keys encrypted with OS Keyring / AES-256-GCM; progressive IP lockout (5 fails → 15m ban, 10 fails → 24h ban) with Tarpit delays and anomaly spend circuit breaker to prevent brute-force attacks on self-hosted instances; dedicated sandbox volume hardware-level isolation",
-          "point3": "External skills are isolated as read-only by default with frontmatter privilege escalation blocking; pre-install static scan of skill files for high-risk commands, undeclared network egress and credential probing; strict 127.0.0.1 loopback binding blocks DNS rebinding and cross-site hijacking"
+          "point3": "Two-phase execution defense & sandbox isolation: pre-scans multiline scripts and pipe escape risks to block unauthorized privilege escalation; external skills default to read-only isolation with egress checks; fully compatible with private LANs, and telemetry never leaks prompt data"
         },
         "reliability": {
           "title": "Long jobs stay steady — resume where you left off",
           "desc": "Big goals auto-breakdown + duplex steering + 4-layer durable execution — complex projects steer without interruptions and resume steadily after a break.",
           "point1": "Long-horizon workflow state machine: supports 30-day cross-cycle workflows (tasks, authorizations, and evidence chain survive restarts); strict 'reconcile-first' protocol on write timeouts (state=UNKNOWN->reconcile) prevents duplicate orders and charges; task dependencies with cost and time caps keep long projects under control",
-          "point2": "6-layer resilience & session-tree branch isolation: lazy persistence until first token (zero disk write on cancel) + bidirectional session-tree branch state binding (governing all 6 mutation lifecycles via atomic os.replace and preserve_on_empty physical safeguards, achieving zero brain-split and atomic todo folding across branches) + crash-resilient subagent checkpoints (automatic in-memory fallback, zero-loss HITL resume) + two-phase safe rollback, keeping sandbox workspace and conversation history strictly 1:1 synchronized on any branch exploration or rewind",
-          "point3": "Non-blocking steering: a message sent mid-run is either read by the model or handed back to you if the run ends on its own first, and a refused steer joins your queue; concurrent file edits queued, Singleflight deduplicated, and loop circuit breakers prevent idle spins"
+          "point2": "6-layer resilience & branch isolation: lazy persistence on first token (zero disk write on early cancel); physical workspace isolation between session branches eliminates cross-talk; crash-resilient subagents with lossless resume and two-phase rollback ensure exploratory branching and undo are always safe",
+          "point3": "Persistent steering queue & safe interruption: when running long tasks lasting minutes, press Enter to steer anytime; instructions are queued safely and injected at clean tool boundaries rather than timing out or requiring brute force process termination that corrupts environments"
         },
         "costEfficiency": {
           "title": "Lower token spend, transparent and controllable usage",
@@ -1228,7 +1228,7 @@
           "desc": "Advanced visual GUI — latency, tool approvals, cache hits, and sub-agent status visible end to end — fine-grained configuration and observability put you in control.",
           "point1": "Unified WebUI + desktop — seamless between phone and computer",
           "point2": "26 messaging and voice channels — dispatch tasks remotely",
-          "point3": "Feishu/DingTalk/WeCom outbound via long connection — no public IP; for webhook channels and cron triggers, configure Ingress or Quick Tunnel in Settings"
+          "point3": "Omnichannel outbound streaming & native typewriter feel: DingTalk WebSocket Stream paired with AI Cards provides fluid typewriter output; intelligent WeChat/WeCom receipt tolerance ensures zero dropped messages or deadlocks without requiring public IPs or reverse proxies"
         },
         "taskModes": {
           "title": "Every task mode, one workspace",
