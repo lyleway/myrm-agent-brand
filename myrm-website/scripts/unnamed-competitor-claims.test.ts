@@ -44,24 +44,36 @@ describe('unnamed competitor claims', () => {
     'no other agent does this',
     'nobody else ships a checkpoint tree',
     'the Myrm-exclusive snapshot engine',
+    'This is the most transparent billing panel in the AI agent market',
+    'the deepest privacy protection of any AI agent platform',
+    "Myrm's memory system is the most complete implementation of the paradigm",
+    'Unlike naive systems that evict the previous image, Myrm keeps a buffer',
+    'Retrieving outdated information causes naive agents to fail repeatedly',
     // Chinese.
     '竞品都只做对话框',
     '在竞品中，用户往往需要手动复制结果',
     '相比竞品，Myrm 更省心',
     '多数 Agent 不支持回滚',
     '传统方案需要手工拼接',
+    '长周期任务会丢失上下文。其他工具需要手动 recap 或昂贵的全量历史搜索。',
+    '其它产品都不支持回滚',
     '业界唯一支持文件回滚',
+    '这是 AI Agent 市场中最透明的计费面板',
+    '具备 57+ 种检测能力 — 市场上隐私保护最深的 AI Agent 平台',
+    '会导致朴素 Agent 盲目使用失效上下文并反复失败',
     '独家快照引擎',
     // Korean.
     '경쟁사는 되돌리기를 지원하지 않습니다',
     '타사는 대화만 저장합니다',
     '대부분의 에이전트는 되돌릴 수 없습니다',
     '업계 최초 파일 되돌리기',
+    '업계에서 가장 투명한 청구 패널입니다',
     // Japanese.
     '競合は巻き戻しに対応していません',
     '多くのエージェントは取り消せません',
     '従来のツールでは手作業が必要です',
     '業界初のファイル巻き戻し',
+    'これは AI Agent 市場で最も透明な課金パネルです',
   ])('flags "%s"', (content) => {
     expect(violations(content)).toContain('Unnamed competitor claim');
   });
@@ -82,6 +94,12 @@ describe('unnamed competitor claims', () => {
     '如果竞品调研任务失败，你会收到告警',
     '3 家竞品中的 2 家数据已抓取',
     '競合の価格を毎朝まとめます',
+    // 其他 + Agent names peer sub-agents and migration sources, and 其他 inside a clause is a plain determiner.
+    '其它 Agent 不受影响',
+    '避免误委派给其他 Agent 或误注入 wiki 引用',
+    '正在从其他 Agent 迁移？',
+    '放在其他工具技能目录里的技能不会被它动',
+    '用 OpenAI 线上协议承载其他厂商的模型',
     // Myrm's own mechanism, worded without a contrast.
     'Every write is snapshotted before it happens',
     '每次写入前都会先做快照',

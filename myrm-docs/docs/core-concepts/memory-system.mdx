@@ -5,7 +5,7 @@ description: Cross-session memory with knowledge graph, 8-strategy anti-fragment
 
 # Memory System
 
-Myrm's memory system is the most complete implementation of the Agentic Memory Operations (AMO) paradigm — a 42+ module cognitive system that persists across sessions, learns from every interaction, and proactively surfaces insights.
+Myrm's memory system implements the Agentic Memory Operations (AMO) paradigm — a 42+ module cognitive system that persists across sessions, learns from every interaction, and proactively surfaces insights.
 
 ## Memory Types
 
@@ -317,7 +317,7 @@ Myrm uses a **No-Op Default (Strict Precision)** paradigm:
 
 ## Dynamic Age Warning (Hallucination Guard)
 
-Retrieving outdated information (like a file path from a month ago) causes naive Agents to blindly use broken context and fail repeatedly.
+Retrieving outdated information (like a file path from a month ago) causes an agent to blindly use broken context and fail repeatedly.
 
 Myrm's memory retriever injects human-readable age labels (e.g., "today", "3 days ago", "2 months ago") and relevance scores into every loaded episodic/semantic memory. The age reflects the most recent modification — if a memory was updated yesterday, it shows "yesterday" regardless of creation date. Furthermore, if the system detects sensitive time-decaying assets (like code paths), it dynamically prepends a `[CRITICAL WARNING]` instructing the LLM: *"This path may be outdated. You MUST use Read/Grep tools to verify its existence before making code assumptions."* This effectively immunizes the Agent against RAG-induced code hallucinations.
 
