@@ -167,17 +167,15 @@ Myrm 在**长驻交互式 bash 会话**中执行命令（而非每次调用新�
 
 阻塞或吞 stdin 的命令（`cat`、`ssh`、`python -c "input()"`、`tail -f`）会永久毒化长驻 shell——后续输出与标记全被吞掉。Myrm 检测并透明恢复：
 
-- **超时自愈**：超时命令 kill 整个进程组并标记会话为 `TERMINATED`；下一条 execute/stream 调用**透明重建**会话（env/cwd 重新注入）
+- **超时自愈**：超时命令 kill 整个进程组并标记会话为 `TERMINATED`；下一条命令**透明重建**会话（env/cwd 重新注入）
 - **边界损坏检测**：吞 stdin 命令把输出标记回显成原始文本时，exit-code 字段解析失败 → 触发 `parse_failed` 标志 → 走同一 kill + 重建路径，绝不把错乱半截输出返回给 LLM
-- **双路径一致**：`execute` 与 `execute_stream`（实时 SSE）均触发自愈
-
 ### 会话级防线
 
 - **随机命令标记**（`secrets.token_hex`）分隔输出，用户输出永不碰撞固定分隔符——杜绝截断误判
 - **`bash -n` 语法预检**：未闭合 heredoc/括号在触碰长驻进程前拦截
 - **`exit()` 拦截函数**：尾部 `exit N` 从命令块返回而非终止 shell——cwd/env 不丢
 - **块内 rc 捕获 + `EXIT` trap**：即使 `set -e` errexit 崩溃也输出完整标记对与真实退出码
-- **实时 PII 脱敏**：主机路径与凭证 token 在 `execute` 与 SSE 流双路径掩码一致
+- **实时 PII 脱敏**：实时输出按整行脱敏主机路径与凭证 token，分多次读到的密钥也不会以半截脱敏的形态露出
 
 ### 后台任务留下的进程
 
@@ -274,7 +272,7 @@ Agent 有可配置迭代上限（默认 50），阈值基于图递归限制动�
 
 任何破坏性文件操作前，`SnapshotInterceptor` 自动快照：
 
-- 覆盖文件写入、删除、补丁与 bash 命令（`file_write`、`file_delete`、`patch_file`、`bash`）
+- 覆盖文件写入与编辑、删除和 bash 命令（`file_write`、`file_delete`、`bash`）
 - 每轮去重防冗余快照
 - 快照支持 GUI 一键回滚
 

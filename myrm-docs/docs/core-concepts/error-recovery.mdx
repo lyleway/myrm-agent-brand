@@ -167,17 +167,15 @@ Env values are injected into bash using **ANSI-C quoting (`$'…'`)**, so a valu
 
 A blocking or stdin-swallowing command (`cat`, `ssh`, `python -c "input()"`, `tail -f`) can permanently poison a long-lived shell — later output and markers are all swallowed. Myrm detects and recovers transparently:
 
-- **Timeout self-heal**: a timed-out command kills the whole process group and marks the session `TERMINATED`; the very next execute/stream **transparently rebuilds** the session with env/cwd re-injected
+- **Timeout self-heal**: a timed-out command kills the whole process group and marks the session `TERMINATED`; the very next command **transparently rebuilds** the session with env/cwd re-injected
 - **Boundary corruption detection**: when stdin-swallowing echoes the output marker back as raw text, the exit-code field fails to parse → `parse_failed` flag → same kill-and-rebuild path, never returning garbled half-output to the LLM
-- **Dual-path consistency**: both `execute` and `execute_stream` (real-time SSE) trigger self-healing
-
 ### Session-Level Defenses
 
 - **Random per-command markers** (`secrets.token_hex`) separate output so user output can never collide with a fixed delimiter — no truncation misjudgment
 - **`bash -n` syntax pre-check** intercepts unterminated heredocs/parens before touching the long-lived process
 - **`exit()` interceptor**: a trailing `exit N` returns from the command block instead of killing the shell — cwd/env survive
 - **Block-level RC capture + `EXIT` trap**: even `set -e` errexit crashes emit a complete marker pair and the real exit code
-- **Real-time PII scrubbing**: host paths and credential tokens are masked identically on both the `execute` and SSE stream paths
+- **Real-time PII scrubbing**: host paths and credential tokens are masked in the live output on whole lines, so a secret that arrives split across reads is never shown half-redacted
 
 ### Background Jobs That Leave Processes Behind
 
@@ -274,7 +272,7 @@ Weak models often **ignore tool feedback**: after a tool returns a clear, unreco
 
 Before any destructive file operation, `SnapshotInterceptor` automatically takes a snapshot:
 
-- Covers file writes, deletes, patches and bash commands (`file_write`, `file_delete`, `patch_file`, `bash`)
+- Covers file writes and edits, deletes and bash commands (`file_write`, `file_delete`, `bash`)
 - Per-turn deduplication prevents redundant snapshots
 - Snapshots enable single-click rollback in the GUI
 
