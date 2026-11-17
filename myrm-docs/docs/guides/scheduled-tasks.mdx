@@ -138,7 +138,7 @@ Hover over the badge to see the exact last tick timestamp and error count.
 | **WeCom group bot hooks** | Paste a `qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...` URL — auto-detected, sends **`msgtype=markdown`** with bold headers and status emoji; retry with exponential backoff; validates `errcode` responses |
 | **Inline IM routing** | Script tasks show a channel selector at creation time — pick Telegram/Slack/Feishu/Discord directly, no extra steps |
 | **[SILENT] skip** | When there's nothing actionable, the agent responds `[SILENT]` to skip notification |
-| **Failure alerts** | Separate `failure_webhook_url` for ops alerting |
+| **Failure alerts** | Separate `failure_webhook_url` for ops alerting; a task the system pauses after failures also sends you a push notification, whatever its delivery settings |
 
 ### Script Delivery (Inline Channel Selection)
 
@@ -237,7 +237,7 @@ The `POST /cron/jobs` and `PATCH /cron/jobs/:id` endpoints accept an `acceptance
 | 7 | Expires At | Auto-stops at expiration datetime, push notification sent |
 | 8 | PreFlight Condition | Sandboxed probe script must pass before execution |
 | 9 | No-content Skip | Heartbeat skips LLM call when all sections empty |
-| 10 | Failure Alert Cooldown | Even failure alerts have cooldown periods |
+| 10 | Failure Alert Cooldown | Even failure alerts have cooldown periods; the failure that pauses a task is always alerted at once |
 
 ## Incremental Monitoring
 

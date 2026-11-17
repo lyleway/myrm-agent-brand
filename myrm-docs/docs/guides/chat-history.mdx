@@ -64,7 +64,7 @@ Export any conversation directly from the sidebar menu or the chat header export
 - **Self-contained HTML** — Single-file offline page with inlined CSS and no external CDN dependencies; features `@media print` dark-mode inversion (pure `#ffffff` background with `#000000` text) to eliminate paper ink waste. Links in the conversation stay clickable only when they point to `http(s)`, `mailto`, `tel`, or a relative address — anything else, such as a `javascript:` link, is shown as plain text — and text keeps at least a 4.5:1 contrast ratio in both light and dark themes.
 - **JSON** — Full structured messages, tool calls, and execution metadata for automated analysis or migration.
 - **High-Definition PNG Image** — Crisp Retina 2x full conversation screenshot powered by an in-memory `onclone` virtual DOM sandbox (zero offscreen DOM pollution, zero negative-coordinate blank screen clipping).
-- **Session Event Log Pack (.zip)** — Complete audit bundle with full message trajectory, artifacts, and a tamper-evident `manifest.json` containing SHA-256 integrity digests for all archived files.
+- **Session Event Log Pack (.zip)** — Complete audit bundle with full message trajectory, artifacts, and an integrity `manifest.json` listing the SHA-256 digest of every archived file. The manifest sits in the same archive and is not signed, so it catches accidental changes, not forgery.
 
 ### Client-Side Privacy Redaction
 

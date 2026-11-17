@@ -138,7 +138,7 @@ Daily 模式零额外存储（复用已有执行记录），不影响 Prompt Cac
 | **企业微信群机器人 Hook** | 粘贴 `qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...` URL 即自动识别，发送 **`msgtype=markdown`** 富文本（粗体标题+状态 emoji）；指数退避重试；校验 `errcode` 响应 |
 | **内联 IM 直投** | 脚本任务创建时直接选择投递渠道（Telegram/Slack/飞书/Discord），无需额外步骤 |
 | **[SILENT] 跳过** | 无可执行内容时 Agent 回复 `[SILENT]` 跳过通知 |
-| **失败告警** | 独立 `failure_webhook_url` 运维告警 |
+| **失败告警** | 独立 `failure_webhook_url` 运维告警；任务因失败被系统自动暂停时，无论投递如何设置，都会推送通知告知你 |
 
 ### 脚本投递（内联渠道选择）
 
@@ -237,7 +237,7 @@ Daily 模式零额外存储（复用已有执行记录），不影响 Prompt Cac
 | 7 | Expires At | 到期 datetime 自动停，推送通知告知用户 |
 | 8 | PreFlight Condition | 沙箱探测脚本通过才执行 |
 | 9 | No-content Skip | 各节为空时心跳跳过 LLM |
-| 10 | Failure Alert Cooldown | 失败告警也有冷却 |
+| 10 | Failure Alert Cooldown | 失败告警也有冷却；导致任务被自动暂停的那次失败不受冷却限制，立即告警 |
 
 ## 增量监控
 
