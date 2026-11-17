@@ -64,6 +64,8 @@ const UNDELIVERED_WORDS = [
   'Org Marketplace', 'Enterprise Marketplace', '企业级Marketplace', '组织集市',
   // 代码里没有的能力：正交双审评审器、发布审计回执
   '正交双审', '正交盲审', 'Dual orthogonal review', 'Reviewer B', '不可篡改审计回执', 'immutable audit receipt',
+  // 代码里没有的保证：安全决策留痕只是会话内的追加列表，没有防篡改机制；迁移引擎遇到已应用迁移的 SHA-256 不一致只写警告日志，不阻断
+  'immutable causal accountability', '不可篡改因果追溯', 'SHA-256 tamper-proof', 'SHA-256 防篡改',
   // 代码里没有摄像头视觉输入：语音会话只在按住说话时自动截屏
   'Camera+PTT', 'sees camera', '摄像头+PTT', '能看摄像头',
   // 无生产调用方的能力：已安装技能的供应链重扫与自动隔离、技能 SHA-256 哈希锁

@@ -797,7 +797,7 @@
           "feature": "Harness 升级契约 · 稳定 API + CI 门禁 + 防提权天花板",
           "hermes": "插件契约只增不改，弃用须保留至少两个次版本，并用冻结的外部插件夹具测试；无全局插件 API 版本号；目录准入会拒绝覆盖核心的插件",
           "openclaw": "插件兼容注册表（每个契约记录状态与归属，移除前保留命名适配层）；lint 门禁禁止扩展依赖核心内部（plugin-sdk 边界、禁止跨扩展导入）；所有插件 API 均标注为实验性",
-          "myrmAgent": "独立 myrm_agent_harness.api 集成面 + CI 门禁 · 运行时单向收敛天花板（Least Privilege Ceiling：Agent 预设只能收紧不能放宽，YOLO 强制用户双锁）· Marketplace 导入脱敏 + AST CI 静态提权阻断 · 零运维数据库迁移引擎（SHA-256 防篡改 + 5种幂等跳过 + Baseline 初始化）· 升级前自动热备份 + 损坏自动恢复 · Agent 配置快照回滚（保留 MCP 配置）"
+          "myrmAgent": "独立 myrm_agent_harness.api 集成面 + CI 门禁 · 运行时单向收敛天花板（Least Privilege Ceiling：Agent 预设只能收紧不能放宽，YOLO 强制用户双锁）· Marketplace 导入脱敏 + AST CI 静态提权阻断 · 零运维数据库迁移引擎（SHA-256 校验和漂移警告 + 5种幂等跳过 + Baseline 初始化）· 升级前自动热备份 + 损坏自动恢复 · Agent 配置快照回滚（保留 MCP 配置）"
         },
         "benchmarkProfile": {
           "feature": "基准评测 Headless Profile · 公平标准化评测",

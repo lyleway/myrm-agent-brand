@@ -179,7 +179,7 @@ For B2B teams, the Control Plane provides full organization lifecycle management
 - **RBAC**: Owner / Admin / Member roles with atomic permission checks
 - **Idempotent membership**: Adding the same user twice safely returns existing record
 - **One-click offboarding**: When an employee leaves, admin freezes their sandbox, backs up the volume, and transfers it to the successor — all in one operation
-- **Immutable audit trail**: Every offboarding action is logged for compliance
+- **Audit log**: Every offboarding action is logged for compliance
 - **Cross-org protection**: A user cannot silently belong to two organizations
 - **3-way revocation symmetry**: Removing a member instantly clears their org MCP servers, managed approval policy, and model whitelist (fire-and-forget fan-out). If the sandbox is sleeping, residual governance is automatically cleared on wake — no permission ghost window
 - **Archive retention auto-sweep**: Offboard archives are automatically purged after the organization's configured retention period (`archive_retention_days`, default 365), keeping compliance retention without disk bloat

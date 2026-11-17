@@ -797,7 +797,7 @@
           "feature": "Harness upgrade contract · stable API + CI import gate + Privilege Ceiling",
           "hermes": "Additive-only plugin contract with a two-minor-release deprecation window, tested against frozen external-plugin fixtures; no global plugin API version; catalog admission rejects core overrides",
           "openclaw": "Plugin compatibility registry (status and owner per contract, named adapters before removal); lint gates keep extensions off core internals (plugin-sdk boundary, no cross-extension imports); all plugin APIs are labeled experimental",
-          "myrmAgent": "Dedicated myrm_agent_harness.api surface + CI gate · Runtime Least Privilege Ceiling (Agent overrides can only tighten security, never relax; YOLO enforced via user double-lock) · Marketplace import sanitization + AST CI capability escalation gate · Zero-ops DB migration engine (SHA-256 tamper-proof + 5 idempotent skip patterns + Baseline init) · Pre-upgrade auto hot-backup + auto-recovery from corruption · Agent config snapshot rollback (preserves MCP config)"
+          "myrmAgent": "Dedicated myrm_agent_harness.api surface + CI gate · Runtime Least Privilege Ceiling (Agent overrides can only tighten security, never relax; YOLO enforced via user double-lock) · Marketplace import sanitization + AST CI capability escalation gate · Zero-ops DB migration engine (SHA-256 checksum drift warnings + 5 idempotent skip patterns + Baseline init) · Pre-upgrade auto hot-backup + auto-recovery from corruption · Agent config snapshot rollback (preserves MCP config)"
         },
         "benchmarkProfile": {
           "feature": "Benchmark headless profile · fair standardized eval",
