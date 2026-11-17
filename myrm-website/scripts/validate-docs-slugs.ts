@@ -6,7 +6,7 @@
  * - myrm-docs/docs.json, myrm-docs/docs 下全部 .mdx
  *
  * [OUTPUT]
- * - collectDocsViolations: 一个 Mintlify 项目的全部文档契约违规与摘要行用的页数（可选 docsRoot，默认本仓 myrm-docs）；只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行
+ * - collectDocsViolations: 一个 Mintlify 项目的全部文档契约违规与摘要行用的页数（可选 docsRoot，默认本仓 myrm-docs）；只有直接运行本文件才打印并以非零退出码失败（命令行第一个参数可指定 docsRoot），被 import 时不执行
  * - CI 校验：营销外链 slug 存在、MDX 文件存在、磁盘 MDX 无 orphan、禁止 legacy 域名、已撤回宣称（数字与代码里不存在的能力）、未实测百分比 / 耗时 / 倍数 / 绝对宣称、无具名的竞品断言、竞品对比页的括号内路线图条目号、zh 关键页英文句门禁
  *
  * [POS]
@@ -307,7 +307,7 @@ export function collectDocsViolations(docsRoot: string = DOCS_ROOT): DocsReport 
 }
 
 if (import.meta.main) {
-  const { errors, mintlifyPageCount, mdxFileCount } = collectDocsViolations();
+  const { errors, mintlifyPageCount, mdxFileCount } = collectDocsViolations(process.argv[2]);
   if (errors.length > 0) {
     console.error('Docs slug contract validation failed:\n' + errors.map((e) => `  - ${e}`).join('\n'));
     process.exit(1);

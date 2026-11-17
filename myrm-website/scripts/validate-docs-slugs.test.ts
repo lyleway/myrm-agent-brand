@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { join } from 'node:path';
 import { DOCS_LOCALES, MARKETING_DOC_PATHS, localizedDocsPath } from '../src/lib/docs-contract';
 import { GATE_SAMPLES, type GateName } from './copy-gate-samples';
 import { withScratchTree } from './scratch-tree';
@@ -38,6 +39,19 @@ const { fixtureRoot, report } = withScratchTree({ 'docs.json': DOCS_JSON, ...PAG
   report: collectDocsViolations(root),
 }));
 
+// A project that drifted from the contract: the navigation lists a single language and no marketing page, a page
+// sits on disk outside the navigation, and the desktop app page has no mobile hub section in en and a section
+// whose slug is not the link anchor in zh.
+const drift = withScratchTree(
+  {
+    'docs.json': JSON.stringify({ navigation: { languages: [{ language: 'en', tabs: [{ groups: [{ pages: [] }] }] }] } }),
+    'docs/getting-started/orphan.mdx': '# Orphan\n',
+    'docs/getting-started/desktop-app.mdx': '# Desktop app\n',
+    'docs/zh/getting-started/desktop-app.mdx': '## 错误 Mobile Hub\n',
+  },
+  (root) => collectDocsViolations(root).errors,
+);
+
 function reported(gate: GateName, file: string): boolean {
   return report.errors.some((m) => m.startsWith(GATE_SAMPLES[gate].messagePrefix) && m.includes(`in myrm-docs/${file}`));
 }
@@ -62,13 +76,48 @@ describe('validate-docs-slugs', () => {
     expect(zhEnglishProseReported(ZH_OTHER_REL)).toBe(false);
   });
 
-  test('navigation, pages and headings are read from the given root', () => {
-    expect(report.errors.some((m) => m.startsWith('Missing MDX file for ') && m.includes(fixtureRoot))).toBe(true);
+  test('a navigation entry is reported missing only when its page is absent from the given root', () => {
+    for (const absent of ['docs/getting-started/desktop-app', 'docs/zh/getting-started/desktop-app']) {
+      expect(report.errors).toContain(`Missing MDX file for ${absent}: ${join(fixtureRoot, `${absent}.mdx`)}`);
+    }
+    for (const present of [OTHER_PAGE, `docs/${ZH_OTHER_REL}`].map((page) => page.replace(/\.mdx$/, ''))) {
+      expect(report.errors.some((m) => m.startsWith(`Missing MDX file for ${present}:`))).toBe(false);
+    }
+  });
+
+  test('the mobile hub page is read from the given root', () => {
     expect(report.errors).toContain('Mobile hub target doc not found: docs/getting-started/desktop-app.mdx');
   });
 
   test('reports the page counts the summary line prints', () => {
     expect(report.mintlifyPageCount).toBe(new Set(NAVIGATION_PAGE_IDS.flat()).size);
     expect(report.mdxFileCount).toBe(Object.keys(PAGES).length);
+  });
+});
+
+describe('validate-docs-slugs: a project that drifted from the contract', () => {
+  test('a navigation that is not exactly the docs languages is reported', () => {
+    const wording = `docs.json navigation.languages must be exactly ${DOCS_LOCALES.join(', ')} (found en)`;
+    expect(drift.some((m) => m.startsWith(wording))).toBe(true);
+  });
+
+  test.each(DOCS_LOCALES)('%s: marketing pages missing from the navigation are reported', (locale) => {
+    for (const marketingPath of MARKETING_DOC_PATHS) {
+      const urlPath = localizedDocsPath(marketingPath, locale);
+      expect(drift).toContain(`Marketing path ${urlPath} (${locale}) is not listed in myrm-docs/docs.json`);
+    }
+  });
+
+  test('a page on disk outside the navigation is reported as an orphan', () => {
+    expect(drift).toContain('Orphan MDX (on disk but not in docs.json navigation): docs/getting-started/orphan');
+  });
+
+  test('a desktop app page without a mobile hub section is reported', () => {
+    expect(drift).toContain('No "## ...Mobile Hub..." section heading found in docs/getting-started/desktop-app.mdx');
+  });
+
+  test('a mobile hub heading whose slug is not the link anchor is reported', () => {
+    const wording = 'Anchor mismatch in docs/zh/getting-started/desktop-app.mdx: heading "错误 Mobile Hub"';
+    expect(drift.some((m) => m.startsWith(wording))).toBe(true);
   });
 });

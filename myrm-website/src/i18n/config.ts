@@ -3,7 +3,7 @@
  * - 无运行时依赖
  *
  * [OUTPUT]
- * - locales / defaultLocale / defaultTimeZone: i18n 常量 SSOT
+ * - locales / Locale / defaultLocale / defaultTimeZone: i18n 常量与 locale 类型 SSOT
  *
  * [POS]
  * 营销站 locale 配置单一入口。
