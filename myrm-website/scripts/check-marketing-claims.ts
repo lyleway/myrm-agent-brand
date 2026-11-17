@@ -7,7 +7,7 @@
  * - myrm-agent/myrm-agent-frontend/locales/*.json（公开仓库的应用内文案）
  *
  * [OUTPUT]
- * - collectClaimViolations: 全部宣称违规与应用内 locale 文件数（可选 roots，默认 monorepo 布局）；只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行
+ * - collectClaimViolations: 全部宣称违规与应用内 locale 文件数（可选 roots，默认 monorepo 布局）；只有直接运行本文件才打印并以非零退出码失败（命令行第一个参数可指定 monorepo 根），被 import 时不执行
  * - 校验：官网上的**数量型宣称**必须与代码 SSOT 一致；轮播磁贴的 stat 不得是百分比
  *   （读起来就是实测结论）；官网不得出现未交付能力的宣称；
  *   应用内文案不得含未实测百分比、耗时、倍数与绝对准确率宣称
@@ -26,25 +26,28 @@ import { appendCopyViolations } from './copy-gates';
 import { COUNT_CLAIMS } from './marketing-claim-registry';
 
 const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
-const WEBSITE_ROOT = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-website');
 
 /** 轮播磁贴的 stat 不得是百分比：百分数读起来就是实测结论，磁贴只放计数、规格或机制短语。 */
 const STAT_PERCENT = /^\s*\d+(?:\.\d+)?\s?[%％]\+?\s*$/;
 
-/** 公开仓库的应用内文案（前端 locales，每个语种一个 JSON）。 */
-const OSS_LOCALES_DIR = join(REPO_ROOT, 'myrm-agent', 'myrm-agent-frontend', 'locales');
-
-/** 守门读取的三处目录；默认是 monorepo 布局，夹具测试把它们指向临时目录。 */
+/** 守门读取的三处目录。 */
 interface ClaimRoots {
   /** 注册表里代码锚点的相对路径从这里起算。 */
   repoRoot: string;
   /** 官网包，`locales/{zh,en}.json` 是被守门的宣称。 */
   websiteRoot: string;
-  /** 公开仓库的应用内 locales 目录。 */
+  /** 公开仓库的应用内 locales 目录（前端 locales，每个语种一个 JSON）。 */
   ossLocalesDir: string;
 }
 
-const DEFAULT_ROOTS: ClaimRoots = { repoRoot: REPO_ROOT, websiteRoot: WEBSITE_ROOT, ossLocalesDir: OSS_LOCALES_DIR };
+/** 三处目录都按 monorepo 布局从根推出：默认是本仓所在的根，命令行参数把整套布局指向别处。 */
+function claimRootsFrom(repoRoot: string = REPO_ROOT): ClaimRoots {
+  return {
+    repoRoot,
+    websiteRoot: join(repoRoot, 'myrm-agent-brand', 'myrm-website'),
+    ossLocalesDir: join(repoRoot, 'myrm-agent', 'myrm-agent-frontend', 'locales'),
+  };
+}
 
 interface ClaimReport {
   errors: string[];
@@ -101,7 +104,7 @@ function countMatches(text: string, pattern: RegExp): number {
 }
 
 /** 官网宣称与代码事实、应用内文案的全部不一致，连同应用内 locale 文件数（摘要行用）。 */
-export function collectClaimViolations(roots: ClaimRoots = DEFAULT_ROOTS): ClaimReport {
+export function collectClaimViolations(roots: ClaimRoots = claimRootsFrom()): ClaimReport {
   const errors: string[] = [];
   const locales: Record<string, MarketingLocale> = {
     zh: readLocale(roots.websiteRoot, 'zh'),
@@ -220,7 +223,7 @@ export function collectClaimViolations(roots: ClaimRoots = DEFAULT_ROOTS): Claim
 }
 
 if (import.meta.main) {
-  const { errors, ossLocaleFileCount } = collectClaimViolations();
+  const { errors, ossLocaleFileCount } = collectClaimViolations(claimRootsFrom(process.argv[2]));
   if (errors.length) {
     console.error(`[error] 营销宣称守门失败，共 ${errors.length} 条:`);
     for (const e of errors) console.error(`  ${e}`);

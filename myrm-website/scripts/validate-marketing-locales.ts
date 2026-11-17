@@ -9,7 +9,7 @@
  * - scripts/compare-cell-markers.ts (POS: 对比表竞品格 `_no` / `_yes` 标记契约)
  *
  * [OUTPUT]
- * - collectLocaleViolations: 官网包 locales 的全部契约违规（可选 root，默认本官网）；只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行
+ * - collectLocaleViolations: 官网包 locales 的全部契约违规（可选 root，默认本官网）；只有直接运行本文件才打印并以非零退出码失败（命令行第一个参数可指定 root），被 import 时不执行
  * - CI 校验：manifest 键存在、Bento/对比/轮播/用例/FAQ/集成键完整、integration chip 长度、legal 法务键、cloud 全键契约与 CP catalog/plans 对齐、notFound 键、locales 无 legacy URL、已撤回宣称（数字与代码里不存在的能力）与未实测百分比/耗时/倍数/绝对准确率宣称、无具名的竞品断言、加粗标记成对且只出现在经 Emphasis 渲染的字段、对比表竞品格的下划线前缀只允许整串 `_no` / `_yes`、文案不含原生 emoji、文案不含逐功能测试计数
  *
  * [POS]
@@ -377,7 +377,7 @@ export function collectLocaleViolations(root: string = ROOT): string[] {
 }
 
 if (import.meta.main) {
-  const errors = collectLocaleViolations();
+  const errors = collectLocaleViolations(process.argv[2]);
   if (errors.length > 0) {
     console.error('Marketing locale validation failed:\n' + errors.join('\n'));
     process.exit(1);
