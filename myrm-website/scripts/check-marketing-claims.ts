@@ -8,6 +8,7 @@
  *
  * [OUTPUT]
  * - collectClaimViolations: 全部宣称违规与应用内 locale 文件数（可选 roots，默认 monorepo 布局）；只有直接运行本文件才打印并以非零退出码失败（命令行第一个参数可指定 monorepo 根），被 import 时不执行
+ * - MISATTRIBUTED_PHRASES, UNDELIVERED_WORDS: 守门拦截的归属拔高措辞与未交付能力词；夹具测试各取一条植入官网文案
  * - 校验：官网上的**数量型宣称**必须与代码 SSOT 一致；轮播磁贴的 stat 不得是百分比
  *   （读起来就是实测结论）；官网不得出现未交付能力的宣称；
  *   应用内文案不得含未实测百分比、耗时、倍数与绝对准确率宣称
@@ -58,10 +59,10 @@ interface ClaimReport {
  * 归属拔高词：把**我方内部对照实验**说成竞品实测的措辞。
  * 例如把自家的对照通道称作「竞品式通道」，读者会误以为对照数据来自竞品。
  */
-const MISATTRIBUTED_PHRASES = ['竞品式通道', 'capped channel matched'];
+export const MISATTRIBUTED_PHRASES = ['竞品式通道', 'capped channel matched'];
 
 /** 未交付能力词：出现即说明官网把路线图当现货宣传。 */
-const UNDELIVERED_WORDS = [
+export const UNDELIVERED_WORDS = [
   '外设状态总线', 'Peripheral State Bus', '开放 Vault', '热词', 'YoooClaw', '无损迁移',
   '环回内录', 'mDNS', 'UPnP', '出厂订阅', 'factory-subscribed',
   'Org Marketplace', 'Enterprise Marketplace', '企业级Marketplace', '组织集市',
