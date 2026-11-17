@@ -205,6 +205,7 @@ Myrm 把渠道当产品能力，而不是桥：
 | **类型精确的代码导航** | DeepSeek-Harness（`lsp` 工具）、OpenCode（文档记载的实验性 `lsp` 工具） | 语言服务器解析类型，装了服务器的语言都能覆盖。Myrm 没有内置的代码导航工具：靠 grep 与 glob 检索，需要符号与调用路径查询时，接入集成目录里的代码图谱 MCP 服务。需要跨多种语言的精确引用时，先用它们的语言服务器工具。 |
 | **从 Git worktree 或仓库开始任务** | OpenClaw、OpenCode、Codex | 它们可以把任务放进隔离的 Git worktree：OpenClaw、OpenCode 在新会话界面里选，Codex 用命令行选项 `--worktree`；OpenClaw 还能从粘贴的仓库地址开始。Myrm 在输入框下方只提供一行工作目录（选与不选都不拦输入，目录对第一条消息就生效）；这一步没有 worktree 或仓库目的地。 |
 | **原生手机应用** | OpenClaw | OpenClaw 提供 macOS、iOS、Android、Windows 与 Linux 原生应用。Myrm 的手机路线是可安装的网页应用（PWA）。 |
+| **界面语言覆盖** | Hermes、OpenClaw、OpenCode | Myrm 的界面与文档只有英文与简体中文两种。截至 2026-11-16 它们的仓库里：Hermes 有 16 个非英文界面语言包，另有终端界面语言包；OpenClaw 有 22 个非英文 Control UI 语言；OpenCode 有 17 个非英文应用语言包；Codex、Pi、DeepSeek-Harness 按路径检索未见界面语言包。需要其他界面语言时，先从它们开始。Myrm 的取舍：27 个内置智能体的名称与描述都有中英两版，CI 的 i18n 门禁会拦下任一语言缺 key 的改动。 |
 | **预览与限定记忆清除范围** | OpenClaw、Codex | OpenClaw 的 `memory forget` 可预览清除结果（`--dry-run`）、按参与者或钩子来源选择会话，并让已遗忘的会话不再被重新学习；Codex 的整理阶段会保留那些证据只被部分删除的记忆中仍有依据的部分。Myrm 删除单个对话时显示条数，由多个对话合成的记忆只要其中一个对话被删就整条删除；没有清除预览、没有按参与者或来源选择，清空回收站与 30 天自动清理也不显示条数。 |
 | **转向一条排队消息为即时介入** | Hermes、OpenClaw、OpenCode | 它们支持在界面上一键把已排队的消息提升为即时转向（Steer）。Myrm 的转向队列已在服务端运行时层面持久化（跨长任务和网络抖动不丢），但排队消息目前需撤回编辑后重新发送为即时转向，尚无一键提升按钮。Pi 在中止时把排队文字退回编辑框，而 Myrm 的 Stop 会连同运行已接收但还没读的指令一起结束。 |
 | **情感化与零配置上手** | Muse、Today、GrokBot、Instinct、Dots | 3D 形象、平静语气、称呼仪式、消息反应与消费级首启体验更强。部分在路线图里，未交付前不冒充已支持。 |
@@ -225,5 +226,7 @@ Myrm 把渠道当产品能力，而不是桥：
 | **OpenClaw** | 工作区上下文（USER.md）映射为 Myrm 记忆规则。MCP server 直接重连。 |
 | **Codex / Claude Code** | CLI 工作流映射为 Goal Mode + cron；`.claude/skills/`、插件包与 MCP 配置可导入；BYOK Key 直接转移。 |
 | **DeepSeek Harness** | BYOK 模型与 MCP 工具直接沿用；DSH 专用插件需按 `SKILL.md` 或 MCP 重新挂载。 |
+| **Pi** | BYOK 提供商 Key 在 Myrm 里重新填写，MCP 服务直接重连。`SKILL.md` 技能（Pi 读取 `.pi/skills` 与 `.agents/skills`）可按文件夹或 ZIP 导入；Pi 的扩展与插件带不走，需按 `SKILL.md` 或 MCP 重新挂载。 |
+| **OpenCode** | BYOK 提供商与 MCP 服务直接沿用；`.opencode/skills`、`.claude/skills`、`.agents/skills` 里的 `SKILL.md` 技能可按文件夹或 ZIP 导入；OpenCode 插件带不走，需按 `SKILL.md` 或 MCP 重新挂载。 |
 
 > Myrm 支持 **SaaS 云端**、**自托管 WebUI**、**桌面客户端** 三种部署。技能与记忆可通过 GUI 迁移向导跟随（桌面端 / 本地 WebUI）。

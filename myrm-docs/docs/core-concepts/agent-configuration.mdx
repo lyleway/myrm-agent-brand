@@ -60,7 +60,7 @@ This is the combination Myrm focuses on: **agent-scoped MCP runtime enforcement 
 
 All 27 built-in agents ship with **localized names and descriptions in English and Simplified Chinese**. Localization covers the entire UI surface — chat, kanban, memory panels, settings, and every dropdown, picker and `@mention` — so a localized interface never mixes in a raw English agent name.
 
-It also covers **runtime messages the server writes**, not just static UI: delivery-failure notices in the notification center are stored as catalog keys plus parameters and rendered in the reader's language, and in-chat copy (budget-exhausted pause, privacy and safety-gate block reports, execution phase labels) follows the conversation's language. Chinese readers see the original wording; other languages get the English baseline — never a half-translated conversation.
+It also covers **runtime messages the server writes**, not just static UI: delivery-failure notices in the notification center are stored as catalog keys plus parameters and rendered in the reader's language, and in-chat copy (budget-exhausted pause, privacy and safety-gate block reports, execution phase labels) follows the conversation's language. Chinese readers see Chinese wording and English readers see English — never a half-translated conversation.
 
 Industrial-grade i18n gates in CI auto-block untranslated leaks and translation drift across releases, so localization quality stays consistent over time.
 

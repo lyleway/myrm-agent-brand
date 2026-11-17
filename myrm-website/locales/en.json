@@ -1633,7 +1633,7 @@
           "statLabel": "built-in agents × languages",
           "tag1": "Names + descriptions across the full UI",
           "tag2": "CI gates block English leaks & drift",
-          "tag3": "Consistent on 40+ UI surfaces"
+          "tag3": "Consistent on 30+ UI surfaces"
         },
         "humanReview": {
           "label": "Review, one tap away",
