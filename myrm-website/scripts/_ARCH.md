@@ -19,7 +19,7 @@
 | `locale-files.ts` | 核心 | locale JSON 读取（`ROOT`、取自 `src/i18n/config.ts` 的 `LOCALES`、loaders；loaders 的 root 可选，默认官网根）+ 点路径取值与键断言；locale 校验脚本共用 | ✅ |
 | `copy-gates.ts` | 核心 | 文案门禁的唯一接线表：按文案面登记各自要跑的门禁与顺序——官网 locale 八道（legacy URL、已撤回宣称、未实测百分比、未实测性能、无具名竞品断言、加粗标记、原生 emoji、逐功能测试计数），文档站五道通用门禁（legacy URL 至无具名竞品断言）外加竞品对比页的路线图条目号，应用内 locale 两道（未实测百分比、未实测性能）；新增、移除或改接一道文案门禁只改这里，接线测试按「文案面 × 门禁」逐格证明该跑的会拦截、不该跑的不跑；validate-marketing-locales.ts、validate-docs-slugs.ts 与 check-marketing-claims.ts 调用 | ✅ |
 | `copy-gate-samples.ts` | 辅助 | 文案门禁样例库：每道门禁一条会触发它的样例文案与该门禁自己的报错前缀，接线测试与三个校验脚本的夹具测试共用 | ✅ |
-| `scratch-tree.ts` | 辅助 | 夹具测试的临时目录助手：按「相对路径 → 内容」建一棵临时树并给出删除函数，三个校验脚本的夹具测试共用 | ✅ |
+| `scratch-tree.ts` | 辅助 | 夹具测试的临时目录助手：按「相对路径 → 内容」建一棵临时树，在它的根路径上同步运行回调后删除（回调抛错也删除），三个校验脚本的夹具测试共用 | ✅ |
 | `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en 全量；`locales/` 只允许 `en.json` 与 `zh.json`）+ 竞品格标记契约；文案扫描（legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 / 无具名竞品断言 / 加粗标记 / 原生 emoji / 逐功能测试计数）委托 `copy-gates.ts`；cloud 定价对账委托 `cloud-pricing-contract.ts`；`collectLocaleViolations(root?)` 收集全部违规，只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行 | ✅ |
 | `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh 双语，`docs.json` 的 `navigation.languages` 必须恰为 en、zh）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数、无具名竞品断言；竞品对比页另扫括号内的路线图条目号，一律拒绝）委托 `copy-gates.ts`；zh 竞品对比页另过英文句零容忍门禁；`collectDocsViolations(docsRoot?)` 收集全部违规与摘要行用的页数，只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行 | ✅ |
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |

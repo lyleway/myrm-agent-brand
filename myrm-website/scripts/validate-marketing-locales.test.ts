@@ -1,9 +1,9 @@
-import { afterAll, describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { CLOUD_PLAN_KEYS } from '../src/components/marketing/cloud/cloud-marketing-keys';
 import { COMPARE_ROW_KEYS } from '../src/components/marketing/landing/marketing-keys';
 import { GATE_SAMPLES } from './copy-gate-samples';
 import { LOCALES } from './locale-files';
-import { createScratchTree } from './scratch-tree';
+import { withScratchTree } from './scratch-tree';
 import { collectLocaleViolations } from './validate-marketing-locales';
 
 const ROW = COMPARE_ROW_KEYS[0];
@@ -17,13 +17,10 @@ const LOCALE_DOCUMENT = JSON.stringify({
   sample: GATE_SAMPLES.nativeEmoji.text,
 });
 
-const tree = createScratchTree({
-  'locales/en.json': LOCALE_DOCUMENT,
-  'locales/zh.json': LOCALE_DOCUMENT,
-  'locales/de.json': '{}',
-});
-afterAll(tree.dispose);
-const errors = collectLocaleViolations(tree.root);
+const errors = withScratchTree(
+  { 'locales/en.json': LOCALE_DOCUMENT, 'locales/zh.json': LOCALE_DOCUMENT, 'locales/de.json': '{}' },
+  collectLocaleViolations,
+);
 
 describe('validate-marketing-locales', () => {
   test.each(LOCALES)('%s: the site locale copy gates scan the locale file', (locale) => {

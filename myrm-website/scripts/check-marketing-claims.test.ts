@@ -1,10 +1,10 @@
-import { afterAll, describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { collectClaimViolations } from './check-marketing-claims';
 import { GATE_SAMPLES, type GateName } from './copy-gate-samples';
 import { LOCALES } from './locale-files';
 import { COUNT_CLAIMS } from './marketing-claim-registry';
-import { createScratchTree } from './scratch-tree';
+import { withScratchTree } from './scratch-tree';
 
 const APP_LOCALE = 'myrm-agent/myrm-agent-frontend/locales/en.json';
 
@@ -12,17 +12,16 @@ const APP_LOCALE = 'myrm-agent/myrm-agent-frontend/locales/en.json';
 // root does not exist, so every code anchor is reported missing: noise here. The assertions below look only
 // for the messages of the checks under test.
 const SITE_LOCALE = JSON.stringify({ marketing: { highlightsCarousel: { slides: { demo: { stat: '86%' } } } } });
-const tree = createScratchTree({
-  'site/locales/en.json': SITE_LOCALE,
-  'site/locales/zh.json': SITE_LOCALE,
-  'app/en.json': JSON.stringify({ samples: Object.values(GATE_SAMPLES).map((sample) => sample.text) }),
-});
-afterAll(tree.dispose);
-const { errors, ossLocaleFileCount } = collectClaimViolations({
-  repoRoot: join(tree.root, 'repo'),
-  websiteRoot: join(tree.root, 'site'),
-  ossLocalesDir: join(tree.root, 'app'),
-});
+const APP_LOCALE_DOCUMENT = JSON.stringify({ samples: Object.values(GATE_SAMPLES).map((sample) => sample.text) });
+const { errors, ossLocaleFileCount } = withScratchTree(
+  { 'site/locales/en.json': SITE_LOCALE, 'site/locales/zh.json': SITE_LOCALE, 'app/en.json': APP_LOCALE_DOCUMENT },
+  (root) =>
+    collectClaimViolations({
+      repoRoot: join(root, 'repo'),
+      websiteRoot: join(root, 'site'),
+      ossLocalesDir: join(root, 'app'),
+    }),
+);
 
 function reported(gate: GateName): boolean {
   return errors.some((m) => m.startsWith(GATE_SAMPLES[gate].messagePrefix) && m.includes(`in ${APP_LOCALE}`));
