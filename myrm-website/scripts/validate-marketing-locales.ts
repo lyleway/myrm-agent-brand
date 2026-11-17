@@ -7,6 +7,7 @@
  * - scripts/compare-cell-markers.ts (POS: 对比表竞品格 `_no` / `_yes` 标记契约)
  *
  * [OUTPUT]
+ * - collectLocaleViolations: 官网包 locales 的全部契约违规（可选 root，默认本官网）；只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行
  * - CI 校验：manifest 键存在、Bento/对比/轮播/用例/FAQ/集成键完整、integration chip 长度、legal 法务键、cloud 全键契约与 CP catalog/plans 对齐、notFound 键、locales 无 legacy URL、已撤回宣称（数字与代码里不存在的能力）与未实测百分比/耗时/倍数/绝对准确率宣称、无具名的竞品断言、加粗标记成对且只出现在经 Emphasis 渲染的字段、对比表竞品格的下划线前缀只允许整串 `_no` / `_yes`、文案不含原生 emoji、文案不含逐功能测试计数
  *
  * [POS]
@@ -87,43 +88,46 @@ function assertIntegrationChipList(
   }
 }
 
-const errors: string[] = [];
-const integrationChipCounts: Partial<Record<(typeof LOCALES)[number], { llm: number; tools: number }>> = {};
+type Locale = (typeof LOCALES)[number];
+type ChipCounts = { llm: number; tools: number };
 
-// The site ships exactly the locales in i18n/config.ts: a leftover or re-added file would drift unchecked.
-const expectedLocaleFiles = LOCALES.map((locale) => `${locale}.json`).sort();
-const localeFilesOnDisk = readdirSync(join(ROOT, 'locales')).filter((name) => name.endsWith('.json')).sort();
-if (localeFilesOnDisk.join() !== expectedLocaleFiles.join()) {
-  errors.push(
-    `[manifest] locales/ must hold exactly ${expectedLocaleFiles.join(', ')} (found ${localeFilesOnDisk.join(', ')}); the site supports only zh and en`,
-  );
-}
+function appendManifestViolations(root: string, errors: string[]): void {
+  // The site ships exactly the locales in i18n/config.ts: a leftover or re-added file would drift unchecked.
+  const expectedLocaleFiles = LOCALES.map((locale) => `${locale}.json`).sort();
+  const localeFilesOnDisk = readdirSync(join(root, 'locales')).filter((name) => name.endsWith('.json')).sort();
+  if (localeFilesOnDisk.join() !== expectedLocaleFiles.join()) {
+    errors.push(
+      `[manifest] locales/ must hold exactly ${expectedLocaleFiles.join(', ')} (found ${localeFilesOnDisk.join(', ')}); the site supports only zh and en`,
+    );
+  }
 
-const tabRowSet = new Set<string>();
-for (const tabKey of COMPARE_TAB_KEYS) {
-  if (tabKey === 'all') continue;
-  for (const rowKey of COMPARE_TAB_ROWS[tabKey]) {
-    if (tabRowSet.has(rowKey)) {
-      errors.push(`[manifest] duplicate compare row "${rowKey}" in tabs`);
+  const tabRowSet = new Set<string>();
+  for (const tabKey of COMPARE_TAB_KEYS) {
+    if (tabKey === 'all') continue;
+    for (const rowKey of COMPARE_TAB_ROWS[tabKey]) {
+      if (tabRowSet.has(rowKey)) {
+        errors.push(`[manifest] duplicate compare row "${rowKey}" in tabs`);
+      }
+      tabRowSet.add(rowKey);
     }
-    tabRowSet.add(rowKey);
+  }
+  for (const rowKey of COMPARE_ROW_KEYS) {
+    if (!tabRowSet.has(rowKey)) {
+      errors.push(`[manifest] compare row "${rowKey}" missing from category tabs`);
+    }
+  }
+  if (COMPARE_TAB_ROWS.all.length !== COMPARE_ROW_KEYS.length) {
+    errors.push('[manifest] COMPARE_TAB_ROWS.all must list every COMPARE_ROW_KEYS entry');
   }
 }
-for (const rowKey of COMPARE_ROW_KEYS) {
-  if (!tabRowSet.has(rowKey)) {
-    errors.push(`[manifest] compare row "${rowKey}" missing from category tabs`);
-  }
-}
-if (COMPARE_TAB_ROWS.all.length !== COMPARE_ROW_KEYS.length) {
-  errors.push('[manifest] COMPARE_TAB_ROWS.all must list every COMPARE_ROW_KEYS entry');
-}
 
-for (const locale of LOCALES) {
-  const localePath = join(ROOT, 'locales', `${locale}.json`);
-  const localeRaw = readFileSync(localePath, 'utf8');
-  appendCopyViolations('siteLocale', localeRaw, `myrm-website/locales/${locale}.json`, errors);
-
-  const marketing = loadMarketing(locale);
+/** Marketing-namespace keys of one locale; returns the integration chip counts that must agree across locales. */
+function appendMarketingViolations(
+  locale: Locale,
+  marketing: Record<string, unknown>,
+  errors: string[],
+): ChipCounts | undefined {
+  let chipCounts: ChipCounts | undefined;
 
   const advantageItems = getAt(marketing, 'advantages.items');
   if (advantageItems !== null && typeof advantageItems === 'object') {
@@ -254,7 +258,7 @@ for (const locale of LOCALES) {
   const llmRaw = getAt(marketing, 'integrations.llmList');
   const toolsRaw = getAt(marketing, 'integrations.toolsList');
   if (typeof llmRaw === 'string' && typeof toolsRaw === 'string') {
-    integrationChipCounts[locale] = {
+    chipCounts = {
       llm: llmRaw.split(INTEGRATION_LIST_DELIMITER).map((s) => s.trim()).filter(Boolean).length,
       tools: toolsRaw.split(INTEGRATION_LIST_DELIMITER).map((s) => s.trim()).filter(Boolean).length,
     };
@@ -278,7 +282,10 @@ for (const locale of LOCALES) {
     assertKey(locale, marketing, 'marketing', path, errors);
   }
 
-  const cloud = loadCloud(locale);
+  return chipCounts;
+}
+
+function appendCloudViolations(locale: Locale, cloud: Record<string, unknown>, errors: string[]): void {
   for (const planKey of CLOUD_PLAN_KEYS) {
     const base = `pricingPreview.plans.${planKey}`;
     assertKey(locale, cloud, 'cloud', `${base}.name`, errors);
@@ -317,33 +324,62 @@ for (const locale of LOCALES) {
   assertKey(locale, cloud, 'cloud', 'trust.subtitle', errors);
   assertKey(locale, cloud, 'cloud', 'pricingPreview.wuExplainer', errors);
   assertKey(locale, cloud, 'cloud', 'pricingPreview.recommended', errors);
+}
 
-  const notFound = loadNotFound(locale);
+/** Validates one locale document; returns its integration chip counts for the cross-locale parity check. */
+function appendLocaleViolations(root: string, locale: Locale, errors: string[]): ChipCounts | undefined {
+  const localeRaw = readFileSync(join(root, 'locales', `${locale}.json`), 'utf8');
+  appendCopyViolations('siteLocale', localeRaw, `myrm-website/locales/${locale}.json`, errors);
+
+  const chipCounts = appendMarketingViolations(locale, loadMarketing(locale, root), errors);
+  appendCloudViolations(locale, loadCloud(locale, root), errors);
+
+  const notFound = loadNotFound(locale, root);
   for (const path of NOT_FOUND_PATHS) {
     assertKey(locale, notFound, 'notFound', path, errors);
   }
+  return chipCounts;
 }
 
-validateCloudPricingAgainstCp(errors);
-
-const enIntegrationCounts = integrationChipCounts.en;
-const zhIntegrationCounts = integrationChipCounts.zh;
-if (enIntegrationCounts && zhIntegrationCounts) {
-  if (enIntegrationCounts.llm !== zhIntegrationCounts.llm) {
-    errors.push(
-      `[manifest] integrations.llmList chip count mismatch (en=${enIntegrationCounts.llm}, zh=${zhIntegrationCounts.llm})`,
-    );
+function appendChipParityViolations(integrationChipCounts: Partial<Record<Locale, ChipCounts>>, errors: string[]): void {
+  const enIntegrationCounts = integrationChipCounts.en;
+  const zhIntegrationCounts = integrationChipCounts.zh;
+  if (enIntegrationCounts && zhIntegrationCounts) {
+    if (enIntegrationCounts.llm !== zhIntegrationCounts.llm) {
+      errors.push(
+        `[manifest] integrations.llmList chip count mismatch (en=${enIntegrationCounts.llm}, zh=${zhIntegrationCounts.llm})`,
+      );
+    }
+    if (enIntegrationCounts.tools !== zhIntegrationCounts.tools) {
+      errors.push(
+        `[manifest] integrations.toolsList chip count mismatch (en=${enIntegrationCounts.tools}, zh=${zhIntegrationCounts.tools})`,
+      );
+    }
   }
-  if (enIntegrationCounts.tools !== zhIntegrationCounts.tools) {
-    errors.push(
-      `[manifest] integrations.toolsList chip count mismatch (en=${enIntegrationCounts.tools}, zh=${zhIntegrationCounts.tools})`,
-    );
+}
+
+/** Every violation of the marketing locale contract in the website package at `root`. */
+export function collectLocaleViolations(root: string = ROOT): string[] {
+  const errors: string[] = [];
+  appendManifestViolations(root, errors);
+
+  const integrationChipCounts: Partial<Record<Locale, ChipCounts>> = {};
+  for (const locale of LOCALES) {
+    const chipCounts = appendLocaleViolations(root, locale, errors);
+    if (chipCounts) integrationChipCounts[locale] = chipCounts;
   }
+
+  validateCloudPricingAgainstCp(errors, root);
+  appendChipParityViolations(integrationChipCounts, errors);
+  return errors;
 }
 
-if (errors.length > 0) {
-  console.error('Marketing locale validation failed:\n' + errors.join('\n'));
-  process.exit(1);
-}
+if (import.meta.main) {
+  const errors = collectLocaleViolations();
+  if (errors.length > 0) {
+    console.error('Marketing locale validation failed:\n' + errors.join('\n'));
+    process.exit(1);
+  }
 
-console.log(`Marketing locales OK (${LOCALES.join(', ')})`);
+  console.log(`Marketing locales OK (${LOCALES.join(', ')})`);
+}

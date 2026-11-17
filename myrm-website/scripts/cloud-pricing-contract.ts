@@ -5,7 +5,7 @@
  * - scripts/cp-billing-contract.json (POS: 独立仓 CI 定价回退契约)
  *
  * [OUTPUT]
- * - validateCloudPricingAgainstCp: 云定价文案的美元价与 WU 额度必须等于控制面计费目录
+ * - validateCloudPricingAgainstCp: 云定价文案的美元价与 WU 额度必须等于控制面计费目录（root 指定读哪个官网包的 locales，默认本官网）
  *
  * [POS]
  * 云定价与控制面对账；validate-marketing-locales.ts 在 locale 键契约之后调用。
@@ -90,7 +90,8 @@ function parseLocaleWu(raw: unknown): number | null {
   return Number.parseInt(match[1] ?? '', 10);
 }
 
-export function validateCloudPricingAgainstCp(errors: string[]): void {
+/** `root` is the website package whose locale files are reconciled; the billing catalog is always the repo's own. */
+export function validateCloudPricingAgainstCp(errors: string[], root: string = ROOT): void {
   for (const planKey of CLOUD_PLAN_KEYS) {
     let expectedUsd: number;
     let expectedWu: number;
@@ -103,7 +104,7 @@ export function validateCloudPricingAgainstCp(errors: string[]): void {
     }
 
     for (const locale of LOCALES) {
-      const cloud = loadCloud(locale);
+      const cloud = loadCloud(locale, root);
       const priceRaw = getAt(cloud, `pricingPreview.plans.${planKey}.price`);
       const wuRaw = getAt(cloud, `pricingPreview.plans.${planKey}.wu`);
       const localeUsd = parseLocalePriceUsd(priceRaw);

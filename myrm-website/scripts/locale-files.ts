@@ -4,7 +4,7 @@
  * - locales/{zh,en}.json
  *
  * [OUTPUT]
- * - ROOT, LOCALES, loadMarketing, loadCloud, loadNotFound, getAt, assertKey
+ * - ROOT, LOCALES, loadMarketing, loadCloud, loadNotFound（可选 root，默认官网根）, getAt, assertKey
  *
  * [POS]
  * locale JSON 的读取与点路径断言；validate-marketing-locales.ts 与 cloud-pricing-contract.ts 共用。
@@ -16,22 +16,24 @@ import { locales } from '../src/i18n/config';
 export const ROOT = join(import.meta.dir, '..');
 export const LOCALES = locales;
 
-export function loadMarketing(locale: (typeof LOCALES)[number]): Record<string, unknown> {
-  const raw = readFileSync(join(ROOT, 'locales', `${locale}.json`), 'utf8');
-  const json = JSON.parse(raw) as { marketing: Record<string, unknown> };
-  return json.marketing;
+type Locale = (typeof LOCALES)[number];
+type LocaleSection = 'marketing' | 'cloud' | 'notFound';
+
+function loadSection(locale: Locale, section: LocaleSection, root: string): Record<string, unknown> {
+  const raw = readFileSync(join(root, 'locales', `${locale}.json`), 'utf8');
+  return (JSON.parse(raw) as Record<LocaleSection, Record<string, unknown>>)[section];
 }
 
-export function loadCloud(locale: (typeof LOCALES)[number]): Record<string, unknown> {
-  const raw = readFileSync(join(ROOT, 'locales', `${locale}.json`), 'utf8');
-  const json = JSON.parse(raw) as { cloud: Record<string, unknown> };
-  return json.cloud;
+export function loadMarketing(locale: Locale, root: string = ROOT): Record<string, unknown> {
+  return loadSection(locale, 'marketing', root);
 }
 
-export function loadNotFound(locale: (typeof LOCALES)[number]): Record<string, unknown> {
-  const raw = readFileSync(join(ROOT, 'locales', `${locale}.json`), 'utf8');
-  const json = JSON.parse(raw) as { notFound: Record<string, unknown> };
-  return json.notFound;
+export function loadCloud(locale: Locale, root: string = ROOT): Record<string, unknown> {
+  return loadSection(locale, 'cloud', root);
+}
+
+export function loadNotFound(locale: Locale, root: string = ROOT): Record<string, unknown> {
+  return loadSection(locale, 'notFound', root);
 }
 
 export function getAt(obj: Record<string, unknown>, path: string): unknown {

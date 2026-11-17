@@ -7,6 +7,7 @@
  * - myrm-agent/myrm-agent-frontend/locales/*.json（公开仓库的应用内文案）
  *
  * [OUTPUT]
+ * - collectClaimViolations: 全部宣称违规与应用内 locale 文件数（可选 roots，默认 monorepo 布局）；只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行
  * - 校验：官网上的**数量型宣称**必须与代码 SSOT 一致；轮播磁贴的 stat 不得是百分比
  *   （读起来就是实测结论）；官网不得出现未交付能力的宣称；
  *   应用内文案不得含未实测百分比、耗时、倍数与绝对准确率宣称
@@ -32,6 +33,23 @@ const STAT_PERCENT = /^\s*\d+(?:\.\d+)?\s?[%％]\+?\s*$/;
 
 /** 公开仓库的应用内文案（前端 locales，每个语种一个 JSON）。 */
 const OSS_LOCALES_DIR = join(REPO_ROOT, 'myrm-agent', 'myrm-agent-frontend', 'locales');
+
+/** 守门读取的三处目录；默认是 monorepo 布局，夹具测试把它们指向临时目录。 */
+interface ClaimRoots {
+  /** 注册表里代码锚点的相对路径从这里起算。 */
+  repoRoot: string;
+  /** 官网包，`locales/{zh,en}.json` 是被守门的宣称。 */
+  websiteRoot: string;
+  /** 公开仓库的应用内 locales 目录。 */
+  ossLocalesDir: string;
+}
+
+const DEFAULT_ROOTS: ClaimRoots = { repoRoot: REPO_ROOT, websiteRoot: WEBSITE_ROOT, ossLocalesDir: OSS_LOCALES_DIR };
+
+interface ClaimReport {
+  errors: string[];
+  ossLocaleFileCount: number;
+}
 
 /**
  * 归属拔高词：把**我方内部对照实验**说成竞品实测的措辞。
@@ -59,8 +77,8 @@ interface MarketingLocale {
   marketing?: { highlightsCarousel?: { slides?: Record<string, { stat?: string }> } };
 }
 
-function readLocale(loc: string): MarketingLocale {
-  return JSON.parse(readFileSync(join(WEBSITE_ROOT, 'locales', `${loc}.json`), 'utf8'));
+function readLocale(websiteRoot: string, loc: string): MarketingLocale {
+  return JSON.parse(readFileSync(join(websiteRoot, 'locales', `${loc}.json`), 'utf8'));
 }
 
 /** 目录型锚点的正文 = 其中 .py 文件按名排序后的拼接，供 countPattern 对「一个包分多文件」的注册表做结构计数。 */
@@ -82,12 +100,16 @@ function countMatches(text: string, pattern: RegExp): number {
   return allMatches(text, pattern).length;
 }
 
-function main(): void {
+/** 官网宣称与代码事实、应用内文案的全部不一致，连同应用内 locale 文件数（摘要行用）。 */
+export function collectClaimViolations(roots: ClaimRoots = DEFAULT_ROOTS): ClaimReport {
   const errors: string[] = [];
-  const locales: Record<string, MarketingLocale> = { zh: readLocale('zh'), en: readLocale('en') };
+  const locales: Record<string, MarketingLocale> = {
+    zh: readLocale(roots.websiteRoot, 'zh'),
+    en: readLocale(roots.websiteRoot, 'en'),
+  };
 
   for (const claim of COUNT_CLAIMS) {
-    const anchorPath = join(REPO_ROOT, claim.anchor);
+    const anchorPath = join(roots.repoRoot, claim.anchor);
     if (!existsSync(anchorPath)) {
       errors.push(`[${claim.id}] 锚点文件不存在: ${claim.anchor}`);
       continue;
@@ -110,9 +132,8 @@ function main(): void {
       }
     }
     if ('dirCount' in claim && claim.dirCount) {
-      const dir = join(REPO_ROOT, claim.anchor);
       const excluded: readonly string[] = claim.dirCount.exclude;
-      const entries = readdirSync(dir).filter((e) => !excluded.includes(e));
+      const entries = readdirSync(anchorPath).filter((e) => !excluded.includes(e));
       if (entries.length !== claim.expect) {
         errors.push(`[${claim.id}] 锚点目录计数 ${entries.length} ≠ 期望值 ${claim.expect}: ${claim.anchor}`);
         continue;
@@ -186,15 +207,20 @@ function main(): void {
   }
 
   // ⑤ 公开仓库的应用内文案与官网、文档同一组未实测宣称门禁
-  const ossLocaleFiles = existsSync(OSS_LOCALES_DIR)
-    ? readdirSync(OSS_LOCALES_DIR).filter((name) => name.endsWith('.json')).sort()
+  const ossLocaleFiles = existsSync(roots.ossLocalesDir)
+    ? readdirSync(roots.ossLocalesDir).filter((name) => name.endsWith('.json')).sort()
     : [];
-  if (ossLocaleFiles.length === 0) errors.push(`[claims] 应用内 locales 不存在或为空: ${OSS_LOCALES_DIR}`);
+  if (ossLocaleFiles.length === 0) errors.push(`[claims] 应用内 locales 不存在或为空: ${roots.ossLocalesDir}`);
   for (const name of ossLocaleFiles) {
     const relPath = `myrm-agent/myrm-agent-frontend/locales/${name}`;
-    appendCopyViolations('appLocale', readFileSync(join(OSS_LOCALES_DIR, name), 'utf8'), relPath, errors);
+    appendCopyViolations('appLocale', readFileSync(join(roots.ossLocalesDir, name), 'utf8'), relPath, errors);
   }
 
+  return { errors, ossLocaleFileCount: ossLocaleFiles.length };
+}
+
+if (import.meta.main) {
+  const { errors, ossLocaleFileCount } = collectClaimViolations();
   if (errors.length) {
     console.error(`[error] 营销宣称守门失败，共 ${errors.length} 条:`);
     for (const e of errors) console.error(`  ${e}`);
@@ -202,8 +228,6 @@ function main(): void {
   }
   console.log(
     `Marketing claims check OK (${COUNT_CLAIMS.length} count claims, ${MISATTRIBUTED_PHRASES.length} attribution phrases, ` +
-      `${UNDELIVERED_WORDS.length} undelivered words, ${ossLocaleFiles.length} app locale files claim-scanned)`,
+      `${UNDELIVERED_WORDS.length} undelivered words, ${ossLocaleFileCount} app locale files claim-scanned)`,
   );
 }
-
-main();

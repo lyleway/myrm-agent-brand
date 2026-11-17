@@ -15,16 +15,17 @@
 | `native-emoji.ts` | 核心 | locale 文案不得带原生 emoji：各平台渲染不一致，页面用文字或图标组件表达；按行报告默认以 emoji 呈现的字符与把文字符号变成 emoji 的 U+FE0F 选择符，`©`、`™`、箭头与间隔号是普通文字，放行；只扫官网 locale 原文，文档站与应用内 locale 不在其内（`copy-gates.ts` 的接线） | ✅ |
 | `test-count-claims.ts` | 核心 | locale 文案不得带逐功能测试计数：写在功能旁的测试数与通过比会随提交过期，每次回归都得重数；按行拒绝带计数词的测试名词（`300+ … tests`、`44 项 pytest`、`语音与后台任务测试 700+ 项`）、紧贴数字的中文测试名词（`534+ 技能安全测试`；数字与「测试」之间隔着「与 / 和 / 及」的是别的计数，不算）、`E2E 7/7` / `2/2 通过` 类通过比、`3 Chrome E2E`、`E2E 6 场景` 与 `N unit + integration`；各领域的汇总口径（`N tests in this area` / `本项相关测试 N 项`）、端口号、功能数量与紧贴数字的尺寸单位（`50K 行测试日志`）放行；所有量词都有上界，恶意长行不拖慢构建；只扫官网 locale 原文，文档站与应用内 locale 不在其内（`copy-gates.ts` 的接线） | ✅ |
 | `cp-billing-contract.json` | 核心 | 独立仓 CI 云定价回退（对齐 CP catalog/plans） | — |
-| `cloud-pricing-contract.ts` | 核心 | cloud 定价文案（美元价、WU 额度）与 CP `catalog.py`/`plans.py` 数值对账（本地优先读 CP，否则读 contract） | ✅ |
-| `locale-files.ts` | 核心 | locale JSON 读取（`ROOT`、取自 `src/i18n/config.ts` 的 `LOCALES`、loaders）+ 点路径取值与键断言；locale 校验脚本共用 | ✅ |
+| `cloud-pricing-contract.ts` | 核心 | cloud 定价文案（美元价、WU 额度）与 CP `catalog.py`/`plans.py` 数值对账（本地优先读 CP，否则读 contract）；文案所在的官网根可选，默认本官网，夹具测试传临时目录 | ✅ |
+| `locale-files.ts` | 核心 | locale JSON 读取（`ROOT`、取自 `src/i18n/config.ts` 的 `LOCALES`、loaders；loaders 的 root 可选，默认官网根）+ 点路径取值与键断言；locale 校验脚本共用 | ✅ |
 | `copy-gates.ts` | 核心 | 文案门禁的唯一接线表：按文案面登记各自要跑的门禁与顺序——官网 locale 八道（legacy URL、已撤回宣称、未实测百分比、未实测性能、无具名竞品断言、加粗标记、原生 emoji、逐功能测试计数），文档站五道通用门禁（legacy URL 至无具名竞品断言）外加竞品对比页的路线图条目号，应用内 locale 两道（未实测百分比、未实测性能）；新增、移除或改接一道文案门禁只改这里，接线测试按「文案面 × 门禁」逐格证明该跑的会拦截、不该跑的不跑；validate-marketing-locales.ts、validate-docs-slugs.ts 与 check-marketing-claims.ts 调用 | ✅ |
 | `copy-gate-samples.ts` | 辅助 | 文案门禁样例库：每道门禁一条会触发它的样例文案与该门禁自己的报错前缀，接线测试与三个校验脚本的夹具测试共用 | ✅ |
-| `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en 全量；`locales/` 只允许 `en.json` 与 `zh.json`）+ 竞品格标记契约；文案扫描（legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 / 无具名竞品断言 / 加粗标记 / 原生 emoji / 逐功能测试计数）委托 `copy-gates.ts`；cloud 定价对账委托 `cloud-pricing-contract.ts` | ✅ |
-| `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh 双语，`docs.json` 的 `navigation.languages` 必须恰为 en、zh）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数、无具名竞品断言；竞品对比页另扫括号内的路线图条目号，一律拒绝）委托 `copy-gates.ts` | ✅ |
+| `scratch-tree.ts` | 辅助 | 夹具测试的临时目录助手：按「相对路径 → 内容」建一棵临时树并给出删除函数，三个校验脚本的夹具测试共用 | ✅ |
+| `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en 全量；`locales/` 只允许 `en.json` 与 `zh.json`）+ 竞品格标记契约；文案扫描（legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 / 无具名竞品断言 / 加粗标记 / 原生 emoji / 逐功能测试计数）委托 `copy-gates.ts`；cloud 定价对账委托 `cloud-pricing-contract.ts`；`collectLocaleViolations(root?)` 收集全部违规，只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行 | ✅ |
+| `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh 双语，`docs.json` 的 `navigation.languages` 必须恰为 en、zh）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数、无具名竞品断言；竞品对比页另扫括号内的路线图条目号，一律拒绝）委托 `copy-gates.ts`；`collectDocsViolations(docsRoot?)` 收集全部违规与摘要行用的页数，只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行 | ✅ |
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |
 | `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook） | ✅ |
 | `marketing-claim-registry.ts` | 核心 | 数量型宣称注册表（概念 → 代码锚点 → 期望值 → 中英官网取数正则）；新增或调整一条数量宣称只改这里，由 `check-marketing-claims.ts` 消费 | ✅ |
-| `check-marketing-claims.ts` | 核心 | 营销宣称守门：注册表里的数量型宣称对照并列的 `myrm-agent/…` 代码锚点，中英官网每一处对应数字都要与代码一致、已登记句式必须仍能命中；轮播磁贴的 stat 不得是百分比，官网不得含归属拔高措辞与未交付能力词，公开仓库应用内 locales（`myrm-agent-frontend/locales/*.json`）同样经 `copy-gates.ts` 过未实测百分比与耗时/倍数门禁；锚点不在本仓库里，所以在 `brand-check.yml`（并列检出公开仓库）与 `release:website` 的本地 preflight 运行，不进 `bun run build` | ✅ |
+| `check-marketing-claims.ts` | 核心 | 营销宣称守门：注册表里的数量型宣称对照并列的 `myrm-agent/…` 代码锚点，中英官网每一处对应数字都要与代码一致、已登记句式必须仍能命中；轮播磁贴的 stat 不得是百分比，官网不得含归属拔高措辞与未交付能力词，公开仓库应用内 locales（`myrm-agent-frontend/locales/*.json`）同样经 `copy-gates.ts` 过未实测百分比与耗时/倍数门禁；`collectClaimViolations(roots?)` 收集全部违规与应用内 locale 文件数，只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行；锚点不在本仓库里，所以在 `brand-check.yml`（并列检出公开仓库）与 `release:website` 的本地 preflight 运行，不进 `bun run build` | ✅ |
 | `check-fractal-docs.ts` | 核心 | 品牌仓 _ARCH 存在 + 核心文件 IOP 门禁 | ✅ |
 | `docs-contract.test.ts` | 辅助 | docs-contract locale 单测 | — |
 | `desktop-release.test.ts` | 辅助 | desktop-release 解析单测 | — |
@@ -48,6 +49,9 @@
 | `native-emoji.test.ts` | 辅助 | 原生 emoji 门禁单测：灯泡、放大镜、回形针、对勾与叉、带选择符的盾牌与警告符号被拒绝，版权与商标符号、箭头、间隔号、乘号、CJK 文字与数学符号放行，逐行报告行号 | — |
 | `test-count-claims.test.ts` | 辅助 | 逐功能测试计数门禁单测：中英计数句式（含 pytest / vitest 与紧贴数字的中文测试名词）、通过比、E2E 计数与场景数逐类样例被拒绝，各领域汇总口径、端口号、功能数量、隔着连词的维度数、紧贴数字的尺寸单位、表格单元边界与远离数字的 smoke tests 放行，报错带命中片段与行号且每行只报一次，恶意长行保持线性耗时 | — |
 | `copy-gates.test.ts` | 辅助 | 文案门禁接线单测：「官网 locale / 文档站 / 应用内 locale」×「九道门禁」共 27 格，每格用该门禁自己的样例证明：该跑的报出自己的错误（删掉一行接线即失败），不该跑的不报；路线图条目号门禁只在各语言的竞品对比页上跑；干净文案在三个文案面都放行 | — |
+| `validate-marketing-locales.test.ts` | 辅助 | locales 校验夹具测试：临时目录里放最小的 zh/en locale 与一份多余的 locale 文件，证明官网 locale 门禁、竞品格标记契约与云定价对账都报出自己的错误，locale 各段与 `locales/` 清单都读自传入的 root | — |
+| `validate-docs-slugs.test.ts` | 辅助 | 文档站校验夹具测试：临时 Mintlify 项目里证明文档门禁扫描 `docs.json` 与每个页面、路线图条目号门禁只扫竞品对比页，导航、页面与移动端枢纽标题都读自传入的 docsRoot，摘要行用的页数与磁盘一致 | — |
+| `check-marketing-claims.test.ts` | 辅助 | 营销宣称守门夹具测试：临时目录里证明应用内 locale 过未实测百分比与性能两道门禁、不受其他文案面的门禁约束，官网 locale、代码锚点与应用内 locale 目录都读自传入的 roots，摘要行用的应用内 locale 文件数与磁盘一致 | — |
 
 ## 构建链
 

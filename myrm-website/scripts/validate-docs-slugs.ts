@@ -6,6 +6,7 @@
  * - myrm-docs/docs.json, myrm-docs/docs 下全部 .mdx
  *
  * [OUTPUT]
+ * - collectDocsViolations: 一个 Mintlify 项目的全部文档契约违规与摘要行用的页数（可选 docsRoot，默认本仓 myrm-docs）；只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行
  * - CI 校验：营销外链 slug 存在、MDX 文件存在、磁盘 MDX 无 orphan、禁止 legacy 域名、已撤回宣称（数字与代码里不存在的能力）、未实测百分比 / 耗时 / 倍数 / 绝对宣称、无具名的竞品断言、竞品对比页的括号内路线图条目号、zh 关键页英文句门禁
  *
  * [POS]
@@ -26,7 +27,6 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const WEBSITE_ROOT = join(SCRIPT_DIR, '..');
 const BRAND_ROOT = join(WEBSITE_ROOT, '..');
 const DOCS_ROOT = join(BRAND_ROOT, 'myrm-docs');
-const DOCS_JSON = join(DOCS_ROOT, 'docs.json');
 
 const DOCS_SCAN_EXTENSIONS = new Set(['.json', '.mdx', '.md']);
 
@@ -250,8 +250,15 @@ function scanMobileHubHeadingAnchors(docsRoot: string, errors: string[]): void {
   }
 }
 
-function main(): void {
-  const doc = JSON.parse(readFileSync(DOCS_JSON, 'utf8')) as DocsJson;
+interface DocsReport {
+  errors: string[];
+  mintlifyPageCount: number;
+  mdxFileCount: number;
+}
+
+/** Every violation of the docs contract in the Mintlify project at `docsRoot`, plus the page counts the summary prints. */
+export function collectDocsViolations(docsRoot: string = DOCS_ROOT): DocsReport {
+  const doc = JSON.parse(readFileSync(join(docsRoot, 'docs.json'), 'utf8')) as DocsJson;
   const mintlifyPages = collectMintlifyPages(doc);
   const urlPathToPageId = new Map<string, string>();
   for (const pageId of mintlifyPages) {
@@ -277,32 +284,35 @@ function main(): void {
         );
         continue;
       }
-      const mdxPath = join(DOCS_ROOT, `${pageId}.mdx`);
+      const mdxPath = join(docsRoot, `${pageId}.mdx`);
       if (!existsSync(mdxPath)) {
         errors.push(`Missing MDX file for ${pageId}: ${mdxPath}`);
       }
     }
   }
 
-  const diskPageIds = collectMdxPageIds(DOCS_ROOT);
+  const diskPageIds = collectMdxPageIds(docsRoot);
   for (const pageId of diskPageIds) {
     if (!mintlifyPages.has(pageId)) {
       errors.push(`Orphan MDX (on disk but not in docs.json navigation): ${pageId}`);
     }
   }
 
-  scanForbiddenContent(DOCS_ROOT, errors);
-  scanZhEnglishProse(DOCS_ROOT, errors);
-  scanMobileHubHeadingAnchors(DOCS_ROOT, errors);
+  scanForbiddenContent(docsRoot, errors);
+  scanZhEnglishProse(docsRoot, errors);
+  scanMobileHubHeadingAnchors(docsRoot, errors);
 
+  return { errors, mintlifyPageCount: mintlifyPages.size, mdxFileCount: diskPageIds.size };
+}
+
+if (import.meta.main) {
+  const { errors, mintlifyPageCount, mdxFileCount } = collectDocsViolations();
   if (errors.length > 0) {
     console.error('Docs slug contract validation failed:\n' + errors.map((e) => `  - ${e}`).join('\n'));
     process.exit(1);
   }
 
   console.log(
-    `Docs slug contract OK (${MARKETING_DOC_PATHS.length} marketing paths × ${DOCS_LOCALES.length} locales, ${mintlifyPages.size} Mintlify pages, ${diskPageIds.size} MDX files)`,
+    `Docs slug contract OK (${MARKETING_DOC_PATHS.length} marketing paths × ${DOCS_LOCALES.length} locales, ${mintlifyPageCount} Mintlify pages, ${mdxFileCount} MDX files)`,
   );
 }
-
-main();
