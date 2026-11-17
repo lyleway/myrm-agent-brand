@@ -274,7 +274,7 @@ Weak models often **ignore tool feedback**: after a tool returns a clear, unreco
 
 Before any destructive file operation, `SnapshotInterceptor` automatically takes a snapshot:
 
-- Covers file writes, appends, deletes, patches and bash commands (`file_write`, `file_append`, `file_delete`, `patch_file`, `bash`)
+- Covers file writes, deletes, patches and bash commands (`file_write`, `file_delete`, `patch_file`, `bash`)
 - Per-turn deduplication prevents redundant snapshots
 - Snapshots enable single-click rollback in the GUI
 
