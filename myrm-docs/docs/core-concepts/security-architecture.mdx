@@ -321,11 +321,13 @@ Before any LLM invocation or ReAct iteration, user prompts pass through the Inta
 
 ### Prompt Guard (Input-Side)
 
-User messages and project rule files are scanned against 14 categories of prompt-injection patterns (10 English, 4 Chinese). Skill files go through the separate skill scanner described under Skill Installation Security:
+User messages and project rule files are scanned against 14 categories of prompt-injection patterns (10 English, 4 Chinese):
 
 - **Anti-obfuscation**: Leet speak reversal, invisible Unicode stripping, whitespace folding
 - **Bilingual detection**: English and Chinese prompt injection patterns (e.g., "忽略之前的指令")
 - **Two-pass detection**: First on the raw text, then on the normalized text
+
+Skill files go through the separate skill scanner described under Skill Installation Security.
 
 ### Memory Write-Path Scanning
 
