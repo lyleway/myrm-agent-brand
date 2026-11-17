@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   CheckmarkCircle01Icon,
@@ -41,6 +41,15 @@ const PILLAR_ICONS: Record<PillarKey, typeof Brain02Icon> = {
   omnichannel: Shield01Icon,
   security: CpuIcon,
 };
+
+// The pain blocks use one red in both themes: the tint and border are that red thinned with transparency, and the
+// label mixes in the theme ink so it stays readable on the light surface as well as the dark one.
+const PAIN_HUE = 'oklch(0.637 0.237 25.331)';
+const PAIN_BLOCK_STYLE: CSSProperties = {
+  background: `color-mix(in oklab, ${PAIN_HUE} 5%, transparent)`,
+  borderColor: `color-mix(in oklab, ${PAIN_HUE} 15%, transparent)`,
+};
+const PAIN_LABEL_STYLE: CSSProperties = { color: `color-mix(in srgb, var(--ed-ink) 30%, ${PAIN_HUE})` };
 
 function parseCompareCell(raw: string): CellValue {
   if (raw === '_no') return false;
@@ -172,9 +181,11 @@ export default function WhyMyrmAgentSection() {
                     </h4>
 
                     {/* Pain point */}
-                    <div className="mt-3 text-[12px] leading-relaxed p-2.5 rounded-lg border border-red-500/15 bg-red-500/5">
-                      <span className="font-semibold text-red-400 block mb-0.5">{t('whyMyrmAgent.pillars.painLabel')}</span>
-                      <span className="text-red-300/80 font-light">
+                    <div className="mt-3 text-[12px] leading-relaxed p-2.5 rounded-lg border" style={PAIN_BLOCK_STYLE}>
+                      <span className="font-semibold block mb-0.5" style={PAIN_LABEL_STYLE}>
+                        {t('whyMyrmAgent.pillars.painLabel')}
+                      </span>
+                      <span className="font-light" style={{ color: 'var(--ed-dim)' }}>
                         {t(`whyMyrmAgent.pillars.items.${pillarKey}.pain`)}
                       </span>
                     </div>
