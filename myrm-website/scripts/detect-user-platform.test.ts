@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, jest, mock, test } from 'bun:test';
+import { setImmediate as nextEventLoopTurn } from 'node:timers/promises';
 import { detectUserPlatform, needsMacDownloadGuidance } from '../src/lib/desktop-release';
 
 describe('detectUserPlatform', () => {
@@ -132,8 +133,11 @@ describe('detectUserPlatform', () => {
       expect(await detectUserPlatform()).toEqual({ platform: 'macos-aarch64', macArchConfirmed: false });
     });
 
-    test('a hint request that never settles gives up after exactly the cap', () => {
-      // Advancing fake timers also drains microtasks, so the capped promise settles inside advanceTimersByTime.
+    // Both fake-timer tests are serial: fake timers are process-global, so they
+    // must not overlap other tests under `bun test --concurrent`.
+    test.serial('a hint request that never settles gives up after exactly the cap', async () => {
+      // Bun documents that advanceTimersByTime returns before any promise job runs,
+      // so each step waits one real event-loop turn before its result is read.
       jest.useFakeTimers();
       try {
         stubChromiumMac(() => new Promise(() => {}));
@@ -144,16 +148,18 @@ describe('detectUserPlatform', () => {
         });
 
         jest.advanceTimersByTime(999);
+        await nextEventLoopTurn();
         expect(outcome).toBeUndefined();
 
         jest.advanceTimersByTime(1);
+        await nextEventLoopTurn();
         expect(outcome).toEqual({ platform: 'macos-aarch64', macArchConfirmed: false });
       } finally {
         jest.useRealTimers();
       }
     });
 
-    test('a settled hint leaves no timer behind', async () => {
+    test.serial('a settled hint leaves no timer behind', async () => {
       jest.useFakeTimers();
       try {
         stubChromiumMac(async () => ({ architecture: 'arm' }));
