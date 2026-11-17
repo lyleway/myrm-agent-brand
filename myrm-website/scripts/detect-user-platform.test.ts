@@ -132,22 +132,24 @@ describe('detectUserPlatform', () => {
       expect(await detectUserPlatform()).toEqual({ platform: 'macos-aarch64', macArchConfirmed: false });
     });
 
-    test('a hint request that never settles gives up after the cap', async () => {
-      const realSetTimeout = globalThis.setTimeout;
-      // The cap fires at once so the test does not wait a real second; the guard below keeps a missing cap
-      // from hanging the run.
-      globalThis.setTimeout = ((callback: () => void) => realSetTimeout(callback, 0)) as unknown as typeof setTimeout;
+    test('a hint request that never settles gives up after exactly the cap', () => {
+      // Advancing fake timers also drains microtasks, so the capped promise settles inside advanceTimersByTime.
+      jest.useFakeTimers();
       try {
         stubChromiumMac(() => new Promise(() => {}));
 
-        const outcome = await Promise.race([
-          detectUserPlatform(),
-          new Promise<string>((resolve) => realSetTimeout(() => resolve('still waiting'), 500)),
-        ]);
+        let outcome: unknown;
+        void detectUserPlatform().then((detection) => {
+          outcome = detection;
+        });
 
+        jest.advanceTimersByTime(999);
+        expect(outcome).toBeUndefined();
+
+        jest.advanceTimersByTime(1);
         expect(outcome).toEqual({ platform: 'macos-aarch64', macArchConfirmed: false });
       } finally {
-        globalThis.setTimeout = realSetTimeout;
+        jest.useRealTimers();
       }
     });
 
