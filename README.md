@@ -35,7 +35,7 @@ bun run validate:links           # 站内链接可达
 bun run validate:doc-refs        # 架构文档里的文件路径、脚本名、目录登记与仓库一致
 bun run validate:symbols         # 文档引用的指标 / 工具 / 符号锚点存在于代码（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
 bun run validate:fractal-docs    # 分形 _ARCH + 导航页 + 分区门禁
-bun run test
+bun run test                     # 校验脚本单测（自动发现 myrm-docs/scripts 下的测试文件，对应关系见 myrm-docs/scripts/_ARCH.md）
 ```
 
 `bun run build` 前会自动执行 locale 与 docs slug 校验，并 `bake:release` 写入 `public/desktop-release.json`（GitHub Releases 元数据，用于静态 export 首屏；**不入库**，见 `myrm-website/.gitignore`）。
