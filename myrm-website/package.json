@@ -7,7 +7,7 @@
     "dev:3002": "next dev --webpack -p 3002",
     "build": "bun run validate:locales && bun run validate:docs-slugs && bun run bake:release && next build",
     "bake:release": "bun run scripts/bake-desktop-release.ts",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit && tsc --noEmit -p scripts/tsconfig.json",
     "test": "bun test scripts/desktop-release.test.ts scripts/baked-manifest-smoke.test.ts scripts/deploy-paths.test.ts scripts/docs-contract.test.ts scripts/detect-browser-locale.test.ts scripts/release-website.test.ts scripts/check-fractal-docs.test.ts scripts/retired-claim-patterns.test.ts scripts/roadmap-citation-claims.test.ts scripts/unmeasured-percent-claims.test.ts scripts/unmeasured-percent-vocabulary.test.ts scripts/unmeasured-performance-claims.test.ts scripts/unmeasured-performance-vocabulary.test.ts scripts/unnamed-competitor-claims.test.ts scripts/unnamed-competitor-vocabulary.test.ts scripts/unnamed-competitor-vocabulary-zh.test.ts scripts/claim-allowances-live.test.ts scripts/emphasis.test.ts scripts/compare-cell-markers.test.ts scripts/native-emoji.test.ts scripts/test-count-claims.test.ts scripts/copy-gates.test.ts scripts/validate-marketing-locales.test.ts scripts/validate-docs-slugs.test.ts scripts/check-marketing-claims.test.ts scripts/validator-cli.test.ts",
     "validate:fractal-docs": "bun run scripts/check-fractal-docs.ts",
     "validate:locales": "bun run scripts/validate-marketing-locales.ts",
@@ -35,6 +35,7 @@
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "@tailwindcss/postcss": "^4.2.4",
+    "@types/bun": "^1.4.4",
     "@types/node": "^25.6.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",

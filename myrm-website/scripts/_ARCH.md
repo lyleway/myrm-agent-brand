@@ -68,3 +68,12 @@ CF Pages / 本地 `bun run build` 按序执行 `validate:locales` → `validate:
 禁止：`wrangler pages deploy`、Vercel、GHA `workflow_dispatch`、本地/跨仓直接 POST Hook。
 
 安全校验（不 push tag）：`bun run release:website:dry-run -- website-v1.2.0 --dry-run`（**禁止**不带 `--dry-run` 跑 release）
+
+## 类型检查
+
+`bun run lint` 依次跑两个类型程序，任何一个有诊断即失败；`brand-check.yml` 的 Typecheck 步骤跑的就是它：
+
+- **站点程序**：站点根的 `tsconfig.json`，覆盖 `src/`、站点根的 TypeScript 文件与 locale JSON，也是 `next build` 检查的范围。
+- **脚本程序**：`scripts/tsconfig.json`，继承站点配置，类型包为 `@types/bun`，检查本目录的 TypeScript 文件与它们 import 到的 `src/` 文件。
+
+脚本不并进站点程序：`next build` 会检查站点程序里的全部文件，脚本里的类型错误会因此拦住线上构建。
