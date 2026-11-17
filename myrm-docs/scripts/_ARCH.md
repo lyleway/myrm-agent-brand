@@ -27,6 +27,7 @@ Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 `brand-
 ```bash
 cd myrm-docs
 bun run dev                      # mint dev
+bun run lint                     # 脚本类型检查
 bun run validate:fractal-docs
 bun run validate:private-refs
 bun run validate:mdx             # 需先 bun install
@@ -38,6 +39,14 @@ bun run build-zh-nav             # 新增 EN 页面后同步 zh 路径
 ```
 
 `build-zh-nav` 运行后须人工检查 `docs/zh/**/*.mdx` 是否已翻译，并执行 `myrm-website` 侧 `bun run validate:docs-slugs`。
+
+## 类型检查
+
+`bun run lint` 即 `tsc --noEmit -p scripts/tsconfig.json`，检查本目录全部 `.ts`（门禁与单测），有诊断即失败；`brand-check.yml` 的 docs-check 在装完依赖后、跑校验器之前执行它。Bun 只转译、不检查类型，类型错误只会在这一步暴露。
+
+- 本目录是独立的类型程序，不并进官网的脚本程序：`check-mdx-syntax.ts` 的三条 import（`@mdx-js/mdx`、`remark-gfm`、`remark-math`）按文件位置解析到 `myrm-docs/node_modules`，官网 job 只装 `myrm-website` 的依赖，并入后这三条报 TS2307。
+- `scripts/tsconfig.json` 开 `strict`；`isolatedModules` 与 Bun 逐文件转译一致；类型包只有 `@types/bun`，测试模块与 Node 内置模块的类型都来自它；`skipLibCheck` 必须保留，否则 `@types/mdx` 报缺少 `JSX` 命名空间。
+- 新增 `.ts` 脚本由 `include` 的 `./**/*.ts` 自动纳入；`typescript` 与 `@types/bun` 是 `package.json` 的开发依赖，版本由 `bun.lock` 锁定。
 
 ## 约束
 

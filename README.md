@@ -16,6 +16,7 @@
 ```bash
 bun run dev:3002          # 本地营销站（端口 3002，与 App :3000 分离）
 bun run build             # validate → bake release → next export
+bun run lint              # 类型检查：站点与 scripts 两个程序（见 myrm-website/scripts/_ARCH.md）
 bun run validate:locales  # i18n 键契约 + locale 文案禁止项扫描（门禁清单见 myrm-website/scripts/_ARCH.md）
 bun run validate:docs-slugs  # 营销 slug ↔ Mintlify nav ↔ MDX orphan
 bun run validate:claims   # 营销宣称 ↔ 代码事实 + 应用内 locales 的未实测百分比 / 耗时 / 倍数扫描（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
@@ -27,6 +28,7 @@ bun run validate:fractal-docs  # 分形 _ARCH + 核心 IOP 门禁
 
 ```bash
 bun run dev                      # Mintlify 本地预览
+bun run lint                     # 校验脚本的类型检查
 bun run validate:mdx             # 每个页面可被 MDX 解析（托管站只要有一页解析失败就整次不部署）
 bun run validate:private-refs    # 公开文档不含私有规划目录、内部素材文件名、规划条目编号
 bun run validate:links           # 站内链接可达

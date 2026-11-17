@@ -99,7 +99,7 @@
 | 营销站首访 locale | 静态 export 无 middleware；`detectBrowserLocale.ts` 优先级 `?locale=` > localStorage > navigator；`LocaleRootProvider` 首 render 同步读取 |
 | 营销契约 | `MARKETING_DOC_PATHS` + `validate-docs-slugs` 覆盖文档双语（en/zh；`bun run build` 门禁） |
 | zh MDX 内链 | `/zh/...`（非 `/docs/...`） |
-| 脚本 | `myrm-docs/package.json`：`validate:fractal-docs` / `validate:private-refs` / `validate:mdx` / `validate:links` / `validate:symbols` / `validate:doc-refs` / `test` / `build-zh-nav`；`check-fractal-docs.ts`（分形 `_ARCH` + 导航页 + EN/zh 分区对齐、zh 分区不含未登记分区）；`build-zh-navigation.ts`（从 EN 导航打印 zh 页面路径） |
+| 脚本 | `myrm-docs/package.json`：`lint`（校验脚本类型检查）/ `validate:fractal-docs` / `validate:private-refs` / `validate:mdx` / `validate:links` / `validate:symbols` / `validate:doc-refs` / `test` / `build-zh-nav`；`check-fractal-docs.ts`（分形 `_ARCH` + 导航页 + EN/zh 分区对齐、zh 分区不含未登记分区）；`build-zh-navigation.ts`（从 EN 导航打印 zh 页面路径） |
 
 ## 约束
 

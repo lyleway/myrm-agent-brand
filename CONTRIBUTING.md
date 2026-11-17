@@ -29,6 +29,7 @@ bun run validate:claims        # marketing claims vs product code, plus the unme
 ```bash
 cd myrm-docs
 bun install
+bun run lint  # type-checks the validator scripts
 bun run validate:fractal-docs
 bun run validate:private-refs
 bun run validate:mdx  # the docs host skips the whole push if one page fails to parse
