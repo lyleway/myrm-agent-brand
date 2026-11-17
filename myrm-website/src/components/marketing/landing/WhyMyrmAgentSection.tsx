@@ -193,7 +193,8 @@ export default function WhyMyrmAgentSection() {
                   {/* Real user benefit */}
                   <div className="mt-4 pt-3 border-t border-dashed" style={{ borderColor: 'var(--ed-border)' }}>
                     <p className="text-[12px] font-medium ed-mono" style={{ color: 'var(--ed-ink)' }}>
-                      {t('whyMyrmAgent.pillars.benefitLabel')} {t(`whyMyrmAgent.pillars.items.${pillarKey}.userBenefit`)}
+                      <span className="font-semibold block mb-0.5">{t('whyMyrmAgent.pillars.benefitLabel')}</span>
+                      {t(`whyMyrmAgent.pillars.items.${pillarKey}.userBenefit`)}
                     </p>
                   </div>
                 </div>
