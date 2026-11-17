@@ -256,7 +256,7 @@ describe('detectUserPlatform', () => {
       userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Safari/605.1.15',
       platform: 'MacIntel',
       maxTouchPoints: 5,
-    } as any;
+    } as unknown as Navigator;
 
     const detection = await detectUserPlatform();
     expect(detection.platform).toBe('unknown');
@@ -264,20 +264,7 @@ describe('detectUserPlatform', () => {
   });
 
   test('detects Mac Apple Silicon via WebGL even if UA says Intel Mac OS X', async () => {
-    globalThis.navigator = {
-      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
-      platform: 'MacIntel',
-      maxTouchPoints: 0,
-    } as any;
-
-    globalThis.document = {
-      createElement: () => ({
-        getContext: () => ({
-          getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 37446 }),
-          getParameter: () => 'Apple M1',
-        }),
-      }),
-    } as any;
+    stubMacBrowser('Apple M1');
 
     const detection = await detectUserPlatform();
     expect(detection.platform).toBe('macos-aarch64');
