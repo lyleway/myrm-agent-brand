@@ -353,7 +353,7 @@ Myrm 技能成长看板支持两种视图模式，一键切换：
 
 针对 LLM 投机生成 `assert True` / `echo 1` 空洞测试以规避检验的行业痛点，Myrm 引入 **Verified Capsule 胶囊硬门**：
 - **AST 级静态代码防刷分 (`HollowTestDetector`)**：在沙箱运行前对测试脚本进行 AST 语法树静态剖析，毫秒级拦截裸布尔断言、平凡恒等式、空 pass 及动态 `eval/exec`，彻底杜绝虚假测试；
-- **沙箱物理执行与 VerificationProof**：真实执行测试并生成防伪凭证，记录变更影响爆炸半径（Blast Radius）；
+- **沙箱物理执行与 VerificationProof**：真实执行测试并生成验证凭证，记录变更影响爆炸半径（Blast Radius）；
 - **WebUI 审计面板**：Growth Center 卡片醒目展示绿色 Verified 盾牌或红色 Hollow Blocked 告警，展开即可查看完整的执行证据。
 
 ### MAP-Elites 基因库与质量-多样性进化归档

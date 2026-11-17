@@ -357,7 +357,7 @@ Beyond agent-level scoping, Myrm supports **per-session skill selection** — ch
 
 To address the industry pathology where LLMs generate vacuous assertions (`assert True` / `echo 1`) to bypass evaluation gates:
 - **AST Static Hollow Test Detection (`HollowTestDetector`)**: Static AST analysis intercepts trivial boolean assertions, empty `pass` blocks, and unsafe dynamic execution before sandbox launch;
-- **Sandbox Execution & VerificationProof**: Real command execution captures exit codes and outputs, producing tamper-evident proofs with blast radius metrics;
+- **Sandbox Execution & VerificationProof**: Real command execution captures exit codes and outputs, producing verification proofs with blast radius metrics;
 - **WebUI Trust & Audit Panel**: Growth Center cards display clear `Verified` or `Hollow Blocked` badges with expandable proof inspection.
 
 ## MAP-Elites Gene Bank & Quality-Diversity Archive
