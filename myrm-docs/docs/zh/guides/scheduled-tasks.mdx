@@ -324,7 +324,7 @@ Myrm 调度器在意外重启后三阶段自动恢复：
 ## 安全
 
 - **Fail-closed 默认安全**：未声明 `required_capabilities` 的任务，shell/代码执行/MCP 调用等危险操作一律拒绝并提供清晰引导
-- **Per-job 能力围栏**：每个任务独立声明所需权限（`shell_exec`、`file_write`、`mcp_invoke` 等），已声明能力自动预批准，未声明一律拒绝，付款类调用、Google Workspace 写入命令、读过凭据文件后的外发请求（域名白名单内的站点除外）与越界路径即使声明了也会被拒绝，识别基于模式
+- **Per-job 能力围栏**：每个任务独立声明所需权限（`shell_exec`、`file_write`、`mcp_invoke` 等），已声明能力自动预批准，未声明一律拒绝，付款类调用、Google Workspace 写入命令、读过凭据文件后的外发请求（域名白名单内站点的网页抓取与浏览器导航除外）与越界路径即使声明了也会被拒绝，识别基于模式
 - **BLOCK 级绝对拦截**：`rm -rf /`、`sudo`、`DROP DATABASE` 等破坏性命令即使在已批准能力范围内也始终拒绝
 - 每次执行前**提示词注入扫描**（12 种模式）
 - **ContextVar 自调度防护**防无限任务链（Cron 不能创建新 Cron）
