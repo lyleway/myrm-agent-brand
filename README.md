@@ -20,7 +20,7 @@ bun run lint              # 类型检查：站点与 scripts 两个程序（见 
 bun run validate:locales  # i18n 键契约 + locale 文案禁止项扫描（门禁清单见 myrm-website/scripts/_ARCH.md）
 bun run validate:docs-slugs  # 营销 slug ↔ Mintlify nav ↔ MDX orphan
 bun run validate:claims   # 营销宣称 ↔ 代码事实 + 应用内 locales 的未实测百分比 / 耗时 / 倍数扫描（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
-bun run test              # scripts 契约单测（清单见 myrm-website/package.json 的 test 脚本，对应关系见 myrm-website/scripts/_ARCH.md）
+bun run test              # scripts 契约单测（自动发现 myrm-website/scripts 下的测试文件，对应关系见 myrm-website/scripts/_ARCH.md）
 bun run validate:fractal-docs  # 分形 _ARCH + 核心 IOP 门禁
 ```
 
