@@ -146,7 +146,7 @@ Every file write, delete, patch and command execution snapshots the workspace fi
 
 **Parallel Sub-Agent Workspace**: Parallel sub-agents work in the chat's one workspace. A write whose line range overlaps another agent's recent edit to the same file is blocked; `alternatives` candidates are read-only (write, edit and command tools are removed), so they cannot change the workspace.
 
-Seven orchestration modes (Spawn / Chain / Batch / Swarm Fission / Council / Alternatives / Verified), cascade cancellation, and delegation budgets ensure safe, cost-controlled parallel execution. 2-tier sandbox (OS namespace / Docker container) starts in milliseconds without Docker dependency. **1,101 tests verify the full sub-agent & sandbox stack.**
+Seven orchestration modes (Spawn / Chain / Batch / Swarm Fission / Council / Alternatives / Verified), cascade cancellation, and delegation budgets ensure safe, cost-controlled parallel execution. 2-tier sandbox (OS namespace / Docker container) starts in milliseconds without Docker dependency.
 
 ## Git & PR Delivery
 
