@@ -21,7 +21,7 @@
 | `copy-gate-samples.ts` | 辅助 | 文案门禁样例库：每道门禁一条会触发它的样例文案与该门禁自己的报错前缀，接线测试与三个校验脚本的夹具测试共用 | ✅ |
 | `scratch-tree.ts` | 辅助 | 夹具测试的临时目录助手：按「相对路径 → 内容」建一棵临时树并给出删除函数，三个校验脚本的夹具测试共用 | ✅ |
 | `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en 全量；`locales/` 只允许 `en.json` 与 `zh.json`）+ 竞品格标记契约；文案扫描（legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 / 无具名竞品断言 / 加粗标记 / 原生 emoji / 逐功能测试计数）委托 `copy-gates.ts`；cloud 定价对账委托 `cloud-pricing-contract.ts`；`collectLocaleViolations(root?)` 收集全部违规，只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行 | ✅ |
-| `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh 双语，`docs.json` 的 `navigation.languages` 必须恰为 en、zh）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数、无具名竞品断言；竞品对比页另扫括号内的路线图条目号，一律拒绝）委托 `copy-gates.ts`；`collectDocsViolations(docsRoot?)` 收集全部违规与摘要行用的页数，只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行 | ✅ |
+| `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh 双语，`docs.json` 的 `navigation.languages` 必须恰为 en、zh）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数、无具名竞品断言；竞品对比页另扫括号内的路线图条目号，一律拒绝）委托 `copy-gates.ts`；zh 竞品对比页另过英文句零容忍门禁；`collectDocsViolations(docsRoot?)` 收集全部违规与摘要行用的页数，只有直接运行本文件才打印并以非零退出码失败，被 import 时不执行 | ✅ |
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |
 | `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook） | ✅ |
 | `marketing-claim-registry.ts` | 核心 | 数量型宣称注册表（概念 → 代码锚点 → 期望值 → 中英官网取数正则）；新增或调整一条数量宣称只改这里，由 `check-marketing-claims.ts` 消费 | ✅ |
@@ -50,7 +50,7 @@
 | `test-count-claims.test.ts` | 辅助 | 逐功能测试计数门禁单测：中英计数句式（含 pytest / vitest 与紧贴数字的中文测试名词）、通过比、E2E 计数与场景数逐类样例被拒绝，各领域汇总口径、端口号、功能数量、隔着连词的维度数、紧贴数字的尺寸单位、表格单元边界与远离数字的 smoke tests 放行，报错带命中片段与行号且每行只报一次，恶意长行保持线性耗时 | — |
 | `copy-gates.test.ts` | 辅助 | 文案门禁接线单测：「官网 locale / 文档站 / 应用内 locale」×「九道门禁」共 27 格，每格用该门禁自己的样例证明：该跑的报出自己的错误（删掉一行接线即失败），不该跑的不报；路线图条目号门禁只在各语言的竞品对比页上跑；干净文案在三个文案面都放行 | — |
 | `validate-marketing-locales.test.ts` | 辅助 | locales 校验夹具测试：临时目录里放最小的 zh/en locale 与一份多余的 locale 文件，证明官网 locale 门禁、竞品格标记契约与云定价对账都报出自己的错误，locale 各段与 `locales/` 清单都读自传入的 root | — |
-| `validate-docs-slugs.test.ts` | 辅助 | 文档站校验夹具测试：临时 Mintlify 项目里证明文档门禁扫描 `docs.json` 与每个页面、路线图条目号门禁只扫竞品对比页，导航、页面与移动端枢纽标题都读自传入的 docsRoot，摘要行用的页数与磁盘一致 | — |
+| `validate-docs-slugs.test.ts` | 辅助 | 文档站校验夹具测试：临时 Mintlify 项目里证明文档门禁扫描 `docs.json` 与每个页面、路线图条目号门禁只扫竞品对比页，zh 英文句门禁只扫 zh 竞品对比页，导航、页面与移动端枢纽标题都读自传入的 docsRoot，摘要行用的页数与磁盘一致 | — |
 | `check-marketing-claims.test.ts` | 辅助 | 营销宣称守门夹具测试：临时目录里证明应用内 locale 过未实测百分比与性能两道门禁、不受其他文案面的门禁约束，官网 locale、代码锚点与应用内 locale 目录都读自传入的 roots，摘要行用的应用内 locale 文件数与磁盘一致 | — |
 
 ## 构建链

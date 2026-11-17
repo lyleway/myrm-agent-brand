@@ -116,8 +116,9 @@ function collectDocsTextFiles(docsRoot: string): string[] {
 const ZH_ENGLISH_SENTENCE =
   /\b(the|is|are|was|were|with|for|and|users|when|while|if you|this |that |from |offers|provides|implements|beyond |based on|myrm's|hermes'|don't|doesn't|can't|won't|honest scope|honest limits|what you get|key architectural|leader-worker|instant reply|visual agent|what mavis|migration wins)\b/i;
 
+/** Pages that must hold no English prose, as paths relative to `docs/` (the form the scan compares against). */
 const ZH_CONTENT_ZERO_TOLERANCE = new Set([
-  'docs/zh/getting-started/competitor-comparison.mdx',
+  'zh/getting-started/competitor-comparison.mdx',
 ]);
 
 function scanLocalizedEnglishProse(
