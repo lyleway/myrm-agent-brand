@@ -5,7 +5,7 @@ description: "通过 GUI 迁移向导，从其他 AI 助手零风险导入数据
 
 ## 概述
 
-Myrm 提供完整的数据迁移系统，支持从多个平台导入 AI 助手数据——包括记忆、技能、API 密钥、MCP 配置和工作区规则——具备完整预览、冲突处理和一键回滚能力。
+Myrm 提供完整的数据迁移系统，支持从多个平台导入 AI 助手数据——包括记忆、技能、提供商密钥（需主动勾选，来自 Hermes 的 `.env`）、MCP 配置和工作区规则——具备完整预览、冲突处理和一键回滚能力。
 
 **支持的数据源**：本地版与桌面版自动发现本机的 Hermes、OpenClaw、Claude Code、Codex、**Pi** 数据；云托管版上传压缩包即可识别（ChatGPT 导出、gbrain 等）。记忆中心共支持导入 18 种来源格式，包括 Cursor 规则、Windsurf、Trae、Mem0、PLUR、AgentMemory、Gemini、ChatGPT、gbrain、Myrm 归档与粘贴文本等。
 
@@ -39,6 +39,16 @@ Myrm 提供完整的数据迁移系统，支持从多个平台导入 AI 助手�
 - 技能进入审核队列——由你逐个批准后才激活
 - 每次导入生成唯一的事务批次 ID
 - ZIP 技能迁移在预览和确认阶段使用一致的错误契约（`message + error_code`），前端提示行为确定可预期
+
+## 带走提供商密钥（需主动勾选）
+
+在本地版和桌面版里，向导可以把 Hermes 的提供商密钥搬进 **设置 > 模型**。它是预览步骤里单独的一个选项框，默认不勾选：不勾选就什么都不会导入，而且只有本地版和桌面版支持这个导入。
+
+- **读什么**：Hermes 目录里的 `.env` 文件，按通用 dotenv 的规则解析（引号、`export`、注释）。值是 `${NAME}` 引用的项会被跳过，因为它不是密钥。
+- **带过来什么**：20 家提供商的密钥——OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、Z.AI（智谱）、xAI、Ollama、Moonshot AI、LM Studio、Groq、Dashscope（通义千问）、MiniMax、Mistral AI、Together AI、豆包（火山引擎）、Fireworks AI、Perplexity AI、小米 MiMo 与 Vercel AI Gateway。每把密钥存进对应提供商的条目并启用该提供商。扫描和导入用同一份名单，所以对一个 `.env`，向导报出的密钥名就是实际导入的那些。
+- **留在原处的**：登录态（OAuth）与 `auth.json` 文件不会被读取。对 Pi 和 Hermes 的 `auth.json`，向导只会提示「有密钥」并列出提供商名称，让你知道要重新填写哪些密钥。还需要 `.env` 里没有的地址的提供商（Azure、Bedrock、NVIDIA、OpenCode Go）是有意不导入的。
+
+**诚实边界：** 你还没配置的提供商，会新建一个条目，地址取该预设的默认地址。如果你的密钥属于该提供商的另一个区域（例如在国际预设上用了国内密钥），请在 **设置 > 模型** 里切换区域；向导不会从 `.env` 读取地址。
 
 ## 导入后 Readiness（首聊引导）
 
@@ -82,7 +92,7 @@ Hermes 迁移后，Readiness 还可能提示 **voice** 或 **MoA 顾问叠加** 
 | `settings.json` | 配置补充 (supplement) | 默认 provider、模型等配置信息 |
 | `sessions/*.jsonl` (v3) | 情景记忆 (episodic) | 对话历史导入为记忆，支持多轮消息、工具调用过滤、list content 合并 |
 | `skills/*/SKILL.md` | 技能审核队列 | Markdown + YAML frontmatter 格式完全兼容，自动发现并导入 |
-| `auth.json` | 凭证 (env_keys) | API 密钥映射为 Myrm 环境变量格式（需显式确认） |
+| `auth.json` | 凭证车道（仅名称） | 文件里出现的提供商会以 `<PROVIDER>_API_KEY` 名称列出；Myrm 不读取密钥值或登录态，需要你在 **设置 > 模型** 里重新填写 |
 
 **边界保护：**
 - 未知 session 版本（≠ v3）自动跳过，不报错

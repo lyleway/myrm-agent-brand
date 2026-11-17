@@ -35,7 +35,26 @@ In Cloud-hosted mode you can start chatting **without configuring anything**. Wh
 ## Adding API Keys
 
 Navigate to **Settings > Models** and add the provider key there. Every provider keeps its own key and Myrm
-stores it encrypted in the local data directory — provider credentials are not read from environment variables.
+stores it encrypted in the local data directory — provider credentials are not read from environment variables. Coming from Hermes? The [migration wizard](/guides/data-migration#bringing-your-provider-keys-opt-in) can bring the provider keys in its `.env` over when you tick its opt-in box.
+
+## Pasting an API Address
+
+Paste the address exactly as your provider's page shows it into the provider's **API URL** field in **Settings > Models**. Myrm turns it into the request address with one rule, the same rule the **Verify** button, the model list, the speed test and chat all use, so a connection that verifies is the connection chat sends to.
+
+| You paste | Requests go to |
+|---|---|
+| An API root, with or without a trailing slash (`https://host.example/v1`) | `…/v1/chat/completions` |
+| A host with no path, on a custom OpenAI-compatible endpoint (`https://host.example`) | `https://host.example/chat/completions` — the path is added as typed and no `/v1` is invented |
+| A full operation URL (`…/v1/chat/completions`, `…/responses`, `…/completions`, `…/models` or `…/embeddings`) | the same root, then the chat path |
+| An address with a query string (`https://host.example/v1?team=a`) | the query is kept on every request |
+| Azure's portal **Target URI**, a resource root, `/openai` or `/openai/v1` | the deployment named by the model, with your `api-version` kept (a default version is added when you paste none) |
+| Google's OpenAI-compatible base (`…/v1beta/openai/`) or a native `generateContent` URL | Google's native endpoint for the model |
+| An Ollama root, `/v1`, or either operation URL | Ollama's native chat endpoint |
+| Anthropic's root, `/v1`, `/v1/messages` or `/v1/models` | Anthropic's messages endpoint |
+
+A `#fragment` is never sent, and an address that is not `http(s)` is refused without being echoed back.
+
+**Honest boundary:** the rule never probes your endpoint, so a gateway with an unusual layout still needs the right root pasted by hand. The cases above are checked against recorded expectations (the OpenAI SDK's rule, Microsoft Learn's Azure URL forms and an unauthenticated request to Google's live API); Azure and Gemini have not been exercised with a real key.
 
 ## Smart Routing
 
@@ -173,7 +192,7 @@ Myrm works with a local Ollama for a low-friction local AI experience:
 
 All model configuration values are automatically sanitized on save, preventing common copy-paste errors from causing connection failures:
 
-- **API URL** — trailing slashes and whitespace removed (prevents 404 errors)
+- **API URL** — whitespace and trailing slashes removed, and every shape listed under [Pasting an API Address](#pasting-an-api-address) resolves to the right request address (prevents 404 errors)
 - **API Key** — leading/trailing spaces and newlines stripped (prevents auth failures)
 - **Model name** — extra whitespace removed (prevents model-not-found errors)
 - **Empty values** — converted to unset state gracefully (prevents crashes)

@@ -194,4 +194,22 @@ export const COUNT_CLAIMS = [
     literal: '_CLOSED_FOR_SECONDS = 900.0',
     locales: { zh: [/(\d+) 分钟保护/], en: [/(\d+)-minute guard/] },
   },
+  {
+    id: 'builtinProviders',
+    anchor: 'myrm-agent/myrm-agent-frontend/src/store/config/providerCatalog.ts',
+    expect: 28,
+    literal: null,
+    // 设置页预设目录里每个内置提供商恰有一行 `isBuiltIn: true,`。
+    countPattern: /^\s{4}isBuiltIn: true,$/gm,
+    locales: { zh: [/(\d+) 内置供应商/], en: [/(\d+) built-in providers/] },
+  },
+  {
+    id: 'importableKeyProviders',
+    anchor: 'myrm-agent/myrm-agent-server/app/services/migration/env_secrets.py',
+    expect: 20,
+    literal: null,
+    // IMPORTABLE_PROVIDERS 字典每家一行 `    "id": "Name",`；别名表的键是大写环境变量名，不在此计数内。
+    countPattern: /^ {4}"[a-z_]+": "[^"]+",$/gm,
+    locales: { zh: [/(\d+) 家提供商的密钥/], en: [/for (\d+) providers/] },
+  },
 ] as const;

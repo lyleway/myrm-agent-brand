@@ -26,7 +26,26 @@ Myrm 通过内置模型传输层统一访问 28 家内置提供商的模型，�
 ## 添加 API Key
 
 进入 **设置 > 模型** 添加对应提供商的 Key。每个提供商各自保存自己的 Key，Myrm 会将其加密存储在本地数据目录——
-提供商凭据不从环境变量读取。
+提供商凭据不从环境变量读取。从 Hermes 过来？[迁移向导](/zh/guides/data-migration)里勾选需主动开启的选项后，可以把它 `.env` 里的提供商密钥带过来。
+
+## 粘贴 API 地址
+
+把提供商页面上给出的地址原样粘贴到 **设置 > 模型** 里对应提供商的 **API URL** 字段。Myrm 用同一条规则把它换成请求地址，「验证」按钮、模型列表、测速和聊天都走这一条规则，所以验证通过的连接就是聊天实际发往的连接。
+
+| 你粘贴的 | 请求实际发往 |
+|---|---|
+| API 根地址，末尾带不带斜杠都行（`https://host.example/v1`） | `…/v1/chat/completions` |
+| 自定义 OpenAI 兼容端点上没有路径的主机（`https://host.example`） | `https://host.example/chat/completions`——路径按原样补上，不会替你编造 `/v1` |
+| 完整的操作地址（`…/v1/chat/completions`、`…/responses`、`…/completions`、`…/models` 或 `…/embeddings`） | 同一个根地址，再接聊天路径 |
+| 带查询参数的地址（`https://host.example/v1?team=a`） | 查询参数随每个请求保留 |
+| Azure 门户的 **Target URI**、资源根地址、`/openai` 或 `/openai/v1` | 由模型名指定的部署，保留你写的 `api-version`（没写则补一个默认版本） |
+| Google 的 OpenAI 兼容地址（`…/v1beta/openai/`）或原生 `generateContent` 地址 | 该模型在 Google 的原生端点 |
+| Ollama 根地址、`/v1`，或其中任一操作地址 | Ollama 的原生聊天端点 |
+| Anthropic 根地址、`/v1`、`/v1/messages` 或 `/v1/models` | Anthropic 的 messages 端点 |
+
+`#片段` 永远不会被发送；不是 `http(s)` 的地址会被拒绝，且不会把它回显出来。
+
+**诚实边界：** 这条规则不会去探测你的端点，布局特殊的网关仍需要你手工粘贴正确的根地址。上表的情形对照的是有记录的期望（OpenAI SDK 的规则、Microsoft Learn 的 Azure 地址形式，以及对 Google 线上 API 的一次无密钥请求）；Azure 与 Gemini 没有用真实密钥跑过。
 
 ## 智能路由
 
@@ -164,7 +183,7 @@ Myrm 配合本机 Ollama，让本地 AI 的上手成本降到很低：
 
 所有模型配置在保存时自动清洗，避免常见的复制粘贴错误导致连接失败：
 
-- **API URL** — 自动移除尾部斜杠和空白字符（防止 404）
+- **API URL** — 自动移除空白字符和尾部斜杠，[粘贴 API 地址](#粘贴-api-地址)里列出的每种形态都会换成正确的请求地址（防止 404）
 - **API Key** — 自动去除首尾空格和换行符（防止鉴权失败）
 - **模型名称** — 自动去除多余空格（防止模型找不到）
 - **空白值** — 自动转为未设置状态，安全降级而非崩溃
