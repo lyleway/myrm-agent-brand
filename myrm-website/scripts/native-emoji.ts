@@ -6,7 +6,7 @@
  * - appendNativeEmojiViolations: 逐行报告 locale 原文里的原生 emoji，连同行号写入 errors
  *
  * [POS]
- * locale 文案禁止原生 emoji：各平台渲染不一致，页面用文字或图标组件表达；validate-marketing-locales.ts 使用。
+ * locale 文案禁止原生 emoji：各平台渲染不一致，页面用文字或图标组件表达；locale-text-gates.ts 使用。
  */
 
 /**
