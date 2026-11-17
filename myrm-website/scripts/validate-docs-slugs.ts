@@ -2,12 +2,7 @@
  * [INPUT]
  * - src/lib/docs-contract.ts::MARKETING_DOC_PATHS, DOCS_LOCALES, localizedDocsPath (POS: 营销站 → Mintlify slug 契约)
  * - src/lib/deploy-paths.ts::getMobileHubDocsUrl (POS: Tauri / Local WebUI 部署路径单一来源)
- * - scripts/brand-url-patterns.ts::appendLegacyUrlViolations (POS: 品牌仓对外 URL 禁止项)
- * - scripts/retired-claim-patterns.ts::appendRetiredClaimViolations (POS: 已撤回宣称禁止项（未实测的数字、代码里不存在的能力说法）)
- * - scripts/roadmap-citation-claims.ts::appendRoadmapCitationViolations (POS: 竞品对比页的路线图条目号门禁)
- * - scripts/unmeasured-percent-claims.ts::appendUnmeasuredPercentViolations (POS: 未实测百分比宣称的通用门禁)
- * - scripts/unmeasured-performance-claims.ts::appendUnmeasuredPerformanceViolations (POS: 未实测性能宣称的通用门禁)
- * - scripts/unnamed-competitor-claims.ts::appendUnnamedCompetitorViolations (POS: 无具名竞品断言门禁)
+ * - scripts/copy-gates.ts::appendCopyViolations (POS: 文案门禁的唯一接线表)
  * - myrm-docs/docs.json, myrm-docs/docs 下全部 .mdx
  *
  * [OUTPUT]
@@ -25,12 +20,7 @@ import {
   MARKETING_DOC_PATHS,
 } from '../src/lib/docs-contract';
 import { getMobileHubDocsUrl } from '../src/lib/deploy-paths';
-import { appendLegacyUrlViolations } from './brand-url-patterns';
-import { appendRetiredClaimViolations } from './retired-claim-patterns';
-import { appendRoadmapCitationViolations } from './roadmap-citation-claims';
-import { appendUnmeasuredPercentViolations } from './unmeasured-percent-claims';
-import { appendUnmeasuredPerformanceViolations } from './unmeasured-performance-claims';
-import { appendUnnamedCompetitorViolations } from './unnamed-competitor-claims';
+import { appendCopyViolations } from './copy-gates';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const WEBSITE_ROOT = join(SCRIPT_DIR, '..');
@@ -39,8 +29,6 @@ const DOCS_ROOT = join(BRAND_ROOT, 'myrm-docs');
 const DOCS_JSON = join(DOCS_ROOT, 'docs.json');
 
 const DOCS_SCAN_EXTENSIONS = new Set(['.json', '.mdx', '.md']);
-/** The competitor comparison page of every docs locale; it is where "Myrm advantage" cells live. */
-const COMPARISON_PAGE_SUFFIX = '/getting-started/competitor-comparison.mdx';
 
 type NavTab = { groups?: Array<{ pages?: string[] }> };
 type DocsJson = {
@@ -210,15 +198,7 @@ function scanForbiddenContent(docsRoot: string, errors: string[]): void {
       continue;
     }
     const relPath = `myrm-docs/${relative(docsRoot, filePath).replace(/\\/g, '/')}`;
-    const content = readFileSync(filePath, 'utf8');
-    appendLegacyUrlViolations(content, relPath, errors);
-    appendRetiredClaimViolations(content, relPath, errors);
-    appendUnmeasuredPercentViolations(content, relPath, errors);
-    appendUnmeasuredPerformanceViolations(content, relPath, errors);
-    appendUnnamedCompetitorViolations(content, relPath, errors);
-    if (relPath.endsWith(COMPARISON_PAGE_SUFFIX)) {
-      appendRoadmapCitationViolations(content, relPath, errors);
-    }
+    appendCopyViolations('docs', readFileSync(filePath, 'utf8'), relPath, errors);
   }
 }
 

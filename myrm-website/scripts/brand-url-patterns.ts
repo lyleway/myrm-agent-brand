@@ -6,7 +6,7 @@
  * - LEGACY_URL_PATTERNS, appendLegacyUrlViolations
  *
  * [POS]
- * 品牌仓对外 URL 禁止项；validate-docs-slugs.ts 与 locale-text-gates.ts 共用。
+ * 品牌仓对外 URL 禁止项；copy-gates.ts 把它接入官网 locale 与文档站。
  */
 
 export const LEGACY_URL_PATTERNS: ReadonlyArray<{ pattern: RegExp; label: string }> = [

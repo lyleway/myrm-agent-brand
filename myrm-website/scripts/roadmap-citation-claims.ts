@@ -6,7 +6,7 @@
  * - appendRoadmapCitationViolations: 逐行检查括号内的两三位路线图条目号，命中的行带行号写入 errors
  *
  * [POS]
- * 竞品对比页的路线图条目号门禁：对比页只写「在路线图上」，不出现条目号；validate-docs-slugs.ts 只对对比页调用。
+ * 竞品对比页的路线图条目号门禁：对比页只写「在路线图上」，不出现条目号；copy-gates.ts 只对各语言的对比页接线。
  */
 
 /**

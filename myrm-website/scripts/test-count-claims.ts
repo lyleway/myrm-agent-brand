@@ -6,7 +6,7 @@
  * - appendTestCountViolations: 逐行报告 locale 原文里的逐功能测试计数与 N/N 式 E2E 数字，连同命中片段与行号写入 errors
  *
  * [POS]
- * locale 文案禁止逐功能测试计数：数字随提交过期，区块之间、与聚合口径之间对不上；只保留带口径的聚合数字（「N tests in this area」「本项相关测试 N 项」）；locale-text-gates.ts 使用。
+ * locale 文案禁止逐功能测试计数：数字随提交过期，区块之间、与聚合口径之间对不上；只保留带口径的聚合数字（「N tests in this area」「本项相关测试 N 项」）；copy-gates.ts 只把它接入官网 locale。
  */
 
 /**

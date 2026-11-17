@@ -3,7 +3,7 @@
  * - src/components/marketing/landing/marketing-keys.ts (POS: 落地页 i18n 键清单)
  * - scripts/locale-files.ts (POS: locale 读取与键断言)
  * - scripts/cloud-pricing-contract.ts (POS: 云定价与控制面计费目录对账)
- * - scripts/locale-text-gates.ts::appendLocaleTextViolations (POS: locale 文案门禁的唯一接线点)
+ * - scripts/copy-gates.ts::appendCopyViolations (POS: 文案门禁的唯一接线表)
  * - scripts/compare-cell-markers.ts (POS: 对比表竞品格 `_no` / `_yes` 标记契约)
  *
  * [OUTPUT]
@@ -36,8 +36,8 @@ import {
 } from '../src/components/marketing/cloud/cloud-marketing-keys';
 import { validateCloudPricingAgainstCp } from './cloud-pricing-contract';
 import { appendCompareCellMarkerViolations } from './compare-cell-markers';
+import { appendCopyViolations } from './copy-gates';
 import { LOCALES, ROOT, assertKey, getAt, loadCloud, loadMarketing, loadNotFound } from './locale-files';
-import { appendLocaleTextViolations } from './locale-text-gates';
 
 const HIGHLIGHT_TAG_COUNT = 3;
 const HIGHLIGHT_DESC_MAX_CHARS = 1500;
@@ -121,7 +121,7 @@ if (COMPARE_TAB_ROWS.all.length !== COMPARE_ROW_KEYS.length) {
 for (const locale of LOCALES) {
   const localePath = join(ROOT, 'locales', `${locale}.json`);
   const localeRaw = readFileSync(localePath, 'utf8');
-  appendLocaleTextViolations(localeRaw, `myrm-website/locales/${locale}.json`, errors);
+  appendCopyViolations('siteLocale', localeRaw, `myrm-website/locales/${locale}.json`, errors);
 
   const marketing = loadMarketing(locale);
 

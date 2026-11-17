@@ -1,8 +1,7 @@
 /**
  * [INPUT]
  * - scripts/marketing-claim-registry.ts::COUNT_CLAIMS (POS: 数量型宣称注册表，概念 → 代码锚点 → 期望值)
- * - scripts/unmeasured-percent-claims.ts::appendUnmeasuredPercentViolations (POS: 未实测百分比宣称的通用门禁)
- * - scripts/unmeasured-performance-claims.ts::appendUnmeasuredPerformanceViolations (POS: 未实测性能宣称的通用门禁)
+ * - scripts/copy-gates.ts::appendCopyViolations (POS: 文案门禁的唯一接线表)
  * - myrm-website/locales/{zh,en}.json（落地页对比表与轮播磁贴）
  * - myrm-agent / myrm-agent-harness 仓库内的代码锚点（数量型宣称的 SSOT）
  * - myrm-agent/myrm-agent-frontend/locales/*.json（公开仓库的应用内文案）
@@ -22,9 +21,8 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appendCopyViolations } from './copy-gates';
 import { COUNT_CLAIMS } from './marketing-claim-registry';
-import { appendUnmeasuredPercentViolations } from './unmeasured-percent-claims';
-import { appendUnmeasuredPerformanceViolations } from './unmeasured-performance-claims';
 
 const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 const WEBSITE_ROOT = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-website');
@@ -194,9 +192,7 @@ function main(): void {
   if (ossLocaleFiles.length === 0) errors.push(`[claims] 应用内 locales 不存在或为空: ${OSS_LOCALES_DIR}`);
   for (const name of ossLocaleFiles) {
     const relPath = `myrm-agent/myrm-agent-frontend/locales/${name}`;
-    const raw = readFileSync(join(OSS_LOCALES_DIR, name), 'utf8');
-    appendUnmeasuredPercentViolations(raw, relPath, errors);
-    appendUnmeasuredPerformanceViolations(raw, relPath, errors);
+    appendCopyViolations('appLocale', readFileSync(join(OSS_LOCALES_DIR, name), 'utf8'), relPath, errors);
   }
 
   if (errors.length) {

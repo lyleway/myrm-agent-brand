@@ -7,7 +7,7 @@
  * - appendRetiredClaimViolations: 每条规则取内容中的首个命中，连同行号与原因写入 errors
  *
  * [POS]
- * 已撤回宣称禁止项（未实测的数字、代码里不存在的能力说法）；validate-docs-slugs.ts 与 locale-text-gates.ts 共用。
+ * 已撤回宣称禁止项（未实测的数字、代码里不存在的能力说法）；copy-gates.ts 把它接入官网 locale 与文档站。
  */
 
 interface RetiredClaim {

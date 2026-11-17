@@ -9,7 +9,7 @@
  * 未实测性能宣称的通用门禁：unmeasured-percent-claims.ts 管百分比，本模块管耗时数字（毫秒/微秒、
  * 带估计、区间或上界的秒数，以及「sub-second」类无数字上界）、提速/降本/压缩的倍数（含不带「×」的
  * 「3 times faster」「翻倍」「减半」），以及「零误杀」「零延迟」「零停机」「零数据丢失」这类绝对宣称；
- * validate-docs-slugs.ts、locale-text-gates.ts 与 check-marketing-claims.ts 共用。
+ * copy-gates.ts 把它接入官网 locale、文档站与应用内 locale。
  */
 
 /**

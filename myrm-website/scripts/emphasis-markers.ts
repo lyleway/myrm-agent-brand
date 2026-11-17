@@ -7,7 +7,7 @@
  * - EMPHASIS_RENDER_SITES, appendEmphasisViolations
  *
  * [POS]
- * locale 文案里 `**加粗**` 标记的契约：标记必须成对，且只出现在经 <Emphasis> 渲染的字段；locale-text-gates.ts 共用。
+ * locale 文案里 `**加粗**` 标记的契约：标记必须成对，且只出现在经 <Emphasis> 渲染的字段；copy-gates.ts 只把它接入官网 locale。
  */
 import { INTEGRATION_LIST_DELIMITER } from '../src/components/marketing/landing/marketing-keys';
 import { isBalancedEmphasis } from '../src/lib/emphasis';
