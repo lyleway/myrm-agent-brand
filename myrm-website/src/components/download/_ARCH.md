@@ -40,7 +40,7 @@
 ## 构建
 
 - `bun run bake:release` — CI/本地构建前写入 `public/desktop-release.json`（GitHub API + inline SHA256；**gitignored，不入库**）
-- `bun run build` — validate locales → bake → next export
+- `bun run build` — validate locales → validate docs slugs → bake → next build（静态导出）
 
 ## 测试
 

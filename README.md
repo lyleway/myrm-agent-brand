@@ -15,7 +15,7 @@
 
 ```bash
 bun run dev:3002          # 本地营销站（端口 3002，与 App :3000 分离）
-bun run build             # validate → bake release → next export
+bun run build             # validate → bake release → next build（静态导出）
 bun run lint              # 类型检查：站点与 scripts 两个程序（见 myrm-website/scripts/_ARCH.md）
 bun run validate:locales  # i18n 键契约 + locale 文案禁止项扫描（门禁清单见 myrm-website/scripts/_ARCH.md）
 bun run validate:docs-slugs  # 营销 slug ↔ Mintlify nav ↔ MDX orphan
