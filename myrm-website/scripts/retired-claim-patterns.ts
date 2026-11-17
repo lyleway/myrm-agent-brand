@@ -227,7 +227,7 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
       /coverage\s+(?:is\s+)?(?:gated|enforced)\s+(?:by|in)\s+CI|CI[-\s](?:gated|enforced)\s+(?:test\s+)?coverage|覆盖率?\s*受\s*CI\s*门禁约束|CI\s*覆盖率门禁/i,
     label: 'test coverage gated by CI',
     reason:
-      'no CI workflow evaluates a coverage threshold (fail_under only applies to a manual --cov run); leave coverage out of the copy',
+      'no workflow of the public myrm-agent harness evaluates a coverage threshold (fail_under only applies to a manual --cov run); leave coverage out of the copy',
   },
 ];
 
