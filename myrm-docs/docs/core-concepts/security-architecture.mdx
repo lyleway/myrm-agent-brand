@@ -939,11 +939,11 @@ Each dimension shows issue count or "Pass" status. Dimensions with issues can be
 
 ## Workspace Rules Security
 
-Myrm automatically discovers and loads project-level rule files from **17 discovery points** (13 root-level filenames + 4 subdirectory patterns), covering all major AI tool ecosystems:
+Myrm automatically discovers and loads project-level rule files from **18 discovery points** (13 root-level filenames + 5 subdirectory patterns), covering all major AI tool ecosystems:
 
 - **Root files**: `.myrm.md`, `AGENTS.md`, `CLAUDE.md`, `SOUL.md`, `.cursorrules`, `.clinerules`, `.windsurfrules`, and their case variants
-- **Subdirectories**: `.myrm/rules/*.md`, `.cursor/rules/*.mdc`, `.claude/CLAUDE.md`, `.github/copilot-instructions.md`
-- **First-Match-Wins**: Only the highest-priority file loads per directory, preventing conflicts
+- **Subdirectories**: `.myrm/rules/*.md`, `.cursor/rules/*.mdc`, `.trae/rules/*.md` (always read in addition); `.claude/CLAUDE.md`, `.github/copilot-instructions.md` (fallbacks, used only when a directory has no usable root file)
+- **First-Match-Wins**: Only the highest-priority root file loads per directory, preventing conflicts
 - **Zero-config migration**: Users from Hermes (`SOUL.md`), Cline (`.clinerules`), Cursor (`.cursorrules`), Claude Code (`CLAUDE.md`), Windsurf (`.windsurfrules`) can bring their rule files unchanged
 
 All discovered files are security-scanned before injection:

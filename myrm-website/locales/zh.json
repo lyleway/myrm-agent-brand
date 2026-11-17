@@ -779,7 +779,7 @@
           "feature": "项目规则兼容 · 你的 AGENTS.md / .cursorrules / CLAUDE.md 直接生效",
           "hermes": "读取 .hermes.md、AGENTS.md（沿 git 根目录链合并，浏览子目录时渐进发现）、CLAUDE.md、.cursorrules 与 Cursor 的 .mdc 规则；每个会话只加载一种项目上下文，先匹配者生效；带提示注入扫描",
           "openclaw": "固定的工作区文件（AGENTS.md、SOUL.md、USER.md、IDENTITY.md）；CLAUDE.md 的内容通过迁移导入；未发现对 .cursorrules 的支持",
-          "myrmAgent": "15+ 格式原生识别（AGENTS.md·CLAUDE.md·SOUL.md·MEMORY.md·.cursorrules·.clinerules·.windsurfrules·.hermes.md 等）+ 4 种目录规则（.myrm/rules·.cursor/rules·.claude/·.github/）+ 注入安全扫描防投毒 + 5 级向上继承（monorepo 友好）+ 渐进式子目录发现 + KV Cache 最优注入位置"
+          "myrmAgent": "15+ 格式原生识别（AGENTS.md·CLAUDE.md·SOUL.md·MEMORY.md·.cursorrules·.clinerules·.windsurfrules·.hermes.md 等）+ 5 种目录规则（.myrm/rules·.cursor/rules·.trae/rules·.claude/·.github/）+ 注入安全扫描防投毒 + 5 级向上继承（monorepo 友好）+ 渐进式子目录发现 + KV Cache 最优注入位置"
         },
         "smartDesktopDistribution": {
           "feature": "智能桌面分发 · 自动识别硬件 + 应用内静默升级",
