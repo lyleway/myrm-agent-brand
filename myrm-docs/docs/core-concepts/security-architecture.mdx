@@ -94,7 +94,7 @@ Every tool call passes through up to 10 layers of deterministic and intelligent 
 | L5 | **Fast-Path Read-Only MCP** | Auto-allows MCP tools with `readOnlyHint=true` and no destructive/open-world flags |
 | L6 | **Allowlist Persistence** | 4-level matching: permission → tool → exact args hash → command glob pattern |
 | L7 | **Taint-Aware Escalation** | Escalates already-ALLOW tools to ASK when session contains tainted data (PII, credentials) |
-| L8 | **Cron Capability Pre-Approval** | Auto-allows declared capabilities in scheduled tasks, except payment-like tool calls, Google Workspace write commands, web requests sent after a credential file was read (fetches, browser tools, curl or wget style commands) and paths outside the job's directories (denied); fail-closed without declarations |
+| L8 | **Cron Capability Pre-Approval** | Auto-allows declared capabilities in scheduled tasks, except payment-like tool calls, Google Workspace write commands, web requests sent after a credential file was read (sites on the URL Domain Allowlist excepted) and paths outside the job's directories (matches are denied; detection is pattern-based); fail-closed without declarations |
 | L9 | **Domain HITL Runtime** | Auto-allows previously-approved domains within the same session |
 | L10 | **LLM Security Review** | AI classifier for ASK/Taint/Shell-Escalation/Outbound-Check scenarios |
 
@@ -386,7 +386,7 @@ An assistant is more than a prompt: it owns a memory namespace, a browser login 
 | Memory | `agent:{agent_id}` namespace; preferences, facts and rules do not mix | Agent settings → Memory |
 | Browser logins | Encrypted per-agent session vault; two assistants can sign in to the same site without overwriting each other | Settings → System → Saved Sessions (list / delete / clean up expired) |
 | Tools & MCP | Per-agent tool allowlist plus MCP server/tool allowlist; an assistant with an empty MCP server list inherits every configured server | Agent settings → Tools / MCP |
-| Outbound actions | Allow / ask / deny plus approvals; cron runs fail closed on payment-like calls, Google Workspace write commands, web requests after a credential file was read and paths outside the job's directories | Settings → Approvals / Security |
+| Outbound actions | Allow / ask / deny plus approvals; cron runs fail closed on payment-like calls, Google Workspace write commands, web requests after a credential file was read (sites on the URL Domain Allowlist excepted) and paths outside the job's directories; detection is pattern-based | Settings → Approvals / Security |
 | Schedule | Every cron job is bound to an assistant (or the default assistant) | Settings → Cron |
 
 **A 5-minute access audit you can run today**
@@ -1087,7 +1087,7 @@ Scheduled Agent jobs support a **dual-layer policy** independent of the bound Ag
 **Where to edit:** Settings → Scheduled Tasks → open a job → **Execution policy** editor in run history (same placement pattern as allowed filesystem roots). New jobs start with an empty capability fence and an unrestricted tool scope, unless a blueprint fills them in.
 
 **Built-in safeguards:**
-- **Fail-closed by default** — jobs without explicit capability declarations deny dangerous operations (shell, code execution, MCP) automatically. YOLO mode does not change that for a scheduled run: nobody watches it, so only the job's own declaration can approve a step. Payment-like calls, Google Workspace write commands, web requests (fetches, browser tools, curl or wget style commands) after a credential file was read, and paths outside the job's directories stay refused even when the job declared the capability, and even when an "Always Allow" entry or Smart Intent Guard would allow them. Detection is pattern-based: other ways of sending data out, such as other commands or scripts the job runs, are not recognized.
+- **Fail-closed by default** — jobs without explicit capability declarations deny dangerous operations (shell, code execution, MCP) automatically. YOLO mode does not change that for a scheduled run: nobody watches it, so only the job's own declaration can approve a step. Payment-like calls, Google Workspace write commands, web requests (fetches, browser tools, curl or wget style commands) after a credential file was read, and paths outside the job's directories stay refused even when the job declared the capability, and even when an "Always Allow" entry or Smart Intent Guard would allow them. A fetch or browser navigation whose every address is on the URL Domain Allowlist does not count as sending data out; browser snapshot and extract steps and shell commands get no such exemption. Detection is pattern-based: other ways of sending data out, such as other commands or scripts the job runs, are not recognized.
 - **Preset packs** (web-only / research / devops) dual-write capability fence + tool scope, aligned with blueprint SSOT.
 - **Read-it-Later blueprint** uses **router mode** (`__wiki_source_sync__`) with **empty tools** — deterministic server-side pull, zero LLM agent turns, no browser or code execution.
 - **Lifecycle guard** rejects cron prompts/commands/**pre-flight probe scripts**/**shell acceptance criteria** containing Myrm restart/stop or `pkill myrm-agent` patterns — prevents self-inflicted outage loops.
