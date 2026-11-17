@@ -274,7 +274,7 @@ Agent 有可配置迭代上限（默认 50），阈值基于图递归限制动�
 
 任何破坏性文件操作前，`SnapshotInterceptor` 自动快照：
 
-- 覆盖文件写入、追加、删除、补丁与 bash 命令（`file_write`、`file_append`、`file_delete`、`patch_file`、`bash`）
+- 覆盖文件写入、删除、补丁与 bash 命令（`file_write`、`file_delete`、`patch_file`、`bash`）
 - 每轮去重防冗余快照
 - 快照支持 GUI 一键回滚
 
