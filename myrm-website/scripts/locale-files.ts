@@ -1,6 +1,6 @@
 /**
  * [INPUT]
- * - src/i18n/config.ts::locales (POS: locale 配置单一入口)
+ * - src/i18n/config.ts::locales, Locale (POS: 营销站 locale 配置单一入口)
  * - locales/{zh,en}.json
  *
  * [OUTPUT]
@@ -11,12 +11,11 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { locales } from '../src/i18n/config';
+import { type Locale, locales } from '../src/i18n/config';
 
 export const ROOT = join(import.meta.dir, '..');
 export const LOCALES = locales;
 
-type Locale = (typeof LOCALES)[number];
 type LocaleSection = 'marketing' | 'cloud' | 'notFound';
 
 function loadSection(locale: Locale, section: LocaleSection, root: string): Record<string, unknown> {

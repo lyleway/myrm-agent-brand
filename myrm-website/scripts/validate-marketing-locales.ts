@@ -1,6 +1,8 @@
 /**
  * [INPUT]
  * - src/components/marketing/landing/marketing-keys.ts (POS: 落地页 i18n 键清单)
+ * - src/components/marketing/cloud/cloud-marketing-keys.ts (POS: 云页定价/FAQ/步骤/优势/场景/信任 i18n 键 SSOT)
+ * - src/i18n/config.ts::Locale (POS: 营销站 locale 配置单一入口)
  * - scripts/locale-files.ts (POS: locale 读取与键断言)
  * - scripts/cloud-pricing-contract.ts (POS: 云定价与控制面计费目录对账)
  * - scripts/copy-gates.ts::appendCopyViolations (POS: 文案门禁的唯一接线表)
@@ -35,6 +37,7 @@ import {
   CLOUD_TRUST_KEYS,
   CLOUD_USE_CASE_KEYS,
 } from '../src/components/marketing/cloud/cloud-marketing-keys';
+import type { Locale } from '../src/i18n/config';
 import { validateCloudPricingAgainstCp } from './cloud-pricing-contract';
 import { appendCompareCellMarkerViolations } from './compare-cell-markers';
 import { appendCopyViolations } from './copy-gates';
@@ -88,7 +91,6 @@ function assertIntegrationChipList(
   }
 }
 
-type Locale = (typeof LOCALES)[number];
 type ChipCounts = { llm: number; tools: number };
 
 function appendManifestViolations(root: string, errors: string[]): void {

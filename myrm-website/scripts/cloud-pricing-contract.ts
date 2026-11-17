@@ -1,6 +1,8 @@
 /**
  * [INPUT]
  * - locales/{zh,en}.json 的 cloud.pricingPreview.plans.*.{price,wu}
+ * - src/components/marketing/cloud/cloud-marketing-keys.ts::CLOUD_PLAN_KEYS (POS: 云页定价/FAQ/步骤/优势/场景/信任 i18n 键 SSOT)
+ * - scripts/locale-files.ts (POS: locale JSON 的读取与点路径断言)
  * - myrm-control-plane/src/myrm_control_plane/billing/{catalog,plans}.py (POS: 存在时优先读取的计费目录)
  * - scripts/cp-billing-contract.json (POS: 独立仓 CI 定价回退契约)
  *
