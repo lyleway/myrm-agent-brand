@@ -29,6 +29,7 @@
 | `check-fractal-docs.ts` | 核心 | 品牌仓 _ARCH 存在 + 核心文件 IOP 门禁 | ✅ |
 | `docs-contract.test.ts` | 辅助 | docs-contract locale 单测 | — |
 | `desktop-release.test.ts` | 辅助 | desktop-release 解析单测 | — |
+| `detect-user-platform.test.ts` | 辅助 | 平台与 Mac 架构检测单测：返回形状、iPadOS 伪装成 macOS 回退未知、WebGL 渲染器判定 Apple Silicon 与 Intel（含 AMD）及其是否需要下载引导；Chromium 架构提示（`userAgentData` 的 arm / x86 确认；缺少 API、被拒、未知值与超过 1 s 上限都保持「未确认」；已落定的提示不留定时器；已确认的平台不再请求提示）；桩住 `navigator`、`document` 与定时器，与纯函数解析测试隔离 | — |
 | `baked-manifest-smoke.test.ts` | 辅助 | bake 后 manifest 冒烟；未 bake 时（PR 检查、新克隆）跳过，`REQUIRE_BAKED_RELEASE=1`（发布流水线）下缺失或为空即失败 | — |
 | `deploy-paths.test.ts` | 辅助 | deploy-paths 单测 | — |
 | `release-website.test.ts` | 辅助 | release-website 单测 | — |

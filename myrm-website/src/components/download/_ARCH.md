@@ -44,7 +44,8 @@
 
 ## 测试
 
-- `bun test scripts/desktop-release.test.ts` — 解析、OTA 排除、msi 优先级、平台回退、Mac 架构引导、Chromium 架构提示、sha256、file size
+- `bun test scripts/desktop-release.test.ts` — 解析、OTA 排除、msi 优先级、平台回退、Mac 架构引导、sha256、file size
+- `bun test scripts/detect-user-platform.test.ts` — 平台与 Mac 架构检测：WebGL 渲染器判断、Chromium 架构提示
 
 ## 发布数据策略
 
