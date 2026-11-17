@@ -8,7 +8,7 @@
  * [POS]
  * 未实测百分比宣称的通用门禁：retired-claim-patterns.ts 禁止已撤回的具体数字，本模块禁止这类宣称的句式本身
  * （「节省/降低/提速/更快 … N%」「N% 的页面」「N% 覆盖率」「N% 可用性 / accurate」「N% increase / boost / uplift」）；
- * validate-docs-slugs.ts、validate-marketing-locales.ts 与 check-marketing-claims.ts 共用。
+ * validate-docs-slugs.ts、locale-text-gates.ts 与 check-marketing-claims.ts 共用。
  */
 
 /**

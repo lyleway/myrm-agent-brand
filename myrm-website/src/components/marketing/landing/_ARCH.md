@@ -23,7 +23,7 @@
 | `HighlightsCarouselSection.tsx` | 核心 | 亮点轮播（卡片集合由 `marketing-keys.ts` 的 `HIGHLIGHT_SLIDE_KEYS` 决定） | ✅ |
 | `DeploySection.tsx` | 核心 | 部署模式卡片 + 对比矩阵 | ✅ |
 | `TestimonialsSection.tsx` | 辅助 | 用户评价瀑布流（示例反馈，subtitle 已标注非具名引用） | — |
-| `WhyMyrmAgentSection.tsx` | 辅助 | 竞品对比表（Hermes / OpenClaw + MyrmAgent） | — |
+| `WhyMyrmAgentSection.tsx` | 辅助 | 迁移理由区：五张支柱卡（痛点 / 护城河 / 用户收益；痛点块的红色由本文件的 `PAIN_HUE` 单点定义，文字走主题 `--ed-ink` / `--ed-dim`）+ 对比页入口卡 + 三步迁移条 + 分类标签页竞品对比表（Hermes / OpenClaw + MyrmAgent） | — |
 | `UseCasesSection.tsx` | 核心 | 场景卡片网格 | ✅ |
 | `IntegrationsSection.tsx` | 辅助 | LLM / 工具集成 chip 列表（locale ` · ` 短标签） | ✅ |
 | `FaqSection.tsx` | 核心 | OSS 首页 FAQ（`#faq`） | ✅ |

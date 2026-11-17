@@ -194,11 +194,4 @@ export const COUNT_CLAIMS = [
     literal: '_CLOSED_FOR_SECONDS = 900.0',
     locales: { zh: [/(\d+) 分钟保护/], en: [/(\d+)-minute guard/] },
   },
-  {
-    id: 'e2eChromeCdpPort',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/toolkits/browser/pool/chrome_discovery.py',
-    expect: 9333,
-    literal: '_MYRM_E2E_DEFAULT_PORT = 9333',
-    locales: { zh: [/CDP (\d+)/], en: [/CDP (\d+)/] },
-  },
 ] as const;
