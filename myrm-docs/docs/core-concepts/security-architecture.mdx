@@ -321,11 +321,11 @@ Before any LLM invocation or ReAct iteration, user prompts pass through the Inta
 
 ### Prompt Guard (Input-Side)
 
-117 detection patterns across 27 threat categories scan user messages, project rules, and skill files:
+User messages and project rule files are scanned against 14 categories of prompt-injection patterns (10 English, 4 Chinese). Skill files go through the separate skill scanner described under Skill Installation Security:
 
-- **Anti-obfuscation**: Leet speak reversal, invisible Unicode stripping, whitespace folding, Base64 decoding
+- **Anti-obfuscation**: Leet speak reversal, invisible Unicode stripping, whitespace folding
 - **Bilingual detection**: English and Chinese prompt injection patterns (e.g., "忽略之前的指令")
-- **Two-pass detection**: First on normalized text, then on Base64-decoded content
+- **Two-pass detection**: First on the raw text, then on the normalized text
 
 ### Memory Write-Path Scanning
 
@@ -941,15 +941,15 @@ Each dimension shows issue count or "Pass" status. Dimensions with issues can be
 
 Myrm automatically discovers and loads project-level rule files from **18 discovery points** (13 root-level filenames + 5 subdirectory patterns), covering all major AI tool ecosystems:
 
-- **Root files**: `.myrm.md`, `AGENTS.md`, `CLAUDE.md`, `SOUL.md`, `.cursorrules`, `.clinerules`, `.windsurfrules`, and their case variants
+- **Root files**: 13 root-level filenames read in priority order; the full list is in the [Memory System](/core-concepts/memory-system) page (③ Project Rules)
 - **Subdirectories**: `.myrm/rules/*.md`, `.cursor/rules/*.mdc`, `.trae/rules/*.md` (always read in addition); `.claude/CLAUDE.md`, `.github/copilot-instructions.md` (fallbacks, used only when a directory has no non-empty root file)
 - **First-Match-Wins**: Only the highest-priority root file loads per directory, preventing conflicts
 - **Zero-config migration**: Users from Hermes (`SOUL.md`), Cline (`.clinerules`), Cursor (`.cursorrules`), Claude Code (`CLAUDE.md`), Windsurf (`.windsurfrules`) can bring their rule files unchanged
 
 All discovered files are security-scanned before injection:
 
-- **117 detection patterns** across 27 threat categories
-- **Anti-obfuscation**: Leet speak, invisible Unicode, whitespace folding, Base64 decoding
+- **14 injection categories** (10 English, 4 Chinese), checked by the same input guard as user messages
+- **Anti-obfuscation**: Leet speak, invisible Unicode, whitespace folding
 - **Chinese injection detection**: Supports CJK character-based prompt injection
 - Blocked content is replaced with a `[BLOCKED]` placeholder with structured metadata
 

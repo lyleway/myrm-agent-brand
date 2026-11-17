@@ -123,6 +123,16 @@ describe('retired claim patterns', () => {
     ['核心模块覆盖率受 CI 门禁约束', 'test coverage gated by CI'],
     ['测试覆盖受 CI 门禁约束', 'test coverage gated by CI'],
     ['有 CI 覆盖率门禁', 'test coverage gated by CI'],
+    [
+      '- **Anti-obfuscation**: Leet speak, invisible Unicode, whitespace folding, Base64 decoding',
+      'Base64 decoding in prompt-injection scanning',
+    ],
+    [
+      '**Two-pass detection**: First on normalized text, then on Base64-decoded content',
+      'Base64 decoding in prompt-injection scanning',
+    ],
+    ['反混淆：leet 还原、不可见 Unicode、空白折叠、Base64 解码', 'Base64 decoding in prompt-injection scanning'],
+    ['扫描前先对 Base64 解码后的内容再检测一遍', 'Base64 decoding in prompt-injection scanning'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -177,6 +187,11 @@ describe('retired claim patterns', () => {
     'the default Turn-1 tool layer is held under a CI-enforced token budget',
     '默认 Turn1 工具层受 CI 门禁约束：超出预算即构建失败',
     'run pytest --cov by hand to read the coverage of one module',
+    'the skill scanner flags scripts that call a Base64 decoder',
+    'Base64 payloads of older images are evicted and leave a metadata placeholder',
+    'Base64 decoding of an image attachment happens in the browser. The scanner reads text only.',
+    'a `base64 -d` pipe into a shell is a suspicious pattern',
+    '图片 Base64 载荷淘汰时保留结构化占位符',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

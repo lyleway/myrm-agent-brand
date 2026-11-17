@@ -30,7 +30,7 @@ Myrm 记忆系统实现了 Agentic Memory Operations（AMO）范式——42+ 模
 | :--- | :--- | :--- | :--- | :--- |
 | **① 自动记忆 (Automatic Memory)** | 后台 AMO 引擎从日常交互中自动提取的客观事实、偏好与历史经历（Semantic / Episodic / Procedural） | **按需动态召回**：仅在当前对话语义相关时，通过向量+BM25+图谱智能检索动态注入上下文 | **设置 → 记忆管理中心**（SQLite 存储库与 Qdrant 向量集合由引擎自动维护） | - 可随时开启/停用记忆，关闭「自动提取记忆」，或要求每条记忆经你确认后才保存<br/>- 在记忆列表中搜索、编辑、删除；删除的记忆可在「回收站」中 7 天内还原<br/>- 可视化的记忆指挥中心属于 Memory Labs（实验功能，默认关闭） |
 | **② 全局个性化 (Global Personalization)** | 跨项目的用户核心人设偏好、母语习惯、交互风格与通用工作准则 | **默认对每次对话生效**：作为独立的系统块随每次模型调用注入；智能体可用自己的「使用全局指令」开关选择不叠加 | **设置 → 个性化 → 全局指令**（上限 1000 字） | - **严禁写入特定项目代码规范或临时选型**，防止全局污染<br/>- 仅保留通用偏好（如“优先使用中文”、“代码遵循严格类型且零 Any”） |
-| **③ 项目规则 (Project Rules)** | 当前代码仓库或特定工作区独占的架构约束、构建指令、团队规约与技术避坑经验 | **项目/工作区独占**：仅在当前项目执行任务时加载，并排在全局指令之后 | 项目根目录的规则文件，每个目录只读按下面顺序排在最前面的一个非空文件：`.myrm.md`、`.hermes.md`、`SOUL.md`、`MEMORY.md`、`AGENTS.md`、`CLAUDE.md`、`HEARTBEAT.md`、`OPPORTUNITY.md`、`.goosehints`、`.traerules`、`.cursorrules`、`.clinerules`、`.windsurfrules`（`myrm.md`、`HERMES.md`、`agents.md` 这类另一种写法紧排在各自主名字后面）；`.myrm/rules/*.md` 里的文件始终另外读入 | - 仓库特定的依赖管理、构建流程、私有规范一律写入项目规则文件<br/>- 随仓库由 Git 管理，团队共享 |
+| **③ 项目规则 (Project Rules)** | 当前代码仓库或特定工作区独占的架构约束、构建指令、团队规约与技术避坑经验 | **项目/工作区独占**：仅在当前项目执行任务时加载，并排在全局指令之后 | 项目根目录的规则文件，每个目录只读按下面顺序排在最前面的一个非空文件：`.myrm.md`、`.hermes.md`、`SOUL.md`、`MEMORY.md`、`AGENTS.md`、`CLAUDE.md`、`HEARTBEAT.md`、`OPPORTUNITY.md`、`.goosehints`、`.traerules`、`.cursorrules`、`.clinerules`、`.windsurfrules`（`myrm.md`、`HERMES.md`、`agents.md` 这类另一种写法紧排在各自主名字后面）；`.myrm/rules/*.md`、`.cursor/rules/*.mdc`、`.trae/rules/*.md` 里的文件始终另外读入 | - 仓库特定的依赖管理、构建流程、私有规范一律写入项目规则文件<br/>- 随仓库由 Git 管理，团队共享 |
 
 :::tip 避坑关键点
 1. **自动记忆随时可关**：不希望 AI 自主提炼偏好时，可在设置中直接关闭「自动提取记忆」开关；产生误推断时在「记忆管理中心」里直接删除，绝不硬抗；

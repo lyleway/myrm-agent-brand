@@ -77,6 +77,14 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * workflow runs pytest with --cov and none calls the coverage scripts, so the threshold
  * only binds a coverage run started by hand. Copy leaves coverage out; the entry is
  * deleted in the commit that wires a CI job to evaluate it.
+ *
+ * Base64 decoding as a scanning step is retired too: the input guard behind user
+ * messages and rule files folds leet speak, invisible Unicode and whitespace in its
+ * second pass but never decodes Base64, and the skill scanner only flags scripts that
+ * call a Base64 decoder. The forms need an obfuscation, scan, detect, injection,
+ * Unicode or whitespace word in the same clause, so ordinary Base64 mentions (image
+ * payload eviction, `base64 -d` as a shell risk, a skill script calling a decoder)
+ * are not flagged; the entry is deleted in the commit that adds a decode pass.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -228,6 +236,12 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     label: 'test coverage gated by CI',
     reason:
       'no workflow of the public myrm-agent harness evaluates a coverage threshold (fail_under only applies to a manual --cov run); leave coverage out of the copy',
+  },
+  {
+    pattern:
+      /(?:obfuscat|inject|scan|detect|unicode|whitespace)[^\n;.]{0,80}?Base64[-\s]decod(?:ing|ed)\b|Base64[-\s]decod(?:ing|ed)\b[^\n;.]{0,80}?(?:obfuscat|inject|scan|detect|unicode|whitespace)|(?:混淆|注入|扫|检测|Unicode|空白)[^\n;；。]{0,40}?Base64\s*解码|Base64\s*解码[^\n;；。]{0,40}?(?:混淆|注入|扫|检测|Unicode|空白)/i,
+    label: 'Base64 decoding in prompt-injection scanning',
+    reason: NO_MECHANISM,
   },
 ];
 
