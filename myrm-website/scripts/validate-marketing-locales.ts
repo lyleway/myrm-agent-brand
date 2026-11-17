@@ -11,9 +11,10 @@
  * - scripts/emphasis-markers.ts (POS: `**加粗**` 标记契约)
  * - scripts/compare-cell-markers.ts (POS: 对比表竞品格 `_no` / `_yes` 标记契约)
  * - scripts/native-emoji.ts::appendNativeEmojiViolations (POS: locale 文案原生 emoji 禁止项)
+ * - scripts/test-count-claims.ts::appendTestCountViolations (POS: locale 文案逐功能测试计数禁止项)
  *
  * [OUTPUT]
- * - CI 校验：manifest 键存在、Bento/对比/轮播/用例/FAQ/集成键完整、integration chip 长度、legal 法务键、cloud 全键契约与 CP catalog/plans 对齐、notFound 键、locales 无 legacy URL、已撤回宣称（数字与代码里不存在的能力）与未实测百分比/耗时/倍数/绝对准确率宣称、无具名的竞品断言、加粗标记成对且只出现在经 Emphasis 渲染的字段、对比表竞品格的下划线前缀只允许整串 `_no` / `_yes`、文案不含原生 emoji
+ * - CI 校验：manifest 键存在、Bento/对比/轮播/用例/FAQ/集成键完整、integration chip 长度、legal 法务键、cloud 全键契约与 CP catalog/plans 对齐、notFound 键、locales 无 legacy URL、已撤回宣称（数字与代码里不存在的能力）与未实测百分比/耗时/倍数/绝对准确率宣称、无具名的竞品断言、加粗标记成对且只出现在经 Emphasis 渲染的字段、对比表竞品格的下划线前缀只允许整串 `_no` / `_yes`、文案不含原生 emoji、文案不含逐功能测试计数
  *
  * [POS]
  * 营销文案 locale 契约校验；`bun run build` 前自动执行。
@@ -47,6 +48,7 @@ import { appendEmphasisViolations } from './emphasis-markers';
 import { LOCALES, ROOT, assertKey, getAt, loadCloud, loadMarketing, loadNotFound } from './locale-files';
 import { appendNativeEmojiViolations } from './native-emoji';
 import { appendRetiredClaimViolations } from './retired-claim-patterns';
+import { appendTestCountViolations } from './test-count-claims';
 import { appendUnmeasuredPercentViolations } from './unmeasured-percent-claims';
 import { appendUnmeasuredPerformanceViolations } from './unmeasured-performance-claims';
 import { appendUnnamedCompetitorViolations } from './unnamed-competitor-claims';
@@ -84,6 +86,7 @@ function appendLocaleTextViolations(locale: string, raw: string, errors: string[
   appendUnnamedCompetitorViolations(raw, relPath, errors);
   appendEmphasisViolations(raw, relPath, errors);
   appendNativeEmojiViolations(raw, relPath, errors);
+  appendTestCountViolations(raw, relPath, errors);
 }
 
 function assertIntegrationChipList(
