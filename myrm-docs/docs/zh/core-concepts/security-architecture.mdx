@@ -845,7 +845,7 @@ Myrm 的对话链接有时限、可设密码、按链接撤销，且只展示用
 Myrm 自动从 **18 个发现点**（13 个根级文件名 + 5 个子目录模式）发现并加载项目级规则文件，覆盖所有主流 AI 工具生态：
 
 - **根级文件**：`.myrm.md`、`AGENTS.md`、`CLAUDE.md`、`SOUL.md`、`.cursorrules`、`.clinerules`、`.windsurfrules` 及大小写变体
-- **子目录**：`.myrm/rules/*.md`、`.cursor/rules/*.mdc`、`.trae/rules/*.md`（始终另外读入）；`.claude/CLAUDE.md`、`.github/copilot-instructions.md`（回退文件，仅在目录里没有可用的根级文件时使用）
+- **子目录**：`.myrm/rules/*.md`、`.cursor/rules/*.mdc`、`.trae/rules/*.md`（始终另外读入）；`.claude/CLAUDE.md`、`.github/copilot-instructions.md`（回退文件，仅在目录里没有非空的根级文件时使用）
 - **首匹配优先**：每个目录仅加载最高优先级的根级文件，防止冲突
 - **零配置迁移**：Hermes（`SOUL.md`）、Cline（`.clinerules`）、Cursor（`.cursorrules`）、Claude Code（`CLAUDE.md`）、Windsurf（`.windsurfrules`）用户可直接使用现有规则文件
 
