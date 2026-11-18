@@ -1247,7 +1247,7 @@ To ensure seamless, secure outbound connectivity across complex corporate firewa
 
 ## Protected Instructions & Anti-Persistence Injection Shield
 
-To eliminate persistent backdoor infection through indirect prompt injection attempting to tamper with system steering files:
+To guard against persistent backdoors planted through indirect prompt injection that tries to tamper with system steering files:
 
 1. **Protected Instruction Hardening**: Core steering assets including `AGENTS.md`, `SOUL.md`, `CLAUDE.md`, and `.cursorrules` are registered under protected path defense (`path_security.py`). Any write to them through the file tools forfeits "Allow Always" exemptions and raises an approval request; YOLO Mode and Smart Intent Guard decide that request like any other, so turn them off if you want every such write reviewed by hand.
 2. **Shell Redirect Escalation**: The shell executor (`shell_command_analyzer.py`) reads a command line command by command. Redirects and write commands that name one of these files (`echo > AGENTS.md`, `sed -i`, `tee`) escalate to an approval request that "Allow Always" can never release. Code that the bash tool runs as Python is not judged here, and inside the workspace the Linux and macOS sandboxes keep only the repository's git metadata (`.git/config`, `.git/hooks`) read-only.

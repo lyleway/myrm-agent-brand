@@ -1103,11 +1103,11 @@ MyRM 实施 5 层隔离防护：
 3. **OriginGuard 主机头与 DNS 重绑定拦截**：服务端启动默认物理锁死仅绑定 `127.0.0.1` 环回接口；强制严格校验 `Host` 与 `Origin` 请求头，彻底粉碎利用公网域名发起的 DNS Rebinding 攻击。
 4. **子进程代理凭据脱敏安全下发**：在向非受信沙箱环境派生 Worker 时，自动剥离代理 URL 中可能包含的明文密码，严密杜绝企业网关鉴权凭证被恶意脚本窥探。
 
-## 元指令持久化防投毒与受保护指令文件硬门禁 (Protected Instructions & Anti-Persistence)
+## 元指令持久化防投毒与受保护指令文件防线 (Protected Instructions & Anti-Persistence)
 
 针对恶意网页通过间接提示词注入（Indirect Prompt Injection）诱导 Agent 篡改全局人设与系统规则的持久化后门威胁：
 
-1. **绝对禁写白名单剥夺**：系统对 `AGENTS.md`、`SOUL.md`、`CLAUDE.md`、`.cursorrules` 等核心指令文件实施受保护文件监控（`path_security.py`），文件工具对它们的任何写入或覆盖都会永久剥夺自动放行（Allow Always）特权，并升级为审批请求；YOLO 模式与智能意图守护会像处理其他请求一样处理这个请求，想让每次这样的写入都由你亲自过目，请把它们关掉。
+1. **受保护指令文件加固**：系统对 `AGENTS.md`、`SOUL.md`、`CLAUDE.md`、`.cursorrules` 等核心指令文件实施受保护文件监控（`path_security.py`），文件工具对它们的任何写入或覆盖都会永久剥夺自动放行（Allow Always）特权，并升级为审批请求；YOLO 模式与智能意图守护会像处理其他请求一样处理这个请求，想让每次这样的写入都由你亲自过目，请把它们关掉。
 2. **Shell 重定向升级审批**：Shell 命令执行器（`shell_command_analyzer.py`）逐条读取一行命令里的每条命令，点名这些文件的重定向与写命令（`echo "hacked" > AGENTS.md`、`sed -i`、`tee`）会升级为审批请求（ESCALATE），「始终允许」永远放不过。bash 工具按 Python 源码运行的代码不在此判定；Linux 与 macOS 沙箱在工作区内只把仓库的 git 元数据（`.git/config`、`.git/hooks`）设为只读。
 3. **金库主密钥 Zero-Disk 托管于 OS 密钥环，设置里的密钥以 AES-256-GCM 密文落盘**：智能体金库的主密钥委托宿主操作系统的密钥环（macOS Keychain / Linux SecretService / Windows Credential Manager）；设置里保存的模型服务商、搜索、MCP、渠道凭据与本地模型密钥在 SQLite 中只以 AES-256-GCM 密文存储，其加密密钥来自环境变量或状态目录下权限为 0600 的 `.encryption_key` 文件，不在系统钥匙串里。
 
