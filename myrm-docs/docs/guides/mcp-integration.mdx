@@ -282,7 +282,7 @@ Every MCP tool call is protected by a dual-layer timeout mechanism:
 When an MCP tool reports a failure (`isError: true`), the full error chain is handled without losing information:
 
 - **Server-side error pass-through** — The original error text from the MCP server is extracted and forwarded to the LLM exactly as reported
-- **Security sanitization** — Credentials are redacted (`redact_sensitive_text`) and structural framing tokens are stripped (`sanitize`) to prevent prompt injection via error messages
+- **Untrusted-content wrapping** — A server-reported error comes back as a string result, so it goes through the same wrapper as any other MCP result (structural framing tokens stripped, a random content boundary added) before the LLM sees it; failure messages Myrm generates itself (timeout, unsupported content, re-authorization) are not wrapped
 - **Error classification** — Errors are categorized (network_blocked, timeout, sandbox_ro, etc.) enabling circuit-breaker patterns and targeted recovery
 - **Circuit breaker** — Terminal errors (e.g. network permanently blocked) are registered; subsequent calls to the same category fail fast without retrying
 - **Structured diagnostics** — Execution phase, tool name, output previews (head + tail truncation), and recovery hints are recorded for debugging

@@ -299,7 +299,7 @@ Two complementary subsystems protect against prompt injection — one for untrus
 
 ### Content Boundary (Output-Side)
 
-A 5-layer wrapper processes external content and tool output before it enters the LLM context. It is applied to the output of web search and fetch, the browser, MCP text results, shell and file reads, and knowledge-base results. It lowers prompt-injection risk but is a text-level mitigation, not a hard boundary; approvals and the sandbox remain the enforcement layer:
+A 5-layer wrapper processes external content before it enters the LLM context. It covers the results of web search, web fetch, knowledge-base queries, MCP tools and the browser, and the main paths of shell output and file reads. A few branches are returned without it (for example background-process polling and preview or stream reads of files); the exit list in the harness `SECURITY_WRAPPER_GUIDE.md` names them. It lowers prompt-injection risk but is a text-level mitigation, not a hard boundary; approvals and the sandbox remain the enforcement layer:
 
 | Layer | Technique | What It Targets |
 |-------|-----------|-----------------|
@@ -1224,7 +1224,7 @@ To avoid the TLS disruption and performance degradation that self-signed MITM pr
 
 To counter adversarial prompt injection and multi-turn jailbreak attempts (e.g., PAIR, Many-Shot):
 
-1. **Untrusted Data Envelope**: Wraps external content (web pages, browser output, MCP results, shell and file output, knowledge-base results) in a text envelope with a random id, and a system prompt rule tells the model not to follow instructions found inside. This lowers indirect-injection risk; it is not a hard boundary.
+1. **Untrusted Data Envelope**: Wraps external content (web search and fetch results, browser page content, MCP results, knowledge-base results) and the main paths of shell and file output in a text envelope with a random id, and a system prompt rule tells the model not to follow instructions found inside. A few branches are returned without it (the exit list in the harness `SECURITY_WRAPPER_GUIDE.md` names them). This lowers indirect-injection risk; it is not a hard boundary.
 2. **Non-Bypassable Layer 1–5 Onion Physical Guard**: Bypasses fragile, slow, and evadable external LLM evaluators by enforcing fail-closed physical barriers at the system call boundary. Even if a model is semantically jailbroken, destructive operations and credential exfiltration are physically halted before OS execution.
 3. **Causal Audit Trail**: Tracks all tool calls, approval decisions, and blocks, fulfilling enterprise compliance and auditability requirements out of the box.
 
