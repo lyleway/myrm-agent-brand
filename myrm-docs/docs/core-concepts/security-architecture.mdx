@@ -303,10 +303,10 @@ Two complementary subsystems protect against prompt injection — one for untrus
 
 | Layer | Technique | What It Catches |
 |-------|-----------|-----------------|
-| **1** | Unicode folding | Invisible Unicode characters used to smuggle payloads |
+| **1** | Unicode folding | Fullwidth letters and look-alike angle brackets that disguise system tags or boundary markers (mapped to ASCII for matching) |
 | **2** | Structural framing strip | Removes XML/HTML-like structural markers that mimic system tags |
 | **3** | Marker sanitization | Replaces known boundary/delimiter patterns to prevent breakout |
-| **4** | Random boundary | Wraps content in a cryptographically random delimiter (`===BOUNDARY_xxx===`) unpredictable to attackers |
+| **4** | Random boundary | Wraps content in a cryptographically random delimiter (`<<<UNTRUSTED_DATA id="xxx">>>` for external content, `<<<TOOL_OUTPUT id="xxx">>>` for tool output) unpredictable to attackers |
 | **5** | Pattern detection | Detects remaining injection patterns (role override, instruction override, system simulation) |
 
 Data returned by third-party MCP tools is automatically passed through all 5 defense layers before entering the LLM context, preventing malicious MCP servers from injecting instructions via tool outputs.
