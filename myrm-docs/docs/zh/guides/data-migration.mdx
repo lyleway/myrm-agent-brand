@@ -91,7 +91,7 @@ Hermes 迁移后，Readiness 还可能提示 **voice** 或 **MoA 顾问叠加** 
 | Pi 数据 | 导入车道 | 说明 |
 |---------|---------|------|
 | `AGENTS.md` | Agent 人设 (persona) | Pi 的系统提示词导入为 Agent 指令 |
-| `settings.json` | 配置补充 (supplement) | 默认 provider、模型等配置信息 |
+| `settings.json` | 配置补充 (supplement) | 默认 provider、模型等配置信息；文件里的密钥和令牌不会带入，既不进 Myrm 保存的审阅会话，也不写进全局指令 |
 | `sessions/*.jsonl` (v3) | 情景记忆 (episodic) | 对话历史导入为记忆，支持多轮消息、工具调用过滤、list content 合并 |
 | `skills/*/SKILL.md` | 技能审核队列 | Markdown + YAML frontmatter 格式完全兼容，自动发现并导入 |
 | `auth.json` | 凭证车道（仅提示） | 来源卡片会提示检测到 API Key；密钥值与登录态绝不会被导入，需要你在 **设置 > 模型** 里重新填写 |

@@ -91,7 +91,7 @@ When migrating from **Pi**, the wizard auto-scans `~/.pi/agent/` and provides fi
 | Pi Data | Import Lane | Description |
 |---------|-------------|-------------|
 | `AGENTS.md` | Agent persona | Pi system prompt imported as Agent instruction |
-| `settings.json` | Config supplement | Default provider, model, and other settings |
+| `settings.json` | Config supplement | Default provider, model, and other settings; keys and tokens in the file are left out of the stored review session and of the global instructions Myrm writes |
 | `sessions/*.jsonl` (v3) | Episodic memory | Chat history imported as memories with multi-turn messages, tool call filtering, and list content merging |
 | `skills/*/SKILL.md` | Skill review queue | Markdown + YAML frontmatter format is fully compatible — auto-discovered and imported |
 | `auth.json` | Credentials lane (flag only) | The source card notes that API keys were detected; the key values and logins are never imported, so you enter the keys again in **Settings > Models** |
