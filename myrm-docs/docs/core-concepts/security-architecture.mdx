@@ -299,17 +299,17 @@ Two complementary subsystems protect against prompt injection — one for untrus
 
 ### Content Boundary (Output-Side)
 
-5-layer defense wrapping all external content and tool output before it enters the LLM context, **covering the entire tool chain** (built-in tools + third-party MCP tools + PTC built-in tools):
+A 5-layer wrapper processes external content and tool output before it enters the LLM context. It is applied to the output of web search and fetch, the browser, MCP text results, shell and file reads, and knowledge-base results. It lowers prompt-injection risk but is a text-level mitigation, not a hard boundary; approvals and the sandbox remain the enforcement layer:
 
-| Layer | Technique | What It Catches |
+| Layer | Technique | What It Targets |
 |-------|-----------|-----------------|
-| **1** | Unicode folding | Fullwidth letters and look-alike angle brackets that disguise system tags or boundary markers (mapped to ASCII for matching) |
+| **1** | Unicode folding | Fullwidth letters and look-alike angle brackets used to disguise boundary markers are folded to ASCII before matching; role tags fold only fullwidth letters and fullwidth angle brackets. Zero-width characters are not stripped, so a marker split by them is not recognized |
 | **2** | Structural framing strip | Removes XML/HTML-like structural markers that mimic system tags |
 | **3** | Marker sanitization | Replaces known boundary/delimiter patterns to prevent breakout |
 | **4** | Random boundary | Wraps content in a cryptographically random delimiter (`<<<UNTRUSTED_DATA id="xxx">>>` for external content, `<<<TOOL_OUTPUT id="xxx">>>` for tool output) unpredictable to attackers |
-| **5** | Pattern detection | Detects remaining injection patterns (role override, instruction override, system simulation) |
+| **5** | Pattern detection | Scans the original content for injection patterns (role override, instruction override, system simulation); findings are logged only, and nothing is blocked or rewritten |
 
-Data returned by third-party MCP tools is automatically passed through all 5 defense layers before entering the LLM context, preventing malicious MCP servers from injecting instructions via tool outputs.
+Text returned by third-party MCP tools goes through the same wrapper before entering the LLM context, which lowers the chance that a malicious MCP server steers the agent through tool output.
 
 ### Intake Dangerous-Intent Safety Router (Pre-LLM Gate)
 
@@ -1224,7 +1224,7 @@ To avoid the TLS disruption and performance degradation that self-signed MITM pr
 
 To counter adversarial prompt injection and multi-turn jailbreak attempts (e.g., PAIR, Many-Shot):
 
-1. **Untrusted Data Envelope**: Wraps untrusted external data (web content, attachments) in strict physical envelopes, stripping instruction privileges at the system prompt protocol layer to defeat indirect injection.
+1. **Untrusted Data Envelope**: Wraps external content (web pages, browser output, MCP results, shell and file output, knowledge-base results) in a text envelope with a random id, and a system prompt rule tells the model not to follow instructions found inside. This lowers indirect-injection risk; it is not a hard boundary.
 2. **Non-Bypassable Layer 1–5 Onion Physical Guard**: Bypasses fragile, slow, and evadable external LLM evaluators by enforcing fail-closed physical barriers at the system call boundary. Even if a model is semantically jailbroken, destructive operations and credential exfiltration are physically halted before OS execution.
 3. **Causal Audit Trail**: Tracks all tool calls, approval decisions, and blocks, fulfilling enterprise compliance and auditability requirements out of the box.
 

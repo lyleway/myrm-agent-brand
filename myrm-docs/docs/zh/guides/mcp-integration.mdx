@@ -224,7 +224,7 @@ Myrm 自动优化 MCP 工具 Schema 以兼容 LLM：
 | **保留名参数安全** | 部分流行 MCP server 的参数恰好叫 `config`/`run_manager`（Stripe/Unreal/GitHub）。LangChain `StructuredTool` 会把这类值静默吸收进内部参数槽，导致参数从调用载荷消失、server 报 `Field required`。Myrm 内置 `SafeStructuredTool` 子类，在同步 `invoke` 与异步 `ainvoke` 双路径纯透传每个参数——官方 `langchain-mcp-adapters` 与 deer-flow 至今仍踩此坑 |
 | **数值精度保真** | 数值参数 Decimal 精确解析——2^53+ 大整数（雪花/64 位 ID）经任意精度 `int` 不丢精度；浮点形式整数（`"25.0"`/`"1e10"`）精确强转；`inf`/`nan`/超长指数保持字符串（防内存 DoS） |
 | **Coercion 可观测** | 运行时计数器追踪每种修复类型的触发频次，支持 DEBUG 日志排查 |
-| **内容边界防御** | 所有 MCP 返回值经 5 层 `wrap_untrusted` 防御链处理，防止 Prompt Injection |
+| **内容边界防御** | MCP 文本结果经 5 层 `wrap_untrusted` 包装，作为提示词注入的文本层缓解 |
 
 ## OpenAPI Bridge（连接任意 REST API）
 

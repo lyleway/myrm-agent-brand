@@ -224,7 +224,7 @@ Myrm automatically optimizes MCP tool schemas for LLM compatibility:
 | **Reserved-Name Argument Safety** | Some popular MCP servers declare tool params literally named `config` or `run_manager` (Stripe/Unreal/GitHub). LangChain's `StructuredTool` silently swallows such values into its internal parameter slots, so the argument disappears from the dispatch payload and the server rejects the call with `Field required`. Myrm ships a `SafeStructuredTool` subclass that passes every argument through (`*args`/`**kwargs`) on both sync `invoke` and async `ainvoke` paths — a bug the official `langchain-mcp-adapters` and deer-flow still ship |
 | **Numeric Precision Preservation** | Decimal-exact parsing for integer/number params — 2^53+ big integers (snowflake/64-bit IDs) stay lossless via arbitrary-precision `int`; integral exponent forms (`"25.0"`, `"1e10"`) coerce exactly; `inf`/`nan`/over-long exponents are preserved as strings (DoS guard) |
 | **Coercion Observability** | Runtime counters track each fix type's trigger frequency, with DEBUG logging for diagnostics |
-| **Content Boundary Defense** | All MCP return values pass through 5-layer `wrap_untrusted` defense chain to prevent Prompt Injection |
+| **Content Boundary Defense** | MCP text results pass through the 5-layer `wrap_untrusted` wrapper, a text-level mitigation against prompt injection |
 
 ## OpenAPI Bridge (Connect Any REST API)
 
