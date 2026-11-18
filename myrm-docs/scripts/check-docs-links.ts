@@ -4,6 +4,7 @@
  *
  * [OUTPUT]
  * - CI 校验：文档内部链接必须能落到真实页面；docs.json 的顶层目录重定向齐全
+ * - pageIds：页面 URL 集合（含各语言前缀页），check-product-doc-links.ts 用它核对产品里的文档链接
  *
  * [POS]
  * 文档站链接守门人。本脚本做两件事：
@@ -28,7 +29,7 @@ function collectMdx(dir: string, out: string[] = []): string[] {
 }
 
 /** 页面 URL 集合（不含语言前缀的本地页 + 各语言前缀页）。 */
-function pageIds(): Set<string> {
+export function pageIds(): Set<string> {
   const ids = new Set<string>();
   for (const file of collectMdx(DOCS_DIR)) {
     ids.add('/' + relative(DOCS_DIR, file).replace(/\.mdx$/, ''));
@@ -85,4 +86,4 @@ function main(): void {
   console.log(`Docs link check OK (${ids.size} pages, ${checked} internal links)`);
 }
 
-main();
+if (import.meta.main) main();

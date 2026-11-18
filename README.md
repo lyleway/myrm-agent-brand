@@ -32,6 +32,7 @@ bun run lint                     # 校验脚本的类型检查
 bun run validate:mdx             # 每个页面可被 MDX 解析（托管站只要有一页解析失败就整次不部署）
 bun run validate:private-refs    # 公开文档不含私有规划目录、内部素材文件名、规划条目编号
 bun run validate:links           # 站内链接可达
+bun run validate:product-links   # 产品代码里的文档链接指向真实页面，英文页与中文页都在（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
 bun run validate:doc-refs        # 架构文档里的文件路径、脚本名、目录登记与仓库一致
 bun run validate:symbols         # 文档引用的指标 / 工具 / 符号锚点存在于代码（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
 bun run validate:fractal-docs    # 分形 _ARCH + 导航页 + 分区门禁

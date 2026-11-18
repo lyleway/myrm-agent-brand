@@ -2,7 +2,7 @@
 
 ## 架构概述
 
-Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 `brand-check.yml` 的 docs-check（PR、推送 `main`、每日定时）与本地运行；`check-docs-symbols.ts` 需要 `myrm-agent/` 与本仓库并列的布局，docs-check 会先把公开仓库浅克隆到检出目录旁；导航维护脚本仅在导航结构批量变更时运行。
+Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 `brand-check.yml` 的 docs-check（PR、推送 `main`、每日定时）与本地运行；`check-docs-symbols.ts` 与 `check-product-doc-links.ts` 需要 `myrm-agent/` 与本仓库并列的布局，docs-check 会先把公开仓库浅克隆到检出目录旁；导航维护脚本仅在导航结构批量变更时运行。
 
 ## 文件清单
 
@@ -17,6 +17,8 @@ Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 `brand-
 | `check-mdx-syntax.ts` | 核心 | MDX 语法门禁：全部页面用 MDX 编译器（GFM + 行内公式）解析，失败逐页打印「文件:行:列 原因」（PR 里的 docs-check 运行） | ✅ |
 | `check-mdx-syntax.test.ts` | 测试 | 裸 `<5ms` / `<=600` / `<http://…>` 被拒并带位置；转义写法通过；全站页面可解析 | — |
 | `check-docs-links.ts` | 核心 | 站内链接门禁：任意语言页面的站内链接必须落到真实页面；`docs.json` 须为每个顶层目录配置 `/x/:slug*` → `/docs/x/:slug*` 重定向（站点把页面发布在 `/docs` 下，站内路径靠它落到真实页面）（PR 里的 docs-check 运行） | ✅ |
+| `check-product-doc-links.ts` | 核心 | 产品文档链接门禁：并列的 `myrm-agent/` 前端生产代码（不含 `__tests__` 与 `*.test.*`）里每处 `getDocsUrl` 调用的第一个实参必须是字面量页面路径，且该页面在英文与 `zh/` 两套页面里都存在（文档站没有根页面，根路径与带语言前缀的路径都算错误）；调用点用 TypeScript 语法树识别，页面清单复用 `check-docs-links.ts` 的 `pageIds` | ✅ |
+| `check-product-doc-links.test.ts` | 测试 | 字面量与非字面量实参、定义/注释/字符串/引用不算调用、JSX 内的调用与行号、页面路径判定、测试目录与测试文件被排除（临时目录夹具）；monorepo 布局下对真实产品代码做全量核对 | — |
 | `check-docs-symbols.ts` | 核心 | 符号门禁：文档与官网文案里每个行内代码标识符（函数、类、工具、环境变量、指标、配置键，含 `*` 通配）、以及「符号 + 代码文件」锚点，必须在并列的 `myrm-agent/` 代码、配置或文档文件名中存在，或在 `external-symbols.ts` 登记 | ✅ |
 | `external-symbols.ts` | 数据 | 不属于 `myrm-agent/` 的标识符白名单（闭源控制面部署项、发行 compose 变量、竞品、第三方 API、示例取值），每一项登记原因 | — |
 | `check-docs-symbols.test.ts` | 测试 | 标识符提取与解析、锚点提取、路径后缀解析、符号整词匹配、白名单理由单测；monorepo 布局下对真实文案做全量核对 | — |
@@ -32,6 +34,7 @@ bun run validate:fractal-docs
 bun run validate:private-refs
 bun run validate:mdx             # 需先 bun install
 bun run validate:links
+bun run validate:product-links   # 需要 myrm-agent/ 与 myrm-agent-brand/ 并列的布局
 bun run validate:doc-refs
 bun run validate:symbols         # 需要 myrm-agent/ 与 myrm-agent-brand/ 并列的布局
 bun run test
@@ -56,6 +59,7 @@ bun run build-zh-nav             # 新增 EN 页面后同步 zh 路径
 - 架构文档里的文件路径写成仓库里真实存在的后缀；不在本仓的构建产物与其他仓库的文件，须在 `check-doc-references.ts` 的 `EXTERNAL_FILE_MENTIONS` 里登记原因
 - 文档引用代码位置时写 `符号` in `路径`（zh 写 `路径` 的 `符号`），不写行号；`validate:symbols` 逐条核对符号仍在该文件里
 - `符号` 与 `路径` 紧邻（连接词见 `check-docs-symbols.ts` 头部，至多隔一个空格）就会被当作锚点；只是并列提到两者时用顿号或逗号隔开
+- 产品代码里 `getDocsUrl` 的第一个实参写字面量页面路径（不带 `/docs` 与语言前缀，不是根路径），英文页与 `zh/` 页都必须存在；改名、移动或删除文档页时，`validate:product-links` 会指出仍指向旧路径的产品代码
 - 行内代码里的标识符都会被当作对代码的断言：写在围栏代码块外的 snake_case、UPPER_SNAKE、CamelCase、camelCase 名字必须能在 `myrm-agent/` 里找到；确属闭源控制面、发行 compose、竞品或第三方 API 的名字，在 `external-symbols.ts` 按类别登记原因；登记项不再被任何文案使用时门禁报错，须删除该项
 
 ## 模块依赖
@@ -63,4 +67,4 @@ bun run build-zh-nav             # 新增 EN 页面后同步 zh 路径
 - `docs.json`（POS: Mintlify 站点配置与导航 SSOT）
 - `myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX、legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数门禁，以及竞品对比页的路线图条目号门禁）
 - `myrm-website/package.json`（`check-doc-references.ts` 用其 scripts 核对文档里的脚本名）与 `myrm-website/locales/*.json`（`check-docs-symbols.ts` 读取官网文案）
-- `myrm-agent/` 的 server / frontend / harness 源码、配置与文档文件名（仅 `check-docs-symbols.ts`，由它建成标识符词表；本地 monorepo 或 docs-check 的浅克隆）
+- `myrm-agent/` 的 server / frontend / harness 源码、配置与文档文件名（`check-docs-symbols.ts` 由它建成标识符词表；`check-product-doc-links.ts` 只读前端生产代码里的 `getDocsUrl` 调用；本地 monorepo 或 docs-check 的浅克隆）
