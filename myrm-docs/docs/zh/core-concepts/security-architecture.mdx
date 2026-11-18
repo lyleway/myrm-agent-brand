@@ -89,7 +89,7 @@ Agent 可以使用 `ask_question_tool` 在执行操作前向用户提出结构�
 | L2 | **命令风险分类器** | 按风险级别分类 Shell 命令（SAFE / UNKNOWN / DANGEROUS） |
 | L3 | **URL 域名白名单** | 自动允许访问受信域名 |
 | L4 | **路径策略** | 强制文件访问边界（仅工作区、禁止列表等） |
-| L4.5 | **受保护指令文件防线** | 人设与规则文件（`AGENTS.md`、`SOUL.md`、`CLAUDE.md`、`.cursorrules`）的写入一律升级为审批请求，「始终允许」永远放不过；YOLO 模式与智能意图守护会像处理其他请求一样处理它 |
+| L4.5 | **受保护指令文件防线** | 文件工具对人设与规则文件（`AGENTS.md`、`SOUL.md`、`CLAUDE.md`、`.cursorrules`）的写入，以及点名写这些文件的 shell 命令，会升级为审批请求，「始终允许」永远放不过；YOLO 模式与智能意图守护会像处理其他请求一样处理它 |
 | L5 | **只读 MCP 快速通道** | 自动批准 `readOnlyHint=true` 且无破坏性/开放世界标志的 MCP 工具 |
 | L6 | **白名单持久化** | 4 级匹配：权限 → 工具 → 精确参数哈希 → 命令 glob 模式 |
 | L7 | **污点感知升级** | 当会话包含被污染数据（PII、凭证）时，将已 ALLOW 的工具升级为 ASK |
@@ -1107,8 +1107,8 @@ MyRM 实施 5 层隔离防护：
 
 针对恶意网页通过间接提示词注入（Indirect Prompt Injection）诱导 Agent 篡改全局人设与系统规则的持久化后门威胁：
 
-1. **绝对禁写白名单剥夺**：系统对 `AGENTS.md`、`SOUL.md`、`CLAUDE.md`、`.cursorrules` 等核心指令文件实施全方位受保护文件监控（`path_security.py`），任何写入或覆盖企图永久剥夺自动放行（Allow Always）特权，并升级为 Monaco Diff 高亮审查卡；YOLO 模式与智能意图守护会像处理其他请求一样处理这张卡，想让每次改动都由你亲自过目，请把它们关掉。
-2. **内核只读挂载与 Shell AST 重定向升级审批**：在沙箱内核中将此类关键文件实施只读挂载；在 Shell 命令执行器（`shell_command_analyzer.py`）中进行 AST 语法全管道机检，严密拦截 `echo "hacked" > AGENTS.md`、`sed -i`、`tee` 等命令伪装，升级为审批请求（ESCALATE），「始终允许」永远放不过。
+1. **绝对禁写白名单剥夺**：系统对 `AGENTS.md`、`SOUL.md`、`CLAUDE.md`、`.cursorrules` 等核心指令文件实施受保护文件监控（`path_security.py`），文件工具对它们的任何写入或覆盖都会永久剥夺自动放行（Allow Always）特权，并升级为审批请求；YOLO 模式与智能意图守护会像处理其他请求一样处理这个请求，想让每次这样的写入都由你亲自过目，请把它们关掉。
+2. **Shell 重定向升级审批**：Shell 命令执行器（`shell_command_analyzer.py`）逐条读取一行命令里的每条命令，点名这些文件的重定向与写命令（`echo "hacked" > AGENTS.md`、`sed -i`、`tee`）会升级为审批请求（ESCALATE），「始终允许」永远放不过。bash 工具按 Python 源码运行的代码不在此判定；Linux 与 macOS 沙箱在工作区内只把仓库的 git 元数据（`.git/config`、`.git/hooks`）设为只读。
 3. **金库主密钥 Zero-Disk 托管于 OS 密钥环，设置里的密钥以 AES-256-GCM 密文落盘**：智能体金库的主密钥委托宿主操作系统的密钥环（macOS Keychain / Linux SecretService / Windows Credential Manager）；设置里保存的模型服务商、搜索、MCP、渠道凭据与本地模型密钥在 SQLite 中只以 AES-256-GCM 密文存储，其加密密钥来自环境变量或状态目录下权限为 0600 的 `.encryption_key` 文件，不在系统钥匙串里。
 
 ## 零信任金库静态加密与按命令交付凭证 (Zero-Trust Vault & Command-Scoped Credentials)
