@@ -7,7 +7,7 @@ description: "Import your data from other AI assistants with a zero-risk, GUI-gu
 
 Myrm provides a complete data migration system that lets you transfer your AI assistant data from other platforms — including memories, skills, provider keys (opt-in, from Hermes's `.env`), MCP configurations, and workspace rules — with full preview, conflict resolution, and one-click rollback.
 
-**Supported Sources**: The local and desktop builds auto-discover Hermes, OpenClaw, Claude Code, Codex, and **Pi** data on your machine; the cloud-hosted build recognizes an uploaded archive (ChatGPT exports, gbrain, and more). Memory Center imports 18 source formats in total, including Cursor rules, Windsurf, Trae, Mem0, PLUR, AgentMemory, Gemini, ChatGPT, gbrain, Myrm archives, and pasted text.
+**Supported Sources**: The local and desktop builds auto-discover Hermes, OpenClaw, Claude Code, Codex, **Pi** and PLUR data on your machine; the cloud-hosted build recognizes an uploaded archive (ChatGPT exports, gbrain, and more). Memory Center imports 18 source formats in total, including Cursor rules, Windsurf, Trae, Mem0, PLUR, AgentMemory, Gemini, ChatGPT, gbrain, Myrm archives, and pasted text.
 
 **Known boundary**: Hermes session history can currently be imported only from exported JSON/JSONL files; the wizard does not read Hermes's local `state.db` directly yet. Kanban boards are not migrated automatically.
 
@@ -42,13 +42,13 @@ Choose a target Agent (or create a new one), then confirm the import:
 
 ## Bringing Your Provider Keys (Opt-In)
 
-On local and desktop builds, the wizard can move the provider keys of a Hermes install into **Settings > Models**. It is a separate box in the preview step, off by default: nothing is imported without your tick, and the import only works on local and desktop builds. The box appears only when the `.env` holds a key the import can take; for a source whose keys sit in a credential store (Hermes's `auth.json`, Pi) there is no box, and the preview tells you to enter those keys in **Settings > Models**.
+On local and desktop builds, the wizard can move the provider keys of a Hermes install into **Settings > Models**. It is a separate box in the preview step, off by default: nothing is imported without your tick, and the import only works on local and desktop builds. The box appears only when the `.env` holds a key the import can take; for a source whose keys sit only in a credential store (Hermes's `auth.json`, Pi) there is no box, and the preview tells you to enter those keys in **Settings > Models**.
 
-- **What is read**: the `.env` file in Hermes's folder, with the rules of any dotenv file (quotes, `export`, comments). A value that is a `${NAME}` reference is skipped, because it is not a key.
+- **What is read**: the `.env` file in Hermes's folder, with the rules of any dotenv file (quotes, `export`, comments). A value that contains a `${NAME}` reference is skipped, because it is not a literal key.
 - **What arrives**: the keys of 20 providers — OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter, Z.AI (Zhipu AI), xAI, Ollama, Moonshot AI, LM Studio, Groq, Dashscope (Qwen), MiniMax, Mistral AI, Together AI, Doubao (Volcengine), Fireworks AI, Perplexity AI, Xiaomi MiMo and Vercel AI Gateway. Each key is saved into that provider's entry and the provider is enabled. The scan and the import use one list, so the box appears exactly when the `.env` holds a key from it.
 - **Providers with several regions or plans**: Z.AI (Zhipu AI), Moonshot AI, Dashscope (Qwen), MiniMax and Xiaomi MiMo each offer more than one endpoint, and a `.env` does not say which one a key belongs to. If you already have an entry for one of them, the key goes into it; if you do not, no entry is created, because an entry at the wrong endpoint looks configured and then fails on its first call.
 - **What is listed instead**: the keys the import leaves alone are shown by name, never by value, on the result page, with a note to enter them in **Settings > Models**. These are the keys of the five providers above that had no entry to receive them, and keys of providers outside the list (for example Azure, NVIDIA or OpenCode Go).
-- **What stays behind**: logins (OAuth) and `auth.json` files are not read. For Pi and for Hermes's `auth.json` the wizard only notes that keys exist and lists the provider names, so you know which keys to enter again.
+- **What stays behind**: logins (OAuth) and the key values in `auth.json` files are never imported. For Pi and for Hermes's `auth.json` the wizard only notes that API keys were detected, so you know to enter them again yourself.
 
 **Honest boundary:** a provider you have not set up yet, among the 15 that offer a single endpoint, gets an entry at its preset's default address; the wizard does not read addresses from the `.env`. If your key goes through a proxy or your own gateway, change the address in **Settings > Models** after the import. A `.env` that holds only keys from outside the list shows no box, so the result page lists nothing for it either: enter those keys in **Settings > Models**.
 
@@ -94,7 +94,7 @@ When migrating from **Pi**, the wizard auto-scans `~/.pi/agent/` and provides fi
 | `settings.json` | Config supplement | Default provider, model, and other settings |
 | `sessions/*.jsonl` (v3) | Episodic memory | Chat history imported as memories with multi-turn messages, tool call filtering, and list content merging |
 | `skills/*/SKILL.md` | Skill review queue | Markdown + YAML frontmatter format is fully compatible — auto-discovered and imported |
-| `auth.json` | Credentials lane (names only) | The providers found in the file are listed as `<PROVIDER>_API_KEY` names; Myrm does not read the key values or logins, so you enter the keys again in **Settings > Models** |
+| `auth.json` | Credentials lane (flag only) | The source card notes that API keys were detected; the key values and logins are never imported, so you enter the keys again in **Settings > Models** |
 
 **Safety guards:**
 - Unknown session versions (≠ v3) are auto-skipped silently

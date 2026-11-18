@@ -7,7 +7,7 @@ description: "通过 GUI 迁移向导，从其他 AI 助手零风险导入数据
 
 Myrm 提供完整的数据迁移系统，支持从多个平台导入 AI 助手数据——包括记忆、技能、提供商密钥（需主动勾选，来自 Hermes 的 `.env`）、MCP 配置和工作区规则——具备完整预览、冲突处理和一键回滚能力。
 
-**支持的数据源**：本地版与桌面版自动发现本机的 Hermes、OpenClaw、Claude Code、Codex、**Pi** 数据；云托管版上传压缩包即可识别（ChatGPT 导出、gbrain 等）。记忆中心共支持导入 18 种来源格式，包括 Cursor 规则、Windsurf、Trae、Mem0、PLUR、AgentMemory、Gemini、ChatGPT、gbrain、Myrm 归档与粘贴文本等。
+**支持的数据源**：本地版与桌面版自动发现本机的 Hermes、OpenClaw、Claude Code、Codex、**Pi**、PLUR 数据；云托管版上传压缩包即可识别（ChatGPT 导出、gbrain 等）。记忆中心共支持导入 18 种来源格式，包括 Cursor 规则、Windsurf、Trae、Mem0、PLUR、AgentMemory、Gemini、ChatGPT、gbrain、Myrm 归档与粘贴文本等。
 
 **已知边界**：Hermes 历史会话目前只能导入导出的 JSON/JSONL 文件，向导暂不直接读取本机 `state.db`；Kanban 看板不会自动迁移。
 
@@ -42,13 +42,13 @@ Myrm 提供完整的数据迁移系统，支持从多个平台导入 AI 助手�
 
 ## 带走提供商密钥（需主动勾选）
 
-在本地版和桌面版里，向导可以把 Hermes 的提供商密钥搬进 **设置 > 模型**。它是预览步骤里单独的一个选项框，默认不勾选：不勾选就什么都不会导入，而且只有本地版和桌面版支持这个导入。只有 `.env` 里有导入能带走的密钥时才会出现这个选项框；密钥存放在凭据库里的来源（Hermes 的 `auth.json`、Pi）没有选项框，预览会提示你到 **设置 > 模型** 里自己填写。
+在本地版和桌面版里，向导可以把 Hermes 的提供商密钥搬进 **设置 > 模型**。它是预览步骤里单独的一个选项框，默认不勾选：不勾选就什么都不会导入，而且只有本地版和桌面版支持这个导入。只有 `.env` 里有导入能带走的密钥时才会出现这个选项框；密钥只存放在凭据库里的来源（Hermes 的 `auth.json`、Pi）没有选项框，预览会提示你到 **设置 > 模型** 里自己填写。
 
-- **读什么**：Hermes 目录里的 `.env` 文件，按通用 dotenv 的规则解析（引号、`export`、注释）。值是 `${NAME}` 引用的项会被跳过，因为它不是密钥。
+- **读什么**：Hermes 目录里的 `.env` 文件，按通用 dotenv 的规则解析（引号、`export`、注释）。值里含有 `${NAME}` 引用的项会被跳过，因为它不是字面的密钥。
 - **带过来什么**：20 家提供商的密钥——OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、Z.AI（智谱）、xAI、Ollama、Moonshot AI、LM Studio、Groq、Dashscope（通义千问）、MiniMax、Mistral AI、Together AI、豆包（火山引擎）、Fireworks AI、Perplexity AI、小米 MiMo 与 Vercel AI Gateway。每把密钥存进对应提供商的条目并启用该提供商。扫描和导入用同一份名单，所以 `.env` 里有名单内的密钥时才会出现这个选项框。
 - **有多个区域或套餐的提供商**：Z.AI（智谱）、Moonshot AI、Dashscope（通义千问）、MiniMax 与小米 MiMo 各自提供不止一个端点，而 `.env` 里看不出一把密钥属于哪一个。你已经有其中某家的条目，密钥就写进这个条目；没有，就不会新建条目，因为端点选错的条目看上去已配置好，第一次调用就会失败。
 - **改为列出的**：导入不处理的密钥会在结果页按名称列出（绝不显示值），并提示你到 **设置 > 模型** 里填写：上面五家里没有条目可接收的密钥，以及不在名单里的提供商的密钥（例如 Azure、NVIDIA、OpenCode Go）。
-- **留在原处的**：登录态（OAuth）与 `auth.json` 文件不会被读取。对 Pi 和 Hermes 的 `auth.json`，向导只会提示「有密钥」并列出提供商名称，让你知道要重新填写哪些密钥。
+- **留在原处的**：登录态（OAuth）和 `auth.json` 里的密钥值都不会被导入。对 Pi 和 Hermes 的 `auth.json`，向导只会提示「检测到 API Key」，让你知道要自己重新填写。
 
 **诚实边界：** 你还没配置的提供商，如果属于只有一个端点的那 15 家，会新建一个条目，地址取该预设的默认地址；向导不会从 `.env` 读取地址。如果你的密钥走代理或你自己的网关，请在导入后到 **设置 > 模型** 里改地址。`.env` 里只有名单以外的密钥时，不会出现选项框，结果页也就不会列出它们：请直接在 **设置 > 模型** 里填写这些密钥。
 
@@ -94,7 +94,7 @@ Hermes 迁移后，Readiness 还可能提示 **voice** 或 **MoA 顾问叠加** 
 | `settings.json` | 配置补充 (supplement) | 默认 provider、模型等配置信息 |
 | `sessions/*.jsonl` (v3) | 情景记忆 (episodic) | 对话历史导入为记忆，支持多轮消息、工具调用过滤、list content 合并 |
 | `skills/*/SKILL.md` | 技能审核队列 | Markdown + YAML frontmatter 格式完全兼容，自动发现并导入 |
-| `auth.json` | 凭证车道（仅名称） | 文件里出现的提供商会以 `<PROVIDER>_API_KEY` 名称列出；Myrm 不读取密钥值或登录态，需要你在 **设置 > 模型** 里重新填写 |
+| `auth.json` | 凭证车道（仅提示） | 来源卡片会提示检测到 API Key；密钥值与登录态绝不会被导入，需要你在 **设置 > 模型** 里重新填写 |
 
 **边界保护：**
 - 未知 session 版本（≠ v3）自动跳过，不报错

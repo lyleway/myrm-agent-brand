@@ -93,7 +93,7 @@ For reasoning-capable models (Claude 3.7+, o1/o3/o4-mini, Gemini 2.5, DeepSeek R
 **Hybrid Open/Closed-Source Smart Routing (Onboarding):**
 In the Smart Routing step of a hosted workspace's setup wizard, Myrm natively reuses the rigorously tested single source of truth (`isReasoningModelByName`) to accurately identify official `deepseek-reasoner` and front-line thinking models. When both self-hosted local endpoints (Ollama / split-stack LAN) and commercial cloud models are detected, the system heuristically recommends the local model for zero-marginal-cost routine throughput (`lite`) and the cloud frontier model for complex fallback reasoning (`reasoning`), reducing overall API expenses out of the box.
 
-**Auto by default, plus 6 levels:** Auto / Off / Low / Medium / High / Extra High / Max — covering everything from quick answers to deep multi-step reasoning. **Auto** asks nothing of the model: it keeps its own default depth, and any depth configured on the model stays in effect. **Off** is a separate, explicit request for no thinking. The other levels ask for that depth.
+**Auto by default, plus 6 levels:** Auto / Off / Low / Medium / High / X-High / Max — covering everything from quick answers to deep multi-step reasoning. **Auto** asks nothing of the model: it keeps its own default depth, and any depth configured on the model stays in effect. **Off** is a separate, explicit request for no thinking. The other levels ask for that depth.
 
 **Custom token budget:** Enter any value (e.g. `16384`) to set a precise thinking budget for providers that support it (like Claude's `budget_tokens`).
 
