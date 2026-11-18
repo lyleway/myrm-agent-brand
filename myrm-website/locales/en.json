@@ -779,7 +779,7 @@
           "feature": "Project rules compat · your AGENTS.md / .cursorrules / CLAUDE.md just work",
           "hermes": "Reads .hermes.md, AGENTS.md (merged along the git-root chain, subdirectories found as the agent browses), CLAUDE.md, .cursorrules and Cursor .mdc rules; one project context type per session, first match wins; prompt-injection scan",
           "openclaw": "Fixed workspace files (AGENTS.md, SOUL.md, USER.md, IDENTITY.md); CLAUDE.md content is imported by migration; no .cursorrules support found",
-          "myrmAgent": "15+ formats natively recognized (AGENTS.md · CLAUDE.md · SOUL.md · MEMORY.md · .cursorrules · .clinerules · .windsurfrules · .hermes.md etc.) + 5 directory rule sources (.myrm/rules · .cursor/rules · .trae/rules · .claude/ · .github/) + injection safety scan (anti-poisoning) + 5-level upward inheritance (monorepo-friendly) + progressive subdirectory discovery + KV Cache-optimal injection position"
+          "myrmAgent": "15+ formats natively recognized (AGENTS.md · CLAUDE.md · SOUL.md · MEMORY.md · .cursorrules · .clinerules · .windsurfrules · .hermes.md etc.) + 5 directory rule sources (.myrm/rules · .cursor/rules · .trae/rules · .claude/ · .github/) + injection safety scan (a file matching a known injection phrasing is not loaded) + 5-level upward inheritance (monorepo-friendly) + progressive subdirectory discovery + KV Cache-optimal injection position"
         },
         "smartDesktopDistribution": {
           "feature": "Smart Distribution · Auto hardware match + silent in-app updates",

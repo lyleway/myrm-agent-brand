@@ -251,7 +251,7 @@ Your existing rule files work out of the box:
 
 ### Safety Features
 
-- **Content boundary detection** — blocks prompt injection attempts in rule files
+- **Injection safety scan** — a rule file that matches a known prompt-injection phrasing is not loaded and a `[BLOCKED]` placeholder is shown instead; a second content-boundary check only logs a warning. It filters known phrasings; it is not a guarantee
 - **Size limits** — oversized rules are intelligently truncated (head 70% + tail 20%)
 - **Inode deduplication** — symlinked duplicates are injected only once
 - **YAML frontmatter stripping** — metadata is removed, only prose instructions are injected
