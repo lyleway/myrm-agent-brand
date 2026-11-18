@@ -1191,7 +1191,7 @@
       "title": "Six core capabilities",
       "subtitle": "Six capabilities that matter — at a glance.",
       "cta": "One-click migration from other agents",
-      "ctaDesc": "Auto-detect personas, memory, and MCP tool configs from Hermes, OpenClaw, Cursor, and more on your machine · preview before import · MCP servers imported as disabled for safe review · roll back anytime if you're not happy",
+      "ctaDesc": "Auto-detect personas, memory, and MCP tool configs from Hermes, OpenClaw, Claude Code, and more on your machine · preview before import · MCP servers imported as disabled for safe review · roll back anytime if you're not happy",
       "migrationCta": "Download desktop to migrate",
       "migrationCtaOpenApp": "Already on Local · Open migration wizard",
       "items": {

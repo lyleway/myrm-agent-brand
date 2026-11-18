@@ -1191,7 +1191,7 @@
       "title": "六项核心能力",
       "subtitle": "你最关心的六项能力，一页看清。",
       "cta": "从其他 Agent 一键迁移",
-      "ctaDesc": "自动识别本机 Hermes、OpenClaw、Cursor 等工具的人设、记忆和 MCP 工具配置 · 导入前可预览 · MCP 服务默认禁用，审核后再启用 · 不满意可整批回滚",
+      "ctaDesc": "自动识别本机 Hermes、OpenClaw、Claude Code 等工具的人设、记忆和 MCP 工具配置 · 导入前可预览 · MCP 服务默认禁用，审核后再启用 · 不满意可整批回滚",
       "migrationCta": "下载桌面版开始迁移",
       "migrationCtaOpenApp": "已在用本地版 · 打开迁移向导",
       "items": {
