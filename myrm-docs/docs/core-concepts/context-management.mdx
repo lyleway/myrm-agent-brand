@@ -646,3 +646,21 @@ Myrm extracts those facts deterministically, without an LLM, and pins them above
 
 Built-in migration transpiler ingests external Hermes `state.db` / `lcm.db` and OpenClaw session archives directly into user sandboxes, preserving months of historical memory.
 
+## Anti-Silent-Amnesia & Cost-Efficient Compaction Suite
+
+During ultra-long multi-turn sessions (50+ turns), standard LLM compaction introduces silent amnesia: summarization requests return success, yet critical constraints and file paths vanish from memory.
+
+### 1. Compaction Dropped-Context Semantic Diff & Compensatory Anchoring
+- **Deterministic Delta Diffing**: Extracts structured entities, path anchors, and explicit user constraints from evicted slices and computes a set difference against the generated `StructuredSummary`.
+- **Compensatory Anchor Injection**: If high-priority constraints or technical decisions are lost in compression, the pipeline injects compensatory anchors into the summary's `Critical Context`, ensuring zero silent amnesia.
+- **Visual Git-Style Diff Card**: The WebUI displays a visual Git-diff-style comparison card indicating retained vs. dropped facts, allowing full audit drill-down.
+
+### 2. Token Saver Compaction Routing & Prompt Cache Stability Guard
+- **Token Saver Mode**: Decouples the primary chat model from background compression. While complex tasks run on Claude 3.7 or GPT-5, background summaries, entity extractions, and diff audits automatically route to high-efficiency or local models, slashing long-context maintenance costs.
+- **Prompt Cache Prefix Stability Guard**: Statically audits system prompt and schema assembly to prevent cache-busting proactive pruning, ensuring continuous warm hits on cached subscription routes.
+
+### 3. Multi-Profile Fleet Context Inspection Cockpit
+- **Fleet Matrix View**: Displays active and declared models across all configured Agent Profiles on the WebUI and Tauri desktop, revealing real context windows, actual trigger thresholds, and health severity badges.
+- **Read-Only Safety**: The cockpit operates in a strict read-only airgap with copyable sanitized fix commands, preventing accidental configuration mutations.
+
+
