@@ -133,6 +133,35 @@ describe('retired claim patterns', () => {
     ],
     ['反混淆：leet 还原、不可见 Unicode、空白折叠、Base64 解码', 'Base64 decoding in prompt-injection scanning'],
     ['扫描前先对 Base64 解码后的内容再检测一遍', 'Base64 decoding in prompt-injection scanning'],
+    [
+      'shell and file writes are physically stripped for guests, unpaired senders and non-admin members',
+      'physical tool stripping or zero privileged access',
+    ],
+    ['guest identities with zero access to privileged execution tools', 'physical tool stripping or zero privileged access'],
+    ['访客、未配对、非管理员成员的 shell 被物理剥离', 'physical tool stripping or zero privileged access'],
+    ['未配对发送者被分配受限访客身份，物理禁止执行破坏性工具', 'physical tool stripping or zero privileged access'],
+    [
+      'visitor messages are stamped learning_eligible=False, physically blocking prompt injection from polluting long-term memory',
+      'learning_eligible as a physical block on memory poisoning',
+    ],
+    ['长期记忆防投毒物理栅栏（Anti-Poisoning Fence）', 'learning_eligible as a physical block on memory poisoning'],
+    ['物理阻断恶意 Prompt 注入污染大模型长期记忆', 'learning_eligible as a physical block on memory poisoning'],
+    [
+      'sanitized in a sandboxed pipeline, physically neutralizing hidden prompt injection attacks',
+      'physical email immunity, hop limit, courtesy-ack suppression or outbound approval gate',
+    ],
+    ['外部内容恒作为纯数据引用，物理免疫隐藏指令越狱', 'physical email immunity, hop limit'],
+    ['A strict 4-hop limit prevents accidental reply-all disasters', 'physical email immunity, hop limit'],
+    ['单线程 4 跳硬拦截与礼貌回执静默收敛', 'physical email immunity, hop limit'],
+    ['Each inter-agent email increments `X-Myrm-Hop-Count`', 'physical email immunity, hop limit'],
+    ['**Terminal Courtesy Ack Suppression**: the peer agent ends the thread', 'physical email immunity, hop limit'],
+    ['**Outbound Human Approval**: any outgoing email to external humans requires approval', 'physical email immunity, hop limit'],
+    ['**出站人机审批门禁**：外发信件必须经用户确认', 'physical email immunity, hop limit'],
+    ['4-tuple enclave routing (`routing_enclave_key`) keeps conversations isolated', '4-tuple physical session enclave'],
+    ['Strictly isolates sessions via `(tenant_id, channel, peer_id, agent_profile_id)`', '4-tuple physical session enclave'],
+    ['底层采用 4 元组物理沙盒隔离 Key', '4-tuple physical session enclave'],
+    ['4-Tuple Physical Session Enclave', '4-tuple physical session enclave'],
+    ['Myrm 构筑了三重物理飞地', '4-tuple physical session enclave'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -192,6 +221,14 @@ describe('retired claim patterns', () => {
     'Base64 decoding of an image attachment happens in the browser. The scanner reads text only.',
     'a `base64 -d` pipe into a shell is a suspicious pattern',
     '图片 Base64 载荷淘汰时保留结构化占位符',
+    'the untrusted ingress fence denies shell and file-write tools when the model calls them, for guests and unpaired senders',
+    '不可信入口围栏在模型调用工具时，拒绝访客身份的运行使用 shell 与文件写入',
+    'copies the files to a physically separate disk before the upgrade',
+    'guests run in a conversation-scoped memory compartment and background memory extraction is off for them',
+    'an unpaired sender is assigned the guest identity guest_{channel}_{sender_id}',
+    'Mail from no-reply and bounce senders is skipped, and every email the channel sends has one recipient address',
+    'draft review holds a reply until you approve it and is off by default',
+    'SessionKey carries the channel, conversation type, peer, thread and agent',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

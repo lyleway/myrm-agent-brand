@@ -102,7 +102,7 @@ Myrm treats channels as a product surface, not a bridge:
 
 - **20+ built-in channels** (Slack, Discord, Telegram, Feishu, WeChat, WeCom, DingTalk, WhatsApp, email, …) with the same memory, approvals, artifacts and task state. Discord has threads, forum channels, native reply chains and voice.
 - **Per-person controls**: paired roles (admin/member) and a daily message quota per sender; unpaired senders are downgraded to a restricted guest identity.
-- **Runtime fence for untrusted turns**: shell, file writes, memory writes, desktop control, sub-agent spawning, cron and skill management are physically stripped for guests, unpaired senders and non-admin members.
+- **Runtime fence for untrusted turns**: shell, file writes, memory writes, desktop control, sub-agent spawning, cron and skill management are denied when the model calls them, for guests, unpaired senders and non-admin members.
 - **Visible long tasks**: a silence heartbeat posts once and updates in place with elapsed time.
 - **Approvals in the chat**: one-time confirmation tokens, no "allow forever" for socially irreversible actions.
 - **Deliverables you can open**: workspace files become native attachments, and HTML/PDF reports get a signed share button that lands on the same artifact version.

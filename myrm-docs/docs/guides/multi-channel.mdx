@@ -128,14 +128,15 @@ The mail server's certificate is verified like any other connection: it must com
 - **Rename & Release Window**: Dedicated agent email handles support safe renaming and tombstone releases without locking an account forever.
 - **Zero-Token System Command Bypass**: Diagnostics and status management commands run locally at zero token cost and remain accessible even if conversation quotas hit 100%.
 
-**Bot-to-Bot Communication & Infinite Loop Defense**:
+**Reply-Loop Defense & Draft Review**:
 
-- **Strict 4-Hop Limit**: Each inter-agent email increments `X-Myrm-Hop-Count`, cutting off runaway threads at 4 hops.
-- **Terminal Courtesy Ack Suppression**: When a peer agent sends pure acknowledgements ("Thanks!", "Confirmed"), the receiving agent silently terminates rather than triggering another round, eliminating token-burning ping-pong loops.
-- **Outbound Human Approval**: Any outgoing email addressed to external humans requires explicit approval in the UI before transmission.
+- **Automated-Sender Skip**: Mail from no-reply, bounce and other automated senders (recognized by address and by the `Auto-Submitted`, `Precedence`, `X-Auto-Response-Suppress` and `List-Unsubscribe` headers) and mail sent from the agent's own address is skipped on arrival instead of being answered, so auto-responders and list traffic that identify themselves this way do not start a reply loop.
+- **Single-Recipient Replies**: Every email the channel sends has exactly one recipient address and no Cc list, so a reply cannot fan out to everyone on a thread.
+- **Bot-Trigger Budget**: Where bots can message the agent (Telegram, Feishu, Slack, Discord), the bot messages that address it are counted per conversation; after 20 within 5 minutes, further ones are dropped for 10 minutes. Human messages are never counted.
+- **Draft Review (opt-in)**: Set a topic to draft review and the agent's replies are held until you approve them in the WebUI or from the chat with `/draft`; a reply that cannot be held is withheld, never sent unreviewed. It is off by default.
 - **Attachment Text Extraction**: PDF and Office attachments (docx / xlsx / xls / pptx / ppt) are text-extracted by default and handed to the Agent together with the message body. Up to 4 attachments per email are processed, each at most 20 MB; text beyond 200,000 characters is cut off with a note stating the full length. Other attachment types (JSON, archives, ...) are announced by file name only and their content is not read.
 - **Sandbox Magic Link Auto-Activation**: When signing up for third-party services, incoming verification emails automatically have their confirmation links extracted and safely verified inside a sandboxed browser (`browser_navigate`), turning unclickable text into full service onboarding.
-- **4-Tuple Enclave Multi-User Sharing**: Allows multiple users (e.g., family members sharing a household budget agent) to communicate with the same bot instance; 4-tuple enclave routing (`routing_enclave_key`) guarantees personal conversations remain strictly isolated while common ledgers stay shared.
+- **Per-Sender Conversations for Multi-User Sharing**: Allows multiple users (e.g., family members sharing a household budget agent) to communicate with the same bot instance; every sender's direct messages are stored under their own `SessionKey` (channel, conversation type, sender), so each person's conversation history stays separate.
 
 ### Telegram
 
@@ -943,9 +944,9 @@ When initiating complex, long-running deployments or operational workflows from 
 
 When multiple users, colleagues, or customers interact with the same agent instance via messaging channels (Feishu, WeChat, Telegram, Slack, etc.):
 
-1. **4-Tuple Physical Session Enclave (`routing_enclave_key`)**: Strictly isolates sessions via `(tenant_id, channel, peer_id, agent_profile_id)`, physically preventing conversation cross-talk and data leaks across tenants, channels, senders, and multi-agent personas while seamlessly maintaining backwards-compatible 2-tuple `parse_enclave_key` resolution;
-2. **Stranger Privilege Escalation Defense Gate (Anti-Privilege Escalation Gate)**: Closes the critical vulnerability in OPEN policy where unpaired senders automatically fell back to inheriting `default_user_id` (sandbox superuser privileges); unpaired senders are strictly assigned isolated guest identities (`guest_{channel}_{sender_id}`) with zero access to privileged execution tools;
-3. **Long-Term Memory Anti-Poisoning Fence (Anti-Poisoning Fence)**: Directly validates authentication state in the inbound persistence pipeline `record_inbound`; visitor and unpaired messages are strictly stamped with `learning_eligible=False`, physically blocking prompt injection attempts from polluting long-term memory and vector indices.
+1. **Per-Conversation Session Keys (`SessionKey`)**: Each conversation is stored under a key built from the channel, the conversation type (direct message or group), the peer and, when present, the thread and the agent. Direct messages are keyed by sender and groups by chat, so different direct-message senders, channels, threads and agent personas keep separate histories, while the members of a group chat (or of one thread in it) share a single conversation;
+2. **Stranger Privilege Escalation Defense Gate (Anti-Privilege Escalation Gate)**: Under the OPEN policy an unpaired sender no longer falls back to `default_user_id` (the owner identity); it is assigned an isolated guest identity (`guest_{channel}_{sender_id}`), and the untrusted ingress fence denies that identity's runs the shell, file-write, memory-write, desktop-control, sub-agent, cron and skill-management tools when the model calls them;
+3. **Long-Term Memory Anti-Poisoning Fence (Anti-Poisoning Fence)**: Turns from guests, unpaired senders and non-admin members, like turns in group chats, run in a memory compartment: their recall is confined to it and never reaches the owner's private memory, and background memory extraction is off for them. For the untrusted senders among them, the fence also denies `memory_save_tool` and `memory_manage_tool` when the model calls them, and memory writes are scanned for injected instructions and leaked credentials before they are stored.
 
 ## Unified Cross-Channel Native Approvals
 

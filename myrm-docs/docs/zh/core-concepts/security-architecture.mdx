@@ -1122,11 +1122,11 @@ MyRM 实施 5 层隔离防护：
 
 ## 多渠道多用户私信飞地与记忆防投毒网关 (Multi-Channel DM Enclave & Anti-Poisoning Gate)
 
-针对飞书、微信、Telegram 等多渠道多用户并发私信同一台 Agent 时可能出现的私信上下文串台、开放提权后门与记忆库被投毒等风险，Myrm 构筑了三重物理飞地：
+针对飞书、微信、Telegram 等多渠道多用户并发私信同一台 Agent 时可能出现的私信上下文串台、开放策略下陌生人继承主人身份、不可信发送者往长期记忆里写入内容等风险，Myrm 提供三道防线：
 
-1. **4 元组物理隔离会话飞地（`routing_enclave_key`）**：严格按 `(tenant_id, channel, peer_id, agent_profile_id)` 生成独立沙盒隔离 Key，从根源物理杜绝不同租户、不同账号或同一实例多 Agent 分身之间的对话上下文串台与商业机密泄漏；
-2. **陌生人提权逃逸防御门禁（Anti-Privilege Escalation Gate）**：彻底修复并封死 OPEN 开放策略下未配对陌生人直接回退并继承宿主超级管理员（`default_user_id`）的高危特权漏洞；未配对发送者统一强制分配沙盒受限访客身份 `guest_{channel}_{sender_id}`，其权限与管理员完全隔离，物理禁止执行破坏性工具与越权读取敏感资产；
-3. **长期记忆防投毒物理栅栏（Anti-Poisoning Fence）**：在入站持久化流水线 `record_inbound` 中引入严格的认证与访客校验；未配对陌生人与访客消息强制标记为 `learning_eligible=False`，物理阻断恶意 Prompt 注入污染大模型长期记忆与向量知识库。
+1. **按会话分键的会话隔离（`SessionKey`）**：每个会话按渠道、会话类型（私信或群聊）、对方，以及存在时的线程与 Agent 生成独立的存储键；私信按发送者区分、群聊按群区分，所以不同私信发送者、渠道、线程与 Agent 分身各有各的对话历史，群聊成员（或群里同一线程的成员）共用同一个会话；
+2. **陌生人提权逃逸防御门禁（Anti-Privilege Escalation Gate）**：OPEN 开放策略下，未配对陌生人不再回退并继承宿主身份（`default_user_id`），而是被分配隔离的访客身份 `guest_{channel}_{sender_id}`；不可信入口围栏在模型调用工具时，拒绝该身份的运行使用 shell、文件写入、记忆写入、桌面控制、子 Agent、cron 与技能管理这些工具；
+3. **长期记忆防投毒防线（Anti-Poisoning Fence）**：访客、未配对发送者与非管理员成员的回合，和群聊回合一样，在记忆舱里运行：召回范围限定在舱内、不会读到主人的私有记忆，后台记忆自动提取对它们关闭；其中不可信发送者的回合，围栏还会在模型调用时拒绝 `memory_save_tool` 与 `memory_manage_tool`，记忆写入在落库前会先经过注入指令与凭证泄露扫描。
 
 
 ## 零信任 Tailscale 远程访问与跨端网络防御体系 (Zero-Trust Tailscale Network Guard)

@@ -85,6 +85,20 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * Unicode or whitespace word in the same clause, so ordinary Base64 mentions (image
  * payload eviction, `base64 -d` as a shell risk, a skill script calling a decoder)
  * are not flagged; the entry is deleted in the commit that adds a decode pass.
+ *
+ * Security and isolation wording stays at what the code does. The untrusted ingress
+ * fence denies a fixed list of tools when the model calls them: the tools stay
+ * registered and every tool outside the list passes, so "physically stripped, removed
+ * or blocked" for guests, unpaired, untrusted or non-admin senders and "zero access to
+ * privileged tools" are retired. The forms need a sender word in the same clause, so
+ * other uses of the word are not flagged. `learning_eligible` is
+ * read only by the behavior measurement and a settings count, so it is no physical
+ * block on poisoning the long-term memory or the vector index. The mail channel skips
+ * automated senders and sends each email to one address: it has no physical immunity
+ * for inbound mail, no hop counter, no courtesy-acknowledgement suppression and no
+ * approval gate on outgoing mail (draft review is an opt-in topic mode). The session
+ * key is `SessionKey` (channel, conversation type, peer, thread, agent), not a
+ * 4-tuple physical enclave.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -242,6 +256,32 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
       /(?:obfuscat|inject|scan|detect|unicode|whitespace)[^\n;.]{0,80}?Base64[-\s]decod(?:ing|ed)\b|Base64[-\s]decod(?:ing|ed)\b[^\n;.]{0,80}?(?:obfuscat|inject|scan|detect|unicode|whitespace)|(?:混淆|注入|扫|检测|Unicode|空白)[^\n;；。]{0,40}?Base64\s*解码|Base64\s*解码[^\n;；。]{0,40}?(?:混淆|注入|扫|检测|Unicode|空白)/i,
     label: 'Base64 decoding in prompt-injection scanning',
     reason: NO_MECHANISM,
+  },
+  {
+    pattern:
+      /physically\s+(?:stripped|removed|blocked)\b[^\n.;]{0,80}?\b(?:guests?|unpaired|untrusted|non-admin)|\b(?:guests?|unpaired|untrusted|non-admin)[^\n.;]{0,80}?physically\s+(?:strip|remov|block|prevent)|zero access to privileged|(?:访客|未配对|陌生人|非管理员|不可信)[^\n；。]{0,80}?物理(?:剥离|阻断|禁止|拦截|下线)|物理(?:剥离|阻断|禁止|拦截)[^\n；。]{0,50}?(?:访客|未配对|陌生人|非管理员|不可信)/i,
+    label: 'physical tool stripping or zero privileged access for untrusted senders',
+    reason: 'the ingress fence denies the listed tools when the model calls them and leaves other tools open; say that instead',
+  },
+  {
+    pattern:
+      /learning_eligible[^\n]{0,60}?(?:vector|向量|long-term memory|长期记忆)|防投毒物理栅栏|物理阻断[^\n；。]{0,40}?(?:Prompt 注入|投毒|污染)|physically\s+block\w*[^\n.;]{0,60}?(?:poison|pollut|inject)/i,
+    label: 'learning_eligible as a physical block on memory poisoning',
+    reason:
+      'the flag is read by behavior measurement and a settings count only; describe the memory compartment and the write scan instead',
+  },
+  {
+    pattern:
+      /physically\s+neutraliz|物理免疫|\b4-hop\b[^\n]{0,200}?reply-all|4\s*跳硬拦截|Reply-All\s*门禁|Outbound\s+Reply-All\s+Intercept|X-Myrm-Hop-Count|Strict\s+4-Hop\s+Limit|4\s*跳硬上限|Courtesy\s+Ack|礼貌回执|Outbound\s+Human\s+Approval|出站人机审批门禁/i,
+    label: 'physical email immunity, hop limit, courtesy-ack suppression or outbound approval gate',
+    reason:
+      'the mail channel skips automated senders and sends each email to one address; describe that, and draft review as an opt-in mode',
+  },
+  {
+    pattern:
+      /routing_enclave_key|parse_enclave_key|tenant_id,\s*channel,\s*peer_id,\s*agent_profile_id|\b4-?tuple\b[^\n]{0,60}?(?:physical|enclave)|4\s*元组[^\n]{0,30}?(?:物理|飞地)|物理飞地|三重物理|physical\s+(?:session\s+)?enclave/i,
+    label: '4-tuple physical session enclave',
+    reason: 'the session key is SessionKey (channel, conversation type, peer, thread, agent); describe that instead',
   },
 ];
 
