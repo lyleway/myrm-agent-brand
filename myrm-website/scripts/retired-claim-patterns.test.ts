@@ -162,6 +162,22 @@ describe('retired claim patterns', () => {
     ['底层采用 4 元组物理沙盒隔离 Key', '4-tuple physical session enclave'],
     ['4-Tuple Physical Session Enclave', '4-tuple physical session enclave'],
     ['Myrm 构筑了三重物理飞地', '4-tuple physical session enclave'],
+    ['Every agent gets its own address — no waiting for a top-level domain', 'per-agent email address, alias routing'],
+    ['**Per-Bot Independent Routing & Safe Renaming**: Assign independent aliases and prefixes', 'per-agent email address, alias routing'],
+    ['Rename or release handles freely with tombstone guarantees.', 'per-agent email address, alias routing'],
+    ['**BYOD Custom Domains & Private Relay**: Connect your own company domain', 'per-agent email address, alias routing'],
+    ['full SPF/DKIM compliance, completely insulated from shared spam penalties', 'per-agent email address, alias routing'],
+    ['prebuilt specialists with persistent sandbox seats and dedicated email addresses', 'per-agent email address, alias routing'],
+    ['每个 Agent 都有自己的地址——不用等顶级域名', 'per-agent email address, alias routing'],
+    ['**多 Bot 独立分流与自主改名**：每个专职 Agent 均可配置独立别名与接收前缀', 'per-agent email address, alias routing'],
+    ['企业级 SPF/DKIM 认证，绝无共享域名连坐被封之灾', 'per-agent email address, alias routing'],
+    ['拥有独立持久工位与专属邮箱，7×24 小时待命', 'per-agent email address, alias routing'],
+    ['**Sandbox Magic Link Auto-Activation**: incoming emails with verification links', 'automatic extraction and activation of sign-up verification links'],
+    ['incoming verification emails automatically have their confirmation links extracted and safely verified', 'automatic extraction and activation of sign-up verification links'],
+    ["Myrm's sandboxed browser automatically extracts and verifies them", 'automatic extraction and activation of sign-up verification links'],
+    ['**邮件激活链接（Magic Link）沙箱安全点击闭环**', 'automatic extraction and activation of sign-up verification links'],
+    ['智能体自动提取激活 URL / Token 并在沙箱隔离浏览器中执行无头安全访问', 'automatic extraction and activation of sign-up verification links'],
+    ['沙箱受限浏览器自动提取链接并安全访问完成验证', 'automatic extraction and activation of sign-up verification links'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -229,6 +245,13 @@ describe('retired claim patterns', () => {
     'Mail from no-reply and bounce senders is skipped, and every email the channel sends has one recipient address',
     'draft review holds a reply until you approve it and is off by default',
     'SessionKey carries the channel, conversation type, peer, thread and agent',
+    'Does my agent get its own dedicated address or email? Do I have to wait for .claw or rely on a shared public email domain?',
+    '我的 Agent 有自己的对外地址与专属邮箱吗？需要等 .claw 或绑定中心化共享邮箱吗？',
+    'the sender address, its domain and its SPF/DKIM setup are those of your mail provider',
+    'Myrm does not issue per-agent addresses, aliases or sending domains',
+    '渠道用你配置的 IMAP 与 SMTP 账号收信和发信，发件地址、域名以及 SPF/DKIM 配置都由你的邮件服务商决定',
+    'the agent opens a link in the browser tool when it decides to',
+    'a one-time magic link signs you in',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

@@ -121,12 +121,10 @@ The mail server's certificate is verified like any other connection: it must com
 
 **Smart HTML Cleaning**: When emails contain only HTML (Amazon orders, Jira notifications, Outlook rich text), the content is automatically converted to clean Markdown — preserving tables, links, and lists while shrinking the content, so the Agent understands faster and more accurately.
 
-**Multi-Agent Email Routing & Dedicated Identity**:
+**Your Own Mailbox & System Commands**:
 
-- If you have multiple Agents configured, route incoming messages using prefixes or slash commands: `/coder review this PR` routes to your "coder" agent, `/accountant expense this` routes to your "accountant" agent.
-- **BYOD Custom Domain Support**: Protect sender reputation by connecting your own domain or private SMTP instead of a public shared domain.
-- **Rename & Release Window**: Dedicated agent email handles support safe renaming and tombstone releases without locking an account forever.
-- **Zero-Token System Command Bypass**: Diagnostics and status management commands run locally at zero token cost and remain accessible even if conversation quotas hit 100%.
+- **Your mailbox, your sender address**: The channel reads and sends through the IMAP and SMTP account you configure, so the sender address, its domain and its SPF/DKIM setup are those of your mail provider. Myrm does not issue per-agent addresses, aliases or sending domains; you can connect any mailbox, including one you created just for the agent.
+- **Zero-Token System Commands**: `/quota` and `/status` are answered from the local database without a model call. In groups, `/status`, `/quota` and `/help` stay available to a paired member who has used up the daily quota.
 
 **Reply-Loop Defense & Draft Review**:
 
@@ -135,7 +133,6 @@ The mail server's certificate is verified like any other connection: it must com
 - **Bot-Trigger Budget**: Where bots can message the agent (Telegram, Feishu, Slack, Discord), the bot messages that address it are counted per conversation; after 20 within 5 minutes, further ones are dropped for 10 minutes. Human messages are never counted.
 - **Draft Review (opt-in)**: Set a topic to draft review and the agent's replies are held until you approve them in the WebUI or from the chat with `/draft`; a reply that cannot be held is withheld, never sent unreviewed. It is off by default.
 - **Attachment Text Extraction**: PDF and Office attachments (docx / xlsx / xls / pptx / ppt) are text-extracted by default and handed to the Agent together with the message body. Up to 4 attachments per email are processed, each at most 20 MB; text beyond 200,000 characters is cut off with a note stating the full length. Other attachment types (JSON, archives, ...) are announced by file name only and their content is not read.
-- **Sandbox Magic Link Auto-Activation**: When signing up for third-party services, incoming verification emails automatically have their confirmation links extracted and safely verified inside a sandboxed browser (`browser_navigate`), turning unclickable text into full service onboarding.
 - **Per-Sender Conversations for Multi-User Sharing**: Allows multiple users (e.g., family members sharing a household budget agent) to communicate with the same bot instance; every sender's direct messages are stored under their own `SessionKey` (channel, conversation type, sender), so each person's conversation history stays separate.
 
 ### Telegram

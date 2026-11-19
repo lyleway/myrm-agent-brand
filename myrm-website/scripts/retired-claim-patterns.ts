@@ -99,6 +99,13 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * approval gate on outgoing mail (draft review is an opt-in topic mode). The session
  * key is `SessionKey` (channel, conversation type, peer, thread, agent), not a
  * 4-tuple physical enclave.
+ *
+ * Mail addresses stay at what the channel does: it reads and sends through the IMAP
+ * and SMTP account the user configures. There is no per-agent address, alias or
+ * plus-address routing, no address rename or release window, no custom sending
+ * domain or SPF/DKIM management, and nothing extracts or opens a sign-up
+ * verification link on its own. Each entry is deleted in the commit that ships its
+ * mechanism.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -282,6 +289,20 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
       /routing_enclave_key|parse_enclave_key|tenant_id,\s*channel,\s*peer_id,\s*agent_profile_id|\b4-?tuple\b[^\n]{0,60}?(?:physical|enclave)|4\s*元组[^\n]{0,30}?(?:物理|飞地)|物理飞地|三重物理|physical\s+(?:session\s+)?enclave/i,
     label: '4-tuple physical session enclave',
     reason: 'the session key is SessionKey (channel, conversation type, peer, thread, agent); describe that instead',
+  },
+  {
+    pattern:
+      /(?:every|each)\s+agent\s+(?:gets|has)\s+its\s+own\s+(?:dedicated\s+)?(?:email\s+)?address|Per-Bot\s+Independent\s+Routing|tombstone\s+(?:guarantees?|releases?)|\bBYOD\b|SPF\s*\/\s*DKIM\s+(?:compliance|certification|authentication)|sandbox\s+seats\s+and\s+dedicated\s+email|(?:每个|每只)\s*Agent\s*都有自己的地址|多\s*Bot\s*独立分流|独立别名|加号别名|墓碑回收|企业级\s*SPF|工位与专属邮箱/i,
+    label: 'per-agent email address, alias routing, address rename or release, BYOD domain or SPF/DKIM management',
+    reason:
+      'the email channel connects the IMAP and SMTP account the user configures; no per-agent address, alias, rename or release flow and no sender-domain or DKIM management exists; say that instead',
+  },
+  {
+    pattern:
+      /Magic\s*Link\s*Auto|(?:verification|activation|confirmation)\s+(?:e?mails?\s+)?links?\s+extracted|sandboxed\s+browser\s+automatically\s+extracts|邮件激活链接|(?:自动提取|自动识别)[^\n；。]{0,10}(?:激活|验证)\s*(?:URL|链接)|沙箱[^\n；。]{0,10}自动提取链接/i,
+    label: 'automatic extraction and activation of sign-up verification links',
+    reason:
+      'no code extracts or opens a verification link on its own; the agent opens a link with the browser tool only when it decides to, so do not describe a closed-loop sign-up flow',
   },
 ];
 
