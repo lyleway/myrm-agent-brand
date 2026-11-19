@@ -17,7 +17,7 @@ Myrm implements a defense-in-depth security model with six layers, ensuring agen
 | **L4** | Loop Detection | 7 detectors (repetition, ping-pong, no-progress, divergence, output-diminishing, consecutive-failures, error-signature) + progressive WARN→BREAK hard-stop |
 | **L5** | PII Protection | Automatic PII detection, redaction, and taint tracking |
 | **L5.5** | Trajectory Classification | Behavioral analysis with blind trajectory classifier for anomaly detection |
-| **L6** | Untrusted Ingress Sandbox | Physical decoupling of external input data from system instructions; immune to forged `<system_prompt>` attacks |
+| **L6** | Untrusted Ingress Fence | Runs started by a guest, an unpaired sender, a non-admin paired member or an untrusted inbound event are denied code execution, file and memory writes, desktop control and capture, sub-agents, external agents, scheduled tasks and skill changes at call time, even in YOLO mode |
 
 ## Approval Modes
 
@@ -131,15 +131,15 @@ Myrm introduces a pure-Python lexical state machine and AST analyzer (`ast_parse
 | Git subcommand inspection | Full flag extraction (`-C`, `-c`, etc.) |
 | False alarm suppression | Yellow warnings only for genuine capability escalations |
 
-### External Inbox Zero-Trust Whitelist & Prompt Poisoning Defense (Ingress Fence)
+### Untrusted Ingress Fence for External Senders
 
-For external webhook and channel ingress, Myrm implements a financial-grade zero-trust perimeter and physical privilege fence:
+For external webhook and channel ingress, Myrm denies the highest-risk tools to any run that an untrusted sender starts:
 
-1. **UntrustedIngressFence Runtime Physical Privilege Severance**:
+1. **UntrustedIngressFence Runtime Privilege Denial**:
    - **No Soft Defenses**: The fence does not rely on system prompts such as "please do not execute external commands", which adversarial prompt injection can bypass.
-   - **Kernel-Level Tool De-registration**: For untrusted ingress, `UntrustedIngressFence` physically de-registers the tools behind 8 high-risk privilege types during tool dispatch, making them **physically invisible and uncallable** to the model:
+   - **Call-Time Tool Denial**: For untrusted ingress, `UntrustedIngressFence` denies the tools behind 8 high-risk privilege types, plus the memory write tools `memory_save_tool` and `memory_manage_tool`, when the model calls them, so they cannot run:
      - `code_interpreter`, `file_write`, `desktop_control`, `desktop_capture`, `spawn_subagent`, `invoke_external_agent`, `cron_manage`, `skill_manage`.
-   - **Immune to YOLO Mode**: Even if `--yolo` auto-approval is globally active, `UntrustedIngressFence` strictly enforces privilege severance, eliminating privilege escalation and sandbox escapes.
+   - **Holds Under YOLO Mode**: Even if `--yolo` auto-approval is globally active, `UntrustedIngressFence` still denies the same tools. The fence limits what these runs can do; it does not filter what the sender writes.
 ### Skill Frontmatter Defense & Zero-Trust Secret Vault
 
 To counter the supply-chain vulnerabilities and secret exfiltration highlighted by the 2026 paper *Agent Skills in the Wild*, Myrm provides enterprise-grade runtime guarantees:
