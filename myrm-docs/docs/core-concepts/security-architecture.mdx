@@ -627,7 +627,7 @@ Commands are analyzed through a 5-layer quote-aware pipeline before execution:
 |-------|-----------|----------|
 | **L1** | Binary characters, 12 invisible Unicode categories (zero-width, direction overrides) | BLOCK |
 | **L1.5** | ANSI-C quoting `$'...'` and locale quoting `$"..."` | BLOCK |
-| **L2** | 6 injection vectors (`$()`, backtick, `${}`, `;`, process substitution) + 70 dangerous command patterns + a shell-word check that denies leaving a code-injection variable (`BASH_ENV`, `LD_PRELOAD`, `GIT_EXTERNAL_DIFF`…) in the persistent shell with `export` / `readonly` / `declare -x` | BLOCK → DENY |
+| **L2** | 6 injection vectors (`$()`, backtick, `${}`, `;`, process substitution) + 70 dangerous command patterns | BLOCK → DENY |
 | **L2.5** | SQL syntax-level guard: detects destructive SQL in DB client commands (`psql`, `mysql`, `sqlite3`, etc.) — handles multi-statement injection and WITH CTE bypass vectors | ESCALATE → ASK |
 | **L3** | Suspicious patterns (`curl\|sh`, `eval`, `base64 -d`, kill/pkill) | ESCALATE → ASK |
 | **L4** | Recursive analysis of nested commands in `bash -c '...'`, `sh -lc '...'`, `zsh -c '...'`, `trap '...'` wrappers — depth-limited to prevent DoS | Recursive BLOCK/ESCALATE |
@@ -748,7 +748,7 @@ For enterprise environments requiring centralized secret management without expo
 4. **Non-Interactive Execution Isolation (`_build_noninteractive_env`)**:
    - Resolvers strip all interactive prompts, desktop notifications, and GUI popups, enforcing deterministic non-blocking execution in headless backend and CI/CD environments.
 5. **Command-Scoped Delivery**:
-   - A resolved secret reaches a sandbox command only through that command's environment and is removed when the command ends; the shell itself starts with no credentials. Commands of one conversation share that shell, so this limits what is delivered; it does not contain a command that deliberately tampers with the shell (for example by installing a trap).
+   - A resolved secret reaches a sandbox command only through that command's environment and is removed when the command ends; the shell itself starts with no credentials. Commands of one conversation share that shell. On macOS and Linux each command runs as a child process of it, so a command cannot plant a `trap`, function or alias there to read what a later command is given; on Windows a command runs inside the shell itself, so this limits what is delivered and does not contain a command that deliberately tampers with the shell (for example by installing a trap).
 
 ### Leak Detection
 

@@ -121,17 +121,6 @@ When the agent runs Python code or Bash commands, the execution engine automatic
 
 The engine includes a built-in import-to-PyPI mapping table (PIL → Pillow, sklearn → scikit-learn, yaml → PyYAML, and more) and auto-detects whether `uv pip` is available. All code runs in an isolated shared virtual environment managed by VenvManager, ensuring user-installed packages never pollute the system Python.
 
-### Transparent Command Auto-Repair
-
-Beyond hints, Myrm **deterministically auto-repairs** common fragile commands inside the sandbox before the agent ever sees a failure. A shell init layer (`resilience_init.sh`) wraps fallible commands and transparently degrades them so the task keeps running:
-
-| Command | When It Fails | Automatic Fallback |
-|---------|---------------|--------------------|
-| `git clone <url>` | Timeout | `git clone --depth 1` (shallow) → **zipball download** |
-| `npm install` | Timeout / failure | `bun install` → clean cache + retry `npm install` |
-
-Each fallback emits a `[System Note: ...]` line back to the LLM explaining "the framework automatically fell back to guarantee success", so the model just continues — no re-analysis, no extra tokens, no manual intervention. This is deterministic: **zero LLM cost, no extra model call, and the prompt cache is untouched** (the note rides the dynamic tool-output channel). Combined with the rule-based `error_hint` above, the agent **fixes fragile commands automatically**.
-
 ## Fault-Side Attribution
 
 When a task fails, the most painful question is rarely "it failed" — it's **whose fault is it**? Model hallucination? A broken tool? Environment config? Your own input? Myrm answers deterministically with **zero LLM cost**: every failure is attributed to one of six fault sides using pure rule-based classification of existing error metadata.
@@ -157,7 +146,7 @@ One failure mode is easy to miss: after context compaction, was your constraint 
 
 ## Shell Session Self-Healing
 
-Myrm runs commands in a **long-lived interactive bash session** (not a fresh one-shot process per call) so `cd`, `export`, and environment state persist across commands. Long-lived sessions introduce two failure classes that one-shot designs never face — Myrm solves both deterministically:
+Myrm keeps a **long-lived bash shell** per session and, on macOS and Linux, runs each command as a child process of it. A command's own `cd`, `export`, function definitions, `trap`, `exit` and `exec` end with that command — none of it reaches the shell or the next command — so the agent is told to treat every call as a fresh start, and only the session's configured environment carries over. A long-lived shell still faces two failure classes that one-shot designs never face — Myrm solves both deterministically:
 
 ### Byte-Exact Environment Injection
 
@@ -165,16 +154,17 @@ Env values are injected into bash using **ANSI-C quoting (`$'…'`)**, so a valu
 
 ### Wedge Self-Healing
 
-A blocking or stdin-swallowing command (`cat`, `ssh`, `python -c "input()"`, `tail -f`) can permanently poison a long-lived shell — later output and markers are all swallowed. Myrm detects and recovers transparently:
+A command that never returns (`tail -f`) can wedge a long-lived shell, and one that reads the shell's own input (`cat`, `ssh`, `python -c "input()"`) can swallow the output markers that follow it. On macOS and Linux every command runs with `/dev/null` as its stdin, so such readers see end-of-file at once; the rest Myrm detects and recovers from transparently:
 
 - **Timeout self-heal**: a timed-out command kills the whole process group and marks the session `TERMINATED`; the very next command **transparently rebuilds** the session with env/cwd re-injected
-- **Boundary corruption detection**: when stdin-swallowing echoes the output marker back as raw text, the exit-code field fails to parse → `parse_failed` flag → same kill-and-rebuild path, never returning garbled half-output to the LLM
+- **Boundary corruption detection**: when the output markers are consumed or rewritten instead of printed, the exit-code field fails to parse → `parse_failed` flag → same kill-and-rebuild path, never returning garbled half-output to the LLM
+
 ### Session-Level Defenses
 
 - **Random per-command markers** (`secrets.token_hex`) separate output so user output can never collide with a fixed delimiter — no truncation misjudgment
-- **`bash -n` syntax pre-check** intercepts unterminated heredocs/parens before touching the long-lived process
-- **`exit()` interceptor**: a trailing `exit N` returns from the command block instead of killing the shell — cwd/env survive
-- **Block-level RC capture + `EXIT` trap**: even `set -e` errexit crashes emit a complete marker pair and the real exit code
+- **`bash -n` syntax pre-check** rejects a malformed block (unterminated heredoc, unbalanced parentheses) whole, before any of its lines runs
+- **Script armor**: on macOS and Linux each command runs from a private script file as its own child bash, so an open heredoc or quote cannot swallow the output markers, and `exit N` or `exec` ends only that child — the exit code comes back as usual and the shell survives
+- **Block-level RC capture + `EXIT` / signal traps**: when the shell itself ends while a command runs, the marker pair and the real exit code are still emitted, and a shell ended by `TERM`, `HUP` or `INT` reports failure (143, 129, 130) instead of success
 - **Real-time PII scrubbing**: host paths and credential tokens are masked in the live output on whole lines, so a secret that arrives split across reads is never shown half-redacted
 
 ### Background Jobs That Leave Processes Behind
