@@ -73,7 +73,6 @@ export const HIGHLIGHT_SLIDE_KEYS = [
   'functionHooks',
   'truthfulVerification',
   'officeFidelity',
-  'agentIdentityAddress',
   'desktopStateVisible',
 ] as const;
 
@@ -188,7 +187,6 @@ export const COMPARE_ROW_KEYS = [
   'modelFailoverKeepsContext',
   'officeFidelity',
   'controlledSpend',
-  'agentPublicIdentity',
   'desktopStateVisibility',
   'approvalPayloadAudit',
 ] as const;
@@ -284,7 +282,7 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'modelFailoverKeepsContext',
     'desktopStateVisibility',
   ],
-  platform: ['gui', 'chatHistoryManagement', 'parallelSessionIsolation', 'desktopApp', 'smartDesktopDistribution', 'appshotFlowPad', 'configRuntime', 'harnessUpgradeContract', 'crossPlatformHandoff', 'configSync', 'taskResilience', 'steerToken', 'threeDGraph', 'chatOpsIM', 'serverless', 'smartCommandInput', 'agentPluginRuntime', 'taskWorkspaceRow', 'desktopNativeBridge', 'agentPublicIdentity'],
+  platform: ['gui', 'chatHistoryManagement', 'parallelSessionIsolation', 'desktopApp', 'smartDesktopDistribution', 'appshotFlowPad', 'configRuntime', 'harnessUpgradeContract', 'crossPlatformHandoff', 'configSync', 'taskResilience', 'steerToken', 'threeDGraph', 'chatOpsIM', 'serverless', 'smartCommandInput', 'agentPluginRuntime', 'taskWorkspaceRow', 'desktopNativeBridge'],
 };
 
 export function highlightSlideBasePath(slideKey: HighlightSlideKey): string {

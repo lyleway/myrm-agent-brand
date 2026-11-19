@@ -887,7 +887,7 @@
           "feature": "Multi-Channel DM Isolation Enclave & Anti-Poisoning Gateway · 26 Messaging Platforms",
           "hermes": "Group chats get per-user sessions by default; DM pairing codes approved on the CLI plus allowlists; the docs state users are not separated inside one profile and session_search can read every allowlisted user's chats",
           "openclaw": "session.dmScope isolates DMs by sender, by channel plus sender, or by account too (default: all DMs share the main session); pairing policy holds an unknown sender's message unprocessed until approved",
-          "myrmAgent": "Per-conversation session keys (`SessionKey`: channel, conversation type, peer, thread, agent) · Stranger privilege escalation defense gate (OPEN policy no longer falls back to `default_user_id`; unpaired senders run as guests under the untrusted ingress fence) · Long-term memory anti-poisoning (guest and group turns run in a memory compartment with background extraction off; memory writes are scanned for injected instructions) · Native Telegram/Discord/Slack/Feishu/WeChat/WhatsApp 26 channels + one-step onboarding · **Outbound Tool Noise Filter**: Automatically strips raw tool JSON dumps leaked into text streams by upstream gateways while preserving human narratives for clean IM chats."
+          "myrmAgent": "Per-conversation session keys (`SessionKey`: channel, conversation type, peer, thread, agent) · Stranger privilege escalation defense gate (under the OPEN policy an unpaired sender does not inherit `default_user_id`; it runs as a guest under the untrusted ingress fence) · Long-term memory anti-poisoning (guest and group turns run in a memory compartment with background extraction off; memory writes are scanned for injected instructions) · Native Telegram/Discord/Slack/Feishu/WeChat/WhatsApp 26 channels + one-step onboarding · **Outbound Tool Noise Filter**: Automatically strips raw tool JSON dumps leaked into text streams by upstream gateways while preserving human narratives for clean IM chats."
         },
         "serverless": {
           "feature": "Serverless Hibernation",
@@ -1116,12 +1116,6 @@
           "hermes": "Per-chat spend limit for MCP tools with declared costs (over-limit calls need an explicit yes); plugin catalog: community AgentPay Guard adds per-call and daily limits, payee allowlist, ledger and a /guard kill switch, the verified pay plugin confirms each payment, hermes-mpp auto-pays 402 challenges without a per-payment cap until an origin allowlist is set",
           "openclaw": "No payment spending-limit gate found in its repository",
           "myrmAgent": "**The spending gate holds no card numbers and issues no cards**: **reserve → commit → release, three phases**: the budget is reserved first, then committed or released; **integer-cent accounting** (no float drift) plus hard per-transaction and daily caps; a **merchant-domain allowlist** that rejects reservations for unlisted domains; **one-click emergency freeze**; **per-payment ledger**; **self-healing reconciliation when the service starts**, which rebuilds the day's total from the ledger, so a restart cannot reset the day's spend; none of \"Always allow\", YOLO mode or Smart Intent Guard can release a payment-like tool call: in a chat you are watching, every one waits for your approval. **In plain terms: you set the ceiling, can freeze it instantly, and can trace every cent — and the protection lives in your own Agent, not in one bank.** **No on-chain wallet, no gas, no private key handed to a third party.** Today the caps are applied to reservations made through the REST API; the agent's own payment-like tool calls are not capped by them and go through the approval flow instead."
-        },
-        "agentPublicIdentity": {
-          "feature": "Agent outward identity · a passport you can revoke at any time",
-          "hermes": "Has an outbound-communication plugin and a trusted-peer allowlist",
-          "openclaw": "Reef channel: one handle per claw with Ed25519/X25519 keys; friends pair after comparing safety fingerprints, with the peer's public keys pinned and a per-friend autonomy tier; removing a friend clears local trust first, then blocks the relay; inbound messages are untrusted data screened by a guard model, outbound goes through DLP",
-          "myrmAgent": "**Every one of your agents carries an outward passport: displayable, revocable at any moment, auditable — and it never leaks the agent's internal instructions.** When another agent reaches out, inbound authorisation is checked first: **a per-agent switch** and a **trusted-peer list** that you control; **a peer that is not on the list does not get silently believed — the task it sends lands in the approval queue first**."
         },
         "desktopStateVisibility": {
           "feature": "Desktop visibility · concurrent subagents in plain sight, no credential leaks, desktop behaviour stays put",
@@ -1984,16 +1978,6 @@
           "tag1": "Formula-set diff · formulas never silently flattened to values",
           "tag2": "Recalc catches #REF! / #NAME? · unreadable packages warn",
           "tag3": "Immutable artifact versions · one-click rollback"
-        },
-        "agentIdentityAddress": {
-          "label": "Identity & addressability",
-          "title": "Your agent has an identity today — no waiting for a top-level domain",
-          "desc": "**Every agent carries an outward identity card that is displayable, revocable at any moment, and auditable** (and it **never leaks the agent's internal instructions**); when another agent reaches out, **only the peers you switched on yourself and trust get through** — not an open door for anyone; and a **short address or your own domain** can be derived from the stable identifier your agent already has — **no domain procurement, no waiting, available today**.",
-          "stat": "Zero wait",
-          "statLabel": "No TLD wait · derived from the domain and identifier you already have",
-          "tag1": "Revocable, auditable identity card",
-          "tag2": "Short address on your own domain",
-          "tag3": "Unlisted peers land in approval first"
         },
         "desktopStateVisible": {
           "label": "Desktop visibility",

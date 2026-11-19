@@ -304,6 +304,13 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     reason:
       'no code extracts or opens a verification link on its own; the agent opens a link with the browser tool only when it decides to, so do not describe a closed-loop sign-up flow',
   },
+  {
+    pattern:
+      /outward\s+(?:identity|passport)|identity\s+today|(?:per-agent|inbound)\s+switch[^\n]{0,60}?trusted|short\s+address[^\n]{0,80}?(?:own\s+domain|derived|stable\s+identifier)|对外身份|对外开关|可信对端名单|今天就有自己的身份|短地址[^\n]{0,40}?(?:自有域名|派生)/i,
+    label: 'agent outward identity, inbound trusted-peer gate or a short address on your own domain',
+    reason:
+      'no code gives an agent an outward identity, a per-agent inbound switch, a trusted-peer list or a short address; a readable public address is designed, not shipped, so say that instead',
+  },
 ];
 
 export function appendRetiredClaimViolations(

@@ -178,6 +178,15 @@ describe('retired claim patterns', () => {
     ['**邮件激活链接（Magic Link）沙箱安全点击闭环**', 'automatic extraction and activation of sign-up verification links'],
     ['智能体自动提取激活 URL / Token 并在沙箱隔离浏览器中执行无头安全访问', 'automatic extraction and activation of sign-up verification links'],
     ['沙箱受限浏览器自动提取链接并安全访问完成验证', 'automatic extraction and activation of sign-up verification links'],
+    ['Agent outward identity · a passport you can revoke at any time', 'agent outward identity, inbound trusted-peer gate'],
+    ['Every one of your agents carries an outward passport: displayable, revocable at any moment', 'agent outward identity, inbound trusted-peer gate'],
+    ['Your agent has an identity today — no waiting for a top-level domain', 'agent outward identity, inbound trusted-peer gate'],
+    ['**a per-agent switch** and a **trusted-peer list** that you control', 'agent outward identity, inbound trusted-peer gate'],
+    ['a short address or your own domain can be derived from the stable identifier your agent already has', 'agent outward identity, inbound trusted-peer gate'],
+    ['Agent 的对外身份 · 一张随时可撤销的身份证', 'agent outward identity, inbound trusted-peer gate'],
+    ['**逐个 Agent 的对外开关**与**可信对端名单**都由你定', 'agent outward identity, inbound trusted-peer gate'],
+    ['**短地址与自带自有域名**可以直接由你 Agent 本来就有的稳定标识派生', 'agent outward identity, inbound trusted-peer gate'],
+    ['Agent 今天就有自己的身份 —— 不必等顶级域', 'agent outward identity, inbound trusted-peer gate'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -252,6 +261,14 @@ describe('retired claim patterns', () => {
     '渠道用你配置的 IMAP 与 SMTP 账号收信和发信，发件地址、域名以及 SPF/DKIM 配置都由你的邮件服务商决定',
     'the agent opens a link in the browser tool when it decides to',
     'a one-time magic link signs you in',
+    'a readable public address is designed, not shipped',
+    'We did not buy a TLD either: that is a deliberate trade-off, not an oversight.',
+    'we cannot yet say "your agent already has a public short address"',
+    'agent_slugs gives each exported agent a unique readable slug, stored as ai.myrm/agents/<slug>.md',
+    'the shared chat page shows an Agent identity card with the name, model and description',
+    'Per-agent `external_cli` switch under Settings → Developer → External Agents',
+    '可读的公开地址是「已设计」不是「已上线」',
+    '对话分享页顶部展示 Agent 身份卡片',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

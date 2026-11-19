@@ -128,12 +128,12 @@ The uncomfortable part of multi-agent and long-running work is not that it is sl
 - **Honest boundary**: "approval must happen outside the agent" and "the executed payload is the approved payload" are still roadmap items. We do not claim tamper-proof approvals.
 
 
-## 14. Your Agent Has an Identity Today — On a Domain You Already Own
+## 14. A Public Agent Address Is Designed, Not Shipped
 
 The loudest way to give an agent "a place of its own on the internet" is to hand it a top-level domain. Domains, it turns out, have a price and a queue.
 
-**Our Advantage**:
-- **The short address comes from what you already have**: a readable identifier already exists in your system (`agent_slugs` in `myrm-agent/myrm-agent-harness/.../agent/plugins/writer.py`, plus harness profiles named `ai.myrm/agents/<slug>.md`), so a short address and bring-your-own-domain can be derived from it — no new domain procurement, no waiting.
+**Where it stands**:
+- **A readable file name, not an address**: when an agent is exported as a plugin, `agent_slugs` (`myrm-agent/myrm-agent-harness/.../agent/plugins/writer.py`) gives it a unique readable slug and the bundle stores it as `ai.myrm/agents/<slug>.md`. That names a file inside the bundle; it does not give the agent an address anyone can reach.
 - **We did not buy a TLD either**: that is a deliberate trade-off, not an oversight.
 
 **Honest boundary**: a readable *public* address is **designed, not shipped** (the work is still only planned). We can say "we chose not to buy a top-level domain and we designed the alternative"; we cannot yet say "your agent already has a public short address".
