@@ -227,7 +227,7 @@ Destructive browser actions (Delete, Pay, Submit, account changes) and **mutatin
 Myrm guards at **`BrowserSession`** so these paths share one safety gate:
 
 - `browser_interact_tool` (click / double-click)
-- `browser_execute_script_tool` (Python scripts calling `session.interact()`)
+- `browser_execute_script_tool` (Python scripts calling `session.interact()` or `session.evaluate()`; a script cannot wait for you, so a high-risk step in it is refused and stops the script, and the agent redoes that step with a single-step tool that shows you the approval card)
 - `browser_manage_tool` evaluate (after L1 tool allowlist / YOLO)
 
 ### What you see in the WebUI
