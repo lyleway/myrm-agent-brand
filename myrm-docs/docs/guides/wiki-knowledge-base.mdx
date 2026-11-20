@@ -13,7 +13,6 @@ When ingesting large books, complex documents, or hundreds of research files, ra
 
 | Layer | Mechanism | Protection Benefit |
 |---|---|---|
-| **Config Ingress Cap** | `max_concepts_per_doc = 20` | Hard cap on concept extraction per source file, eliminating prompt-induced page explosions. |
 | **Catalog Injection** | Prompt `read_index_context()` | Injects existing canonical concepts, forcing the LLM to link/extend rather than spawn duplicate synonym pages. |
 | **Retrieval Token Budget Guard** | `max_context_chars = 4800` (~1200 Tokens) | Hard cap on retrieved context to prevent prompt bloat and protect Prompt Cache hit rates. |
 | **Anti-Contamination Gate** | `score >= 0.8` + Source Snippet Proof | Restricts auto-archiving to evidence-backed, high-confidence deductions, eliminating synthetic feedback loops. |
@@ -573,7 +572,7 @@ Turn on the **Wiki** tool for an agent, then generate an Agent Plugins bundle in
 - The `/mcp` endpoint's real tool list (`wiki_query`, `wiki_ingest`, `wiki_apply`)
 - The bundle's `skills/myrm-memory/SKILL.md` usage contract shipped to external agent clients (VS Code, Copilot, Kiro, Cursor, ChatGPT, ...)
 
-So the manual your external client reads never describes a tool the endpoint hides, and never hides one it exposes. MCP-side ingest writes the same shared FTS5 index as the in-app surface — `wiki_query` hits right after ingest, and concepts only publish after compile-time mention counting plus your HITL review. Ingest accepts public URLs or raw text only: intranet addresses are SSRF-rejected and local file paths are refused, so an external client can never turn ingest into a tunnel into your private network.
+So the manual your external client reads never describes a tool the endpoint hides, and never hides one it exposes. MCP-side ingest writes the same shared FTS5 index as the in-app surface — ingest only queues the compile, and `wiki_query` finds the new content only after concepts publish: compile-time mention counting plus your HITL review come first. Ingest accepts public URLs or raw text only: intranet addresses are SSRF-rejected and local file paths are refused, so an external client can never turn ingest into a tunnel into your private network.
 
 ## Compared to DIY wiki skills
 
