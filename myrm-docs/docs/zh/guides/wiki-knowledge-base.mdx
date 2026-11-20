@@ -289,7 +289,6 @@ Wiki 不是「写完就忘」的死水。Myrm 用代码级路径把知识库和 
 
 - **三个工具自动挂载** — 在智能体配置中启用 Wiki 后，`wiki_ingest_tool`、`wiki_query_tool`、`wiki_apply_tool` 随对话可用；手动编译与库维护在设置页和 REST API 中进行。
 - **Evidence Card 精准行号凭证与冲突透出** — `wiki_query` 在检索上下文动态注入行号锚点（`[Evidence Card: source: path#Lxx-Lyy | status | confidence]`），强制模型事实附带精准行级凭证、冲突双向并陈（`disagree -> show both`）且未记载内容诚实拒答，彻底根除模型行号幻觉与常识脑补。
-- **大文件上传引导** — 上传 PDF 等大文档时，系统自动注入「先 wiki_ingest 再 wiki_query」指令，避免整文件塞进 prompt。
 - **聊天一键保存** — 任意助手消息可「存入 Wiki」，带来源 frontmatter。
 - **压缩后会话笔记归档** — 上下文压缩完成时，会话笔记自动归档到 Wiki（在摘要持久化之后触发，而非每次 note 保存）。
 - **设置页即席查询** — 概览标签直接问 Wiki、编译、维护，并展示库健康状态。
@@ -548,7 +547,7 @@ Wiki 入库受 **路径遍历防御** 与 **持久化层内容扫描** 保护：
 2. **边界校验** — `safe_join_path()` 验证解析后路径始终位于 Wiki raw 目录内，阻断绝对路径、空字节注入、符号链接逃逸和 `../` 遍历。
 3. **写前扫描** — `publish_raw` 与编译发布在落盘前执行凭证/注入检查（见上文 **归档安全治理**）。
 
-这些防御在 harness 框架层实现，所有入库路径（agent 工具、自动归档、Settings 导入、大文档 RAG 入库）均自动受保护。Wiki 目录位于用户主目录外，代码执行期间还受 OS 级沙箱隔离（macOS Seatbelt / Linux bubblewrap / Windows AppContainer）保护。
+这些防御在 harness 框架层实现，所有入库路径（agent 工具、自动归档、Settings 导入）均自动受保护。Wiki 目录位于用户主目录外，代码执行期间还受 OS 级沙箱隔离（macOS Seatbelt / Linux bubblewrap / Windows AppContainer）保护。
 
 ## 会话级知识库多选挂载与跨源联邦检索（Unified Knowledge Base Picker & Hybrid Search）
 

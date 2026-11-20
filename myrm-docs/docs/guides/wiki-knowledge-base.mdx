@@ -52,7 +52,6 @@ Myrm connects the wiki to the Agent through code-level paths (no manual AGENTS.m
 
 - **Three tools auto-mounted** when Wiki is enabled on an agent profile: `wiki_ingest_tool`, `wiki_query_tool` and `wiki_apply_tool`. Manual compile and vault maintenance run from Settings and the REST API.
 - **Evidence Card line anchors & conflict disclosure** — `wiki_query` injects line anchors (`[Evidence Card: source: path#Lxx-Lyy | status | confidence]`), enforcing source groundings, transparent two-sided conflict reporting (`disagree -> show both`), and honest refusal when facts are absent.
-- **Large upload hints** inject wiki_ingest → wiki_query instructions so PDFs are not pasted into the chat context.
 - **Save to Wiki** on any assistant message with provenance frontmatter.
 - **Post-compaction session notes** — when context is compressed, session notes are automatically archived to the wiki (after summary persist, not on every note save).
 - **Settings overview tab** for ad-hoc query, compile, maintain, and vault health badges.
@@ -544,7 +543,7 @@ Wiki ingestion is protected by **path traversal defense** and **persistence-laye
 2. **Boundary validation** — `safe_join_path()` validates that resolved paths stay within the wiki raw directory, blocking absolute paths, null byte injection, symlink escapes, and `../` traversal.
 3. **Pre-write scan** — `publish_raw` and compiled publish run credential / injection checks before bytes hit disk (see **Archive security governance** above).
 
-These defenses operate at the harness framework level, meaning all wiki ingestion paths (agent tool calls, auto-archive, Settings import, large document RAG ingest) are automatically protected. The wiki directory itself lives outside the user home directory and is further isolated by OS-level sandboxing (macOS Seatbelt / Linux bubblewrap / Windows AppContainer) during code execution.
+These defenses operate at the harness framework level, meaning all wiki ingestion paths (agent tool calls, auto-archive, Settings import) are automatically protected. The wiki directory itself lives outside the user home directory and is further isolated by OS-level sandboxing (macOS Seatbelt / Linux bubblewrap / Windows AppContainer) during code execution.
 
 ## Session-Level Knowledge Base Multi-Mount & Cross-Source Hybrid Search
 
