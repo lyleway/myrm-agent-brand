@@ -48,7 +48,7 @@ Myrm includes a three-dimensional budget system that protects you from unexpecte
 | Dimension | What it limits | Example |
 |-----------|---------------|---------|
 | Per-session | Single conversation cost (isolated per `session_id` across multi-tab concurrency) | $2.00 per chat |
-| Daily | Total daily spend (aligned to UTC midnight reset with cold-start DB recovery) | $10.00/day across all chats |
+| Daily | Total daily spend (resets at local midnight of the machine running Myrm; after a restart the day's spend is recovered from saved chats) | $10.00/day across all chats |
 | Per-call | Individual LLM call cost | $0.50 per API call |
 
 ### Four Progressive Levels
