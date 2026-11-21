@@ -96,7 +96,7 @@ export const COUNT_CLAIMS = [
   },
   {
     id: 'humanizeModes',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/toolkits/browser/pool/config.py',
+    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/toolkits/browser/pool/humanize_config.py',
     expect: 3,
     literal: null,
     slide: 'humanizedBrowsing',
