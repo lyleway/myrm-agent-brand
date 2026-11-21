@@ -83,8 +83,8 @@ When something goes wrong, raw log files with no correlation between requests ar
 A coding agent that assumes Git credentials, a commit identity, and a webhook are already configured turns "push this to GitHub and open a PR" into a frustrating setup session in a fresh environment.
 
 **Our Advantage**:
-- **Host-scoped push credentials**: When a GitHub token is present, Myrm injects a credential helper that answers **only** for `github.com` / `www.github.com` — your token never reaches a third-party Git server, and it is never inlined in commands.
-- **Automatic commit identity**: If the sandbox has no Git identity, Myrm resolves `user.name`/`user.email` from the connected GitHub account (cached, 5s timeout, local fallback) — `git commit` never fails with "Please tell me who you are".
+- **Host-scoped push credentials**: When a GitHub token is present, Myrm gives every Git command the agent's shell starts a credential helper that answers **only** for `https://github.com` — your token never reaches a third-party Git server, and it is never inlined in commands.
+- **Automatic commit identity**: If the sandbox has no Git identity, Myrm fills in a fallback `user.name`/`user.email` for the commit-writing Git commands the agent runs — `git commit` never fails with "Please tell me who you are".
 
 Ask "push this and open a PR" and it just works — credentials and identity included.
 

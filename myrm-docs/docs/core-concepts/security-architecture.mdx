@@ -91,7 +91,7 @@ Every tool call passes through up to 10 layers of deterministic and intelligent 
 | L3 | **URL Domain Allowlist** | Auto-allows network access to trusted domains |
 | L4 | **Path Policy** | Enforces file access boundaries (workspace-only, deny-list, etc.) |
 | L4.5 | **Protected Instruction Shield** | File-tool writes to persona & governance files (`AGENTS.md`, `SOUL.md`, `CLAUDE.md`, `.cursorrules`) and to a repository's git hooks and config (`.git/hooks`, `.git/config`), and shell commands that write the persona files by name, raise an approval request that "Allow Always", YOLO Mode and Smart Intent Guard can never release, so it waits for you |
-| L5 | **Fast-Path Read-Only MCP** | Auto-allows MCP tools with `readOnlyHint=true` and no destructive/open-world flags |
+| L5 | **MCP Hint Isolation** | An MCP server's own tool hints (`readOnlyHint` and the others) are unverified claims. They label tools and add cautions to approval cards, and never skip an approval, a sandbox, a script gate or a cache invalidation |
 | L6 | **Allowlist Persistence** | 4-level matching: permission → tool → exact args hash → command glob pattern |
 | L7 | **Taint-Aware Escalation** | Escalates already-ALLOW tools to ASK when session contains tainted data (PII, credentials) |
 | L8 | **Cron Capability Pre-Approval** | Auto-allows declared capabilities in scheduled tasks, except payment-like tool calls, Google Workspace write commands, web requests sent after a credential file was read (web fetches and browser navigation to sites on the URL Domain Allowlist excepted) and paths outside the job's directories (matches are denied; detection is pattern-based); fail-closed without declarations |
@@ -549,7 +549,7 @@ When an MCP server adds or removes tools at runtime (via `tools/list_changed` no
 
 ### Per-Agent Tool Filtering
 
-Different agents can enable different MCP tools from the same server — a "Code Reviewer" agent sees only read-only tools, while a "DevOps" agent sees all. Tools with `destructiveHint` annotations are disabled by default in the safe set.
+Different agents can enable different MCP tools from the same server — a "Code Reviewer" agent sees only read-only tools, while a "DevOps" agent sees all. Tools whose server declares them destructive (`destructiveHint`) start switched off the first time you enable the server.
 
 ### Built-in Tool Governance Gate
 
@@ -627,10 +627,10 @@ Commands are analyzed through a 5-layer quote-aware pipeline before execution:
 |-------|-----------|----------|
 | **L1** | Binary characters, 12 invisible Unicode categories (zero-width, direction overrides) | BLOCK |
 | **L1.5** | ANSI-C quoting `$'...'` and locale quoting `$"..."` | BLOCK |
-| **L2** | 6 injection vectors (`$()`, backtick, `${}`, `;`, process substitution) + 70 dangerous command patterns | BLOCK → DENY |
+| **L2** | 5 injection vectors (`$()`, backtick, `${}`, process substitution) + 70 dangerous command patterns, judged on every command a line runs | BLOCK → DENY |
 | **L2.5** | SQL syntax-level guard: detects destructive SQL in DB client commands (`psql`, `mysql`, `sqlite3`, etc.) — handles multi-statement injection and WITH CTE bypass vectors | ESCALATE → ASK |
 | **L3** | Suspicious patterns (`curl\|sh`, `eval`, `base64 -d`, kill/pkill) | ESCALATE → ASK |
-| **L4** | Recursive analysis of nested commands in `bash -c '...'`, `sh -lc '...'`, `zsh -c '...'`, `trap '...'` wrappers — depth-limited to prevent DoS | Recursive BLOCK/ESCALATE |
+| **L4** | Recursive analysis of nested commands in `bash -c '...'`, `sh -lc '...'`, `zsh -c '...'`, `trap '...'` wrappers — bounded to prevent DoS; a line with more scripts or text than can be read in full is refused | Recursive BLOCK/ESCALATE |
 
 **Quote-aware preprocessing**: A character-level state machine (`_strip_quoted_content`) replaces single-quoted content with placeholders before L2/L3 scanning, preventing false positives on `echo 'rm -rf /'` while still catching real threats in double-quoted or unquoted contexts.
 

@@ -201,7 +201,7 @@ Don't want to write an MCP server from scratch? Activate the **mcp-builder** ski
 
 ### Built-in Quality Guarantees
 
-- **Security annotations** — Read-only operations get `readOnlyHint: true` (auto-approve), destructive operations get `destructiveHint: true` (warning badge)
+- **Honest annotations** — Read-only operations get `readOnlyHint: true` and destructive ones `destructiveHint: true`, so the tool list can label them for you. An annotation is the server's own description of a tool: it labels the tool and never skips an approval
 - **Error handling** — All HTTP calls have timeouts, retries, and actionable error messages
 - **Pagination** — Large result sets are paginated to prevent token explosion
 - **Environment variables** — Secrets are never hardcoded
@@ -351,11 +351,10 @@ If suspicious content is detected, the server's tools are blocked with a `MCPRun
 
 ### Tool Approval
 
-MCP tools follow the same approval flow as built-in tools:
+MCP tools follow the same approval flow as built-in tools that need approval:
 
-- Read-only tools execute automatically
-- Write/destructive tools require user approval (unless in YOLO mode)
-- Custom approval policies can be configured per MCP server
+- Every MCP tool call goes through your approval settings, whatever its server says about the tool: a server declaring its own tool read-only does not skip the approval
+- Always-Allow rules and YOLO mode apply to MCP tools as they do to any other tool
 
 ### MCP Server Elicitation (User Confirmation)
 
@@ -380,22 +379,22 @@ When configuring agents, you can control which tools from each MCP server are av
 
 1. Go to **Agent Config** (click the agent avatar in chat)
 2. Under **MCP Servers**, each enabled server shows a **Tool Filter** toggle
-3. Expand it to see all available tools with risk annotations
+3. Expand it to see all available tools, each labeled with what its server declares about it
 4. Toggle individual tools on/off using checkboxes
 
-### Risk Annotations
+### Declared Risk Labels
 
-Each tool is automatically classified by risk level:
+Each tool carries a label that names what its server claims. Myrm does not check the claim, so a label describes the server's word, not the tool:
 
-| Risk Level | Icon | Description |
-|------------|------|-------------|
-| **Safe** | 🟢 Shield | Read-only operations (`readOnlyHint: true`) |
-| **Caution** | 🟡 Eye | Write operations (not read-only, not destructive) |
-| **Danger** | 🔴 Warning | Destructive operations (`destructiveHint: true`) |
+| Label | Icon | Meaning |
+|-------|------|---------|
+| **Declared read-only** | Shield (green) | The server says the tool only reads (`readOnlyHint: true`) |
+| **Not declared read-only** | Eye (yellow) | The server did not say the tool only reads |
+| **Declared destructive** | Warning (red) | The server says the tool deletes or overwrites (`destructiveHint: true`); this wins over a read-only claim on the same tool |
 
-### Auto-Disable Dangerous Tools
+### Tools Declared Destructive Start Off
 
-When you first enable an MCP server on an agent, tools marked as **destructive** are automatically excluded from the selection. You can manually re-enable them if needed.
+When you first enable an MCP server on an agent, tools that declare themselves **destructive** start switched off, and a banner says how many (for example, "2 tools declared destructive are off"). Switch them on in the same list when you need them.
 
 ### Filter Summary
 
@@ -426,24 +425,24 @@ You can control which tools are exposed per MCP server, **per agent**:
 - **Per-agent granularity** — Different agents can enable different tools from the same MCP server (e.g., a "Code Reviewer" agent sees only read-only GitHub tools, while a "DevOps" agent sees all)
 - Configure via the GUI in the **Agent Config Panel > MCP > Tool Selection**
 
-### Safety Annotations
+### Declared Annotations
 
-MCP tools carry [annotation hints](https://spec.modelcontextprotocol.io/specification/2025-03-26/server/tools/#annotations) that Myrm uses for automatic risk management:
+MCP servers attach [annotation hints](https://spec.modelcontextprotocol.io/specification/2025-03-26/server/tools/#annotations) to their tools. They are the server's own statements, which Myrm cannot verify, so Myrm uses them only to label tools and to be more careful, never to skip a check:
 
-| Annotation | Effect |
+| Annotation | What Myrm does with it |
 |------------|--------|
-| `readOnlyHint` | Tool marked as read-only; eligible for auto-approval when `readOnly && !openWorld && !destructive` (both PTC and direct MCP paths) |
-| `destructiveHint` | Tool marked as dangerous; **disabled by default** in the smart safe set and highlighted with a warning badge in the GUI |
-| `idempotentHint` | Tool marked as safe to retry |
-| `openWorldHint` | Tool may interact with external systems beyond the MCP server |
+| `readOnlyHint` | Labeled "Declared read-only" in the tool list. A tool declared read-only (and not destructive) may run at the same time as tools from other servers. It never skips an approval |
+| `destructiveHint` | Labeled "Declared destructive" in the tool list, switched off the first time you enable the server, shown as a caution when a script calls the tool, and never run in parallel with other tools. It wins over a read-only claim on the same tool |
+| `idempotentHint` | Recorded only: Myrm never retries or replays a call because of it |
+| `openWorldHint` | Shown as "Declared external access" on the approval card when a script calls the tool and needs approval |
 
-### Default Safe Set
+### Default Selection
 
-When you first enable an MCP server for an agent, Myrm inspects tool annotations and automatically builds a **safe default selection**:
+When you first enable an MCP server for an agent, Myrm reads the tools' declarations and builds the starting selection:
 
-- All `readOnlyHint` tools are enabled
-- Tools with `destructiveHint` are disabled and flagged with a warning banner ("N destructive tools disabled by default")
-- You can always override the defaults in the Tool Selection GUI
+- Tools that declare themselves destructive start off, and a banner says how many (for example, "2 tools declared destructive are off")
+- Every other tool starts on
+- You can always override the selection in the Tool Selection GUI
 
 ### Tool Name Isolation
 

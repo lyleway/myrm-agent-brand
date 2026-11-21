@@ -833,7 +833,7 @@
           "feature": "MCP+工具安全 · 三层纵深防御",
           "hermes": "文档列出八层防护（命令审批、文件写入黑名单、容器隔离、MCP 子进程环境变量过滤、上下文文件注入扫描等）；npx/uvx 启动 MCP 前做 OSV 恶意软件检查（失败放行）；MCP 工具描述扫描只记录警告",
           "openclaw": "工具策略含按智能体划分的访问档案与只读模式；命令审批与沙箱后端；按 MCP 服务器设置审批模式（approve、prompt、auto）；插件与技能的运营方安装策略（允许、警告或阻止）并配合 ClawHub 发布扫描；提供 openclaw security audit 命令；未发现 MCP 描述扫描",
-          "myrmAgent": "三层安全(117规则覆盖27种威胁类别Regex + Python AST语法树结构分析 + LLM语义审计only-escalate策略) · **默认物理锁死 127.0.0.1 回环硬门禁 + HostAllowlist DNS Rebinding 防护**（彻底杜绝开源智能体默认 0.0.0.0 导致公网裸奔沦为 RCE 肉鸡的隐患，局域网共享强制高熵 Token 握手） · **受保护指令文件防投毒（Protected Instruction Shield）**（Shell 管道重定向全扫描，写入 AGENTS.md/SOUL.md、以及用文件工具写入仓库的 git 钩子与配置，升级为审批请求，「始终允许」、YOLO 模式与智能意图守护都放不过，防住跨会话持久后门） · **Google OSV.dev 恶意包公告检查**（stdio MCP 服务器的 npm/PyPI 包命中 OSV 恶意包公告时，启动前即被拦截，配置扫描阶段也会标出严重风险） · Streamable HTTP MCP 传输层 DNS-Rebinding 专用物理门禁（最外层拦截 Origin/Host RFC loopback 与白名单，彻底阻断 Chromium 0.0.0.0 路由绕过，同时放行原生 Cursor/Claude Code/SDK） · 子进程敏感凭据隔离与脚本操作数 TOCTOU 防护（CORE/ALL/NONE 三档环境变量白名单模式，彻底杜绝凭证泄漏与替身攻击） · Control UI 错误展示安全脱敏与异常出口门禁（前端 Toast/API 响应高熵 Token 与本地绝对路径自动掩码归一化，服务端序列化出口自动净化） · MCP配置扫描13种威胁类型（注入/伪装/窃取/供应链等）+ MCP Stdio 进程环境变量注入防御门禁（大小写归一化 + 50+ 危险变量运行期剥离与静态 CRITICAL 阻断） + Trust/Revoke信任机制+域名白名单 · GUI扫描确认+信任四级徽章(REJECT/UNTRUSTED/INSTALLED/TRUSTED) · 运行时隔离过滤+工具衰减 · 5层内容边界包装（覆盖联网搜索与抓取、知识库、MCP、浏览器的返回结果，以及 Shell 与文件输出的主要路径；少数分支不经过它；文本层缓解，不是硬边界，强制约束仍来自审批与沙箱） · **Bash AST 语法树解析与精准审批套件**（纯 Python 词法状态机，精准解耦前置环境变量与 Git 全局参数，四级能力分类，前端审批卡零只读误报黄色警示并防窄屏溢出） · **无人值守只读租约（Read-Only Lease）**（定时任务与外部不可信渠道触发的任务自动进入只读会话：脚本提交前 AST 校验每个子代理必须显式只读、父代理无写权限时子代理强制降级、未声明只读的 MCP 工具直接摘除、子代理记忆写入只落临时层不污染长期记忆；租约按运行独立发放并带 TTL 自动过期与优雅回收，多任务并行互不干扰）"
+          "myrmAgent": "三层安全(117规则覆盖27种威胁类别Regex + Python AST语法树结构分析 + LLM语义审计only-escalate策略) · **默认物理锁死 127.0.0.1 回环硬门禁 + HostAllowlist DNS Rebinding 防护**（彻底杜绝开源智能体默认 0.0.0.0 导致公网裸奔沦为 RCE 肉鸡的隐患，局域网共享强制高熵 Token 握手） · **受保护指令文件防投毒（Protected Instruction Shield）**（Shell 管道重定向全扫描，写入 AGENTS.md/SOUL.md、以及用文件工具写入仓库的 git 钩子与配置，升级为审批请求，「始终允许」、YOLO 模式与智能意图守护都放不过，防住跨会话持久后门） · **Google OSV.dev 恶意包公告检查**（stdio MCP 服务器的 npm/PyPI 包命中 OSV 恶意包公告时，启动前即被拦截，配置扫描阶段也会标出严重风险） · Streamable HTTP MCP 传输层 DNS-Rebinding 专用物理门禁（最外层拦截 Origin/Host RFC loopback 与白名单，彻底阻断 Chromium 0.0.0.0 路由绕过，同时放行原生 Cursor/Claude Code/SDK） · 子进程敏感凭据隔离与脚本操作数 TOCTOU 防护（CORE/ALL/NONE 三档环境变量白名单模式，彻底杜绝凭证泄漏与替身攻击） · Control UI 错误展示安全脱敏与异常出口门禁（前端 Toast/API 响应高熵 Token 与本地绝对路径自动掩码归一化，服务端序列化出口自动净化） · MCP配置扫描13种威胁类型（注入/伪装/窃取/供应链等）+ MCP Stdio 进程环境变量注入防御门禁（大小写归一化 + 50+ 危险变量运行期剥离与静态 CRITICAL 阻断） + Trust/Revoke信任机制+域名白名单 · GUI扫描确认+信任四级徽章(REJECT/UNTRUSTED/INSTALLED/TRUSTED) · 运行时隔离过滤+工具衰减 · 5层内容边界包装（覆盖联网搜索与抓取、知识库、MCP、浏览器的返回结果，以及 Shell 与文件输出的主要路径；少数分支不经过它；文本层缓解，不是硬边界，强制约束仍来自审批与沙箱） · **Bash AST 语法树解析与精准审批套件**（纯 Python 词法状态机，精准解耦前置环境变量与 Git 全局参数，四级能力分类，前端审批卡零只读误报黄色警示并防窄屏溢出） · **无人值守只读租约（Read-Only Lease）**（定时任务与外部不可信渠道触发的任务自动进入只读会话：脚本提交前 AST 校验每个子代理必须显式只读、父代理无写权限时子代理强制降级、MCP 工具一律直接摘除（不论服务端怎么声明）、子代理记忆写入只落临时层不污染长期记忆；租约按运行独立发放并带 TTL 自动过期与优雅回收，多任务并行互不干扰）"
         },
         "approvalNoteToModel": {
           "feature": "批准时写的话真的会送到模型 · 批准与拒绝分属不同通道",
@@ -1001,7 +1001,7 @@
           "feature": "主机限定推送凭据 · Token 零泄露",
           "hermes": "github 技能通过 gh auth setup-git 接入 gh 的凭据助手，同时记载了明文凭据存储与把令牌嵌入远程 URL 的做法；未发现按主机限定的推送助手",
           "openclaw": "托管 GitHub 身份只在启动的子进程里放置令牌（GH_TOKEN，企业版为 GH_ENTERPRISE_TOKEN），GH_HOST 仅作默认值；不安装凭据助手，也不改动仓库原有的 Git 网络凭据；未发现按主机白名单限定的推送助手",
-          "myrmAgent": "主机限定凭据助手：token 只应答 github.com/www.github.com，绝不交给第三方 Git 服务器 · 命令内永不内联 token"
+          "myrmAgent": "主机限定凭据助手：token 只应答 https://github.com，绝不交给第三方 Git 服务器 · 命令内永不内联 token"
         },
         "codeReviewDiscipline": {
           "feature": "代码审查纪律 · 只审查不越权",
@@ -1017,9 +1017,9 @@
         },
         "autoCommitIdentity": {
           "feature": "自动提交身份 · 开箱即可提交",
-          "hermes": "github 技能的认证指南让智能体手动设置 git config user.name 与 user.email；未发现从已连接 GitHub 账号自动解析",
+          "hermes": "github 技能的认证指南让智能体手动设置 git config user.name 与 user.email",
           "openclaw": "托管 GitHub 身份默认把 Git 作者设为该账号的 GitHub noreply 地址，并为智能体运行设置作者与提交者字段；未托管时作者取自智能体工作区的 Git 配置",
-          "myrmAgent": "从已连接的 GitHub 账号解析 user.name/email（缓存 + 5 秒超时 + 本地兜底），全新沙箱内 git commit 永不失败"
+          "myrmAgent": "未配置身份时，为智能体运行的每条写入提交的 git 命令补上兜底的 user.name/email，全新沙箱内 git commit 不会卡在缺少身份上"
         },
         "parallelE2eSignoff": {
           "feature": "发布前并行质量签收 · 真机不造假绿",
