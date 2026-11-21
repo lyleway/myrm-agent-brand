@@ -41,9 +41,9 @@ Switch security posture per chat session from the input toolbar — no need to c
 | **Auto-Approve Edits** | File reads/writes auto-approved; shell, browser, MCP require approval with AI-powered smart review | Coding, document editing, routine development |
 | **Read-Only** | All write operations denied; reads auto-approved | Code review, exploration, research |
 
-- Presets are **mutually exclusive with YOLO mode** — selecting a non-default preset automatically disables YOLO, and vice versa.
+- Presets are **mutually exclusive with YOLO mode** — selecting a non-default preset automatically disables YOLO, and vice versa. A preset **adds to** your saved security rules instead of replacing them: whatever your saved rules (or the agent's own rules) deny or ask about stays denied or asked while a preset is active, and a preset never turns an approval prompt into a silent allow. A saved allow-list policy stays an allow-list.
 - The `Auto-Approve Edits` preset enables the **Transcript Classifier** (LLM-based smart review) for shell commands — safer than blanket ALLOW because suspicious commands still trigger human review.
-- The `Read-Only` preset denies file write/edit/delete, shell, code interpreter, browser automation (script evaluation, form fill, upload, download), skill and cron management, outbound channel notifications, artifact publishing, external-agent delegation, knowledge writes and desktop control, while keeping reads and sub-agent delegation open; MCP calls still need approval.
+- The `Read-Only` preset denies file write/edit/delete, shell, code interpreter, browser automation (script evaluation, form fill, upload, download), skill management and installation, cron management, memory writes, kanban board changes, outbound channel notifications, artifact publishing, external-agent delegation, knowledge writes and desktop control, while keeping reads and sub-agent delegation open; MCP calls still need approval. The built-in **Read Only** security profile denies exactly the same things.
 - Available in Agent mode only; the selector hides automatically in Fast Search mode.
 
 ### Plan Review
@@ -1078,7 +1078,7 @@ MyRM provides three built-in security profiles that users can switch between fro
 
 | Profile | Permissions | Use Case |
 |---------|------------|----------|
-| **Read Only** | All writes denied (files, shell, browser, skills, cron). Reads auto-allowed. | Research, planning, code review |
+| **Read Only** | All writes denied (files, shell, browser, skills, cron, memory, kanban board, outbound messages). Reads auto-allowed. | Research, planning, code review |
 | **Workspace** | File ops within allowed roots, shell requires approval | Normal development |
 | **Full Access** | All operations allowed (YOLO mode) | Trusted local environments |
 
