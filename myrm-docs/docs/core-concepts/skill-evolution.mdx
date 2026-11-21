@@ -389,7 +389,7 @@ Myrm synchronizes skills **bidirectionally** across devices and applies **export
 
 ## How Myrm's skill learning differs
 
-OpenClaw's Skill Workshop and Hermes's background review also learn skills from your work and save them after a task. What differs is what stands between a generated change and your skill library. In Myrm a candidate is screened and scored, its writes are security-scanned, only a change that passes the risk gate merges on its own, and every change can be rolled back. The [Competitor Comparison](/getting-started/competitor-comparison) page has the row-by-row table with source-read dates, including where the others are ahead.
+OpenClaw's Skill Workshop and Hermes's background review also learn skills from your work and save them after a task. What differs is what stands between a generated change and your skill library. In Myrm a candidate is screened and scored, its writes are security-scanned, only a change that passes the risk gate merges on its own, and every change can be rolled back. The review step exists elsewhere too: Hermes (with `skills.write_approval` on) and OpenClaw (in `propose` mode) have one. Myrm adds two things: if the skill changed after the proposal was created, approving is refused instead of overwriting your edits, and the reason you give when rejecting is passed to later proposals for that skill as a constraint. The [Competitor Comparison](/getting-started/competitor-comparison) page has the row-by-row table with source-read dates, including where the others are ahead.
 
 ### Dual-View Review Experience
 

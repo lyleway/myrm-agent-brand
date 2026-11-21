@@ -322,7 +322,7 @@ Myrm 支持跨设备**双向技能同步**，并在导出时做 **PII 自动脱�
 
 ## Myrm 的技能学习有何不同
 
-其他 Agent 也会从你的工作里学技能：OpenClaw 的 Skill Workshop 和 Hermes 的后台复盘都会在任务之后保存技能。差别在于生成的改动与你的技能库之间隔着什么。在 Myrm 里，候选要经过筛选与评分，写入要过安全扫描，只有通过风险门控的改动才会自行合并，每次改动都能回滚。逐行对比表（含源码读取日期，以及别家领先的地方）见[竞品对比](/zh/getting-started/competitor-comparison)。
+其他 Agent 也会从你的工作里学技能：OpenClaw 的 Skill Workshop 和 Hermes 的后台复盘都会在任务之后保存技能。差别在于生成的改动与你的技能库之间隔着什么。在 Myrm 里，候选要经过筛选与评分，写入要过安全扫描，只有通过风险门控的改动才会自行合并，每次改动都能回滚。审阅这一步上，Hermes（打开 `skills.write_approval` 后）和 OpenClaw（`propose` 模式）同样有；Myrm 多出两点：技能在提案生成之后被改过，批准会被拒绝而不是覆盖你的改动；拒绝时写下的原因会作为约束带进该技能之后的提案。逐行对比表（含源码读取日期，以及别家领先的地方）见[竞品对比](/zh/getting-started/competitor-comparison)。
 
 ### 双视图审查体验
 

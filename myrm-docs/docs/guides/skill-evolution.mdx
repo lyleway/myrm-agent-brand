@@ -39,9 +39,17 @@ You can also trigger `/learn` from chat (slash command or **Extract as Skill** o
 2. Browse proposals in **List** or **Grid** view.
 3. For each proposal:
    - **Approve** — Deploy the skill immediately.
-   - **Reject** — Discard the proposal.
-   - **Revise** — Edit the skill in a Monaco diff editor before approving.
+   - **Reject** — Discard the proposal. For a revision to an existing skill, **Reject** opens a reason box: you can write the reason and click **Confirm Reject** (or leave it empty), and the reason is passed as a constraint to later proposals for that skill (the latest 5). A new-skill draft is rejected in one click and records no reason.
+   - **Revise** — Edit the skill in a Monaco diff editor before approving (offered only on revisions to an existing skill).
 4. Approved skills become available to the Agent in future conversations.
+
+When an approval cannot be written, Myrm does not pretend it worked: the card is marked **Apply Failed** and keeps only the buttons that can change the outcome.
+
+| Cause | What you see | What you can do |
+|-------|--------------|-----------------|
+| The skill changed after the proposal was created | "The skill changed after this proposal was created, so applying it would overwrite those changes. Reject this proposal." Your edits are not overwritten | Reject |
+| The proposed file is not a valid skill | "The proposed version is not a valid skill file, so it can't be applied." | Revise, Reject |
+| Any other write failure | "It couldn't be applied automatically. Check the technical details, then try approving again." | Retry Apply, Revise, Reject |
 
 ## Variant testing
 
@@ -168,7 +176,7 @@ Beyond conversation extraction, Myrm allows transforming live browser interactio
 
 ## Compared with other agents
 
-OpenClaw's Skill Workshop and Hermes's background review also learn skills from your work and save them after a task. What differs is what stands between a generated change and your skill library. In Myrm a candidate is screened and scored, its writes are security-scanned, only a change that passes the risk gate merges on its own, and every change can be rolled back from the history panel. The [Competitor Comparison](/getting-started/competitor-comparison) page has the row-by-row table with source-read dates, including where the others are ahead.
+OpenClaw's Skill Workshop and Hermes's background review also learn skills from your work and save them after a task. What differs is what stands between a generated change and your skill library. In Myrm a candidate is screened and scored, its writes are security-scanned, only a change that passes the risk gate merges on its own, and every change can be rolled back from the history panel. The review step exists elsewhere too: Hermes (with `skills.write_approval` on) and OpenClaw (in `propose` mode) have one. Myrm adds two things: if the skill changed after the proposal was created, approving is refused instead of overwriting your edits, and the reason you give when rejecting is passed to later proposals for that skill as a constraint. The [Competitor Comparison](/getting-started/competitor-comparison) page has the row-by-row table with source-read dates, including where the others are ahead.
 
 ## Why AI-native skills beat deterministic scripts
 
