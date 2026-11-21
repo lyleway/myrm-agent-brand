@@ -704,6 +704,13 @@ Corporate networks often deploy TLS inspection proxies (Zscaler, Netskope, Palo 
 - Automatic TLS error diagnosis: tells a rejected certificate chain from an interrupted handshake, with remediation hints in English and Chinese
 - **TLS-specific test coverage**: the TLS compatibility core, per-MCP-server TLS (live integration) and TLS error diagnosis
 
+### Browser Certificate Checks
+
+The agent's browser tool verifies certificates by default. A page whose certificate the browser refuses (self-signed, expired, issued for another host name, or signed by a root the browser does not trust) fails to load with a certificate error, and the agent is told to report it as a certificate problem of the site instead of looking for a way around the check.
+
+- **Operator opt-out**: set `MYRM_BROWSER_IGNORE_HTTPS_ERRORS=true` (`1` and `yes` also work) in the environment the agent server starts in to let the browser tool open such pages, for example an internal site on a network you trust. It is off by default
+- **Not covered**: the user's own browser reached through the extension keeps its own certificate checks whatever this variable says, and the Enterprise Network Compatibility setting above does not change the browser's certificate checks
+
 ### Incognito Mode Deep Dive
 
 One click in the message input area switches incognito on or off, and either way it starts a **new chat**: incognito is a property of the chat itself, and the server decides what to delete and what to export from that chat's `is_incognito` flag, so a conversation that already exists can never become one. Expect the current conversation to be left behind and the composer to open empty.

@@ -34,6 +34,7 @@ bun run validate:fractal-docs
 bun run validate:private-refs
 bun run validate:mdx  # the docs host skips the whole push if one page fails to parse
 bun run validate:links
+bun run validate:product-links  # needs myrm-agent/ checked out next to this repo (CI does that for you)
 bun run validate:doc-refs
 bun run validate:symbols  # needs myrm-agent/ checked out next to this repo (CI does that for you)
 bun run test

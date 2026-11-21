@@ -13,7 +13,6 @@ When ingesting large books, complex documents, or hundreds of research files, ra
 
 | Layer | Mechanism | Protection Benefit |
 |---|---|---|
-| **Config Ingress Cap** | `max_concepts_per_doc = 20` | Hard cap on concept extraction per source file, eliminating prompt-induced page explosions. |
 | **Catalog Injection** | Prompt `read_index_context()` | Injects existing canonical concepts, forcing the LLM to link/extend rather than spawn duplicate synonym pages. |
 | **Retrieval Token Budget Guard** | `max_context_chars = 4800` (~1200 Tokens) | Hard cap on retrieved context to prevent prompt bloat and protect Prompt Cache hit rates. |
 | **Anti-Contamination Gate** | `score >= 0.8` + Source Snippet Proof | Restricts auto-archiving to evidence-backed, high-confidence deductions, eliminating synthetic feedback loops. |
@@ -53,7 +52,6 @@ Myrm connects the wiki to the Agent through code-level paths (no manual AGENTS.m
 
 - **Three tools auto-mounted** when Wiki is enabled on an agent profile: `wiki_ingest_tool`, `wiki_query_tool` and `wiki_apply_tool`. Manual compile and vault maintenance run from Settings and the REST API.
 - **Evidence Card line anchors & conflict disclosure** — `wiki_query` injects line anchors (`[Evidence Card: source: path#Lxx-Lyy | status | confidence]`), enforcing source groundings, transparent two-sided conflict reporting (`disagree -> show both`), and honest refusal when facts are absent.
-- **Large upload hints** inject wiki_ingest → wiki_query instructions so PDFs are not pasted into the chat context.
 - **Save to Wiki** on any assistant message with provenance frontmatter.
 - **Post-compaction session notes** — when context is compressed, session notes are automatically archived to the wiki (after summary persist, not on every note save).
 - **Settings overview tab** for ad-hoc query, compile, maintain, and vault health badges.
@@ -545,7 +543,7 @@ Wiki ingestion is protected by **path traversal defense** and **persistence-laye
 2. **Boundary validation** — `safe_join_path()` validates that resolved paths stay within the wiki raw directory, blocking absolute paths, null byte injection, symlink escapes, and `../` traversal.
 3. **Pre-write scan** — `publish_raw` and compiled publish run credential / injection checks before bytes hit disk (see **Archive security governance** above).
 
-These defenses operate at the harness framework level, meaning all wiki ingestion paths (agent tool calls, auto-archive, Settings import, large document RAG ingest) are automatically protected. The wiki directory itself lives outside the user home directory and is further isolated by OS-level sandboxing (macOS Seatbelt / Linux bubblewrap / Windows AppContainer) during code execution.
+These defenses operate at the harness framework level, meaning all wiki ingestion paths (agent tool calls, auto-archive, Settings import) are automatically protected. The wiki directory itself lives outside the user home directory and is further isolated by OS-level sandboxing (macOS Seatbelt / Linux bubblewrap / Windows AppContainer) during code execution.
 
 ## Session-Level Knowledge Base Multi-Mount & Cross-Source Hybrid Search
 
@@ -573,7 +571,7 @@ Turn on the **Wiki** tool for an agent, then generate an Agent Plugins bundle in
 - The `/mcp` endpoint's real tool list (`wiki_query`, `wiki_ingest`, `wiki_apply`)
 - The bundle's `skills/myrm-memory/SKILL.md` usage contract shipped to external agent clients (VS Code, Copilot, Kiro, Cursor, ChatGPT, ...)
 
-So the manual your external client reads never describes a tool the endpoint hides, and never hides one it exposes. MCP-side ingest writes the same shared FTS5 index as the in-app surface — `wiki_query` hits right after ingest, and concepts only publish after compile-time mention counting plus your HITL review. Ingest accepts public URLs or raw text only: intranet addresses are SSRF-rejected and local file paths are refused, so an external client can never turn ingest into a tunnel into your private network.
+So the manual your external client reads never describes a tool the endpoint hides, and never hides one it exposes. MCP-side ingest writes the same shared FTS5 index as the in-app surface — ingest only queues the compile, and `wiki_query` finds the new content only after concepts publish: compile-time mention counting plus your HITL review come first. Ingest accepts public URLs or raw text only: intranet addresses are SSRF-rejected and local file paths are refused, so an external client can never turn ingest into a tunnel into your private network.
 
 ## Compared to DIY wiki skills
 

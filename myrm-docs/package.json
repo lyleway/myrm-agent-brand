@@ -10,6 +10,7 @@
     "validate:private-refs": "bun run scripts/check-private-references.ts",
     "validate:mdx": "bun run scripts/check-mdx-syntax.ts",
     "validate:links": "bun run scripts/check-docs-links.ts",
+    "validate:product-links": "bun run scripts/check-product-doc-links.ts",
     "validate:doc-refs": "bun run scripts/check-doc-references.ts",
     "validate:symbols": "bun run scripts/check-docs-symbols.ts",
     "test": "bun test scripts/"

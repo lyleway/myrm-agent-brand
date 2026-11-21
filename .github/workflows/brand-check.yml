@@ -87,7 +87,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # The symbol gate reads the code the docs cite from a myrm-agent/ directory next to this checkout.
+      # The symbol and product-link gates read the public code from a myrm-agent/ directory next to this checkout.
       - name: Check out the public code the docs cite
         working-directory: ${{ github.workspace }}
         run: git clone --quiet --depth 1 https://github.com/Pursue-LLL/myrm-agent.git ../myrm-agent
@@ -117,6 +117,9 @@ jobs:
 
       - name: Validate internal links
         run: bun run validate:links
+
+      - name: Validate documentation links in the product code
+        run: bun run validate:product-links
 
       - name: Validate code symbols and anchors
         run: bun run validate:symbols

@@ -410,7 +410,7 @@ Myrm 的架构从结构上消除了误识别的可能性。
 | **L4** | Stream Recovery | LLM API 返回 `CONTEXT_OVERFLOW` | 阶段 1：紧急压缩工具输出 → 阶段 2：截断最旧对话轮 |
 | **L5** | Preflight Guard | 请求前 token 预估 | 预估 token 超限即拦截，避免 API 成本浪费 |
 | **L6** | Hook Output Spiller | Hook 输出超 2500 token | 落盘 + 返回截断预览及文件路径 |
-| **L7** | Background Output Spill | Bash 后台命令输出 | 自动 spill 超大后台进程输出到磁盘 |
+| **L7** | Background Output Spill | 后台作业输出中早于一次读取所返回行数的部分（每个流默认最近 100 行，最多 200 行） | 完整输出 → 作业日志文件（位置与大小上限同前台落盘输出）；读取时若有行未返回，工具返回尾部、`omitted_lines` 与 `log_file` 路径，用 `file_read_tool` 读取其余部分 |
 
 **完整数据保留**：Myrm 的 vault 机制保留 100% 原始内容。Agent 可通过 `file_read_tool(paths=["vault://..."], line_range="100:200")` 按需精确读取任意片段。
 

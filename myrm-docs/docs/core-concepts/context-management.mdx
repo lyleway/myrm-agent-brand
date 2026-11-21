@@ -418,7 +418,7 @@ When tool outputs exceed the context window budget (e.g., a 200KB JSON response,
 | **L4** | Stream Recovery | `CONTEXT_OVERFLOW` from LLM API | Stage 1: emergency compact tool outputs → Stage 2: truncate oldest rounds |
 | **L5** | Preflight Guard | Pre-request token estimation | Block request before API call if estimated tokens exceed threshold, preventing cost waste |
 | **L6** | Hook Output Spiller | Hook output > 2500 tokens | Persist to disk + return truncated preview with file path |
-| **L7** | Background Output Spill | Bash background command output | Auto-spill oversized background process output to disk |
+| **L7** | Background Output Spill | Background job output older than the lines one read returns (the newest 100 per stream by default, at most 200) | Full output → the job's log file (same location and size cap as foreground evicted output); a read that leaves lines out returns the tail, `omitted_lines` and a `log_file` path for `file_read_tool` |
 
 **Full data preservation**: Myrm's vault mechanism retains 100% of the original content. The Agent can retrieve any portion via `file_read_tool(paths=["vault://..."], line_range="100:200")`.
 

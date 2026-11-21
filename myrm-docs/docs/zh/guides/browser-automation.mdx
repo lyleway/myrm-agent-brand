@@ -68,7 +68,7 @@ Myrm 使用**语义无障碍树**而非原始 DOM 来理解页面。Agent 像屏
 
 - **导航即就绪（自适应 1500 Tokens 预算）**：在 `browser_navigate` 完成后，系统自动装配 1500 Tokens 预算内的视口核心可交互树（带 `@ref` 标签），Agent 打开网页后无需额外调用快照即可直接发起点击/输入，省去一轮额外的快照往返。
 - **大文本防爆保护（30,000 字符门限）**：文本提取超过 30,000 字符时自动物化落盘至本地 ContentVault 并返回锚点引用，彻底杜绝超长页面塞爆 LLM 上下文。
-- **Code-as-Action 安全脚本执行**：除 8 大标准语义工具外，支持通过 `browser_execute_script_tool` 编写批量 Python 脚本，内置 AST 特权 API 静态扫描与 HITL 审批，兼顾极致执行效率与沙箱安全。
+- **Code-as-Action 脚本执行**：除 8 大标准语义工具外，支持通过 `browser_execute_script_tool` 编写批量 Python 脚本。脚本在独立的 worker 进程里运行，只能调用 `interact` 与 `evaluate` 两个会话步骤，没有文件、网络与宿主对象，并有墙钟、CPU、内存与输出上限；两个步骤都经过高危动作审批闸门。
 
 ### 内建韧性
 
@@ -261,7 +261,7 @@ browser_interact(action="type", x=350, y=200, text="Q3 营收",
 Myrm 在 **`BrowserSession`** 统一拦截，以下路径共用同一套守卫：
 
 - `browser_interact_tool`（click / dblclick）
-- `browser_execute_script_tool`（脚本内 `session.interact()`）
+- `browser_execute_script_tool`（脚本内 `session.interact()` 与 `session.evaluate()`；脚本无法停下来等你审批，其中的高危步骤会被拒绝并停止脚本，Agent 改用单步工具，由你在审批卡上确认）
 - `browser_manage_tool` evaluate（L1 放行后仍走 L2 语义 guard）
 
 ### WebUI 里你能看到什么
