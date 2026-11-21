@@ -96,7 +96,7 @@ description: 将 Agent 连接到 26 消息平台，输出自动适配渠道。
 |------|-----------|
 | **回复更「像样」** | Agent 的 Markdown 自动转为 Slack mrkdwn — 粗体、链接、删除线正确显示，中英文混排格式也不会乱 |
 | **流式更新** | 原地更新 +「正在输入…」指示，不会刷屏一堆碎片消息 |
-| **按钮审批** | Block Kit 卡片上直接点 Approve / Deny；线程上下文清晰，长任务不丢 |
+| **按钮审批** | 自行运行 Myrm 时，审批提示下方直接点 批准 / 拒绝（云端托管实例把答复列成文字）；线程上下文清晰，长任务不丢 |
 | **GUI 配置** | 完整配置页 + 连接测试 + 线程选项 + 公网接入引导 |
 
 > **诚实边界**：Hermes 有可选的 rich-blocks 模式，把超长 Markdown（表格、标题）拆成 Slack 原生块布局。Myrm 当前侧重可靠的 mrkdwn + 交互按钮 — 日常团队聊天已足够；复杂表格可能回退为等宽排版。
@@ -689,7 +689,7 @@ curl -X POST https://your-server/v1/chat/completions \
 ### 工作流程
 
 1. Agent 遇到高危工具调用
-2. 审批消息（含批准/拒绝按钮）发送到 IM 渠道
+2. 审批消息发送到 IM 渠道：渠道有按钮就带批准/拒绝按钮，没有就列出可直接发送的答复
 3. 你可以批准、拒绝或使用批量命令
 4. Agent 根据你的决策继续或停止
 
@@ -704,15 +704,17 @@ curl -X POST https://your-server/v1/chat/completions \
 | 批量 | `/batch a,d,a`（批准、拒绝、批准） |
 | 中文 | `同意`、`拒绝`、`是`、`不` |
 
-### 交互式按钮（ActionButton）
+### 交互式按钮
 
-在支持交互元素的渠道（Telegram InlineKeyboard、Slack Block Kit、飞书卡片、MS Teams Adaptive Cards）中，审批提示包含原生 **批准 / 拒绝按钮**。点击按钮后：
+自行运行 Myrm（桌面应用、CLI 或你自己的服务器）时，Telegram、Slack、飞书和 LINE 上的审批提示带 **批准 / 拒绝** 快捷回复按钮；点按等于发送 `/approve` 或 `/deny`。其余情况下，审批提示把同样的答复列成可直接发送的文字：其他渠道如此，云端托管实例上的 Telegram、Slack、飞书和 Discord 也如此，因为这四个渠道的回复以纯文本发出。
+
+由审批注册中心自己发起的审批（例如被扣留的渠道回复）只有 **Telegram** 带原生决定按钮，而且只在你自行运行 Myrm 时才有。点按后：
 
 1. 在数据库中解决审批（仅 PENDING 状态可操作 —— 重复点击安全忽略）
 2. 编辑原始消息显示结果（如"已由 alice 批准"）
-3. 自动恢复中断的 Agent
+3. 若有被中断的 Agent 在等待，自动恢复它
 
-此机制与 WebUI 审批并行工作 —— 两条路径指向同一持久化记录。
+其他渠道的这类卡片提示你打开应用，被扣留的回复另附 `/draft` 命令。所有路径都指向与 WebUI 审批相同的持久化记录。
 
 ### 安全机制
 
@@ -740,7 +742,7 @@ curl -X POST https://your-server/v1/chat/completions \
 
 1. IM 渠道收到消息 → Agent 生成回复
 2. 回复被拦截为 `ApprovalRecord`（不直接发送）
-3. 审核人在 WebUI 审批抽屉或 IM ActionButton 中查看草稿
+3. 审核人在 WebUI 审批抽屉或聊天通知中查看草稿（Telegram 带批准/拒绝按钮，其他渠道列出 `/draft approve <code>`、`/draft reject <code>` 命令）
 4. **批准** → 消息发送到渠道
 5. **拒绝** → 消息被丢弃
 6. **超时** → 按配置自动发送或自动丢弃
@@ -748,7 +750,7 @@ curl -X POST https://your-server/v1/chat/completions \
 ### 审核通道
 
 - **WebUI 审批抽屉**：展示原始客户消息、AI 生成的回复草稿、渠道/话题信息
-- **IM ActionButton**：审批通知中的批准/拒绝按钮
+- **聊天通知**：Telegram（自行运行 Myrm 时）带批准/拒绝按钮；其他渠道列出 `/draft approve <code>` 与 `/draft reject <code>` 命令
 
 ### 使用场景
 
@@ -915,7 +917,8 @@ Myrm 对飞书的支持不止基础消息收发——内置 SDK 覆盖文档评�
 
 - **全异步无锁并发**：彻底避免了单机文件锁（`fcntl.flock`）导致的网关与终端死锁问题。
 - **多渠道自适应交互卡片**：
-  - **飞书 / Telegram / Slack**：直接在对话流中下发原生交互卡片（`ActionButton`），用户点击「✅ 批准」或「❌ 拒绝」即时生效；
+  - **Telegram**：自行运行 Myrm 时，直接在对话流中下发带原生「✅ 批准」「❌ 拒绝」按钮的审批卡，点击即时生效（云端托管实例只发纯文本）；
+  - **Slack / 飞书 / LINE**：自行运行 Myrm 时，工具调用的审批提示带同样答复的快捷回复按钮，其余审批卡提示你打开应用；
   - **微信 / iMessage / SMS**：智能降维适配纯文本交互，支持 `/approve` 指令或 Apple Tapback 👍 表情秒级确认。
 - **全端毫秒级状态广播**：手机端批准后，通过 SSE / WebSocket 实时向 WebUI（`CronJobCard`）与桌面端同步最新状态，无需手动刷新。
 
