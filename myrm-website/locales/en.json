@@ -427,11 +427,11 @@
             "userBenefit": "Data sovereignty is 100% yours with zero vendor lock-in. Keys, skills, MCP servers, rules, and memory can leave with you anytime to self-host."
           },
           "ptcEngine": {
-            "title": "Memory you can inspect",
+            "title": "Memory you can inspect, never degrading into nonsense",
             "badge": "8 memory types",
-            "pain": "A chat box with no way to see what was remembered, why, or how to delete it.",
-            "myrmMoat": "8 white-box memory types, conflict review, edit/delete/export, and a CJK keyword fallback that still writes and searches without embeddings.",
-            "userBenefit": "It remembers your preferences and project context, but every entry can be checked, corrected, or removed — no stale facts pretending to be current."
+            "pain": "Memory is a blackbox that degrades into nonsense: flat vector stores cause stale preferences and new facts to collide, creating hallucinations and self-contradictory answers; users cannot see what was remembered, why, or how to delete it.",
+            "myrmMoat": "Four-tier cognitive hierarchy (working/causal/wiki/persona) + causal graph contradiction pruner + Ebbinghaus decay gate + 8 white-box memory types, fully inspectable, editable, and reversible.",
+            "userBenefit": "It precisely remembers your long-term habits and project context, staying razor-sharp after months of heavy use without cognitive drift; every fact can be inspected, corrected, or erased."
           },
           "orchestration": {
             "title": "One workspace, not five tools",
@@ -448,11 +448,11 @@
             "userBenefit": "See what will change before you approve, and undo it if you were wrong. High-risk actions and enterprise compliance lines are gated by deterministic code, not by the model’s mood."
           },
           "security": {
-            "title": "Any model. No lock-in.",
+            "title": "Any model. Local powerhouse beyond physical limits.",
             "badge": "BYOK",
-            "pain": "Locked to proprietary credit bundles; coarse-grained billing obscures Prompt Cache hit savings; generated images/videos expire into dead links after days.",
-            "myrmMoat": "Full BYOK with 100+ models & private endpoints, automated heterogeneous multi-stage relay with blindspot cross-review, tiered Prompt Cache ledger, and unified asynchronous object storage archival.",
-            "userBenefit": "Flagship for planning, fast model for coding, heterogeneous model for review. Ditch vendor credit locks with fine-grained cache transparency, and keep your multimedia deliverables forever."
+            "pain": "Locked to proprietary credit bundles; running local frontier models hit hard VRAM walls on 16GB laptops; proprietary agents harbor self-serving censorship biases against their makers.",
+            "myrmMoat": "Full BYOK + NVMe direct-to-VRAM sparse MoE streaming (running 100B+ models on 16GB laptops) + adaptive heterogeneous kernels (Metal/sm120/ROCm) + strictly neutral sovereign guardrails.",
+            "userBenefit": "Ordinary consumer hardware runs top-tier frontier models beyond physical memory limits; sensitive business data stays strictly local with zero vendor bias or deplatforming risk."
           }
         },
         "painLabel": "Common pain",
