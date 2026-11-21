@@ -43,7 +43,7 @@ Switch security posture per chat session from the input toolbar — no need to c
 
 - Presets are **mutually exclusive with YOLO mode** — selecting a non-default preset automatically disables YOLO, and vice versa.
 - The `Auto-Approve Edits` preset enables the **Transcript Classifier** (LLM-based smart review) for shell commands — safer than blanket ALLOW because suspicious commands still trigger human review.
-- The `Read-Only` preset precisely denies 12 categories of write operations (file write/edit/delete, shell, code interpreter, browser automation, skill/cron management) while keeping reads and agent delegation open.
+- The `Read-Only` preset denies file write/edit/delete, shell, code interpreter, browser automation (script evaluation, form fill, upload, download), skill and cron management, outbound channel notifications, artifact publishing, external-agent delegation, knowledge writes and desktop control, while keeping reads and sub-agent delegation open; MCP calls still need approval.
 - Available in Agent mode only; the selector hides automatically in Fast Search mode.
 
 ### Plan Review

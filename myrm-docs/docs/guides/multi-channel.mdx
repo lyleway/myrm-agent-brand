@@ -433,7 +433,7 @@ Ask your agent to send something to one of your channels — "send this summary 
 |-------|-----------|
 | Whitelist | Only user-configured destinations are reachable, and any other value is rejected; 0 token overhead when none is configured (Opt-in mounting) |
 | Approval | Every send in chat needs your approval (YOLO mode does not skip it, no "always allow"); a scheduled task needs its External Tools permission |
-| Read-Only Guard | Outbound notification tool is strictly rejected in read-only security preset (`is_readonly=True`), preventing egress data leaks |
+| Read-Only Guard | The Read-Only security preset denies every call to the outbound notification tool, preventing egress data leaks |
 | Rate limit | Per-session cap (default: 10 sends) keeps a runaway agent loop from flooding a destination; a scheduled task counts each run separately |
 | Content cap | Messages exceeding `max_body_length` (4000 chars) are automatically truncated |
 | Attachments | Local paths must stay within the agent workspace (`declared_allowed_roots`) with `os.path.exists`/`os.path.isfile` validation; URL filenames parsed safely (handles query params) |
