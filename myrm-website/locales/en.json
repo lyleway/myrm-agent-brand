@@ -441,11 +441,11 @@
             "userBenefit": "Start in Slack, WeChat, or Telegram, continue in the WebUI or desktop app; tasks, artifacts, approvals, and memory stay in one place, waking up to complete deliverables."
           },
           "omnichannel": {
-            "title": "See it, approve it, undo it",
-            "badge": "Reversible",
-            "pain": "A yes/no prompt without showing the change, or relying merely on soft frontend system prompts that break under prompt injection; one wrong approval and you rebuild from scratch.",
-            "myrmMoat": "Plan preview, incremental diff, shadow Git snapshot, one-click rollback, an immutable policy engine (pre-execution hooks in engine core that neither LLM nor user can tamper with), deterministic permissions, and an audit ledger.",
-            "userBenefit": "See what will change before you approve, and undo it if you were wrong. High-risk actions and enterprise compliance lines are gated by deterministic code, not by the model’s mood."
+            "title": "See it, approve it, undo it, guard it",
+            "badge": "Circuit Breaker",
+            "pain": "Unattended long-running agents face the risk that it never rests while you do: soft stops failing on disconnects, overnight macro spikes wiping accounts, and withdrawal keys drained by prompt injections.",
+            "myrmMoat": "Exchange-side hard stop custody (safe even on disconnect) + 3% daily drawdown physical kill switch + macro calendar pre-hedging + API permission reflection probe (hard withdrawal refusal) + no-lookahead backtest sandbox + incremental diff shadow snapshots with one-click rollback.",
+            "userBenefit": "Sleep soundly while your agent runs 24/7. High-risk operations, capital guardrails, and black swans are gated by deterministic code, not model moods. Every change is undoable, and your capital never crashes unbounded."
           },
           "security": {
             "title": "Any model. Local powerhouse beyond physical limits.",
