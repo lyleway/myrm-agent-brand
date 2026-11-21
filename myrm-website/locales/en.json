@@ -1001,7 +1001,7 @@
           "feature": "Host-Scoped Push Credentials · No Token Leakage",
           "hermes": "github skill wires gh's credential helper (gh auth setup-git) and also documents the plaintext credential store and embedding the token in the remote URL; no host-scoped push helper found",
           "openclaw": "Managed GitHub identity places the token only in the launched child process (GH_TOKEN, or GH_ENTERPRISE_TOKEN for Enterprise Server) with GH_HOST pinned as a default; it installs no credential helper and leaves a repository's Git network credentials untouched; no host-allowlisted push helper found",
-          "myrmAgent": "Host-scoped credential helper: token answers only to github.com/www.github.com, never handed to third-party Git servers · token never inlined in commands"
+          "myrmAgent": "Host-scoped credential helper: the token answers only for https://github.com, never handed to third-party Git servers · token never inlined in commands"
         },
         "codeReviewDiscipline": {
           "feature": "Code Review Discipline · Review Without Overreach",
@@ -1017,9 +1017,9 @@
         },
         "autoCommitIdentity": {
           "feature": "Auto Commit Identity · First-push-ready",
-          "hermes": "github skill's auth guide has the agent set git config user.name and user.email by hand; no automatic resolution from the connected GitHub account found",
+          "hermes": "github skill's auth guide has the agent set git config user.name and user.email by hand",
           "openclaw": "Managed GitHub identity defaults the Git author to the account's GitHub noreply address and sets author and committer fields for agent runs; without it the author comes from the agent workspace's Git config",
-          "myrmAgent": "Resolves user.name/user.email from the connected GitHub account (cached + 5s timeout + local fallback), so git commit never fails in a fresh sandbox"
+          "myrmAgent": "Fills in a fallback user.name/user.email for the commit-writing git commands the agent runs when none is configured, so git commit never stops at a missing identity in a fresh sandbox"
         },
         "parallelE2eSignoff": {
           "feature": "Pre-release Parallel Quality Sign-off · Honest Green",

@@ -139,8 +139,8 @@ Myrm 对 GUI 用户保持一个简单入口，底层自动路由。
 
 沙箱让 Git 工作流**开箱即用**，即使在全新环境中也能直接工作：
 
-- **主机限定推送凭据**：当存在 `GITHUB_TOKEN` 且推送目标是 HTTPS `github.com` 远程仓库时，Myrm 会注入内联凭据助手——但仅在沙箱无现成凭据时触发。该助手是**主机限定**的：只对 `github.com` / `www.github.com` 应答，token 绝不会交给第三方 Git 服务器（例如自建 GitLab 远程或裸 HTTPS URL）。token 通过环境变量引用，从不内联在命令中。
-- **自动提交身份**：若沙箱没有全局 `git config user.name/user.email`，Myrm 会从已连接的 GitHub 账号解析（`login@users.noreply.github.com`，`TMPDIR` 缓存 + 5 秒超时 + 本地兜底）。`git commit` 一次成功——不再出现「Please tell me who you are」的阻塞。
+- **主机限定推送凭据**：当存在 `GITHUB_TOKEN` 时，智能体的 shell 启动的每个 Git 命令——`git push`、`git -C`、脚本、拉取 Git 依赖的包管理器——都能通过一个凭据助手向 `https://github.com` 认证；该助手被限定在这一精确的协议与主机上：`www.github.com`、名字相近的主机、明文 `http`、其他端口以及所有第三方 Git 服务器（自建 GitLab 远程、裸 HTTPS URL）都拿不到 token。该 URL 已有其他凭据助手生效时它让位，所以你的钥匙串不会存下一枚短期 token。token 在 Git 索取凭据的那一刻从环境变量读取，从不内联在命令中。
+- **自动提交身份**：若仓库、你的 Git 配置和命令本身都没有设置 `user.name` / `user.email`，智能体的 shell 命令每运行一条写入提交的 Git 命令（`commit`、`merge`、`cherry-pick`、`revert`、`rebase`、`am`、`pull`、`tag`、`notes`），Myrm 就为它补上兜底身份（`myrm-agent`、`myrm-agent@users.noreply.github.com`），一次成功，没有「Please tell me who you are」的阻塞。你配置的身份永远优先，只配了一半的只补缺的那一半，兜底值不会写进任何配置文件。由脚本文件或命令启动的工具（`make`、包管理器的生命周期脚本）发起的提交运行在这个 shell 之外，沿用沙箱本身的身份。
 
 结果是：对 Agent 说「推送到 GitHub 并创建 PR」即可端到端完成——凭据和身份全部就绪，无需任何手动 Git 配置。
 

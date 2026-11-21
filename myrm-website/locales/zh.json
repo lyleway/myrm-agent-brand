@@ -1001,7 +1001,7 @@
           "feature": "主机限定推送凭据 · Token 零泄露",
           "hermes": "github 技能通过 gh auth setup-git 接入 gh 的凭据助手，同时记载了明文凭据存储与把令牌嵌入远程 URL 的做法；未发现按主机限定的推送助手",
           "openclaw": "托管 GitHub 身份只在启动的子进程里放置令牌（GH_TOKEN，企业版为 GH_ENTERPRISE_TOKEN），GH_HOST 仅作默认值；不安装凭据助手，也不改动仓库原有的 Git 网络凭据；未发现按主机白名单限定的推送助手",
-          "myrmAgent": "主机限定凭据助手：token 只应答 github.com/www.github.com，绝不交给第三方 Git 服务器 · 命令内永不内联 token"
+          "myrmAgent": "主机限定凭据助手：token 只应答 https://github.com，绝不交给第三方 Git 服务器 · 命令内永不内联 token"
         },
         "codeReviewDiscipline": {
           "feature": "代码审查纪律 · 只审查不越权",
@@ -1017,9 +1017,9 @@
         },
         "autoCommitIdentity": {
           "feature": "自动提交身份 · 开箱即可提交",
-          "hermes": "github 技能的认证指南让智能体手动设置 git config user.name 与 user.email；未发现从已连接 GitHub 账号自动解析",
+          "hermes": "github 技能的认证指南让智能体手动设置 git config user.name 与 user.email",
           "openclaw": "托管 GitHub 身份默认把 Git 作者设为该账号的 GitHub noreply 地址，并为智能体运行设置作者与提交者字段；未托管时作者取自智能体工作区的 Git 配置",
-          "myrmAgent": "从已连接的 GitHub 账号解析 user.name/email（缓存 + 5 秒超时 + 本地兜底），全新沙箱内 git commit 永不失败"
+          "myrmAgent": "未配置身份时，为智能体运行的每条写入提交的 git 命令补上兜底的 user.name/email，全新沙箱内 git commit 不会卡在缺少身份上"
         },
         "parallelE2eSignoff": {
           "feature": "发布前并行质量签收 · 真机不造假绿",
