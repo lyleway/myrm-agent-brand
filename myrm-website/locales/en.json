@@ -413,7 +413,7 @@
     "whyMyrmAgent": {
       "title": "Why migrate to MyrmAgent?",
       "subtitle": "Not a smarter chat box — an agent workspace you can own, inspect, and take with you: open source, self-hostable, white-box memory, reversible actions.",
-      "tagline": "Compared with Hermes, OpenClaw, Claude Code, Codex, Pi, Muse, GrokBot, Qwen Office, and Dots. We only claim what shipped, and we name what has not.",
+      "tagline": "Compared with Hermes, OpenClaw, Claude Code, Codex, Pi, Muse, GrokBot, MonkeyCode, Qwen Office, and Dots. We only claim what shipped, and we name what has not.",
       "scrollHint": "Swipe to see full comparison",
       "pillars": {
         "title": "Five reasons to migrate: from \"try another tool\" to \"hand off the work\"",
@@ -422,9 +422,9 @@
           "memory": {
             "title": "Your data and skills come with you",
             "badge": "MIT open source",
-            "pain": "Memory, bots, and workflows locked in a vendor cloud; switching means starting over.",
-            "myrmMoat": "WebUI, API server, harness, and desktop are MIT; local, desktop, and cloud share one codebase; full backup, memory export, and cross-deployment restore are documented paths.",
-            "userBenefit": "Keys, skills, MCP servers, rules, and memory can leave with you. If you disagree with the vendor, self-host."
+            "pain": "Memory, knowledge bases, and workflows locked in a vendor's centralized cloud, fearing vendor shutdown or leakage; switching means starting over.",
+            "myrmMoat": "WebUI, API server, harness, and desktop are MIT; local, desktop, and 7x24 cloud sandboxes share one codebase; introducing the open .myrmpkg standard package for instant export, backup, and lossless cross-deployment restore.",
+            "userBenefit": "Data sovereignty is 100% yours with zero vendor lock-in. Keys, skills, MCP servers, rules, and memory can leave with you anytime to self-host."
           },
           "ptcEngine": {
             "title": "Memory you can inspect",
@@ -436,23 +436,23 @@
           "orchestration": {
             "title": "One workspace, not five tools",
             "badge": "26 channels",
-            "pain": "A CLI agent, a memory plugin, cron scripts, a chat app, and an approval tool — five stacks before one job is done.",
-            "myrmMoat": "Chat, files, browser, code, Office artifacts, Kanban, scheduled tasks, and 26 messaging channels share one session, permission, and memory model.",
-            "userBenefit": "Start in Slack, WeChat, or Telegram, continue in the WebUI or desktop app; tasks, artifacts, approvals, and memory stay in one place."
+            "pain": "A CLI agent, a memory plugin, cron scripts, a chat app, and an approval tool — five stacks before one job is done; fragile browser extensions disconnect when your laptop sleeps.",
+            "myrmMoat": "Chat, files, native sandbox browser, code, Office artifacts, Kanban, scheduled tasks, and 26 messaging channels share one session, permission, and memory model; runs 7x24 in dedicated sandboxes even after you close your lid.",
+            "userBenefit": "Start in Slack, WeChat, or Telegram, continue in the WebUI or desktop app; tasks, artifacts, approvals, and memory stay in one place, waking up to complete deliverables."
           },
           "omnichannel": {
             "title": "See it, approve it, undo it",
             "badge": "Reversible",
-            "pain": "A yes/no prompt without showing the change; one wrong approval and you rebuild from scratch.",
-            "myrmMoat": "Plan preview, incremental diff, shadow Git snapshot, one-click rollback, deterministic ALLOW/ASK/DENY permissions, and an audit ledger.",
-            "userBenefit": "See what will change before you approve, and undo it if you were wrong. High-risk actions are gated by code, not by the model’s mood."
+            "pain": "A yes/no prompt without showing the change, or relying merely on soft frontend system prompts that break under prompt injection; one wrong approval and you rebuild from scratch.",
+            "myrmMoat": "Plan preview, incremental diff, shadow Git snapshot, one-click rollback, an immutable policy engine (pre-execution hooks in engine core that neither LLM nor user can tamper with), deterministic permissions, and an audit ledger.",
+            "userBenefit": "See what will change before you approve, and undo it if you were wrong. High-risk actions and enterprise compliance lines are gated by deterministic code, not by the model’s mood."
           },
           "security": {
             "title": "Any model. No lock-in.",
             "badge": "BYOK",
-            "pain": "Locked to proprietary credit bundles; switching models drops context, single-model self-critique suffers blindspots, opaque billing creates anxiety.",
-            "myrmMoat": "Full BYOK with 100+ models & private endpoints, automated heterogeneous multi-stage relay with blindspot cross-review, and real-time token price transparency. Continuity preserved across model swaps.",
-            "userBenefit": "Flagship for planning, fast model for coding, heterogeneous model for review — flagship spend only where it matters, without blindspots. Ditch vendor credit locks with full billing transparency."
+            "pain": "Locked to proprietary credit bundles; coarse-grained billing obscures Prompt Cache hit savings; generated images/videos expire into dead links after days.",
+            "myrmMoat": "Full BYOK with 100+ models & private endpoints, automated heterogeneous multi-stage relay with blindspot cross-review, tiered Prompt Cache ledger, and unified asynchronous object storage archival.",
+            "userBenefit": "Flagship for planning, fast model for coding, heterogeneous model for review. Ditch vendor credit locks with fine-grained cache transparency, and keep your multimedia deliverables forever."
           }
         },
         "painLabel": "Common pain",
