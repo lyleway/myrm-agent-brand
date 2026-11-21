@@ -83,8 +83,8 @@ Myrm Agent 在 Agent 中间件栈中实现了透明的自愈机制：每次 LLM 
 默认你已经配好 Git 凭据、提交身份和 Webhook 的编码 Agent，会让全新环境里的「推送到 GitHub 并创建 PR」瞬间变成一场令人沮丧的配置马拉松。
 
 **我们的优势**：
-- **主机限定推送凭据**：当存在 GitHub token 时，Myrm 给智能体的 shell 启动的每个 Git 命令配上一个**只**对 `https://github.com` 应答的凭据助手——你的 token 永远不会到达第三方 Git 服务器，也从不内联在命令中。
-- **自动提交身份**：若沙箱没有 Git 身份，Myrm 会为智能体运行的每条写入提交的 Git 命令补上兜底的 `user.name`/`user.email`——`git commit` 不会报「Please tell me who you are」。
+- **主机限定推送凭据**：当存在 GitHub token 时，Myrm 给智能体在前台运行的 Git 命令配上一个**只**对 `https://github.com` 应答的凭据助手——你的 token 永远不会到达第三方 Git 服务器，也从不内联在命令中。
+- **自动提交身份**：若沙箱没有 Git 身份，Myrm 会为智能体的 shell 命令里运行的每条写入提交的 Git 命令补上兜底的 `user.name`/`user.email`——在其中直接写的 `git commit` 不会报「Please tell me who you are」。由脚本文件或命令启动的工具发起的提交沿用沙箱本身的身份。
 
 对 Agent 说「推送到 GitHub 并创建 PR」即可直接完成——凭据和身份全包。
 

@@ -1019,7 +1019,7 @@
           "feature": "自动提交身份 · 开箱即可提交",
           "hermes": "github 技能的认证指南让智能体手动设置 git config user.name 与 user.email",
           "openclaw": "托管 GitHub 身份默认把 Git 作者设为该账号的 GitHub noreply 地址，并为智能体运行设置作者与提交者字段；未托管时作者取自智能体工作区的 Git 配置",
-          "myrmAgent": "未配置身份时，为智能体运行的每条写入提交的 git 命令补上兜底的 user.name/email，全新沙箱内 git commit 不会卡在缺少身份上"
+          "myrmAgent": "未配置身份时，为智能体 shell 命令里直接写的每条写入提交的 git 命令补上兜底的 user.name/email，全新沙箱内它们不会卡在缺少身份上；由脚本或命令启动的工具发起的提交沿用沙箱本身的身份"
         },
         "parallelE2eSignoff": {
           "feature": "发布前并行质量签收 · 真机不造假绿",

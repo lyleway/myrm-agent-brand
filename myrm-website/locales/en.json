@@ -1019,7 +1019,7 @@
           "feature": "Auto Commit Identity · First-push-ready",
           "hermes": "github skill's auth guide has the agent set git config user.name and user.email by hand",
           "openclaw": "Managed GitHub identity defaults the Git author to the account's GitHub noreply address and sets author and committer fields for agent runs; without it the author comes from the agent workspace's Git config",
-          "myrmAgent": "Fills in a fallback user.name/user.email for the commit-writing git commands the agent runs when none is configured, so git commit never stops at a missing identity in a fresh sandbox"
+          "myrmAgent": "Fills in a fallback user.name/user.email for the commit-writing git commands typed in the agent's shell command when none is configured, so they do not stop at a missing identity in a fresh sandbox; a commit made by a script or a tool the command starts keeps the sandbox's identity"
         },
         "parallelE2eSignoff": {
           "feature": "Pre-release Parallel Quality Sign-off · Honest Green",
