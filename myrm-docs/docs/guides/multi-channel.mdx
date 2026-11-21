@@ -780,7 +780,7 @@ When controlling your agent remotely via IM channels, high-risk tool calls (file
 
 ### Interactive Buttons (ActionButton)
 
-On channels that support interactive elements (Telegram InlineKeyboard, Slack Block Kit, Discord buttons, Feishu cards, MS Teams Adaptive Cards), approval prompts include native **Approve / Deny buttons**. Clicking a button:
+On channels that support interactive elements (Telegram InlineKeyboard, Slack Block Kit, Feishu cards, MS Teams Adaptive Cards), approval prompts include native **Approve / Deny buttons**. Clicking a button:
 
 1. Resolves the approval in the database (PENDING-only — duplicate clicks are safely ignored)
 2. Edits the original message to show the outcome (e.g. "Approved by alice")
@@ -952,7 +952,7 @@ When controlling your AI companion remotely from mobile IM channels, high-privil
 
 - **Non-blocking Async Concurrency**: Completely immune to single-file `fcntl.flock` deadlocks.
 - **Adaptive Multi-Modal Card Interfaces**:
-  - **Feishu / DingTalk / Telegram / Slack / Discord**: Delivers interactive cards with native `ActionButton` elements (`✅ Approve` / `❌ Deny`) directly in your chat stream;
+  - **Feishu / Telegram / Slack**: Delivers interactive cards with native `ActionButton` elements (`✅ Approve` / `❌ Deny`) directly in your chat stream;
   - **WeChat / iMessage / SMS**: Seamlessly degrades to text command parsing (`/approve`) and Apple Watch Tapback 👍 emoji gestures.
 - **Multi-Client Real-Time Sync**: Approvals resolved on your phone instantly push updates to WebUI (`CronJobCard`) and Desktop via SSE/WebSocket without manual page refreshes.
 

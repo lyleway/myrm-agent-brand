@@ -706,7 +706,7 @@ curl -X POST https://your-server/v1/chat/completions \
 
 ### 交互式按钮（ActionButton）
 
-在支持交互元素的渠道（Telegram InlineKeyboard、Slack Block Kit、Discord 按钮、飞书卡片、MS Teams Adaptive Cards）中，审批提示包含原生 **批准 / 拒绝按钮**。点击按钮后：
+在支持交互元素的渠道（Telegram InlineKeyboard、Slack Block Kit、飞书卡片、MS Teams Adaptive Cards）中，审批提示包含原生 **批准 / 拒绝按钮**。点击按钮后：
 
 1. 在数据库中解决审批（仅 PENDING 状态可操作 —— 重复点击安全忽略）
 2. 编辑原始消息显示结果（如"已由 alice 批准"）
@@ -915,7 +915,7 @@ Myrm 对飞书的支持不止基础消息收发——内置 SDK 覆盖文档评�
 
 - **全异步无锁并发**：彻底避免了单机文件锁（`fcntl.flock`）导致的网关与终端死锁问题。
 - **多渠道自适应交互卡片**：
-  - **飞书 / 钉钉 / Telegram / Slack / Discord**：直接在对话流中下发原生交互卡片（`ActionButton`），用户点击「✅ 批准」或「❌ 拒绝」即时生效；
+  - **飞书 / Telegram / Slack**：直接在对话流中下发原生交互卡片（`ActionButton`），用户点击「✅ 批准」或「❌ 拒绝」即时生效；
   - **微信 / iMessage / SMS**：智能降维适配纯文本交互，支持 `/approve` 指令或 Apple Tapback 👍 表情秒级确认。
 - **全端毫秒级状态广播**：手机端批准后，通过 SSE / WebSocket 实时向 WebUI（`CronJobCard`）与桌面端同步最新状态，无需手动刷新。
 
