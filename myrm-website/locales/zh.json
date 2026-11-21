@@ -413,7 +413,7 @@
     "whyMyrmAgent": {
       "title": "为什么迁移到 MyrmAgent？",
       "subtitle": "不是一个更强的聊天框，而是一套你能拥有、能检查、能带走的 Agent 工作台：开源、可自托管、记忆白盒、操作可回退。",
-      "tagline": "对比 Hermes、OpenClaw、Claude Code、Codex、Pi、Muse、GrokBot 与 Dots；只讲已交付，明确未交付。",
+      "tagline": "对比 Hermes、OpenClaw、Claude Code、Codex、Pi、Muse、GrokBot、千问办公与商业全家桶；只讲已交付，明确未交付。",
       "scrollHint": "左右滑动查看完整对比",
       "pillars": {
         "title": "五个迁移理由：从「再试一个工具」到「把工作交出去」",
@@ -450,9 +450,9 @@
           "security": {
             "title": "模型随便换，工作不重来",
             "badge": "BYOK",
-            "pain": "模型绑死、订阅绑死；换模型就丢上下文，换供应商就涨成本。",
-            "myrmMoat": "BYOK + 100+ 模型 + 本地模型 + 智能路由 + 预算上限；换模型不重置记忆、技能、审批与工作区。",
-            "userBenefit": "简单任务用便宜模型，难任务用强模型；不想付订阅就本地跑，账单和路由都看得见。"
+            "pain": "模型绑死、强制捆绑官方积分包；换模型就丢上下文，单模型自检陷入思维盲区，计费模糊心里没底。",
+            "myrmMoat": "BYOK 自带 Key + 100+ 模型/私有端点 + 异构多模型自动接力与避盲区交叉审查 + 精确单价透视；换模型不重置记忆与资产。",
+            "userBenefit": "运筹用旗舰、落地用极速、审查用异构，Token 成本暴降 70% 还不漏 Bug；告别平台积分绑架，每笔账单清清楚楚。"
           }
         },
         "painLabel": "常见痛点",

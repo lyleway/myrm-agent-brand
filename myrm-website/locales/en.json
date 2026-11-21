@@ -413,7 +413,7 @@
     "whyMyrmAgent": {
       "title": "Why migrate to MyrmAgent?",
       "subtitle": "Not a smarter chat box — an agent workspace you can own, inspect, and take with you: open source, self-hostable, white-box memory, reversible actions.",
-      "tagline": "Compared with Hermes, OpenClaw, Claude Code, Codex, Pi, Muse, GrokBot, and Dots. We only claim what shipped, and we name what has not.",
+      "tagline": "Compared with Hermes, OpenClaw, Claude Code, Codex, Pi, Muse, GrokBot, Qwen Office, and Dots. We only claim what shipped, and we name what has not.",
       "scrollHint": "Swipe to see full comparison",
       "pillars": {
         "title": "Five reasons to migrate: from \"try another tool\" to \"hand off the work\"",
@@ -450,9 +450,9 @@
           "security": {
             "title": "Any model. No lock-in.",
             "badge": "BYOK",
-            "pain": "Model lock-in and subscription lock-in; switching models drops context, switching providers raises the bill.",
-            "myrmMoat": "BYOK, 100+ models, local providers, smart routing, and budget caps. Switching models does not reset memory, skills, approvals, or the workspace.",
-            "userBenefit": "Use a cheap model for simple work and a strong one for hard work; run locally if you do not want a subscription, with routing and spend visible."
+            "pain": "Locked to proprietary credit bundles; switching models drops context, single-model self-critique suffers blindspots, opaque billing creates anxiety.",
+            "myrmMoat": "Full BYOK with 100+ models & private endpoints, automated heterogeneous multi-stage relay with blindspot cross-review, and real-time token price transparency. Continuity preserved across model swaps.",
+            "userBenefit": "Flagship for planning, fast model for coding, heterogeneous model for review — slash token spend by 70% without blindspots. Ditch vendor credit locks with full billing transparency."
           }
         },
         "painLabel": "Common pain",
