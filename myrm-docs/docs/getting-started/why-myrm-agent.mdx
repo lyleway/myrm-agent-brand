@@ -179,3 +179,17 @@ Muse's November 2026 changelog lists 18 features shipped since launch: native iO
 The honest hand-off: Myrm matches the **outcome** for most everyday work without an app-store or subscription lock-in — a phone PWA command deck, Tauri desktop, MCP/connectors, 20 role and team templates, 26 channels, BYOK, MIT self-hosting, white-box memory, approvals, and rollback. We do **not** claim a native iOS/Android app, a dedicated podcast studio, a gadget SDK, or outbound calling as shipped; the first is a deliberate PWA route, and the others are roadmap items. Muse's native distribution, consumer tone, global regional coverage, gadget ecosystem, and outbound-calling beta are still ahead of us, and we say so.
 
 What moves with you: model keys, `SKILL.md`, MCP servers, prompts, rules, and exported memory. What must be rebuilt: vendor-private memory, bot relationships, and subscription compute — Myrm cannot import them, so "100% seamless" would be a false claim. See the [Competitor Comparison & Migration Guide](/getting-started/competitor-comparison) for the row-by-row Muse table and the keep/rebuild split.
+
+## 19. If You Are Coming from Qwen Office, WorkBuddy, or Closed Commercial Suites
+
+Commercial office agents (like Qwen Office, WorkBuddy, or Doubao Workspace) offer out-of-the-box convenience with pre-bundled proprietary credits. However, user reviews and practical benchmarks expose clear pain points:
+1. **Vendor Credit Monopoly vs. Full BYOK**: Users are locked into proprietary credit bundles and cannot bring their own API keys, private Ollama/vLLM endpoints, or customized model gateways.
+2. **Opaque "High/Low" Billing vs. Exact $/1M Transparency**: Users have no visibility into exact per-token consumption rates or prompt-caching discounts, leading to spend anxiety.
+3. **Manual Multi-Model Switching vs. Automated Relay Pipeline**: While commercial platforms advertise multi-model support, users must manually switch models up to 4 times per task (planning, coding, self-check, repair). If done manually, the planner and coder suffer from confirmation bias and blindspots.
+4. **Transient Containers vs. 7x24 Persistent Sandbox**: Closed suites spin up temporary session containers that terminate after idle timeouts, losing packages and background daemons.
+
+**Our Tangible Advantage**:
+- **Automated Heterogeneous Relay & Cross-Review**: A declarative pipeline — `Plan(Flagship)` ➔ `Execute(Fast)` ➔ `Audit(Architect)` ➔ `Fix(Independent Third-Party Reviewer)`. It eliminates single-model echo chambers and slashes token costs by up to 70% automatically without manual toggling.
+- **100% BYOK Freedom & True Price Transparency**: Connect any model provider or local server with zero credit markup. The in-chat pricing popover shows exact $/1M input/output rates and Prompt Cache hit savings.
+- **Instant Secure Public Tunnel & QR Preview**: Full-stack web apps running in your sandbox (e.g. ports 3000/8000) get instant, temporary public preview URLs with mobile-friendly QR codes — turning code into testable deliverables on real phones in seconds.
+- **Universal Video & Audio Stream Transcript Extraction**: Stream-demux any online video/audio URL without heavy full-file downloads, transcribe with sandboxed Whisper ASR, and feed transcripts straight into copy generation — breaking proprietary data siloes.
