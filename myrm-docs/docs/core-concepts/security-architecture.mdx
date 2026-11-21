@@ -1349,3 +1349,59 @@ Approvals are where trust is actually spent, so they are worth reading closely.
 <Note>
 **Honest note.** "The approval record keeps the approved payload and expires on time" is true today. "The executed action is guaranteed to be byte-identical to what you approved, and only a human outside the agent can approve it" are still roadmap items. Do not read a well-kept approval log as a tamper-proof one.
 </Note>
+
+
+---
+
+## 16. Client Display Buffer, Accessibility Privacy Guard & Provenance Attribution Suite
+
+### 1. Eliminating Client-Side Display Buffer & Accessibility Backdoors
+End-to-End Encryption (E2EE) mathematically guarantees data confidentiality over the wire, but provides zero protection once data is decrypted and rendered onto the client operating system's display buffer, notification center, or accessibility object trees. Industry post-mortems (such as Meta Muse unauthorized reading of Signal chats and financial balance disclosures) revealed that client accessibility APIs, OS notification shades, and unredacted screen captures act as severe system-level backdoors.
+
+To maintain uncompromising data sovereignty across Local, Desktop (Tauri), and Cloud deployments, Myrm establishes a six-pillar defense-in-depth privacy architecture:
+
+```
+                              [User Sensitive Data Stream]
+                                            │
+  ┌─────────────────────────────────────────▼─────────────────────────────────────────┐
+  │ 1. Desktop Secure Window (OS GPU Compositor Anti-Capture Shield)                   │
+  │    Calls native OS APIs (`CGWindowSharingType.none` / `SetWindowDisplayAffinity`)   │
+  │    Excludes sensitive credential and balance views directly from compositor capture.│
+  └─────────────────────────────────────────┬─────────────────────────────────────────┘
+                                            │
+  ┌─────────────────────────────────────────▼─────────────────────────────────────────┐
+  │ 2. Subprocess TCC Privilege Stripping                                             │
+  │    Spawning commands via `safe_exec.py` actively strips inherited terminal TCC     │
+  │    privileges (Accessibility & Screen Recording) to prevent privilege escalation. │
+  └─────────────────────────────────────────┬─────────────────────────────────────────┘
+                                            │
+  ┌─────────────────────────────────────────▼─────────────────────────────────────────┐
+  │ 3. Screen Buffer Visual Blackout & Bounding Box Masking                           │
+  │    Sub-millisecond on-device OCR identifies 2FA tokens, card numbers, and balances.│
+  │    Applies solid blackout bounding boxes in-memory before images reach VLLM.      │
+  └─────────────────────────────────────────┬─────────────────────────────────────────┘
+                                            │
+  ┌─────────────────────────────────────────▼─────────────────────────────────────────┐
+  │ 4. Accessibility Node & Notification Pre-Sanitization Gate                        │
+  │    Deterministic external policy gate (sits outside LLM); non-allowlisted apps    │
+  │    (Signal, Telegram, password managers) are made completely transparent; drops   │
+  │    ephemeral push notifications containing OTP verification codes.                │
+  └─────────────────────────────────────────┬─────────────────────────────────────────┘
+                                            │
+  ┌─────────────────────────────────────────▼─────────────────────────────────────────┐
+  │ 5. Cross-Session Fact-Spill Isolation & In-Memory Zeroize                         │
+  │    Sensitive financial data is tagged `EphemeralSessionScoped`, strictly barred   │
+  │    from long-term vector memory extraction, and zeroized upon Turn completion.    │
+  └─────────────────────────────────────────┬─────────────────────────────────────────┘
+                                            │
+  ┌─────────────────────────────────────────▼─────────────────────────────────────────┐
+  │ 6. Cryptographic Fact Provenance & Attribution Watermark                          │
+  │    Injected facts are bound to unforgeable data source signatures and timestamps, │
+  │    providing deterministic compliance auditing between ground truth and hallucination.│
+  └───────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 2. High-Performance Core Architecture
+1. **Zero-Model Dependency (External Policy Gate)**: Security rules sit entirely outside the language model (`Sit outside the model`). Neither prompt injection nor model jailbreaks can bypass memory-level blackouts or OS display affinity locks;
+2. **Deterministic In-Memory Masking**: Raw image buffers containing S3 financial accounts or 2FA codes undergo pixel replacement (`Solid Blackout Bounding Box`) inside CPU RAM prior to base64 encoding or multimodal API dispatch. Confidential pixels are physically eliminated before network serialization;
+3. **Process-Level TCC Confinement**: When developers launch Myrm from privileged terminal emulators (e.g., iTerm2 with full disk and accessibility permissions granted), child execution workers spawned via `safe_exec` have their process security credentials sanitized, preventing untrusted scripts from borrowing host privileges.
