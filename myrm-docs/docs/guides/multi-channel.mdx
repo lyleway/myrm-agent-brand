@@ -413,38 +413,39 @@ Every inbound message passes through 5 layers of zero-LLM-cost processing before
 - **Rapid messages handled gracefully** — burst messages are merged, not processed redundantly
 - **No token waste** — only messages that genuinely need AI reasoning reach the model
 
-## Agent-Initiated Notifications
+## Sending to a Channel on Request
 
-Your agent can proactively push notifications to configured channels — no manual polling needed.
+Ask your agent to send something to one of your channels — "send this summary to the team group on Telegram" — and it sends the message once you approve. The agent can only reach the destinations you list for it, and it never chooses one on its own.
 
 ### How It Works
 
-1. In **Agent settings → Notification Channels**, pick a channel from your **currently running** integrations (dynamic list with human-readable names — new channels appear without a frontend release), then select a recipient from paired contacts (or enter an ID manually)
-2. The agent calls `channel_notify_tool` when it needs to alert you (task completion, anomaly detection, scheduled report ready)
-3. Optionally attach files or images — local paths and URLs are auto-resolved with correct media type detection
-4. Delivery uses `send_tracked` for a synchronous success/failure result (same retry policy as critical channel messages), not fire-and-forget queue drops
+1. In **Agent settings → Notification Channels**, list the destinations this agent may send to: pick a channel from your **currently running** integrations (dynamic list with human-readable names — new channels appear without a frontend release), then select a recipient from paired contacts (or enter an ID manually). A new row is pre-filled with the channel's paired Admin contact when there is one. Give each row a short label such as "Team group"; the agent and the approval card name the destination `telegram:Team group`
+2. In chat, ask the agent to send a message to one of them. It calls `channel_notify_tool` with that destination, the message, and optional files or images (local paths and URLs are auto-resolved with correct media type detection)
+3. The approval card names the destination and shows the message. Nothing is sent until you approve: there is no "always allow", YOLO mode does not skip it, and a request nobody answers is rejected when the approval times out — a message is never sent by a timeout
+4. A scheduled task has nobody to ask. It can send only when its **External Tools** permission is on, and then it sends without asking — still only to the destinations listed for its agent
+5. Delivery is a strict direct send: the agent gets the real success or failure back, and a failed send enters the dead-letter queue by the same rule as queued channel messages
 
-> **vs Notification Deliveries**: **Agent settings → Notification Channels** whitelists `channel_notify_tool` only. **Settings → Notification Deliveries** routes **system events** (OAuth, budget, pairing, channel health). They are not interchangeable.
+> **vs Notification Deliveries**: **Agent settings → Notification Channels** lists where the agent may send a message when you ask it to. **Settings → Notification Deliveries** routes **system events** (OAuth, budget, pairing, channel health, a finished batch run) with fixed wording — the agent is not involved. They are not interchangeable. For alerts and reports that should arrive with nobody present, use Notification Deliveries or the delivery setting of the [scheduled task](/guides/scheduled-tasks).
 
 ### Security
 
 | Layer | Protection |
 |-------|-----------|
-| Whitelist | Only user-configured targets are reachable; 0 token overhead when targets unconfigured (Opt-in mounting) |
+| Whitelist | Only user-configured destinations are reachable, and any other value is rejected; 0 token overhead when none is configured (Opt-in mounting) |
+| Approval | Every send in chat needs your approval (YOLO mode does not skip it, no "always allow"); a scheduled task needs its External Tools permission |
 | Read-Only Guard | Outbound notification tool is strictly rejected in read-only security preset (`is_readonly=True`), preventing egress data leaks |
 | Rate limit | Per-session cap prevents notification spam (default: 10 per session) |
 | Content cap | Messages exceeding `max_body_length` (4000 chars) are automatically truncated |
 | Attachments | Local paths must stay within the agent workspace (`declared_allowed_roots`) with `os.path.exists`/`os.path.isfile` validation; URL filenames parsed safely (handles query params) |
-| Audit trail | Every notification target used is recorded in session state |
 | Sub-agent isolation | Sub-agents cannot call `channel_notify_tool` by default (harness L1 blocklist) |
 | Failure visibility | Sync delivery failures enter DLQ and trigger a WebUI toast (presync dedupe; not persisted across restarts) |
 | Layer | Server `outbound_notify/` (business layer, not harness kernel), co-located with ChannelGateway |
 
 ### Example Scenarios
 
-- Scheduled task completes at 3 AM → agent sends summary + report PDF to your Telegram
-- Long-running code analysis finishes → results + generated chart pushed to Slack channel
-- Anomaly detected in monitored data → alert with dashboard screenshot sent to configured target
+- "Send this summary and the report PDF to my Telegram" → the approval card names the destination → you approve → the message arrives with the attachment
+- "Post the findings and the generated chart to the ops Slack channel" → the chart is attached to the message after you approve
+- A scheduled task with External Tools on writes its result to a listed chat; for plain report delivery use the task's own delivery setting
 
 ## Web Push (Offline Notifications)
 
