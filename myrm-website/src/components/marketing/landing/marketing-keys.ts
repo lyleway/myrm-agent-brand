@@ -116,6 +116,7 @@ export const COMPARE_ROW_KEYS = [
   'unifiedToolGateway',
   'computerUse',
   'browserEngine',
+  'browserSiteLimits',
   'multimodalGeneration',
   'webFetch',
   'tunnel',
@@ -223,7 +224,7 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'agentPluginMemory',
     'memoryEvolutionAudit',
   ],
-  security: ['groundedClaims', 'sandbox', 'securityLayers', 'toolSecurity', 'approvalNoteToModel', 'approvalDiffRollback', 'skillEffectAttribution', 'skillPermissionGate', 'credentialVault', 'groupAccountSafety', 'fileEditSafety', 'privacySafeShare', 'shareLink', 'cascadeDeletion', 'toolIntegration', 'toolProfileSsot', 'unifiedToolGateway', 'publishComplianceGate', 'approvalPayloadAudit'],
+  security: ['groundedClaims', 'sandbox', 'securityLayers', 'toolSecurity', 'approvalNoteToModel', 'approvalDiffRollback', 'skillEffectAttribution', 'skillPermissionGate', 'credentialVault', 'groupAccountSafety', 'fileEditSafety', 'privacySafeShare', 'shareLink', 'cascadeDeletion', 'toolIntegration', 'toolProfileSsot', 'unifiedToolGateway', 'publishComplianceGate', 'approvalPayloadAudit', 'browserSiteLimits'],
   automation: [
     'subAgent',
     'kanbanUI',

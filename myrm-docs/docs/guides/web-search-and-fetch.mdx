@@ -225,6 +225,10 @@ When a proxy is configured, L2/L3 automatically enable **DNS over HTTPS (DoH)** 
 
 L2 and L3 automatically block **3500+ known advertising and tracking domains** at the network level (Peter Lowe's curated list). Ad scripts never load — pages render faster, DOM stays clean, and token consumption drops. Zero configuration, enabled by default in standard mode.
 
+### Site Blocklist
+
+A site on your blocklist (**Settings → Security**, or per agent under **Agent → Security**) is refused by `web_fetch`: the call fails with the reason in chat, and so does a redirect that leads to a listed host. The HTTP tier checks every hop before requesting it; the browser tiers check the URL they were given and the page they ended on. The list is read on every call, so an edit applies from the next turn. The allowlist does not limit `web_fetch`; [Browser Automation](/guides/browser-automation) covers both lists.
+
 ### fetch_and_extract (Smart Extraction)
 
 When semantic search is enabled and **Reranking** is turned on in **Settings → Default Model → Retrieval Enhancement**, `web_fetch` supports **fetch_and_extract**:

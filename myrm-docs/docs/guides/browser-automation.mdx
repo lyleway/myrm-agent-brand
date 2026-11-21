@@ -204,17 +204,38 @@ browser_interact(action="type", x=350, y=200, text="Q3 Revenue",
 - **Mutual exclusion**: `ref` and `x/y` cannot be used together — prevents ambiguous actions
 - **Visual verification**: `verify_goal` works in coordinate mode too — the 3-layer vision pipeline (dHash → pixel diff → Vision LLM) confirms the action achieved its goal
 
-## URL Domain Blocklist (Settings + Per-Agent)
+## Site Lists: Blocklist and Allowlist (Settings + Per-Agent)
 
-Block sensitive or unwanted domains **before the browser opens a connection** — not after a failed navigation.
+A browser agent reads pages that may try to steer it. Two site lists decide which sites it may reach at all, and both are set in the GUI, not a config file: the global lists under **Settings → Security**, the per-agent lists under **Agent → Security**. The two sets merge (union): a per-agent blocklist can only add blocks, and a per-agent allowlist adds sites to the global one. An entry is an exact host (`example.com`) or a wildcard (`*.example.com` or `.example.com`); a wildcard matches the host itself and every subdomain, and a scheme, path or port pasted along with an entry is ignored.
 
-| Layer | What happens |
+### Blocklist: sites the agent must never reach
+
+A blocked site is refused **before any connection is opened**, and the chat shows the exact reason.
+
+| Where it applies | What happens |
 |-------|----------------|
-| **Permission engine** | `browser_navigate` denied when hostname matches merged blocklist |
-| **Session navigate** | Hard stop with `BROWSER_URL_BLOCKLIST` — user sees the exact reason in chat |
-| **HTTP domain filter** | Blocked hosts never load subresources in the browser context |
+| **Permission engine** | `browser_navigate` and `web_fetch` are denied when a URL's host matches the merged blocklist |
+| **Browser navigation and downloads** | Hard stop with `BROWSER_URL_BLOCKLIST` |
+| **Browser page requests** | Blocked hosts never load subresources in the browser context |
+| **`web_fetch`** | The HTTP tier checks every redirect hop before requesting it; the browser tiers check the URL they were given and the page they ended on. The list is read on every call, so an edit applies from the next turn |
 
-**GUI (no YAML):** Global list under **Settings → Security**; per-agent overrides under **Agent → Security**. Lists merge (union) — agent can only add blocks, not remove global policy.
+### Allowlist: confine the browser to the sites you approve
+
+With an allowlist set, the request filter keeps the browser inside it, and three more layers are installed that exist only when an allowlist is set:
+
+| Layer | What it covers |
+|-------|----------------|
+| **CSP policy** | The document's own connections: fetch, XHR, WebSocket, EventSource and beacons |
+| **Script-channel hardening** | WebRTC, WebTransport and Service Worker registration |
+| **CDP audit** | Records WebSocket targets in the log; it does not block them |
+
+The same CSP and hardening apply inside the isolated world that JavaScript the agent runs itself executes in; coverage stops at the window the script runs in. A browser redirect chain is judged after the page loads: a hit resets the tab to `about:blank` and no page content is returned. With **Domain HITL Approval** on, a navigation to a site outside the allowlist asks you first instead of failing.
+
+> The allowlist limits the browser only; `web_fetch` honors the blocklist alone. Neither list restricts images, skill installs or shell commands.
+
+### What the lists do not promise
+
+They are a page-layer defense, not a security boundary: a page built to attack the hardening, a popup opened with an opener, a worker's own WebSocket and Firefox-family engines are outside what they guarantee. In cloud deployments the network-level boundary is the connection guard described in [Security Architecture](/core-concepts/security-architecture), which enforces a public-address policy and does not read your lists. The browser reads the lists when a browser session starts; `web_fetch` reads them on every call.
 
 **Browser Doctor:** **Settings → System** runs a full browser check-up — engines, memory, disk, proxy and the extension relay are all probed for real (8 checks) and graded with concrete fix suggestions, so you can fix browser issues without reading logs. Orphan Chromium/driver processes are detected machine-wide and cleaned up in one click behind a confirm gate.
 
@@ -691,8 +712,7 @@ Myrm's browser system is designed to run efficiently on everything from $5/month
 | **Adaptive Routing** | Fetches over lightweight HTTP first; a browser is launched only when the HTTP result is unusable (empty JavaScript shell, anti-bot block) | No browser memory spent on pages that render over plain HTTP |
 | **Dual Engine** | Camoufox (Firefox, optional install) available alongside Chromium | A second engine for stealth-sensitive tasks |
 | **MemoryGuard** | Monitors system memory; blocks new browser pages above 85% usage | Prevents OOM crashes in containers |
-| **Resource Blocking** | Blocks images, stylesheets, scripts, fonts, media + 3500 ad domains | Fewer network requests, less memory per page |
-| **4-Layer Network Defense** | CSP policy + route interception + WebRTC/WebTransport hardening + CDP audit monitoring | Trackers blocked across all channels (HTTP, WebSocket, EventSource, sendBeacon, WebRTC) |
+| **Resource Blocking** | The cloud and sandbox presets block images, fonts, media and 3500+ ad and tracker domains (stylesheets and scripts stay on); local mode blocks nothing by default | Fewer network requests, less memory per page |
 | **Circuit Breaker** | Stops retrying persistently failing domains | No wasted resources on dead sites |
 
 ### Three Presets — Choose Your Profile
@@ -711,7 +731,7 @@ Configure via your browser pool settings. Most users never need to change from t
 |:----------------------------|:----------|
 | 3 browser tabs = container OOM kill | MemoryGuard prevents new pages when memory is tight |
 | Every page request launches a full browser | Pages that render over plain HTTP never launch one |
-| Ad trackers consume bandwidth and RAM | 3500+ domains blocked automatically |
+| Ad trackers consume bandwidth and RAM | 3500+ domains blocked in the cloud and sandbox presets |
 | One bad domain wastes unlimited retries | Circuit breaker trips after consecutive failures |
 
 ## 5-Layer Anti-Crawl Protection
