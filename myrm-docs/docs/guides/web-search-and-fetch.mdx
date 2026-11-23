@@ -244,8 +244,8 @@ Unlike LLM-based page summarization, this is **zero-LLM local filtering**.
 
 Before text enters the Agent context:
 
-1. **DOM pruning** — removes nav, ads, footer, sidebar
-2. **HTML → Markdown** — structured, LLM-friendly
+1. **DOM pruning** — removes nav, ads, footer, sidebar, and multi-language switcher link walls (preserving translation-index pages), using iterative traversal so deeply nested pages never hit recursion limits
+2. **HTML → Markdown** — runs off the main event loop on a dedicated conversion thread, fails closed on conversion errors (never leaking error text as page content), and reuses raw Markdown for long L1 static pages so they do not trigger unnecessary browser escalation
 3. **Full-content delivery** — pages share one character budget and long pages are cut head and tail; the complete text is saved so the omitted parts can be read back by line range, and a page whose source hit the fetch size limit is named at the end of the result
 4. **Binary routing** — PDFs parsed separately (no garbled HTML)
 5. **YouTube fast-path** — auto-detects YouTube URLs, extracts timestamped subtitles directly via API; falls back to HTML fetcher if transcript unavailable
