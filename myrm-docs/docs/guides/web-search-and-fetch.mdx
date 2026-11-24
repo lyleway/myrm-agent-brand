@@ -247,7 +247,7 @@ Before text enters the Agent context:
 ### Caching
 
 - Request coalescing (concurrent same-URL = one fetch)
-- Stale-While-Revalidate
+- 15-minute freshness window (expired entries synchronously revalidate or refetch; `Cache-Control: no-store` responses are never cached)
 - ETag / Last-Modified conditional requests
 - Known tracking parameters (`utm_*`, `fbclid`, `gclid` and more) stripped from URLs
 

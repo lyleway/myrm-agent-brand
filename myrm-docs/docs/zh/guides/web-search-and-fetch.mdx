@@ -247,7 +247,7 @@ Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
 ### 缓存
 
 - 请求合并（并发同 URL 只抓一次）
-- Stale-While-Revalidate
+- 15 分钟新鲜期（过期后同步条件重验证或重取；遵守 `Cache-Control: no-store` 不入缓存）
 - ETag / Last-Modified 条件请求
 - 剥离 URL 中已知的跟踪参数（`utm_*`、`fbclid`、`gclid` 等）
 
