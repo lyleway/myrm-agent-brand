@@ -1,6 +1,6 @@
 ---
 title: Web 搜索与抓取
-description: 内置 web_search 与 web_fetch — 多引擎搜索、3 级抓取、进 Agent 上下文前过滤垃圾内容。
+description: 内置 web_search 与 web_fetch — 多引擎搜索、本地 HTTP 抓取与可选远程兜底、进 Agent 上下文前过滤垃圾内容。
 ---
 
 # Web 搜索与抓取
@@ -13,7 +13,7 @@ Myrm 内置 **web_search** 与 **web_fetch**，协同工作：搜索找来源，
 
 ```
 查询 → 多引擎搜索 → 合并 + 去重（按问题轮流取）→ 靠前结果
-URL  → 3 级抓取 → DOM 剪枝 →（可选）BM25+向量+Reranker → 干净文本
+URL  → 本地 HTTP 抓取（+ 可选 L4 兜底）→ DOM 剪枝 →（可选）BM25+向量+Reranker → 干净文本
 ```
 
 **结果：** 读取网页时更省 Token（`web_fetch` 的 DOM 剪枝），本地运行 **$0/月**。
@@ -178,19 +178,18 @@ Agent 可通过 `web_search_tool` 的 `time_range` 显式限制结果时间窗�
 
 ## Web 抓取
 
-### 3 级架构
+### 抓取架构
 
-| 级 | 速度 | 场景 |
-|------|-------|----------|
-| L1 HTTP | 最快 | 静态页、API |
-| L2 Browser | 较慢（需启动浏览器页面） | JS 渲染页 |
-| L3 Stealth | 最慢（隐身浏览器会话） | Cloudflare、反爬站 |
+| 层级 | 引擎 | 场景 |
+|------|------|------|
+| L1 HTTP | `curl_cffi`（直连、有界传输 + `CURLOPT_RESOLVE` 连接固定） | 静态页、API、PDF/Office、YouTube/B站/微信/X 快路径 |
+| L4 远程兜底（可选） | Jina Reader / Firecrawl v2（云端或自托管） | 本地 HTTP 读取失败后的按需兜底（默认关闭） |
 
-按域名的**层级熔断**：某站点的低层级反复失败、更高层级又能成功时，之后直接从更高层级起步，并定期回探低层级。
+被站点明确拦截的响应（HTTP 403/429、`cf-mitigated: challenge`、`x-amzn-waf-action: challenge`、HTTP 202 WAF 脚本壳）会归类为 `blocked` 并给出明确停止指示，不再尝试用隐身浏览器或代理绕过；需要交互或登录态的页面由独立的[浏览器自动化](/zh/guides/browser-automation)工具承担。
 
 ### 可选 L4 远程兜底（默认关闭）
 
-L1–L3 全部失败后，可在 **设置 → 搜索 → 网页抓取远程兜底** 中**主动开启**：
+本地 HTTP 读取失败后，可在 **设置 → 搜索 → 网页抓取远程兜底** 中**主动开启**（开启后目标 URL 会发送至所配远程服务，即离开本机）：
 
 | 提供商 | 作用 |
 |--------|------|
@@ -200,16 +199,16 @@ L1–L3 全部失败后，可在 **设置 → 搜索 → 网页抓取远程兜�
 **Firecrawl v2 亮点：**
 
 - **零配置即用** — 无需 API Key 即可使用 Firecrawl 免费层（1,000 次/月）
-- **自定义 API Base** — 指向你自己的 Firecrawl 自托管实例，满足企业隐私或高吞吐需求
+- **自定义 API Base** — 指向你自己的 Firecrawl 自托管实例；使用非 HTTPS 或私网/回环地址时必须显式勾选网络隔离确认，云元数据地址始终禁止访问
 - **一键验证** — 设置界面可测试你配置的端点连通性（含自托管地址）
 
 **设计保证：**
 
 - **默认关闭** — 不影响 Turn1 工具装载与 Prompt 缓存
 - **会话次数上限**（1–50）— 防止远程抓取失控计费
-- **SSRF 防护** — 远程请求前强制校验
+- **SSRF 与端点策略防护** — 校验目标 URL 与自定义端点（含连接时 IP 固定与远程返回内容有效性校验）
 - **无内置批量爬取** — 全站索引请用本地 search+fetch+browser，或接入 Firecrawl MCP
-- **企业级 deny** — `MYRM_WEB_FETCH_ESCALATION=denied` 硬阻断
+- **企业级硬开关** — `MYRM_WEB_FETCH_ESCALATION=denied` 禁远程兜底、`MYRM_WEB_FETCH_CUSTOM_API_BASE_DISABLED=true` 禁自定义 Firecrawl 端点
 
 Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
 
@@ -219,21 +218,15 @@ Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
 
 **透明回退通知：** 当主服务故障切换到你配置的备用服务时，你会在对话中收到实时通知，绝不会静默切换。
 
-配置代理后，L2/L3 自动启用 **DNS over HTTPS (DoH)**——DNS 查询加密传输，ISP 和网络管理员无法得知你在访问哪些网站。零配置、零性能损耗。
-
-### 广告/追踪器域名拦截
-
-L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter Lowe 精选列表）。广告脚本根本不会加载——页面渲染更快、DOM 更干净、Token 消耗更低。零配置，standard 模式默认开启。
-
 ### 站点黑名单
 
-你黑名单里的站点（**Settings → 安全**，或按 Agent 在 **Agent → 安全** 里配置）会被 `web_fetch` 拒绝：调用失败，聊天里能看到原因，重定向到名单内主机的请求同样被拒。HTTP 层在请求之前判定每一跳；浏览器层判定收到的 URL 与最终落到的页面。名单每次调用现读，改动从下一轮起生效。白名单不约束 `web_fetch`；两份名单见[浏览器自动化](/zh/guides/browser-automation)。
+你黑名单里的站点（**Settings → 安全**，或按 Agent 在 **Agent → 安全** 里配置）会被 `web_fetch` 拒绝：调用失败，聊天里能看到原因，重定向到名单内主机的请求同样被拒。HTTP 层在请求之前判定每一跳。名单每次调用现读，改动从下一轮起生效。白名单不约束 `web_fetch`；两份名单及浏览器层 DoH / 广告追踪拦截见[浏览器自动化](/zh/guides/browser-automation)。
 
 ### fetch_and_extract（智能提取）
 
 在「设置 → 默认模型 → 检索增强」中启用语义搜索并开启「重排序」后，`web_fetch` 支持 **fetch_and_extract**：
 
-1. 3 级爬取（HTTP → Browser → Stealth）
+1. 本地 HTTP 抓取（+ 可选 L4 远程兜底）
 2. 页面分块
 3. **BM25 + 向量混合检索**在内存中缩小大分块集合（默认不超过 50 块时直接重排）
 4. Reranker 重排 → 仅 top 相关段落
@@ -245,11 +238,11 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 文本进 Agent 上下文前：
 
 1. **DOM 剪枝** — 去除导航、广告、页脚、侧栏及多语言切换链接墙（纯翻译索引页保留），采用迭代遍历避免深嵌套页面触发递归栈溢出
-2. **HTML → Markdown** — 在独立转换线程执行不阻塞主事件循环，转换异常时失败关闭（不把错误文案混入正文），对 L1 长静态页直接复用原始 Markdown 避免误升浏览器档
+2. **HTML → Markdown** — 在独立转换线程执行不阻塞主事件循环，转换异常时失败关闭（不把错误文案混入正文），对 L1 长静态页直接复用原始 Markdown
 3. **全文交付** — 多页共享一份字符预算，长页头尾截断；完整文本落盘，被省略的部分可按行区间读回；来源在抓取上限处被截断的页面，会在结果末尾点名
 4. **二进制路由** — PDF 单独解析（无乱码 HTML）
 5. **YouTube 字幕快路径** — 自动识别 YouTube 链接，直接提取带时间戳的字幕；不可用时自动 fallback 到 HTML 抓取
-6. **B站字幕快路径** — 自动识别 Bilibili 视频链接，通过公开 API（view + player）提取带时间戳的字幕；支持 SessionVault Cookie 获取 AI 生成字幕；不可用时 fallback 到浏览器抓取
+6. **B站字幕快路径** — 自动识别 Bilibili 视频链接，通过公开 API（view + player）提取带时间戳的字幕；支持 SessionVault Cookie 获取 AI 生成字幕；不可用时 fallback 到 HTTP/L4 抓取
 
 ### 缓存
 
@@ -279,7 +272,7 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 |---|:---:|
 | 内置搜索 | ✅ |
 | 多查询合并与去重 | ✅ 轮流取 + URL/内容去重 |
-| 内置抓取 | ✅ 3 级本地 + L4 Firecrawl v2 Keyless |
+| 内置抓取 | ✅ 本地 HTTP（`curl_cffi`）+ 可选 L4 Firecrawl v2 Keyless |
 | 向量提取模式 | ✅ fetch_and_extract |
 | DOM 剪枝 | ✅ |
 | 中文搜索 | ✅ SearxNG+百度 |
@@ -303,7 +296,7 @@ L2 和 L3 在网络层自动拦截 **3500+ 已知广告和追踪域名**（Peter
 
 | | Myrm |
 |---|------|
-| 开箱 web_fetch | ✅ **本地 3 级 + L4 Firecrawl v2 Keyless**，无需 API Key |
+| 开箱 web_fetch | ✅ **本地 HTTP + 可选 L4 Firecrawl v2 Keyless**，无需 API Key |
 | 开箱 web_search | ✅ GUI 一键本地 SearXNG |
 | 长页智能提取 | ✅ fetch_and_extract |
 

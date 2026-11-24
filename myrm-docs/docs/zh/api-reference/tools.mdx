@@ -20,7 +20,7 @@ Agent 在处理一轮对话时调用工具。要从代码里给 Agent 配置工�
 | `web_search` | 多引擎搜索 + 多查询合并 — 返回去重片段 |
 | `structured_clarify` | 对话内结构化表单：选项按钮、多选复选框、开放文本作答。提交后同一个 run 续跑；后端 900 秒守护超时以 `no_answer` 自动续跑。默认开启（`structured_clarify`）；关闭后 Turn1 不下发 `ask_question_tool` schema |
 | `todo_write` | 多步骤目标的结构化任务规划。硬性约束 MAX_TODOS=20 防止过度规划；单一 `in_progress` 并发限制保持执行聚焦。违规自动纠正并反馈 LLM。通过 Planning 开关按需启用，或在续聊时检测到已有 todos 自动启用 |
-| `web_fetch` | 3 级本地抓取（HTTP/Browser/Stealth）+ DOM 剪枝与 Markdown 提取 |
+| `web_fetch` | 本地 HTTP 抓取（`curl_cffi`）+ 可选 L4 远程兜底（Jina / Firecrawl），内置 DOM 剪枝与 Markdown 提取 |
 
 ### 默认工具组 vs 按需能力
 
