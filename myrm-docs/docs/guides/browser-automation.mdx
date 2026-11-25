@@ -217,7 +217,7 @@ A blocked site is refused **before any connection is opened**, and the chat show
 | **Permission engine** | `browser_navigate` and `web_fetch` are denied when a URL's host matches the merged blocklist |
 | **Browser navigation and downloads** | Hard stop with `BROWSER_URL_BLOCKLIST` |
 | **Browser page requests** | Blocked hosts never load subresources in the browser context |
-| **`web_fetch`** | The HTTP tier checks every redirect hop before requesting it; the browser tiers check the URL they were given and the page they ended on. The list is read on every call, so an edit applies from the next turn |
+| **`web_fetch`** | Checks every HTTP redirect hop before requesting it, and checks the page URL reported by any configured remote reader fallback. The list is read on every call, so an edit applies from the next turn |
 
 ### Allowlist: confine the browser to the sites you approve
 
@@ -709,7 +709,7 @@ Myrm's browser system is designed to run efficiently on everything from $5/month
 
 | Optimization | What It Does | Impact |
 |:-------------|:-------------|:-------|
-| **Adaptive Routing** | Fetches over lightweight HTTP first; a browser is launched only when the HTTP result is unusable (empty JavaScript shell, anti-bot block) | No browser memory spent on pages that render over plain HTTP |
+| **Tool Separation** | Read-only pages use lightweight HTTP `web_fetch` first; the interactive browser launches only when clicks, forms, logins, or full JS rendering are needed | No browser memory spent on static pages |
 | **Dual Engine** | Camoufox (Firefox, optional install) available alongside Chromium | A second engine for stealth-sensitive tasks |
 | **MemoryGuard** | Monitors system memory; blocks new browser pages above 85% usage | Prevents OOM crashes in containers |
 | **Resource Blocking** | The cloud and sandbox presets block images, fonts, media and 3500+ ad and tracker domains (stylesheets and scripts stay on); local mode blocks nothing by default | Fewer network requests, less memory per page |
@@ -762,13 +762,12 @@ Browser sessions are fully self-managing — you never need to manually start, s
 | **Circuit Breaker** | Per-domain circuit breaker trips after consecutive failures, auto-recovers after timeout | One bad domain doesn't bring down your entire task |
 | **Rate Limiting** | Per-domain Token Bucket algorithm prevents over-requesting that triggers anti-bot systems | Stays under the radar by design |
 
-Plus: 10 CAPTCHA types auto-detected with human takeover (see above), and a per-domain tier breaker that stops retrying a tier that keeps failing on a site where a higher tier succeeds (kept while the server runs).
+Plus: 10 CAPTCHA types auto-detected with human takeover (see above).
 
 ### Real-World Impact
 
 - Crawl 10,000+ pages without manual intervention
 - Blocked IPs are replaced automatically with lossless session migration
-- The system adapts as it runs — once HTTP and Browser keep failing on site X where Stealth succeeds, requests start at L3 Stealth directly
 - Zero configuration required — all protections are enabled by default
 
 ## Browser Extension Bridge

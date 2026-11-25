@@ -516,8 +516,8 @@ When ingesting URLs into the Wiki, Myrm routes all links through the **CrawlEngi
 
 - **YouTube videos** — subtitles are automatically extracted (10+ languages supported). The wiki stores searchable text, not raw HTML.
 - **Bilibili videos** — subtitle extraction via direct API, no DOM parsing needed.
-- **WeChat articles** — multi-tier fetcher automatically handles anti-crawl protections (HTTP → browser → stealth mode progressive degradation).
-- **Regular web pages** — CrawlEngine adaptively selects the optimal fetching strategy; JS-rendered pages are automatically upgraded to the browser engine.
+- **WeChat articles** — dedicated WeChat extractor with HTTP fetch and optional remote reader fallback.
+- **Regular web pages** — local HTTP fetch with DOM pruning and clean Markdown conversion, plus optional configured remote reader fallback (Jina / Firecrawl); interactive or login-gated pages are handled by the separate browser tool.
 - **Honest failure** — if nothing readable can be fetched (a missing page, a blocked or unreachable address, a file that cannot be read), the import fails with a clear reason. Nothing is written, and a source that was already imported is never overwritten with empty content. In Settings, the links that failed stay in the import box together with the reason, so you can fix and retry them.
 
 Users simply share a link with the Agent and say "import this" — the system automatically identifies the URL type and selects the optimal extraction method.
