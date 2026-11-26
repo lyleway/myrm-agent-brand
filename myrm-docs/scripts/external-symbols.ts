@@ -53,6 +53,7 @@ export const EXTERNAL_SYMBOLS: ReadonlyMap<string, string> = new Map<string, str
     '_verify_created_cards',
     'allowAgents',
     'delegate_tool_toolsets',
+    'htmlToMarkdown',
     'kanban_create',
     'multi_agent',
     'profile_routes',
