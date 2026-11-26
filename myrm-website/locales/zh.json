@@ -604,7 +604,7 @@
         "chatHistoryManagement": {
           "feature": "会话历史管理 · Sidebar 搜索+日期分组+导出+回收站+拖拽置顶+消息队列排序+一键淬炼为评测用例",
           "hermes": "session_search 工具（FTS5）加置顶、重命名、删除、批量归档、清理与导出（JSONL、Markdown、HTML）；桌面端侧栏可按项目分组",
-          "openclaw": "带未读标记、置顶与归档的会话列表",
+          "openclaw": "带未读标记、置顶与归档的会话列表；控制台的命令面板可以搜会话记录并显示文字片段（已归档的会话只搜标题）",
           "myrmAgent": "Cmd+K FTS 全文搜索+时间范围过滤+4种导出格式+回收站+拖拽置顶+项目文件夹+批量操作（3并发ZIP导出+失败重试+进度条+可取消+按日期分文件夹+打印）+侧栏右键一键淬炼为评测用例（自动将 Base64 图片替换为轻量元数据，沉淀私有回归集）+CatchupInbox 收件箱（未读活动摘要含状态/文件/工具，SSE 实时徽章推送）+全量Archive备份/恢复（对话+记忆+SharedContext，section可选恢复）+跨部署迁移（Local↔Cloud Volume复制）+Agent配置JSON导出导入+对话只读分享链接（HMAC+TTL签名URL+一键撤回+Agent身份卡片+CSP安全头）+导出含Agent身份卡片+逐条Tool Call诊断（参数/耗时/成功状态）+凭据默认遮蔽（聊天文字、工具参数与事件日志包）+消息队列DnD拖拽排序（排队中的消息可自由调整发送顺序）"
         },
         "multimodel": {
