@@ -117,8 +117,8 @@ When away from your desk, voice-driven coding is a transformative workflow. Myrm
 
 - **Voice Initiates the Task**: While driving, walking, or away from your computer, dictate repository changes via phone call, PWA, or voice stream;
 - **Sandboxed Offline Execution**: The agent pulls the repository inside an isolated sandbox, implements changes, and runs unit test assertions;
-- **Written Code Diff Push**: Before executing irreversible actions (`git push`), Myrm captures an incremental `FILE_DIFF` shadow snapshot and pushes an interactive, syntax-highlighted diff card directly to your mobile messaging channel (SMS, Telegram, WeChat) — never reading out long, confusing code over audio;
-- **Verified Approval & Physical PR Delivery**: Tap \"Approve\" on your phone to trigger the remote push, with the task remaining connected until the tangible GitHub PR link actually lands;
+- **Written Code Diff in the App**: Each time the agent creates or edits a file in the sandbox, the app shows that file's unified diff in real time (`FILE_DIFF`), so you can review it before approving the push; the approval notification sent to your phone names the action type, severity and reason, without the code diff — never reading out long, confusing code over audio;
+- **Verified Approval & Physical PR Delivery**: The agent pushes only after you approve on your phone (when you run Myrm yourself, the Telegram notification card carries Approve / Deny buttons; on other channels the card points you to the app), with the task remaining connected until the tangible GitHub PR link actually lands;
 - **10-Minute Rollback Safety Net**: If you spot an error after approval, a 10-minute TTL undo card allows instant, one-click workspace rollback.
 
 ## Desktop Pet Companion & Voice Orb Integration
