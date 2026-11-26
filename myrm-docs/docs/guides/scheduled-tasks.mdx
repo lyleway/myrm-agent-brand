@@ -173,7 +173,7 @@ For **Agent** scheduled tasks (not script-only jobs), you can enable an optional
 
 ## Acceptance Criteria (Structured Output Verification)
 
-Define measurable quality checks that automatically verify your task's output after every run. Unlike Delivery Assurance (LLM-based review), acceptance criteria are **deterministic** — shell commands or semantic checks that gate success/failure.
+Define measurable quality checks that automatically verify your task's output after every run. Unlike Delivery Assurance (LLM-based review), a **shell** criterion is deterministic: a command's exit code gates success or failure. A **semantic** criterion is judged by a model, so it is not deterministic, and it only runs on the goal queue path (see How It Works below).
 
 ### Adding Criteria
 
@@ -192,7 +192,7 @@ When creating or editing a task in the GUI, expand the **Acceptance Criteria** s
 | **Goal queue** (active goal exists) | `create_goal(acceptance_criteria=...)` | Harness `VerificationGatekeeper` runs after goal completion |
 | **Direct execution** (no active goal) | Post-run in `_run_once` | `acceptance_verification.py` bridges `VerificationGatekeeper` |
 
-Both paths use the same `VerificationGatekeeper` from the harness framework — criteria are evaluated identically regardless of execution mode.
+Both paths use the same `VerificationGatekeeper` from the harness framework, but they do not check the same criteria. **Direct execution checks shell criteria only**: a semantic criterion is skipped, and if all of a task's criteria are semantic, the run is reported as it ran, with no verification recorded. Semantic criteria are evaluated on the goal queue path, where they have [known limits](/guides/goal-management#acceptance-criteria).
 
 ### Failure Behavior
 
@@ -209,7 +209,7 @@ A daily price scraper with acceptance criteria:
 | Shell | `jq '.items \| length' /tmp/prices.json` must output `>=3` |
 | Semantic | "Report includes pricing data for all monitored competitors" |
 
-If the scraper only fetches 2 of 3 competitors due to a site change, the shell check fails immediately — you get an alert instead of discovering missing data days later.
+If the scraper only fetches 2 of 3 competitors due to a site change, the shell check fails immediately — you get an alert instead of discovering missing data days later. On direct execution only the Shell row is checked; the Semantic row applies on the goal queue path.
 
 ### API Support
 

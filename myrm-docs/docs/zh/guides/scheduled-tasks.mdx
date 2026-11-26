@@ -173,7 +173,7 @@ Daily 模式零额外存储（复用已有执行记录），不影响 Prompt Cac
 
 ## 验收标准（结构化输出验证）
 
-为每个定时任务定义可量化的质量检查条件，每次运行后自动验证输出质量。与交付保障（LLM 复核）不同，验收标准是**确定性**的 —— shell 命令或语义检查直接判定成功/失败。
+为每个定时任务定义可量化的质量检查条件，每次运行后自动验证输出质量。与交付保障（LLM 复核）不同，**shell** 标准是确定性的：命令的退出码直接判定成功或失败。**语义**标准由模型判断，不是确定性检查，且只在 Goal 队列路径上运行（见下文「工作原理」）。
 
 ### 添加验收标准
 
@@ -192,7 +192,7 @@ Daily 模式零额外存储（复用已有执行记录），不影响 Prompt Cac
 | **Goal 队列**（存在活跃目标时） | `create_goal(acceptance_criteria=...)` | Harness `VerificationGatekeeper` 在目标完成后运行 |
 | **直接执行**（无活跃目标时） | `_run_once` 后 | `acceptance_verification.py` 桥接 `VerificationGatekeeper` |
 
-两条路径使用同一个 Harness 框架的 `VerificationGatekeeper` —— 无论执行模式如何，验收标准的评估方式完全一致。
+两条路径使用同一个 Harness 框架的 `VerificationGatekeeper`，但检查的标准并不相同：**直接执行只检查 shell 标准**，语义标准会被跳过；任务的标准全是语义标准时，运行按原结果报告，不记录任何验证。语义标准在 Goal 队列路径上评估，那里有[已知局限](/zh/guides/goal-management#验收标准)。
 
 ### 失败行为
 
@@ -209,7 +209,7 @@ Daily 模式零额外存储（复用已有执行记录），不影响 Prompt Cac
 | Shell | `jq '.items \| length' /tmp/prices.json` 输出必须 `>=3` |
 | Semantic | "报告包含所有被监控竞品的定价数据" |
 
-如果爬虫因网站变更仅获取了 3 家竞品中的 2 家数据，shell 检查立即失败 —— 你会即时收到告警，而非数天后才发现数据缺失。
+如果爬虫因网站变更仅获取了 3 家竞品中的 2 家数据，shell 检查立即失败 —— 你会即时收到告警，而非数天后才发现数据缺失。直接执行时只检查 Shell 这一行；Semantic 这一行在 Goal 队列路径上生效。
 
 ### API 支持
 
