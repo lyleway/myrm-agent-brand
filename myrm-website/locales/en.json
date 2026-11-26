@@ -1146,6 +1146,12 @@
           "hermes": "CLI works in the current folder; Desktop is organised around projects and can change a chat's folder afterwards",
           "openclaw": "New session page picks a project, folder, worktree or repository",
           "myrmAgent": "One folder row under the composer shows the working directory (or the session folder when none is picked) · Typing never waits for a folder · The first message already runs in the picked folder · Native folder dialog on desktop, in-page picker with recent folders on the web · One click adds whichever of the four standard office folders are missing · Isolating a copy is not a user choice: every file change is snapshotted automatically and can be rolled back per message"
+        },
+        "installedApps": {
+          "feature": "HTML apps · install an agent-built page as an app, with permissions decided one by one",
+          "hermes": "HTML artifacts preview in a sandboxed frame; no install and no page-to-host bridge found",
+          "openclaw": "Portals show a running dev server and Android chat has inline widgets; no per-capability grants for an app page found",
+          "myrmAgent": "One click installs an HTML artifact as an app, in its own window on desktop and with no account. Notifications and network access are allowed one by one · network calls go through your server and only reach the sites the page declared, with private and loopback addresses refused · a new version that asks for more asks you again · every call leaves a record of the app, capability, result and host name, not the content · uninstalling clears grants and history. Not yet: its own Dock icon, a system launcher, calling models from the page"
         }
       },
       "migration": {

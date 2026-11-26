@@ -1,0 +1,66 @@
+---
+title: Install an HTML Artifact as an App
+description: Turn an HTML page your Agent built into an app with its own window. Notifications and network access are allowed one by one, network access only reaches the sites the page declared, and every action leaves a metadata-only record.
+---
+
+# Install an HTML Artifact as an App
+
+When your Agent builds a small tool as an HTML page — a dashboard, a timer, a reminder board — you can install it as an **app**. The app opens on its own page (and, on the desktop app, in its own window), and what it may do beyond drawing itself is decided by you, one capability at a time.
+
+No account is needed. Installing, deciding and the network proxy all run inside your own Myrm instance.
+
+## Install and open
+
+1. In a chat, find the HTML artifact card and click **Install as app**. The button only appears on HTML artifacts.
+2. The app opens on its own page. On the desktop app it opens in its own window; if you open the same app again, the existing window is brought forward instead of a second one being created.
+3. Installed apps are listed in the **Apps** section of the artifacts page, and in the **Apps** entry of the tray menu on desktop.
+
+The app menu in the title bar offers **Permissions** and **Uninstall**; on desktop it also has **Keep on top**, which is your own switch for that window, not something an app can ask for.
+
+## What an app can ask for
+
+An app page declares what it needs in a small block inside its HTML. Two capabilities exist today:
+
+| Capability | What it lets the page do | Boundary |
+| --- | --- | --- |
+| **Notifications** | Show a notification on this device | Title and body are length-limited, and bursts are cut off |
+| **Network access** | Send a request to the websites it declared | Only those exact host names, https only, GET / HEAD / POST |
+
+Network access does not let the page connect on its own. The page runs in a sandbox whose content security policy blocks its own `fetch`, XHR and WebSocket connections; a request goes to your Myrm server, which checks it against the declared hosts, refuses private, loopback and link-local addresses after resolving the name, does not follow redirects, drops request headers that could re-route the call, and limits request and response sizes.
+
+## Deciding permissions
+
+The first time you open an app that declares something, a dialog asks what it may use:
+
+- **Save** records your choice for each capability. Allow one and deny the other if you like.
+- **Not now** records nothing. The app's calls are refused for now, the title bar shows **Permissions to review**, and the dialog appears again the next time you open the page.
+- A denial stays until you change it from **Permissions**.
+- When a later version of the page declares more than you approved, for example a new website, you are asked again. A new version that asks for no more than you already allowed does not interrupt you.
+
+The dialog lists the websites a network permission covers, so you can see where data may go before you agree.
+
+## What gets recorded
+
+Every call an app makes, allowed or refused, leaves one line in the app's **Recent activity**: which capability, the result (done, blocked, too frequent, failed) and, for network calls, the host name. Prompts, replies, message text and file contents are never stored. Uninstalling an app removes its permissions and its activity; the HTML artifact itself stays in your artifacts.
+
+## Closing windows on desktop
+
+Closing an app window, a chat window or the pet layer just closes that window. Only closing the main window follows your **Close to Tray** setting, so closing a small app never stops the backend or hides Myrm.
+
+## Ask your Agent to build one
+
+Describe the tool you want and mention that it should be an installable app that needs notifications or specific websites. The Agent follows the workbench skill, which teaches it the declaration block, the two calls, and how a page should behave when a permission is refused. Say which websites the app may reach; an app can declare at most 20.
+
+## Bringing an app over from Claude
+
+Give the exported single HTML file to your Agent and ask it to port the app to Myrm's bridge. Myrm does not provide `window.claude` or `window.storage` aliases, because those interfaces have no public specification to stay compatible with; the Agent rewrites the calls instead.
+
+## What is not there yet
+
+- An app does not get its own Dock icon or its own Cmd+Tab entry; apps are windows of the Myrm process.
+- No launcher in the system menu or application folder, no per-app tray icon or global shortcut.
+- Only notifications and network access are supported; calling the model or your connectors from an app page is not.
+- Revoking a permission makes later calls fail; the page is not told about the revocation.
+- The page sandbox still lets a page load images from other sites, which is a way to send data out that the permission dialog does not cover. Install apps you trust, and do not paste secrets into an app you did not write.
+
+To send a read-only copy to someone else instead, see [Artifact Sharing](./artifact-sharing).
