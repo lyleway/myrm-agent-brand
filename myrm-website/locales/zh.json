@@ -482,7 +482,7 @@
       },
       "rows": {
         "memory": {
-          "feature": "记忆系统 · 8 种类型、知识图谱、40+ 个可视化管理组件、27 源集成（9 类别）、Obsidian 导出、数据集导出、健康诊断",
+          "feature": "记忆系统 · 8 种类型、知识图谱、40+ 个可视化管理组件、27 源集成（9 类别）、Obsidian 导出、健康诊断",
           "hermes": "默认记忆上限 2,200 字符（MEMORY.md）",
           "openclaw": "3",
           "myrmAgent": "三层去重(Hash→Vector→LLM) + 三引擎行为推导(辩证偏好推理 + PreferenceStability稳定性追踪 + FrustrationDetector挫败→技能进化) + BM25/Vector/RRF三通道融合检索(7-Signal加权+MMR多样性) + 查询侧时间窗硬过滤(「上周聊的」类中英文时间标记自动推导→存储层剪枝，纯本地正则微秒级零成本，旧时段记忆绝不串扰回答) + 跨引擎精排门(Top-N语义精排把真正相关的顶到最前+超时/异常自动降级保原序，精排坏了检索照常出结果) + Auto Dreaming 异步固化 + 知识图谱增强检索 + L1 画像注入 + memory×3 HIGH_PRIORITY 层 eager + unified memory_search_tool(corpus=memory/wiki/sessions/all) + sessions **opt-in default off**（按需开启，Evidence N 可核对）+ **无痕模式全记忆关闭** + **新用户默认开启记忆** + **多Agent记忆隔离Scope Boundary**（全局记忆与Agent指令冲突时自动确保Agent人设优先）+ **沙箱与编码能力智能体 L3 写入安全门控**（Shell 工具、外部 CLI 或声明了沙箱/编码能力 → 淘汰阶段跳过工具结果提取，临时编译报错与调试痕迹不会沉淀为长期记忆）+ **隐式纠正自动检测**（两阶段：regex零成本快筛+LLM隐式矛盾深度检测→结构化纠正提案→Governance审批队列+SharedContext跨Agent同步）+ **显式记忆5种操作**（对话中自然语言直接add/update/delete/correct/rate——Agent原生理解+纠正链降级+HITL审批）+ **记忆矛盾主动通知**（LLM跨会话矛盾检测→智能路由→前端实时通知+4种交互裁决+低风险24h Guardian自动解决（高风险≥0.9 必须人工裁决；重复冲突去重；元数据合并保留字段）+**冲突类型可辨识卡片**（semantic/episodic/procedural 在持久化、审计账本、前端 UI 全链路标识——一眼分辨事实冲突/经历冲突/流程冲突）+IM推送）+ **MemoryGuardian自适应维护**（健康6h/不健康2h自动调度+容量控制+预算感知+健康恢复）+ **记忆诊断可解释 + 遥测完整性闭环**（stream/persist 一致性、前端 `preflight`/`runtime_fallback` 来源解释、可选状态遥测上传）+ **存储层真分页**（Qdrant payload 索引排序 + DB 级 offset/limit + 标签过滤下推——万条记忆秒开）+ **Retrieval Sufficiency Guard**（深度搜索模式下的网页搜索与抓取：检索后LLM充分性评估+负面约束检测+自动建议补充搜索——复杂问题一次问到位不遗漏，简单问题零额外成本；Agent自主多轮深挖无需配置），真正越用越懂你 + **消息级记忆生命周期条**（Write→Extract→Recall 三阶段 SSE 实时 + extract 失败聊天内 Retry + Memory Insight Panel 内嵌） + **防自强化坍缩与身份三态蒸馏守卫(AntiDriftDistillationGuards)**（数字人自产消息永久物理阻断·告别回音壁画像坍缩+严格身份三态SELF/OTHER/UNCONFIRMED防止群聊冒认+监控告警Bot毫秒级前置过滤+真实语料子串证据链防虚假伪造，零LLM开销确定性守卫） + **零模型成本确定性行为特征测量体系**（24h工作日/周末双轨作息独立微直方图+P50/P90响应时延最近秩插值+Top-K高频协作者统计，SQLite纯数学算子毫秒级聚合0 Token消耗+单条消息级时区偏移自适应差旅零漂移+独立事务切片防429级联报废+双主题可视化看板开箱即用，彻底杜绝大模型计算时间戳差值的数字幻觉，把后台反思从 LLM 调用降为本地纯数学算子（0 Token 消耗）） + **全链路可信证据链溯源与上下文切片回放抽屉(EvidenceDrawer)**（单条记忆一键调出毛玻璃证据抽屉·就地抓取前后对话切片与原文黄色高亮·全自动敏感凭据脱敏遮蔽·支持一键误判标记与人工纠偏加锁防重算覆盖，0大模型调用毫秒级响应，彻底消除记忆黑盒与打断心流的页面跳转事故） + **Int8 逐行动态量化向量引擎**（逐行自适应缩放+L2严格归一化+单字节原地零拷贝内积计算，余弦误差低于 0.005（对比 float32），约 4x 物理内存压缩） + **确定性CJK Bigram双轨分词引擎**（单趟保序分词，严格档优先+单字放宽自动降级，无需编译任何C扩展插件，解决原生SQLite对中文双字词与单字词0命中的问题） + **跨任务置信分层**（情景记忆记录 strong/weak/shadow 置信分层与跨任务关系类别，可区分可复用参考与只读背景） + **反未来信息泄漏单向时序护盾**（存储层Qdrant Range Filter全面落地created_at<=until.isoformat时间上限硬拦截，在历史任务复盘、基线Benchmark评测和离线回放中严格封死未来知识逆向穿越，确保评估指标客观真实） + **工程四相位标签与失败尝试记录**（analyze/locate/edit/verify四相位结构化标注+失败尝试连同失败原因与负向教训一并存档） + **记忆演变历史时间线与纠正链**（详情面板直显每条记忆「合并次数徽标+时间戳|动作|摘要」审计脉络与「纠正了xxx」回链，事实如何演变完全透明可审计） + **稀疏语义突变引擎**（槽位级保留/覆盖/追加/移除就地合并，未变动槽位原样保留；值里的动作动词不会被误判为墓碑，兼容 C++ 命名空间、URL 冒号与中英文混排分号，合并纠正不调用 LLM） + **长程任务记忆经济学剖析器与三阶段开销治理看板**（构建/检索/注入三阶段时延与 Token 拆解+召回 ROI 四级评级+沉睡记忆归档与固定闭环+WebUI 记忆指挥中心 50 轮时序轨迹看板——**不声称固定降本比例**） + **MAGMA 三子图多集合并发反查与实体保真**（实体与因果图拓扑下钻时，同时并发反查情节与语义概念双集合，强类型保真还原，语义实体不丢失、不降级为情节记忆） · **本项相关测试 6,300+ 项**（server + harness，2026-10-21 实测口径：按测试函数计数，参数化用例更多）"
@@ -777,8 +777,8 @@
         },
         "cjkMigration": {
           "feature": "全量资产与会话零摩擦平滑迁移 · 换工具不丢记忆、规则与多轮历史",
-          "hermes": "hermes import-agent（官方插件）可导入 OpenClaw、Claude Code、Codex CLI、Cursor、Grok Bot 与 OpenBot 的配置：指令、技能、MCP 服务器、记忆；先出逐项计划，支持 --dry-run；未发现会话历史导入",
-          "openclaw": "openclaw migrate 可导入 Claude、Codex CLI 与 Hermes 的配置（工作区文件、记忆、技能、可选凭据），带计划预览、dry-run 与迁移前备份；Hermes 会话只归档供人工查看，不会加载",
+          "hermes": "hermes import-agent（官方插件）可导入 OpenClaw、Claude Code、Codex CLI、Cursor、Grok Bot 与 OpenBot 的配置：指令、技能、MCP 服务器、记忆；先出逐项计划，支持 --dry-run；hermes sessions import 可加载 Claude Code 与 Codex CLI 的会话历史",
+          "openclaw": "openclaw migrate 可导入 Claude、Codex CLI 与 Hermes 的配置（工作区文件、记忆、技能、可选凭据），带计划预览、dry-run 与迁移前备份；Hermes 会话只归档供人工查看，不会加载；openclaw sessions import 可加载 Claude Code、Codex、OpenCode 与 Pi 的会话转录",
           "myrmAgent": "多车道图形向导：本地版/桌面版自动发现本机的 Hermes、OpenClaw、Claude Code、Codex、Pi、PLUR 数据，云托管版上传压缩包即可识别 · Dry-run 预演/一键生效/原子回滚 · Claude Code/Codex 会话高保真转录解析 + 沙箱路径重锚（零 FileNotFoundError）+ 工具输出两阶段安全压缩 + 导入即刻一键续聊 · 提供商密钥：勾选一个选项，就把 Hermes 的 .env 里 20 家提供商的密钥存进设置（本地版/桌面版；不勾选则什么都不导入），放不进去的密钥（例如还没配置的多区域提供商）会在结果页按名称列出 · 诚实边界：Hermes 历史会话目前只能导入导出的 JSON/JSONL，Kanban 不自动迁移，登录态与 auth.json 里的密钥值不会被导入（这些密钥需重新填写）"
         },
         "workspaceRulesCompat": {
@@ -903,9 +903,9 @@
         },
         "datasetsExport": {
           "feature": "批量轨迹微调导出 · 标准三层追踪与因果重试透视",
-          "hermes": "支持",
+          "hermes": "支持：批量运行器输出 ShareGPT 格式的轨迹 JSONL，另有一个需主动开启的开关可按同样格式保存单次运行（成功与失败分文件保存）；trace 导出可上传到你自己的 Hugging Face 数据集",
           "openclaw": "/export-trajectory 导出已脱敏的单会话调试包（提示、工具、时间线、用量）；未发现微调数据集导出",
-          "myrmAgent": "原生 Event Log 三格式导出（ShareGPT/Alpaca/OpenAI JSONL）+ PII 自动脱敏 + 质量过滤 + 增量导出 + 文件下载 API · **标准三层追踪与因果重试透视**（甘特图精准分离模型思考与退避重试，零依赖启发式自动归因工具死循环与 Token 暴涨，异步非阻塞 Prompt Cache 全局雷达秒级折算省钱金额）"
+          "myrmAgent": "数据集导出管线已建成：三种格式（ShareGPT/Alpaca/OpenAI JSONL）+ 凭据遮蔽 + 对任务输入与最终回答做 PII 脱敏 + 质量过滤 + 增量导出 + 文件下载 API · 诚实边界：会话目前没有记录任务输入与最终回答，真实会话的导出结果暂时是空的 · **标准三层追踪与因果重试透视**（甘特图精准分离模型思考与退避重试，零依赖启发式自动归因工具死循环与 Token 暴涨，异步非阻塞 Prompt Cache 全局雷达秒级折算省钱金额）"
         },
         "agentSkills": {
           "feature": "AgentSkills.io / SKILL.md 兼容",

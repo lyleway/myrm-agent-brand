@@ -389,7 +389,7 @@ GET /api/v1/statistics/session/{session_id}/trace
 - **步骤级安全标签**：`security_audit` 决策（放行 / 拦截 / 风险标记，含原因与时间戳）通过 `tool_call_id` 精确附加到对应工具调用；找不到匹配工具调用的决策不会出现在追踪中
 - **准确的成败语义**：正常完成的步骤 `success: true`；失败步骤保留 `error` 并在回放中标红，运行中步骤琥珀色
 - **前端会话回放播放器**：WebUI 提供三窗格交互式播放器（对话视图 / 思维视图 / 检查器），支持进度条拖拽、变速播放、键盘导航、一键跳转错误 —— 工具步骤带安全裁决徽章（DENY/污染玫瑰红，放行琥珀色）
-- **数据集导出**：追踪可通过 `dataset_export` 管道批量导出为 ShareGPT/Alpaca/OpenAI JSONL 格式用于微调
+- **数据集导出**：`dataset_export` 管线把追踪转换为 ShareGPT/Alpaca/OpenAI JSONL 用于微调；会话目前没有记录任务输入与最终回答，所以在默认过滤条件下，真实会话的导出结果是空的
 
 ## 成长统计
 

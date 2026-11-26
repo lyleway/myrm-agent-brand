@@ -58,21 +58,20 @@ Enter batch mode to select multiple conversations at once:
 
 ## Export Conversations
 
-Export any conversation directly from the sidebar menu or the chat header export button with built-in client-side privacy redaction:
+Export any conversation directly from the sidebar menu or the chat header export button. Credentials are masked by default:
 
 - **Markdown** — Clean `.md` file preserving formatting and code blocks with redacted credentials.
 - **Self-contained HTML** — Single-file offline page with inlined CSS and no external CDN dependencies; features `@media print` dark-mode inversion (pure `#ffffff` background with `#000000` text) to eliminate paper ink waste. Links in the conversation stay clickable only when they point to `http(s)`, `mailto`, `tel`, or a relative address — anything else, such as a `javascript:` link, is shown as plain text — and text keeps at least a 4.5:1 contrast ratio in both light and dark themes.
 - **JSON** — Full structured messages, tool calls, and execution metadata for automated analysis or migration.
-- **High-Definition PNG Image** — Crisp Retina 2x full conversation screenshot powered by an in-memory `onclone` virtual DOM sandbox (zero offscreen DOM pollution, zero negative-coordinate blank screen clipping).
+- **PNG image** — A Retina 2x screenshot of a single message, taken from the message actions menu; credentials in its text are masked by default.
 - **Session Event Log Pack (.zip)** — Complete audit bundle with full message trajectory, artifacts, and an integrity `manifest.json` listing the SHA-256 digest of every archived file. The manifest sits in the same archive and is not signed, so it catches accidental changes, not forgery.
 
-### Client-Side Privacy Redaction
+### Secret Masking
 
-Toggle the "Redact Sensitive Information" checkbox in the export modal to sanitize your conversation before it leaves your machine:
+The export dialog has a "Redact sensitive secrets" checkbox, ticked by default. For the HTML, Markdown and JSON exports and for the Session Event Log Pack, the server masks credentials before the file is built. Single-message exports (Markdown, HTML, DOCX and PNG) mask credentials in the browser by default.
 
-- **Credentials & Keys**: OpenAI, Anthropic, JWT tokens, and PEM private key blocks are replaced with `[REDACTED_API_KEY]`, `[REDACTED_TOKEN]`, etc.
-- **Personal Information**: Phone numbers, citizen IDs, IPv4/IPv6 addresses, and email addresses are automatically masked.
-- **False-Positive Guard**: Legitimate URL paths, query parameters, UUIDs, and version numbers are preserved without accidental masking.
+- **What is masked**: API keys, access tokens, Bearer tokens, JWTs, PEM private key blocks, passwords and credentials in URL query strings. The server hides a short value as `***` and keeps the first and last characters of a long token; the browser replaces a match with a placeholder such as `[REDACTED_API_KEY]`.
+- **What is not masked**: names, phone numbers, ID numbers, IP addresses and email addresses stay as they are, and so does a password written inside a sentence. Artifact files inside a Session Event Log Pack are added as stored. Review the file before you share it.
 
 ### Diagnostic Information in Exports
 
@@ -86,7 +85,7 @@ Exported files automatically include metadata for debugging and workflow reprodu
 | **Tool Usage Stats** | Call count and total duration per tool |
 
 <Note>
-Sensitive information in tool arguments and chat content is client-side redacted before file generation, ensuring credentials never touch disk or external networks unmasked.
+Credentials in tool arguments and chat content are masked before the export file is created. Untick the checkbox only when you need the raw values.
 </Note>
 
 ### Print Conversation

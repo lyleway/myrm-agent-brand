@@ -219,11 +219,11 @@ Beyond chat commands, a full visual management system is available in Settings:
 
 - **Discover & search** — filterable skill marketplace with categories
 - **Import** — URL import, batch import, file upload
-- **Export & share** — ZIP packaging with SHA-256 integrity and PII auto-redaction
+- **Export & share** — ZIP packaging with SHA-256 integrity and export-time masking of credentials and home-directory paths
 - **Permissions** — granular permission approval and usage monitoring
 - **Versions** — full version history with one-click rollback
 - **Evolution tracking** — pending proposals, rejection audit, quality monitoring
-- **Sync** — cross-device synchronization via iCloud/Dropbox/NAS
+- **Sync** — cross-device sync protocol and scheduler; the host supplies the storage backend (none ships in the repository), so sync stays off until one is injected
 
 ## Skill Library
 
@@ -369,21 +369,22 @@ To resolve the evolutionary collapse problem where models over-fit to conservati
 
 ## Cross-Device Skill Sync & Privacy
 
-Myrm synchronizes skills **bidirectionally** across devices and applies **export-time PII redaction**.
+Myrm ships a skill sync protocol and scheduler, and masks secrets and home-directory paths when a skill is exported.
 
 **Sync architecture** (Protocol-driven, backend-agnostic):
 - **Pull-first strategy**: Remote changes apply before local pushes, preventing accidental overwrites
 - **SHA-256 incremental tracking**: Only changed skills transfer — no full-scan overhead
 - **Quality gate**: Skills must meet minimum thresholds (e.g., ≥3 executions, ≥70% success rate) before being shared
-- **Background auto-sync**: Runs during idle time via the IdleTask system — zero disruption to active work
-- **Plug-and-play backends**: Use iCloud Drive, Dropbox, or any NAS as the sync medium
+- **Background auto-sync**: Runs during idle time via the IdleTask system once a host registers it with `register_skill_sync_idle_handler`
+- **Bring your own backend**: The repository ships the protocol but no storage backend. A host injects a `SkillSyncProtocol` implementation, and sync stays off until it does
 
-**PII auto-redaction on export** — 10 categories detected and masked:
-- API keys (GitHub, Stripe, AWS, SendGrid, HuggingFace, Slack, Replicate, and more)
-- Environment variables, JSON secret fields, database connection strings
-- CLI flags, URL parameters, Telegram bot tokens, HTTP Authorization headers
-- PEM private keys, absolute file paths (with smart system-path exclusion)
-- Structured diff preview lets users review and selectively override each redaction
+**Secret masking on export** — 12 kinds of findings are detected and masked:
+- API tokens (GitHub, Stripe, AWS, SendGrid, HuggingFace, Slack, Replicate, and more)
+- Environment variables and config assignments, JSON secret fields, database connection strings, URL credentials
+- CLI secret flags, URL secret parameters, Telegram bot tokens, HTTP Authorization headers
+- PEM private keys and home-directory paths on macOS, Linux and Windows
+- Structured diff preview lets users review and selectively override each finding
+- Personal information such as names, emails and phone numbers is not detected
 
 **Import security**: Every imported skill is scanned by `SandboxValidator` before activation — malicious code never reaches your workspace.
 

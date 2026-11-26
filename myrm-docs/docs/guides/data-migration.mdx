@@ -199,12 +199,13 @@ Export your Myrm memories as a structured JSON archive (`myrm_memory_archive` fo
 
 ### Dataset Export
 
-Export conversation data in training-ready formats:
+Export conversation traces as ShareGPT, Alpaca or OpenAI chat JSONL:
 
-- **ShareGPT**: Standard fine-tuning format
-- **PII Redaction**: Optionally strip personal information
+- **Credential masking and PII redaction**: credentials are always masked; personal information is redacted by default, in the task input and the final answer only
 - **Quality Filtering**: Min turns, min content length, success-only
-- **Incremental**: Export only new data since last export
+- **Incremental**: Export only sessions that were not exported before
+
+Sessions do not yet record the task input and the final answer, so with the default filter an export of real sessions comes out empty. See [Dataset Export](/core-concepts/memory-system) in the memory system guide.
 
 ## Data Root Path Migration Wizard & Storage Governance
 
