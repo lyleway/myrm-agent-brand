@@ -453,6 +453,10 @@ Receive critical alerts even after closing your browser — no native app requir
 
 When the PWA is closed or backgrounded, the server sends push notifications via the W3C Web Push standard (VAPID). This covers scenarios where IM channels are not configured or the user simply wants browser-native alerts.
 
+<Warning>
+In the current release the server cannot send Web Push notifications: it fails to read its own generated VAPID key when it sends, so nothing reaches the browser. The setup below takes effect once a fix ships; until then, use an IM channel for alerts while you are away.
+</Warning>
+
 ### Supported Events
 
 | Event | Example |
@@ -816,7 +820,7 @@ Each topic can be independently configured via **Settings → Channel Routing**:
 
 1. Message arrives on IM channel → Agent generates a reply
 2. Reply is intercepted and stored as an `ApprovalRecord` (not sent)
-3. Reviewer sees the draft in the WebUI Approval Drawer or in the chat notification (Approve / Deny buttons on Telegram, the `/draft approve <code>` and `/draft reject <code>` commands on other channels)
+3. Reviewer sees the draft in the WebUI Approval Drawer or in the chat notification (Approve / Deny buttons on Telegram when you run Myrm yourself, the `/draft approve <code>` and `/draft reject <code>` commands on other channels)
 4. **Approve** → message is sent to the channel
 5. **Reject** → message is discarded
 6. **Timeout** → configurable auto-send or auto-reject

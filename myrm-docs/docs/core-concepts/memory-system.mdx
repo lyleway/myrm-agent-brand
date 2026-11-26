@@ -623,14 +623,18 @@ Myrm never lets "memory will be lost on restart" be a silent surprise. By defaul
 
 ## Dataset Export
 
-Export your conversation traces as industry-standard fine-tuning datasets — directly from the Settings page.
+Export your conversation traces as fine-tuning datasets from the Settings page.
 
-- **3 output formats**: ShareGPT, Alpaca, OpenAI JSONL — compatible with LLaMA-Factory, Alpaca-LoRA, and OpenAI Fine-tuning API
-- **12-category PII redaction**: phone, email, ID card, bank card, passport, address, SSN, and more — type-tagged placeholders preserve structure while removing sensitive data
-- **Quality filtering**: only export successful, substantive conversations (configurable success requirement, minimum turns, content length)
-- **Content deduplication**: SHA-256 hashing eliminates duplicate samples automatically
-- **Incremental export**: state tracking skips already-exported sessions on subsequent runs
-- **Zero runtime cost**: pure local file processing, no LLM calls, no performance impact
+<Warning>
+Sessions do not yet record the task input and the final answer, so with the default quality filter (at least 50 characters of input plus answer) an export of real sessions comes out empty, and loosening the filter keeps only the tool-call turns. The pipeline is built; the data feeding it is not complete.
+</Warning>
+
+- **3 output formats**: ShareGPT, Alpaca and OpenAI chat JSONL. The OpenAI output carries no ids linking tool calls to tool messages, so check it against your trainer before use.
+- **Credential masking and PII redaction**: credentials are always masked in the task input, the final answer and the tool-call fields (arguments, output summary, error). Personal information (phone numbers, emails, ID numbers, bank cards, IBANs, passports, addresses and more) is redacted by default, in the task input and the final answer only, with type-tagged placeholders that keep some structure: a phone number keeps its first 3 and last 4 digits, an email its domain, a card number its last 4 digits. The tool-call fields are not scanned for personal information.
+- **Quality filtering**: successful, substantive conversations by default (configurable success requirement, minimum turns, content length)
+- **Exact-duplicate removal**: a SHA-256 hash over the whole sample, session metadata included, drops identical samples; the same task run in two sessions is kept twice
+- **Incremental export**: state tracking skips sessions that were already exported
+- **Local processing**: no LLM calls
 
 ## Privacy-safe Rule Sharing
 

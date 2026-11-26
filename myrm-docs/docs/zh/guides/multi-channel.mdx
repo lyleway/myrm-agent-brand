@@ -392,6 +392,10 @@ Agent 在线程中回复后，**GroupFollowUpTracker** 自动激活该线程（T
 
 当 PWA 关闭或退到后台时，服务器通过 W3C Web Push 标准（VAPID）发送推送通知。覆盖未配置 IM 渠道或只想用浏览器原生告警的场景。
 
+<Warning>
+当前版本中服务器无法发送 Web Push 通知：发送时读取不了自己生成的 VAPID 密钥，推送到不了浏览器。下面的设置要等修复发布后才会生效；在此之前，离开电脑时请用 IM 渠道接收告警。
+</Warning>
+
 ### 支持的事件类型
 
 | 事件 | 示例 |
@@ -742,7 +746,7 @@ curl -X POST https://your-server/v1/chat/completions \
 
 1. IM 渠道收到消息 → Agent 生成回复
 2. 回复被拦截为 `ApprovalRecord`（不直接发送）
-3. 审核人在 WebUI 审批抽屉或聊天通知中查看草稿（Telegram 带批准/拒绝按钮，其他渠道列出 `/draft approve <code>`、`/draft reject <code>` 命令）
+3. 审核人在 WebUI 审批抽屉或聊天通知中查看草稿（自行运行 Myrm 时 Telegram 带批准/拒绝按钮，其他渠道列出 `/draft approve <code>`、`/draft reject <code>` 命令）
 4. **批准** → 消息发送到渠道
 5. **拒绝** → 消息被丢弃
 6. **超时** → 按配置自动发送或自动丢弃

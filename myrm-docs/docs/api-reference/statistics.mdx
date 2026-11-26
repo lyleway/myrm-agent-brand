@@ -389,7 +389,7 @@ GET /api/v1/statistics/session/{session_id}/trace
 - **Step-level security labels**: `security_audit` decisions (allow / deny / risk-flagged, with reason and timestamp) are attached to the exact tool call via `tool_call_id`; a decision with no matching tool call is left out of the trace
 - **Accurate success semantics**: normally completed steps report `success: true`; failed steps keep `error` and are painted red in replay, running steps amber
 - **Frontend Session Replay Player**: The WebUI provides a three-pane interactive player (Chat View / Mind View / Inspector) with scrubber, playback speed control, keyboard navigation, and jump-to-error — tool steps carry security-verdict badges (rose for DENY/tainted, amber for allowed-with-context)
-- **Dataset export**: Traces can be batch-exported to ShareGPT/Alpaca/OpenAI JSONL format for fine-tuning via the `dataset_export` pipeline
+- **Dataset export**: The `dataset_export` pipeline converts traces to ShareGPT/Alpaca/OpenAI JSONL for fine-tuning; sessions do not yet record the task input and the final answer, so with the default filter an export of real sessions comes out empty
 
 ## Growth Statistics
 
