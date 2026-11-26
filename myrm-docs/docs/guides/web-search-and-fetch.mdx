@@ -1,6 +1,6 @@
 ---
 title: Web Search & Fetch
-description: Built-in web_search and web_fetch — multi-engine search, 3-tier fetch, and content filtering that keeps junk out of your Agent context.
+description: Built-in web_search and web_fetch — multi-engine search, local HTTP fetch with optional remote fallback, and content filtering that keeps junk out of your Agent context.
 ---
 
 # Web Search & Fetch
@@ -13,7 +13,7 @@ Passing raw search snippets or full HTML into the model wastes tokens and hurts 
 
 ```
 Query → multi-engine search → merge + dedup (round-robin across questions) → top results
-URL   → 3-tier fetch → DOM prune → (optional) BM25+vector+Reranker → clean text
+URL   → HTTP fetch (+ optional L4 fallback) → DOM prune → (optional) BM25+vector+Reranker → clean text
 ```
 
 **Result:** Fewer tokens when reading pages (DOM pruning in `web_fetch`), $0/month local operation.
@@ -178,19 +178,18 @@ Beyond generic web search, Myrm ships a built-in **x-live-search** skill wired d
 
 ## Web Fetch
 
-### 3-Tier Architecture
+### Fetch Architecture
 
-| Tier | Speed | Use case |
-|------|-------|----------|
-| L1 HTTP | Fastest | Static pages, APIs |
-| L2 Browser | Slower (launches a browser page) | JavaScript-rendered pages |
-| L3 Stealth | Slowest (stealth browser session) | Cloudflare, anti-bot sites |
+| Tier | Engine | Use case |
+|------|--------|----------|
+| L1 HTTP | `curl_cffi` (direct, bounded transfer + `CURLOPT_RESOLVE` pinning) | Static pages, APIs, PDFs/Office, YouTube/Bilibili/WeChat/X fast-paths |
+| L4 Remote Fallback (opt-in) | Jina Reader / Firecrawl v2 (cloud or self-hosted) | Pages that fail local HTTP fetch (default OFF) |
 
-A per-domain **tier breaker** skips a tier once a higher tier has repeatedly succeeded where it failed on the same site, and re-probes it periodically.
+Explicit site blocks (HTTP 403/429, `cf-mitigated: challenge`, `x-amzn-waf-action: challenge`, HTTP 202 WAF script shells) are classified as `blocked` and emit explicit stop guidance rather than retrying via stealth browsers or proxies. Interactive or login-required browser workflows live in the separate [Browser Automation](/guides/browser-automation) tool.
 
 ### Optional L4 Remote Fallback (Default OFF)
 
-When L1–L3 all fail, you can **opt in** to a remote reader fallback (Settings → Search → **Web Fetch Remote Escalation**):
+When local HTTP fetch fails, you can **opt in** to a remote reader fallback (Settings → Search → **Web Fetch Remote Escalation**). Enabling remote fallback sends the target URL to the configured remote provider (URLs leave your local machine):
 
 | Provider | Role |
 |----------|------|
@@ -200,16 +199,16 @@ When L1–L3 all fail, you can **opt in** to a remote reader fallback (Settings 
 **Firecrawl v2 highlights:**
 
 - **Zero-config start** — works without an API key; Firecrawl's free tier gives you 1,000 requests/month
-- **Custom API Base** — point to your own self-hosted Firecrawl instance for enterprise privacy or higher throughput
+- **Custom API Base** — point to your own self-hosted Firecrawl instance; non-HTTPS or private/loopback endpoints require explicit network-isolation confirmation, and cloud metadata addresses are always blocked
 - **One-click verify** — the Settings UI tests connectivity against your configured endpoint (including self-hosted)
 
 **Design guarantees:**
 
 - **Default OFF** — no extra Turn1 tools, prompt cache unchanged
 - **Per-session cap** (1–50) — prevents runaway remote billing
-- **SSRF guard** before any remote call
+- **SSRF & endpoint policy guard** — validates both target URLs and custom provider endpoints (with connect-time IP pinning and response content validation)
 - **No built-in bulk crawl** — use search+fetch+browser locally, or Firecrawl MCP for site-wide indexing
-- **Plane deny switch** — `MYRM_WEB_FETCH_ESCALATION=denied` for enterprise hard blocks
+- **Plane deny switches** — `MYRM_WEB_FETCH_ESCALATION=denied` for enterprise hard blocks, `MYRM_WEB_FETCH_CUSTOM_API_BASE_DISABLED=true` to disable custom Firecrawl endpoints
 
 Myrm keeps **local-first**, supports keyless free-tier out of the box, and treats cloud as an explicit, capped last resort.
 
@@ -219,21 +218,15 @@ Myrm keeps **local-first**, supports keyless free-tier out of the box, and treat
 
 **Transparent Fallback:** When a primary provider fails and falls back to your configured backup, you receive a real-time notification in the chat — never a silent switch.
 
-When a proxy is configured, L2/L3 automatically enable **DNS over HTTPS (DoH)** — DNS queries are encrypted so ISPs and network administrators cannot see which sites you visit. Zero configuration, zero performance overhead.
-
-### Ad/Tracker Domain Blocking
-
-L2 and L3 automatically block **3500+ known advertising and tracking domains** at the network level (Peter Lowe's curated list). Ad scripts never load — pages render faster, DOM stays clean, and token consumption drops. Zero configuration, enabled by default in standard mode.
-
 ### Site Blocklist
 
-A site on your blocklist (**Settings → Security**, or per agent under **Agent → Security**) is refused by `web_fetch`: the call fails with the reason in chat, and so does a redirect that leads to a listed host. The HTTP tier checks every hop before requesting it; the browser tiers check the URL they were given and the page they ended on. The list is read on every call, so an edit applies from the next turn. The allowlist does not limit `web_fetch`; [Browser Automation](/guides/browser-automation) covers both lists.
+A site on your blocklist (**Settings → Security**, or per agent under **Agent → Security**) is refused by `web_fetch`: the call fails with the reason in chat, and so does a redirect that leads to a listed host. The HTTP tier checks every hop before requesting it. The list is read on every call, so an edit applies from the next turn. The allowlist does not limit `web_fetch`; [Browser Automation](/guides/browser-automation) covers both lists (along with browser-layer DoH and ad/tracker blocking).
 
 ### fetch_and_extract (Smart Extraction)
 
 When semantic search is enabled and **Reranking** is turned on in **Settings → Default Model → Retrieval Enhancement**, `web_fetch` supports **fetch_and_extract**:
 
-1. 3-tier crawl (HTTP → Browser → Stealth)
+1. Local HTTP fetch (+ optional L4 remote fallback)
 2. Chunk page content
 3. **BM25 + vector hybrid retrieval** narrows large chunk sets in memory (50 chunks or fewer by default skip straight to reranking)
 4. Reranker re-ranking → top relevant passages only
@@ -244,17 +237,17 @@ Unlike LLM-based page summarization, this is **zero-LLM local filtering**.
 
 Before text enters the Agent context:
 
-1. **DOM pruning** — removes nav, ads, footer, sidebar
-2. **HTML → Markdown** — structured, LLM-friendly
+1. **DOM pruning** — removes nav, ads, footer, sidebar, and multi-language switcher link walls (preserving translation-index pages), using iterative traversal so deeply nested pages never hit recursion limits
+2. **HTML → Markdown** — runs off the main event loop on a dedicated conversion thread, fails closed on conversion errors (never leaking error text as page content), and reuses raw Markdown for long L1 static pages
 3. **Full-content delivery** — pages share one character budget and long pages are cut head and tail; the complete text is saved so the omitted parts can be read back by line range, and a page whose source hit the fetch size limit is named at the end of the result
 4. **Binary routing** — PDFs parsed separately (no garbled HTML)
 5. **YouTube fast-path** — auto-detects YouTube URLs, extracts timestamped subtitles directly via API; falls back to HTML fetcher if transcript unavailable
-6. **Bilibili fast-path** — auto-detects Bilibili video URLs, extracts timestamped subtitles via public API (view + player); supports AI-generated subtitles with SessionVault cookies; falls back to browser crawl if unavailable
+6. **Bilibili fast-path** — auto-detects Bilibili video URLs, extracts timestamped subtitles via public API (view + player); supports AI-generated subtitles with SessionVault cookies; falls back to HTTP/L4 fetch if unavailable
 
 ### Caching
 
 - Request coalescing (concurrent same-URL = one fetch)
-- Stale-While-Revalidate
+- 15-minute freshness window (expired entries synchronously revalidate or refetch; `Cache-Control: no-store` responses are never cached)
 - ETag / Last-Modified conditional requests
 - Known tracking parameters (`utm_*`, `fbclid`, `gclid` and more) stripped from URLs
 
@@ -279,7 +272,7 @@ The `/research` route (**More → Research** in the sidebar) provides a dedicate
 |---|:---:|
 | Built-in search | ✅ |
 | Multi-query merge + dedup | ✅ round-robin + URL/content dedup |
-| Built-in fetch | ✅ 3-tier local + L4 Firecrawl v2 keyless |
+| Built-in fetch | ✅ Local HTTP (`curl_cffi`) + optional L4 Firecrawl v2 keyless |
 | Vector extract mode | ✅ fetch_and_extract |
 | DOM pruning | ✅ |
 | Chinese search | ✅ SearxNG+Baidu |
@@ -303,7 +296,7 @@ The `/research` route (**More → Research** in the sidebar) provides a dedicate
 
 | | Myrm |
 |---|------|
-| web_fetch out of box | ✅ **Local 3-tier + L4 Firecrawl v2 keyless**, no API key needed |
+| web_fetch out of box | ✅ **Local HTTP + optional L4 Firecrawl v2 keyless**, no API key needed |
 | web_search out of box | ✅ GUI one-click local SearXNG |
 | Smart long-page extract | ✅ fetch_and_extract (BM25+vector+Reranker) |
 

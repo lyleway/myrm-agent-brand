@@ -36,7 +36,7 @@ export function buildMarketingNavLinks(
     { href: `${prefix}#deploy`, label: t('nav.deploy') },
     { href: getDocsUrl('/', docsLocale), label: t('nav.docs'), external: true },
     {
-      href: 'https://github.com/Pursue-LLL/myrm-agent',
+      href: 'https://github.com/lyleway/myrm-agent',
       label: t('nav.openSource'),
       external: true,
       icon: 'github',

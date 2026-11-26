@@ -51,10 +51,10 @@ export const LOCAL_INSTALL_SCRIPT_PS1_URL = 'https://myrmagent.ai/install.ps1';
 
 /** Raw GitHub fallback (same script as LOCAL_INSTALL_SCRIPT_URL). */
 export const LOCAL_INSTALL_SCRIPT_RAW =
-  'https://raw.githubusercontent.com/Pursue-LLL/myrm-agent/main/scripts/install-remote.sh';
+  'https://raw.githubusercontent.com/lyleway/myrm-agent/main/scripts/install-remote.sh';
 
 export const LOCAL_INSTALL_SCRIPT_PS1_RAW =
-  'https://raw.githubusercontent.com/Pursue-LLL/myrm-agent/main/scripts/install-remote.ps1';
+  'https://raw.githubusercontent.com/lyleway/myrm-agent/main/scripts/install-remote.ps1';
 
 export function getLocalInstallOneliner(): string {
   return `curl -fsSL ${LOCAL_INSTALL_SCRIPT_URL} | bash`;

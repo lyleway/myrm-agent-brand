@@ -1,6 +1,6 @@
 /**
  * [INPUT]
- * - NEXT_PUBLIC_GITHUB_RELEASE_REPO 环境变量（默认 Pursue-LLL/myrm-agent）
+ * - NEXT_PUBLIC_GITHUB_RELEASE_REPO 环境变量（默认 lyleway/myrm-agent）
  *
  * [OUTPUT]
  * - Desktop release manifest parsing, platform detection, embedded/live fetch, file size formatting
@@ -10,7 +10,7 @@
  */
 
 export const DESKTOP_RELEASE_REPO =
-  process.env.NEXT_PUBLIC_GITHUB_RELEASE_REPO ?? 'Pursue-LLL/myrm-agent';
+  process.env.NEXT_PUBLIC_GITHUB_RELEASE_REPO ?? 'lyleway/myrm-agent';
 
 export const EMBEDDED_RELEASE_PATH = '/desktop-release.json';
 

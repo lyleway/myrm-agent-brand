@@ -1,6 +1,6 @@
 # Contributing to myrm-agent-brand
 
-This **closed-source** repository hosts the public marketing website and product documentation for [Myrm Agent](https://github.com/Pursue-LLL/myrm-agent). The MIT-licensed application (server, WebUI, desktop) lives in the main product repo, not here.
+This **closed-source** repository hosts the public marketing website and product documentation for [Myrm Agent](https://github.com/lyleway/myrm-agent). The MIT-licensed application (server, WebUI, desktop) lives in the main product repo, not here.
 
 | Package | What to change |
 | --- | --- |

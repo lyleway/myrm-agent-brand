@@ -2,7 +2,7 @@
 
 闭源品牌与文档仓：Myrm 营销官网（Next.js）与产品文档（Mintlify），分目录维护、分托管发布。
 
-**与主产品关系**：本仓闭源；MIT 开源 Agent 产品（server + WebUI + desktop）在 [Pursue-LLL/myrm-agent](https://github.com/Pursue-LLL/myrm-agent)。本仓仅含对外官网与文档。贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+**与主产品关系**：本仓闭源；MIT 开源 Agent 产品（server + WebUI + desktop）在 [lyleway/myrm-agent](https://github.com/lyleway/myrm-agent)。本仓仅含对外官网与文档。贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 | 包 | 职责 | 本地开发 | 线上 |
 | --- | --- | --- | --- |

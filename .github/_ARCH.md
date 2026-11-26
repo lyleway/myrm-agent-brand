@@ -23,4 +23,4 @@
 
 - [myrm-website/scripts/_ARCH.md](../myrm-website/scripts/_ARCH.md) — 构建/校验/分形门禁脚本
 - [ARCHITECTURE.md](../ARCHITECTURE.md) — Cloudflare Pages 发布 SSOT
-- 公开仓库 `Pursue-LLL/myrm-agent` — `brand-check.yml` 把它浅克隆到检出目录旁，`validate:claims`、`validate:symbols` 与 `validate:product-links` 据此对照代码
+- 公开仓库 `lyleway/myrm-agent` — `brand-check.yml` 把它浅克隆到检出目录旁，`validate:claims`、`validate:symbols` 与 `validate:product-links` 据此对照代码

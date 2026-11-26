@@ -259,7 +259,7 @@ export default function LandingEditorial() {
                 <ArrowRight02Icon className="h-3.5 w-3.5" />
               </Link>
               <a
-                href="https://github.com/Pursue-LLL/myrm-agent"
+                href="https://github.com/lyleway/myrm-agent"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-[13px] ed-mono tracking-wide transition-opacity hover:opacity-80"

@@ -516,8 +516,8 @@ When ingesting URLs into the Wiki, Myrm routes all links through the **CrawlEngi
 
 - **YouTube videos** — subtitles are automatically extracted (10+ languages supported). The wiki stores searchable text, not raw HTML.
 - **Bilibili videos** — subtitle extraction via direct API, no DOM parsing needed.
-- **WeChat articles** — multi-tier fetcher automatically handles anti-crawl protections (HTTP → browser → stealth mode progressive degradation).
-- **Regular web pages** — CrawlEngine adaptively selects the optimal fetching strategy; JS-rendered pages are automatically upgraded to the browser engine.
+- **WeChat articles** — dedicated WeChat extractor with HTTP fetch and optional remote reader fallback.
+- **Regular web pages** — local HTTP fetch with DOM pruning and clean Markdown conversion, plus optional configured remote reader fallback (Jina / Firecrawl); interactive or login-gated pages are handled by the separate browser tool.
 - **Honest failure** — if nothing readable can be fetched (a missing page, a blocked or unreachable address, a file that cannot be read), the import fails with a clear reason. Nothing is written, and a source that was already imported is never overwritten with empty content. In Settings, the links that failed stay in the import box together with the reason, so you can fix and retry them.
 
 Users simply share a link with the Agent and say "import this" — the system automatically identifies the URL type and selects the optimal extraction method.
@@ -526,7 +526,7 @@ Users simply share a link with the Agent and say "import this" — the system au
 
 When ingesting documents into the Wiki, Myrm automatically selects the optimal parsing strategy:
 
-- **Text-rich PDFs** — extracted via pdfplumber with parallel processing, bookmark injection, and font-based heading detection.
+- **Text-rich PDFs** — extracted sequentially via pdfplumber with relative word-spacing tolerance, GoTo/named-destination bookmark injection, and font-based heading fallback when outlines are absent.
 - **Scanned PDFs** — pages are rendered as PNG images and read by the **local RapidOCR engine** (CJK-native, no cloud or vision-model dependency), then reassembled into searchable text. A vision model becomes a fallback option only when OCR is unavailable.
 - **Mixed PDFs** — a document whose typed pages sit alongside scanned ones is judged **per page** rather than by a whole-document character count, so the scanned pages are OCR'd instead of being classed as "has text" and skipped. Pages the parser could not read are reported explicitly, so the knowledge base never implies coverage it does not have.
 - **Hybrid PDFs** — text is extracted normally while embedded charts and photos are also captured and filtered through the smart image ablation filter (removes UI noise, logos, decorative elements).

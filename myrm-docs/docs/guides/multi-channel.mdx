@@ -169,7 +169,7 @@ Connect in **Settings → Channels → Slack** — paste your Bot Token (and App
 |---------|----------------------|
 | **Professional-looking replies** | Agent markdown is auto-converted to Slack mrkdwn — bold, links, and strike-through render correctly, including CJK text next to formatting markers |
 | **Live streaming** | Replies update in place with a typing indicator — no flood of partial messages |
-| **Interactive approvals** | Approve / Deny buttons on Block Kit cards; thread-aware context so long tasks stay organized |
+| **Interactive approvals** | Approve / Deny buttons under the prompt when you run Myrm yourself (a cloud-hosted instance lists the answers as text); thread-aware context so long tasks stay organized |
 | **GUI setup** | Full config panel with connection test, thread options, and SaaS ingress guidance |
 
 > **Honest boundary**: Hermes offers an optional rich-blocks mode that turns very long markdown (tables, headers) into native Slack layout blocks. Myrm today focuses on reliable mrkdwn + interactive buttons — enough for day-to-day team chat. Complex table layouts may fall back to monospace formatting.
@@ -763,7 +763,7 @@ When controlling your agent remotely via IM channels, high-risk tool calls (file
 ### How It Works
 
 1. Agent encounters a dangerous tool call
-2. A message with approve/deny buttons is sent to your IM channel
+2. A message is sent to your IM channel with Approve / Deny buttons where the channel has them, and the answers to type everywhere else
 3. You approve, reject, or use batch commands
 4. Agent resumes or halts based on your decision
 
@@ -778,15 +778,17 @@ When controlling your agent remotely via IM channels, high-risk tool calls (file
 | Batch | `/batch a,d,a` (approve, deny, approve) |
 | Chinese | `同意`, `拒绝`, `是`, `不` |
 
-### Interactive Buttons (ActionButton)
+### Interactive Buttons
 
-On channels that support interactive elements (Telegram InlineKeyboard, Slack Block Kit, Feishu cards, MS Teams Adaptive Cards), approval prompts include native **Approve / Deny buttons**. Clicking a button:
+When you run Myrm yourself (desktop app, CLI or your own server), the approval prompt on Telegram, Slack, Feishu and LINE carries **Approve / Deny** quick-reply buttons; tapping one sends the same answer as typing `/approve` or `/deny`. Everywhere else the prompt lists those answers as text you can send: on every other channel, and on a cloud-hosted instance for Telegram, Slack, Feishu and Discord too, because replies on those four channels leave as plain text.
+
+An approval that the approval registry raises itself (for example a held channel reply) gets a native decision button on **Telegram only**, and only when you run Myrm yourself. Tapping it:
 
 1. Resolves the approval in the database (PENDING-only — duplicate clicks are safely ignored)
 2. Edits the original message to show the outcome (e.g. "Approved by alice")
-3. Resumes the interrupted agent automatically
+3. Resumes the interrupted agent automatically, when one is waiting
 
-This works alongside WebUI approval — both paths lead to the same persistent record.
+On the other channels that card points you to the app, and a held reply also names its `/draft` commands. Every path leads to the same persistent record as a WebUI approval.
 
 ### Security
 
@@ -814,7 +816,7 @@ Each topic can be independently configured via **Settings → Channel Routing**:
 
 1. Message arrives on IM channel → Agent generates a reply
 2. Reply is intercepted and stored as an `ApprovalRecord` (not sent)
-3. Reviewer sees the draft in WebUI Approval Drawer or IM ActionButton
+3. Reviewer sees the draft in the WebUI Approval Drawer or in the chat notification (Approve / Deny buttons on Telegram, the `/draft approve <code>` and `/draft reject <code>` commands on other channels)
 4. **Approve** → message is sent to the channel
 5. **Reject** → message is discarded
 6. **Timeout** → configurable auto-send or auto-reject
@@ -822,7 +824,7 @@ Each topic can be independently configured via **Settings → Channel Routing**:
 ### Review Channels
 
 - **WebUI Approval Drawer**: Shows the original customer message, AI-generated draft, channel/topic info
-- **IM ActionButtons**: Approve/Deny buttons on the approval notification in the channel
+- **Chat notification**: on Telegram (when you run Myrm yourself) Approve / Deny buttons; on other channels the notification names the `/draft approve <code>` and `/draft reject <code>` commands
 
 ### Use Cases
 
@@ -952,7 +954,8 @@ When controlling your AI companion remotely from mobile IM channels, high-privil
 
 - **Non-blocking Async Concurrency**: Completely immune to single-file `fcntl.flock` deadlocks.
 - **Adaptive Multi-Modal Card Interfaces**:
-  - **Feishu / Telegram / Slack**: Delivers interactive cards with native `ActionButton` elements (`✅ Approve` / `❌ Deny`) directly in your chat stream;
+  - **Telegram**: When you run Myrm yourself, delivers the approval card with native `✅ Approve` / `❌ Deny` buttons directly in your chat stream (a cloud-hosted instance sends plain text);
+  - **Slack / Feishu / LINE**: When you run Myrm yourself, the prompt for a tool call shows quick-reply buttons for the same answers; other approval cards point you to the app;
   - **WeChat / iMessage / SMS**: Seamlessly degrades to text command parsing (`/approve`) and Apple Watch Tapback 👍 emoji gestures.
 - **Multi-Client Real-Time Sync**: Approvals resolved on your phone instantly push updates to WebUI (`CronJobCard`) and Desktop via SSE/WebSocket without manual page refreshes.
 

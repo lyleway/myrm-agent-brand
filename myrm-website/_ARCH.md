@@ -34,7 +34,7 @@ Next.js 静态导出营销站（Cloudflare Pages → `myrmagent.ai`）。双页�
 
 ## 模块依赖
 
-- 桌面 release：`src/lib/desktop-release.ts` → GitHub `Pursue-LLL/myrm-agent` Releases
+- 桌面 release：`src/lib/desktop-release.ts` → GitHub `lyleway/myrm-agent` Releases
 - 文档 slug 契约：`scripts/validate-docs-slugs.ts` ↔ `myrm-docs/`
 - SaaS 跳转：`deploy-mode` 类 URL 与 `app.myrmagent.ai`
 

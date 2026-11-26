@@ -35,7 +35,7 @@
 
 | 变量 | 默认 |
 |------|------|
-| `NEXT_PUBLIC_GITHUB_RELEASE_REPO` | `Pursue-LLL/myrm-agent` |
+| `NEXT_PUBLIC_GITHUB_RELEASE_REPO` | `lyleway/myrm-agent` |
 
 ## 构建
 
