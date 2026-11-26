@@ -742,7 +742,7 @@ curl -X POST https://your-server/v1/chat/completions \
 
 1. IM 渠道收到消息 → Agent 生成回复
 2. 回复被拦截为 `ApprovalRecord`（不直接发送）
-3. 审核人在 WebUI 审批抽屉或聊天通知中查看草稿（Telegram 带批准/拒绝按钮，其他渠道列出 `/draft approve <code>`、`/draft reject <code>` 命令）
+3. 审核人在 WebUI 审批抽屉或聊天通知中查看草稿（自行运行 Myrm 时 Telegram 带批准/拒绝按钮，其他渠道列出 `/draft approve <code>`、`/draft reject <code>` 命令）
 4. **批准** → 消息发送到渠道
 5. **拒绝** → 消息被丢弃
 6. **超时** → 按配置自动发送或自动丢弃

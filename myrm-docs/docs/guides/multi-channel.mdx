@@ -816,7 +816,7 @@ Each topic can be independently configured via **Settings → Channel Routing**:
 
 1. Message arrives on IM channel → Agent generates a reply
 2. Reply is intercepted and stored as an `ApprovalRecord` (not sent)
-3. Reviewer sees the draft in the WebUI Approval Drawer or in the chat notification (Approve / Deny buttons on Telegram, the `/draft approve <code>` and `/draft reject <code>` commands on other channels)
+3. Reviewer sees the draft in the WebUI Approval Drawer or in the chat notification (Approve / Deny buttons on Telegram when you run Myrm yourself, the `/draft approve <code>` and `/draft reject <code>` commands on other channels)
 4. **Approve** → message is sent to the channel
 5. **Reject** → message is discarded
 6. **Timeout** → configurable auto-send or auto-reject
