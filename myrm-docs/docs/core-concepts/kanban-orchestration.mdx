@@ -69,7 +69,7 @@ The badge is a count, not a link: it does not jump to the review column. Reminde
     On server restart, tasks that were running when the process exited are reset to ready at boot — no waiting for timeout cycles. Combined with persistent storage, long-running tasks survive crashes.
   </Card>
   <Card title="Goal Mode" icon="bullseye">
-    Enable Goal Mode on any task card for autonomous multi-turn execution. The agent works iteratively toward the task objective with 4D budget control, semantic verification, and 14-layer dead-loop protection — identical to chat goals. See [Goal Management](/guides/goal-management#kanban-goal-mode).
+    Enable Goal Mode on any task card for autonomous multi-turn execution. The agent works iteratively toward the task objective with 4D budget control, acceptance checks, and 14-layer dead-loop protection — identical to chat goals, including the [known limits of acceptance checks](/guides/goal-management#acceptance-criteria). See [Goal Management](/guides/goal-management#kanban-goal-mode).
   </Card>
 </CardGroup>
 
@@ -104,7 +104,7 @@ When the LLM refines a triage task (via Specify or Decompose), the acceptance cr
 
 - **Prompt-enforced checklist** — both the EN and ZH refine prompts require an "Acceptance criteria" section written as a `- [ ]` checklist, so the LLM emits a parseable shape by contract.
 - **Section-aware parsing** — `parse_markdown_criteria` extracts checklist lines only under the acceptance-criteria heading (up to the next heading). Process steps the LLM happens to write in the Approach section (`- [ ] install deps`) are never mistaken for acceptance — zero false gates.
-- **Machine-checkable from birth** — the parsed contract (`{"type":"semantic","criteria":...}`) is exactly what `CompletionVerifier` and Goal Mode judge against after execution — not just words for humans to read.
+- **Machine-checkable from birth** — the parsed contract (`{"type":"semantic","criteria":...}`) is exactly what `CompletionVerifier` judges against after execution — not just words for humans to read. Goal Mode on a card also runs the goal engine's acceptance checks during the run, which have [known limits](/guides/goal-management#acceptance-criteria) in the current release.
 - **Visible & editable** — the task drawer renders the acceptance criteria as a checklist via `completionCriteriaToText`; you can view or edit them directly.
 - **Head-and-tail sampling** — long agent results are trimmed keeping both head and tail for the semantic judge, so tail evidence (test-pass lines, file-confirmation output) is never lost to truncation.
 

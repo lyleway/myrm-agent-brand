@@ -65,22 +65,33 @@ Define what "done" looks like:
 All tests pass, code coverage > 80%, no new linting errors
 ```
 
-The agent uses **dual-engine verification**:
+Each criterion is checked by its type:
 
 1. **Shell verification** — Runs test commands (e.g., `pytest`, `npm test`) and checks results
-2. **Semantic verification** — LLM-based assessment against your acceptance criteria
+2. **Semantic verification** — An LLM judge assesses the criterion against the contents of the **Target file (optional)** you name
 
-Both engines must agree for the goal to be marked complete.
+All criteria must pass for the goal to be marked complete.
+
+<Warning>
+In the current release, acceptance checks are less reliable than described above:
+
+- **A semantic criterion can fail whatever the agent did.** The judge is not told how to reply; the parser looks for a JSON verdict with a `done` field, and a reply without one fails the check unless it starts with "pass". In our one test, with a fast model, no reply parsed; other models are untested.
+- **Without a target file the judge cannot see the output.** A semantic criterion with an empty **Target file (optional)** is judged against a fixed placeholder, not against what the agent produced.
+- **The agent is not told which criterion failed.** When the checks run at the end of a turn, the failed criterion and its output are not passed back to the agent; only the completion judge's short reason is.
+- **A goal that is making progress can pause early.** Every turn in which the agent used a tool runs all criteria, each failed run uses one of the 3 retries, and the count restarts only when you resume or reject the goal.
+
+Until a fix ships, prefer shell criteria (a command that exits with code 0), which avoid the first two limits. Resume a paused goal to continue.
+</Warning>
 
 ### Advanced: Logical Consistency Verification
 
-For long document tasks, semantic verification ensures the entire output is logically consistent:
+For long document tasks, a semantic criterion can check that the entire output is logically consistent:
 
 ```
 Verify all sections are logically coherent: data and claims introduced earlier are addressed in later sections with no contradictions or omissions
 ```
 
-After the agent finishes writing, the LLM reads the full output and judges logical consistency. If it fails, the agent automatically fixes the issues (up to 3 retries, then pauses for human review).
+Name the finished document as the criterion's **Target file (optional)**: the judge reads that whole file, with no size limit, and judges its logical consistency. A failed check sends the agent back to work and uses one of the 3 retries; after the third, the goal pauses for human review.
 
 ## Constraints
 
@@ -111,7 +122,7 @@ At the end of every turn, a 14-layer guard chain determines whether the agent sh
 | 9 | **Constraint compliance** | Checks acceptance criteria and protected-file rules |
 | 10 | **Zero-progress pause** | No tool calls in a turn → auto-pause to prevent "talks but does nothing" |
 | 11 | **Judge parse circuit-breaker** | 3 consecutive unparseable judge outputs → pause (saves tokens on bad models) |
-| 12 | **Verification fuse** | 3 consecutive verification failures → pause (prevents verify-retry loops) |
+| 12 | **Verification fuse** | 3 failed acceptance checks → pause (prevents verify-retry loops); the count restarts only when you resume or reject the goal |
 | 13 | **Convergence detection** | K turns without progress → auto-complete (`convergence_window`) |
 | 14 | **Graceful wrap-up** | On budget exhaustion, injects a wrap-up prompt for a final summary turn — no mid-sentence cutoffs |
 

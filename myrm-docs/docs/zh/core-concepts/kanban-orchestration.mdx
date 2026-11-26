@@ -98,7 +98,7 @@ LLM 细化 Triage 任务（Specify / Decompose）时，它写下的验收标准�
 
 - **Prompt 强制清单格式**——中英文细化 prompt 均要求「验收条件」以 `- [ ]` 清单呈现，LLM 按契约输出可解析结构。
 - **Section 感知解析**——`parse_markdown_criteria` 只提取「验收条件」标题**之后**（到下一标题为止）的清单行。LLM 在「方案」区顺手写的过程步骤（`- [ ] 安装依赖`）绝不会被误当验收条件——零假门禁。
-- **出生即机器可核验**——解析出的契约（`{"type":"semantic","criteria":...}`）正是 `CompletionVerifier` 与 Goal Mode 执行后判定的依据——不只是写给人看的字。
+- **出生即机器可核验**——解析出的契约（`{"type":"semantic","criteria":...}`）正是 `CompletionVerifier` 执行后判定的依据——不只是写给人看的字。卡片上开启 Goal Mode 时，运行过程中还会由目标引擎做验收检查，它在当前版本有[已知局限](/zh/guides/goal-management#验收标准)。
 - **可视化且可编辑**——任务抽屉通过 `completionCriteriaToText` 以清单形式展示验收标准，可直接查看或编辑。
 - **首尾采样防截断盲区**——超长 Agent 结果裁剪时同时保留头部与尾部，语义裁判不会因截断丢失尾部关键证据（测试通过行、文件确认输出）。
 
