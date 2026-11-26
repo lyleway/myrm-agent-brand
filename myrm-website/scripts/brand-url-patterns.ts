@@ -12,8 +12,8 @@
 export const LEGACY_URL_PATTERNS: ReadonlyArray<{ pattern: RegExp; label: string }> = [
   { pattern: /\bapp\.myrm\.ai\b/, label: 'app.myrm.ai → use app.myrmagent.ai' },
   { pattern: /\bmyrm\.ai\b/, label: 'myrm.ai → use myrmagent.ai' },
-  { pattern: /github\.com\/myrm-ai\/myrm\b/, label: 'github.com/myrm-ai/myrm → use Pursue-LLL/myrm-agent' },
-  { pattern: /github\.com\/myrm-ai\b/, label: 'github.com/myrm-ai → use Pursue-LLL/myrm-agent' },
+  { pattern: /github\.com\/myrm-ai\/myrm\b/, label: 'github.com/myrm-ai/myrm → use lyleway/myrm-agent' },
+  { pattern: /github\.com\/myrm-ai\b/, label: 'github.com/myrm-ai → use lyleway/myrm-agent' },
 ];
 
 export function appendLegacyUrlViolations(

@@ -43,7 +43,7 @@ export default function FooterSection() {
           </div>
           <div className="flex flex-col gap-3 text-[13px] font-light" style={{ color: 'var(--ed-dim)' }}>
             <p className="mb-2 text-[10px] uppercase tracking-[0.2em] font-medium ed-mono" style={{ color: 'var(--ed-muted)' }}>{t('footer.community')}</p>
-            <a href="https://github.com/Pursue-LLL/myrm-agent" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[var(--ed-accent)]">{t('footer.github')}</a>
+            <a href="https://github.com/lyleway/myrm-agent" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[var(--ed-accent)]">{t('footer.github')}</a>
             <a href={getDocsUrl('/', docsLocale)} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[var(--ed-accent)]">{t('footer.docs')}</a>
           </div>
         </div>

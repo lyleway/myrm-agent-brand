@@ -48,7 +48,7 @@ jobs:
       # The claims gate reads the code anchors from a myrm-agent/ directory next to this checkout.
       - name: Check out the public code the copy cites
         working-directory: ${{ github.workspace }}
-        run: git clone --quiet --depth 1 https://github.com/Pursue-LLL/myrm-agent.git ../myrm-agent
+        run: git clone --quiet --depth 1 https://github.com/lyleway/myrm-agent.git ../myrm-agent
 
       - name: Install Bun
         uses: oven-sh/setup-bun@v1
@@ -90,7 +90,7 @@ jobs:
       # The symbol and product-link gates read the public code from a myrm-agent/ directory next to this checkout.
       - name: Check out the public code the docs cite
         working-directory: ${{ github.workspace }}
-        run: git clone --quiet --depth 1 https://github.com/Pursue-LLL/myrm-agent.git ../myrm-agent
+        run: git clone --quiet --depth 1 https://github.com/lyleway/myrm-agent.git ../myrm-agent
 
       - name: Install Bun
         uses: oven-sh/setup-bun@v1

@@ -4,7 +4,7 @@
 
 | 文件 | 职责 |
 |------|------|
-| `brand-check.yml` | PR → `main`、推送 `main`（`myrm-website/`、`myrm-docs/`、`.github/`、根目录 `*.md`）与每日 02:23 UTC 定时；两个 job 先把公开仓库 `Pursue-LLL/myrm-agent` 浅克隆到检出目录旁。`website-check`：`lint` + `validate:locales` + `validate:docs-slugs` + `validate:claims`（官网数量型宣称与代码锚点一致）+ `test`。`docs-check`：`bun install --frozen-lockfile` + `lint`（校验脚本的类型检查）+ `validate:fractal-docs` + `validate:private-refs`（整个品牌仓不得含私有规划目录、内部素材文件名、规划条目编号）+ `validate:mdx`（每个页面可被 MDX 解析，否则托管站不部署）+ `validate:doc-refs`（架构文档里的路径、链接、脚本名与目录登记和仓库一致）+ `validate:links`（站内链接可达）+ `validate:product-links`（产品代码里的文档链接指向的页面在英文与中文两套页面里都存在）+ `validate:symbols`（文档引用的符号与 `符号 in 路径` 锚点存在于代码）+ `test`。只校验、不部署；定时运行用来发现「代码变了、品牌仓没有提交」造成的文案漂移 |
+| `brand-check.yml` | PR → `main`、推送 `main`（`myrm-website/`、`myrm-docs/`、`.github/`、根目录 `*.md`）与每日 02:23 UTC 定时；两个 job 先把公开仓库 `lyleway/myrm-agent` 浅克隆到检出目录旁。`website-check`：`lint` + `validate:locales` + `validate:docs-slugs` + `validate:claims`（官网数量型宣称与代码锚点一致）+ `test`。`docs-check`：`bun install --frozen-lockfile` + `lint`（校验脚本的类型检查）+ `validate:fractal-docs` + `validate:private-refs`（整个品牌仓不得含私有规划目录、内部素材文件名、规划条目编号）+ `validate:mdx`（每个页面可被 MDX 解析，否则托管站不部署）+ `validate:doc-refs`（架构文档里的路径、链接、脚本名与目录登记和仓库一致）+ `validate:links`（站内链接可达）+ `validate:product-links`（产品代码里的文档链接指向的页面在英文与中文两套页面里都存在）+ `validate:symbols`（文档引用的符号与 `符号 in 路径` 锚点存在于代码）+ `test`。只校验、不部署；定时运行用来发现「代码变了、品牌仓没有提交」造成的文案漂移 |
 | `website-release.yml` | `website-v*` tag push（仅此触发）→ preflight → **assert origin/main == tag commit** → POST `CF_PAGES_DEPLOY_HOOK` → post-deploy curl smoke |
 
 Secrets：`CF_PAGES_DEPLOY_HOOK`（必填）；`GITHUB_TOKEN`（内置，供 bake GitHub API 限额）。

@@ -2,7 +2,7 @@
 
 ## 架构概述
 
-闭源品牌与文档仓：营销官网与产品文档分目录维护、分托管发布。MIT 开源产品在 [Pursue-LLL/myrm-agent](https://github.com/Pursue-LLL/myrm-agent)；本仓负责 `myrmagent.ai` 与 `docs.myrmagent.ai`。官网跳转 SaaS（`app.myrmagent.ai`）与文档站经 `deploy-mode.ts` 统一 URL。
+闭源品牌与文档仓：营销官网与产品文档分目录维护、分托管发布。MIT 开源产品在 [lyleway/myrm-agent](https://github.com/lyleway/myrm-agent)；本仓负责 `myrmagent.ai` 与 `docs.myrmagent.ai`。官网跳转 SaaS（`app.myrmagent.ai`）与文档站经 `deploy-mode.ts` 统一 URL。
 
 文档约定（分形自文档）：仓根 `ARCHITECTURE.md`（整体架构）；跨模块方案 `xxx_SYSTEM.md`（如 `myrm-website/DUAL_PAGE_SYSTEM.md`）；各模块文件夹 `_ARCH.md`（模块文件清单与职责）；核心源码文件头部 `INPUT` / `OUTPUT` / `POS` 注释（文件定位）。**仅仓根允许 `README.md` 作 clone 入口**，子模块不用 README。
 
@@ -47,7 +47,7 @@
 | 文件 | 职责 |
 |------|------|
 | `myrm-website/wrangler.toml` | CF Pages 项目元数据（`pages_build_output_dir = "out"`）；**非** CLI 上传入口 |
-| `myrm-website/public/_redirects` | `/install.sh`、`/install.ps1` → `Pursue-LLL/myrm-agent` 安装脚本 |
+| `myrm-website/public/_redirects` | `/install.sh`、`/install.ps1` → `lyleway/myrm-agent` 安装脚本 |
 | `myrm-website/scripts/release-website.ts` | 本地应急：preflight + push tag（不 POST Hook） |
 
 `myrm-website/next.config.ts` 使用 `output: 'export'`，`next build` 静态产物在 `myrm-website/out/`。
@@ -80,7 +80,7 @@
 
 ## 模块依赖
 
-- 官网桌面下载元数据：`myrm-website/src/lib/desktop-release.ts` → GitHub Releases `Pursue-LLL/myrm-agent`；无 release 时 `/download` SaaS 优先、`CliInstallFallback` 诚实标注 localWebui 终端路径（非桌面 App），主 CTA 不暴露 GitHub Releases
+- 官网桌面下载元数据：`myrm-website/src/lib/desktop-release.ts` → GitHub Releases `lyleway/myrm-agent`；无 release 时 `/download` SaaS 优先、`CliInstallFallback` 诚实标注 localWebui 终端路径（非桌面 App），主 CTA 不暴露 GitHub Releases
 - 营销 ↔ 文档 slug 契约：`myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX + 文本禁止项 grep：legacy URL `myrm.ai`、`app.myrm.ai`、`github.com/myrm-ai`，已撤回的宣称（未实测的数字，以及代码里不存在的能力说法，后者报错为「缺机制」），以及「效果词 + 百分数」形态的未实测百分比宣称——通用句式门禁 `unmeasured-percent-claims.ts`，有公开出处的数字登记在它的允许清单；耗时（毫秒/微秒/带估计的秒数）、「N 倍」与「翻倍」「3 times faster」类倍数说法，以及「零误杀」「零延迟」「零停机」「零数据丢失」类绝对宣称由同类门禁 `unmeasured-performance-claims.ts` 拦截，配置常量与写明测量方法的数字登记在它的允许清单；无具名的竞品绝对化断言（「竞品没有 / 只有…」「大多数 Agent 不支持…」「其他工具需要…」「most competitors lack…」，以及「唯一」「Myrm 独有」类最高级、「市场上最…」「the most … in the market」类限定在整个市场的最高级、「naive agents」「朴素 Agent」类假想的对照对象）由 `unnamed-competitor-claims.ts` 拦截，指名产品的对比不在它的范围内，只否定该说法的句子登记在它的允许清单；三张允许清单由 `claim-allowances-live.test.ts` 保鲜，改文案后残留的陈旧条目会让测试失败；竞品对比页另扫括号内的路线图条目号（`roadmap-citation-claims.ts`），一律拒绝，页面只写「在路线图上」而不写编号）
 - 分形文档门禁：`myrm-website/scripts/check-fractal-docs.ts`（`bun run test` / `validate:fractal-docs`）；`myrm-docs/scripts/check-fractal-docs.ts`（`cd myrm-docs && bun run validate:fractal-docs` / `bun run test`）
 - 架构文档引用门禁：`myrm-docs/scripts/check-doc-references.ts`（`validate:doc-refs`）——`ARCHITECTURE.md` / `README.md` / `CONTRIBUTING.md` / `*_SYSTEM.md` / 各 `_ARCH.md` 里引用的文件路径与 `bun run` 脚本名必须真实存在，每个 `_ARCH.md` 必须登记所在目录的全部条目
@@ -107,4 +107,4 @@
 - 仓根 `.gitignore` 含 `.agent/`、`.myrm/`（本地联调 agent workspace 产物，勿提交）。
 - **营销站 CI/CD 仅 Cloudflare Pages**；GHA 仅 **`website-release.yml`**（tag 发布）+ **`brand-check.yml`**（PR、推送 `main`、每日定时的 lint/validate/test）；禁止 Vercel 与其他 deploy workflow；push `main` 只触发校验、不自动部署
 - 勿对子目录执行 rsync 覆盖（会破坏 submodule `.git`）。
-- 对外域名统一 `myrmagent.ai` / `app.myrmagent.ai` / `docs.myrmagent.ai`；GitHub 统一 `Pursue-LLL/myrm-agent`。
+- 对外域名统一 `myrmagent.ai` / `app.myrmagent.ai` / `docs.myrmagent.ai`；GitHub 统一 `lyleway/myrm-agent`。
