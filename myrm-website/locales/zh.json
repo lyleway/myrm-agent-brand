@@ -689,7 +689,7 @@
           "feature": "Tool Profile SSOT · 18 canonical 工具 ID + 27 预置角色矩阵",
           "hermes": "核心、复合与平台三类工具集；MCP 服务器与插件在运行时追加工具集；可按会话（--toolsets）、按平台（config.yaml）或用 hermes tools 配置",
           "openclaw": "四种档位（minimal、coding、messaging、full）加工具组（group:fs、group:web、group:runtime 等），再叠加允许与拒绝列表",
-          "myrmAgent": "前后端+DB 单源真相：18 canonical ID（16 UI 可切换 + 2 Agent 基线无开关）；CAPABILITY_GAP_REGISTRY 覆盖 16 个可切换项中的 14 项（含 cron）；legacy 写路径 422；每条消息 preflight SSE 预检 + discover miss 双路径；wrench 面板 SSE 展示本会话 Turn1 工具"
+          "myrmAgent": "前后端+DB 单源真相：18 canonical ID（16 UI 可切换 + 2 Agent 基线无开关）；CI 测试把 14 个有工具的开关锁定到 harness 工具组；legacy 写路径 422；回合开始前的 preflight 提示（搜索服务缺失、导入缺口）；wrench 面板 SSE 展示本会话 Turn1 工具"
         },
         "unifiedToolGateway": {
           "feature": "统一工具网关 · 渐进暴露",

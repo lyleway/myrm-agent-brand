@@ -11,15 +11,15 @@ description: 用语音输入输出与 Agent 对话。
 
 ### 文字转语音（TTS）
 
-7 种 TTS 引擎，用于 Agent 语音输出：OpenAI、ElevenLabs、Fish Audio、MiniMax、免费 Edge，以及本地的 Piper 与 Voicebox。
+6 种 TTS 引擎，用于 Agent 语音输出：ElevenLabs、Fish Audio、MiniMax、免费 Edge，以及本地的 Piper 与 Voicebox。
 
 **两条 TTS 路径（职责分离）：**
-- **Settings > Voice** — 渠道回复、WebRTC、IM 语音气泡（7 种引擎 + 流式 + 智能摘要）
-- **Agent 配置 TTS** — 对话中说「读出来」→ `tts_generate` 工具产出 **Audio 工件**（OpenAI/ElevenLabs + Gateway 计费）
+- **Settings > Voice** — 渠道回复、WebRTC、IM 语音气泡（6 种引擎 + 流式 + 智能摘要）
+- **Agent 配置 TTS** — 对话中说「读出来」→ `tts_generate` 工具产出 **Audio 工件**（ElevenLabs/火山引擎 + Gateway 计费）
 
 ### 语音转文字（STT）
 
-5 种 STT 引擎：本地 Whisper（免费、隐私优先）、OpenAI Whisper、Groq、Deepgram 和 xAI Grok STT。支持通过 Base URL 设置接入任意 OpenAI 兼容 STT 端点。
+5 种 STT 引擎：本地 Whisper（免费、隐私优先）、OpenAI、Groq、Deepgram 和 xAI Grok STT。模型留空时使用各服务商当前的默认模型；支持通过 Base URL 设置接入任意 OpenAI 兼容 STT 端点。
 
 ### 视频音频转录
 

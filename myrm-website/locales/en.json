@@ -689,7 +689,7 @@
           "feature": "Tool Profile SSOT · 18 canonical tool IDs + 27 preset matrices",
           "hermes": "Core, composite and platform toolsets; MCP servers and plugins add toolsets at runtime; set per session (--toolsets), per platform (config.yaml) or with hermes tools",
           "openclaw": "Four profiles (minimal, coding, messaging, full) plus tool groups (group:fs, group:web, group:runtime...) feeding allow and deny lists",
-          "myrmAgent": "Single SSOT: 18 canonical IDs (16 UI-togglable + 2 agent baseline, no UI toggle); CAPABILITY_GAP_REGISTRY covers 14 of the 16 togglable IDs, cron included; legacy write → 422; per-message preflight SSE + discover miss; session wrench panel shows live Turn1 tools via SSE"
+          "myrmAgent": "Single SSOT: 18 canonical IDs (16 UI-togglable + 2 agent baseline, no UI toggle); a CI test locks the 14 tool-backed toggles to the harness tool groups; legacy write → 422; preflight notices before a turn (missing search provider, import gaps); session wrench panel shows live Turn1 tools via SSE"
         },
         "unifiedToolGateway": {
           "feature": "Unified Tool Gateway · Progressive Disclosure",
