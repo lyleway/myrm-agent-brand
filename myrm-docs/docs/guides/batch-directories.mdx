@@ -21,7 +21,7 @@ Open **Batch Directories** in the sidebar and click **New Run**. Configure:
 | **Max runtime** | Per-directory timeout guard (seconds) |
 | **Require approval** | Gate every result behind a human approve/reject |
 | **Artifact patterns** | Glob patterns the agent must produce (e.g. `**/security-report.md`) |
-| **Notifications** | In-app alert on completion, plus the IM channels and browser push you set up in Notification Deliveries |
+| **Notifications** | In-app alert on completion, plus the IM channels you set up in Notification Deliveries |
 
 Dangerous paths (home directory, `/etc`, filesystem root, `~`, `..` traversal) are rejected at creation, and duplicate directories are automatically deduplicated.
 
@@ -46,7 +46,7 @@ Retries are tracked per directory generation, so a successful retry brings the w
 
 ## Notifications
 
-When the batch reaches a terminal state you get an in-app notification. The same summary — totals, duration, and the failed directory list — also goes to the IM channels set in **Settings → Notification Deliveries** and to browsers with push notifications enabled. The IM message links straight to the project detail page when the server's public web address (`APP_BASE_URL`) is set, so you can jump from chat to the full run.
+When the batch reaches a terminal state you get an in-app notification. The same summary — totals, duration, and the failed directory list — also goes to the IM channels set in **Settings → Notification Deliveries**. The IM message links straight to the project detail page when the server's public web address (`APP_BASE_URL`) is set, so you can jump from chat to the full run.
 
 ## Typical Use Cases
 
