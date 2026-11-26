@@ -139,6 +139,7 @@ export const COMPARE_ROW_KEYS = [
   'skillEffectAttribution',
   'credentialVault',
   'groupAccountSafety',
+  'channelSendOnRequest',
   'visionFusion',
   'searchIntelligence',
   'smartDesktopDistribution',
@@ -225,7 +226,7 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'agentPluginMemory',
     'memoryEvolutionAudit',
   ],
-  security: ['groundedClaims', 'sandbox', 'securityLayers', 'toolSecurity', 'approvalNoteToModel', 'approvalDiffRollback', 'skillEffectAttribution', 'skillPermissionGate', 'credentialVault', 'groupAccountSafety', 'fileEditSafety', 'privacySafeShare', 'shareLink', 'cascadeDeletion', 'toolIntegration', 'toolProfileSsot', 'unifiedToolGateway', 'publishComplianceGate', 'approvalPayloadAudit', 'browserSiteLimits'],
+  security: ['groundedClaims', 'sandbox', 'securityLayers', 'toolSecurity', 'approvalNoteToModel', 'approvalDiffRollback', 'skillEffectAttribution', 'skillPermissionGate', 'credentialVault', 'groupAccountSafety', 'channelSendOnRequest', 'fileEditSafety', 'privacySafeShare', 'shareLink', 'cascadeDeletion', 'toolIntegration', 'toolProfileSsot', 'unifiedToolGateway', 'publishComplianceGate', 'approvalPayloadAudit', 'browserSiteLimits'],
   automation: [
     'subAgent',
     'kanbanUI',

@@ -366,6 +366,8 @@ Agent 在线程中回复后，**GroupFollowUpTracker** 自动激活该线程（T
 
 > **与「通知投递」的区别**：本处 **Agent 设置 → 通知渠道** 列出的是 Agent 按你的要求发送消息时可到达的目的地；**设置 → 通知投递** 用于 OAuth 过期、预算、配对、渠道健康、批量目录运行完成等 **系统事件**，措辞固定，Agent 不参与。二者互不替代。需要无人在场也能送达的告警与报告，请用通知投递，或[定时任务](/zh/guides/scheduled-tasks)自带的投递设置。
 
+> **云托管服务**：这类消息的送达在那里还没有端到端验证，且它的发送通道只传文字，附件会变成一条文字说明。
+
 ### 安全
 
 | 层 | 防护 |
@@ -377,7 +379,7 @@ Agent 在线程中回复后，**GroupFollowUpTracker** 自动激活该线程（T
 | 内容上限 | 超 `max_body_length`（4000 字符）自动截断 |
 | 附件校验 | 本地路径须落在 Agent workspace（`declared_allowed_roots`）内；支持 `os.path.exists`/`os.path.isfile` 双重校验防御；URL 文件名安全解析（兼容查询参数） |
 | 子 Agent 隔离 | 子 Agent 默认无法调用 `channel_notify_tool`（harness L1 blocklist） |
-| 失败可见 | sync 投递失败进入 DLQ 并触发 WebUI toast（presync dedupe，重启后 dedupe 不持久） |
+| 失败可见 | sync 投递失败进入 DLQ，每条投递只弹一次 WebUI toast，重启后不会重复 |
 | 实现层 | 业务层 `outbound_notify/`（非 harness 内核），与 ChannelGateway 同层 |
 
 ### 场景示例
