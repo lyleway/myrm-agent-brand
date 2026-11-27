@@ -686,10 +686,10 @@
           "myrmAgent": "Strict framework boundaries: MCP + OpenAPI + Skills + 37-service catalog (Firecrawl etc. support Keyless zero-config · UE5/Blender with connection diagnostics + hostSerial serial protection) + 130+ prebuilt skills across categories (development/research/creative/productivity/pipeline/design/data-science/social-media/media/content/automation/operations/workflow/knowledge + more) + MCPBridgeProvider. Business logic (Email/DB/STT) delegated to MCP ecosystem, keeping core pure and powerful. **No Plugin SDK needed** — four-mechanism extensibility (Skills + MCP + Structured Forms + Agent Templates) delivers security (6-layer defense), consistency (Local/Desktop/Cloud same experience), and standards compliance (MCP is the industry protocol with 100s of community servers)."
         },
         "toolProfileSsot": {
-          "feature": "Tool Profile SSOT · 18 canonical tool IDs + 27 preset matrices",
+          "feature": "Tool Profile SSOT · 17 canonical tool IDs + 27 preset matrices",
           "hermes": "Core, composite and platform toolsets; MCP servers and plugins add toolsets at runtime; set per session (--toolsets), per platform (config.yaml) or with hermes tools",
           "openclaw": "Four profiles (minimal, coding, messaging, full) plus tool groups (group:fs, group:web, group:runtime...) feeding allow and deny lists",
-          "myrmAgent": "Single SSOT: 18 canonical IDs (16 UI-togglable + 2 agent baseline, no UI toggle); a CI test locks the 14 tool-backed toggles to the harness tool groups; legacy write → 422; preflight notices before a turn (missing search provider, import gaps); session wrench panel shows live Turn1 tools via SSE"
+          "myrmAgent": "Single SSOT: 17 canonical IDs (15 UI-togglable + 2 agent baseline, no UI toggle); a CI test locks the 13 tool-backed toggles to the harness tool groups; legacy write → 422; preflight notices before a turn (missing search provider, import gaps); session wrench panel shows live Turn1 tools via SSE"
         },
         "unifiedToolGateway": {
           "feature": "Unified Tool Gateway · Progressive Disclosure",

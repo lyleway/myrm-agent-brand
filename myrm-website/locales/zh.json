@@ -686,10 +686,10 @@
           "myrmAgent": "坚守通用框架边界：MCP + OpenAPI + Skills + 37项预配置服务目录（Firecrawl 等支持 Keyless 免 API Key 一键连接 · UE5/Blender 含连接诊断+hostSerial串行保护）+ 130+ 预置技能涵盖多个分类（开发/研究/创意/效率/流水线/设计/数据科学/社交媒体/媒体/内容/自动化/运维/工作流/知识等）+ MCPBridgeProvider 自动桥接任意 MCP Server 为知识源。业务能力(Email/DB)全交由MCP生态，保持核心纯洁强大。**无需 Plugin SDK** — 四大扩展机制（Skills + MCP + 结构化表单 + Agent 模板）兼顾：安全性（6 层纵深防御）、一致性（本地/桌面/云三端同一体验）、标准性（MCP 行业标准协议 + 数百个社区 server）。"
         },
         "toolProfileSsot": {
-          "feature": "Tool Profile SSOT · 18 canonical 工具 ID + 27 预置角色矩阵",
+          "feature": "Tool Profile SSOT · 17 canonical 工具 ID + 27 预置角色矩阵",
           "hermes": "核心、复合与平台三类工具集；MCP 服务器与插件在运行时追加工具集；可按会话（--toolsets）、按平台（config.yaml）或用 hermes tools 配置",
           "openclaw": "四种档位（minimal、coding、messaging、full）加工具组（group:fs、group:web、group:runtime 等），再叠加允许与拒绝列表",
-          "myrmAgent": "前后端+DB 单源真相：18 canonical ID（16 UI 可切换 + 2 Agent 基线无开关）；CI 测试把 14 个有工具的开关锁定到 harness 工具组；legacy 写路径 422；回合开始前的 preflight 提示（搜索服务缺失、导入缺口）；wrench 面板 SSE 展示本会话 Turn1 工具"
+          "myrmAgent": "前后端+DB 单源真相：17 canonical ID（15 UI 可切换 + 2 Agent 基线无开关）；CI 测试把 13 个有工具的开关锁定到 harness 工具组；legacy 写路径 422；回合开始前的 preflight 提示（搜索服务缺失、导入缺口）；wrench 面板 SSE 展示本会话 Turn1 工具"
         },
         "unifiedToolGateway": {
           "feature": "统一工具网关 · 渐进暴露",
