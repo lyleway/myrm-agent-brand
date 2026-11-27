@@ -41,7 +41,7 @@ bun run test
 mint dev
 ```
 
-Pull requests and pushes to `main` that touch `myrm-website/`, `myrm-docs/`, `.github/`, or the root Markdown files run `.github/workflows/brand-check.yml`, and so does a nightly schedule that re-checks the copy against the newest public code. The workflow checks out the public `myrm-agent` repo next to this one so the claims and symbol gates run as well.
+Pull requests and pushes to `main` that touch `myrm-website/`, `myrm-docs/`, `.github/`, or the root Markdown files run `.github/workflows/brand-check.yml`, and so does a weekly schedule that re-checks the copy against the newest public code. The workflow checks out the public `myrm-agent` repo next to this one so the claims and symbol gates run as well.
 
 ## Conventions
 
