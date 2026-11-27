@@ -49,7 +49,7 @@ export const COUNT_CLAIMS = [
   {
     id: 'skillPatterns',
     anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/backends/skills/scanning/patterns',
-    expect: 117,
+    expect: 121,
     literal: null,
     countPattern: /ScanSeverity\.(CRITICAL|HIGH|MEDIUM|LOW)/g,
     locales: { zh: [/(\d+)\s*条模式/], en: [/(\d+)\s*patterns/] },
@@ -57,7 +57,7 @@ export const COUNT_CLAIMS = [
   {
     id: 'skillHighRisk',
     anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/backends/skills/scanning/patterns',
-    expect: 94,
+    expect: 98,
     literal: null,
     countPattern: /ScanSeverity\.(CRITICAL|HIGH)/g,
     locales: {
