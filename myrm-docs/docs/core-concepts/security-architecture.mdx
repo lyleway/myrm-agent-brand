@@ -1223,7 +1223,7 @@ To prevent untrusted scripts and child processes from exfiltrating sensitive tok
 
 To avoid the TLS disruption and performance degradation that self-signed MITM proxies cause:
 
-1. **Fail-Closed Physical Sanitization**: Strips all sensitive credentials at child environment creation time, ensuring `printenv` in subprocesses can never expose plaintext secrets.
+1. **Name-Based Sanitization at Spawn Time**: The child environment is built with credential-named variables already removed (see Child Process Credential Token Isolation above), so `printenv` in a subprocess does not list API keys, tokens or passwords under their usual names. The filter works on names: a secret stored under a name it does not recognise, such as a database connection string named MONGODB_URI, still reaches the process.
 2. **In-Memory Controlled LLM Invocation**: Agent core inference connections are established directly within the runtime memory without proxy overhead, eliminating `CERTIFICATE_VERIFY_FAILED` errors.
 3. **Dedicated Agent-in-Sandbox Isolation**: Leverages dedicated volume isolation and containerization, providing true multi-tenant physical boundaries with zero configuration friction.
 

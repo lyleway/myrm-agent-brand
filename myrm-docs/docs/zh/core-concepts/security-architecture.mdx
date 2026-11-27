@@ -1081,7 +1081,7 @@ MyRM 实施 5 层隔离防护：
 
 为避免自签名 MITM 代理对 TLS 生态造成破坏与性能下降：
 
-1. **源头物理脱敏基线（Fail-Closed SSOT）**：Myrm 在子进程环境构建阶段通过 `env_isolation.py` 与 `executor.py` 强制剔除包含 `KEY`、`TOKEN`、`SECRET`、`AUTH_` 等全部敏感变量，第三方脚本无论如何 `printenv` 都无法探测到真实明文。
+1. **派生时按名字清洗（SSOT）**：Myrm 在子进程环境构建阶段通过 `env_isolation.py` 先去掉名字带 `KEY`、`TOKEN`、`SECRET`、`AUTH_` 等凭据字眼的变量（见上文「子进程敏感凭证隔离门禁」一节），第三方脚本的 `printenv` 因此列不出以这些名字存放的 API Key、令牌与密码。过滤只看名字：存放在不带这些字眼的名字下的机密（例如叫 MONGODB_URI 的数据库连接串）仍会到达进程。
 2. **受控底座内存内联调用**：Agent 核心大模型推理直接在受控进程内存中与官方网关建立加密 TLS 连接，0 证书报错（免除 `CERTIFICATE_VERIFY_FAILED` 生产事故），0 代理损耗。
 3. **专属容器沙箱隔离（Agent-in-Sandbox）**：结合独立 Volume，从操作系统和网络物理层面提供极致防护，实现 0 配置负担下的企业级凭据安全。
 
