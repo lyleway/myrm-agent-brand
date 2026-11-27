@@ -60,6 +60,7 @@ Its ports are fixed to `127.0.0.1` in the file and ignore `MYRM_BIND_HOST`; edit
 | `JWT_SECRET` | (auto-generated) | JWT signing secret |
 | `ENCRYPTION_KEY` | (auto-generated) | AES-256 encryption key |
 | `MYRM_BROWSER_IGNORE_HTTPS_ERRORS` | `false` | `true`, `1` or `yes` lets the agent's browser tool open pages whose TLS certificate the browser refuses (self-signed, expired, wrong host, untrusted root). Off by default: such a page fails to load with a certificate error. Turn it on only for a site on a network you trust. The user's own browser reached through the extension is not affected |
+| `MYRM_ALLOWED_INTERNAL_HOSTS` | (empty) | Comma-separated host names or IP addresses, for example `192.168.1.20,wiki.corp.example`. Wiki RSS and Zotero sources and link previews never connect to a loopback, private-network or link-local address unless its host is listed here. The agent's web fetch and browser tools refuse such addresses too in a managed sandbox, while an instance in the default local mode already lets them open a private page you point them at. Entries are exact: no wildcards or CIDR ranges, a sub-domain is not covered by its parent, and the port does not matter. For wiki sources and link previews, `localhost`, cloud-metadata endpoints and names ending in `.local`, `.svc` or `.cluster.local` stay refused even when listed: use the IP address of a service on the same machine |
 
 ## Observability & Telemetry
 

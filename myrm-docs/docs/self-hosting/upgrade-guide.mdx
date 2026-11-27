@@ -44,4 +44,8 @@ All Docker Compose port mappings bind to `127.0.0.1` (localhost only) by default
 
 Turn on WebUI password protection (System settings) before you publish a port beyond localhost: until it is on, a client on a private-network or Tailscale address is treated as the local user and is not asked to sign in. For a phone away from home, use the [tunnel options](/guides/tunnel).
 
+### Wiki RSS and Zotero Sources Reach Public Addresses Only
+
+A wiki RSS feed or Zotero server you configure is now fetched like every other address you give Myrm: only public addresses are reachable, and a response over the size limit (10 MiB for a feed, 5 MiB per Zotero page) fails instead of being cut short. A source on `localhost` or a private network, such as a self-hosted RSSHub or Zotero server, therefore stops syncing after the upgrade and reports `the address could not be reached`. List its host in `MYRM_ALLOWED_INTERNAL_HOSTS` and restart the server (see the Security table of [Environment Variables](/self-hosting/environment-variables)). A service on the same machine needs its IP address, such as `127.0.0.1`, because `localhost` stays refused.
+
 Check the [CHANGELOG](https://github.com/lyleway/myrm-agent/blob/main/CHANGELOG.md) for breaking changes before upgrading major versions.

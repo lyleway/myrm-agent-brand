@@ -44,4 +44,8 @@ Myrm 内置 **Gateway Drain Control**（网关排空控制），在重启期间�
 
 在把端口开放到本机之外前，先开启 WebUI 密码保护（系统设置）：未开启时，来自私有网段或 Tailscale 地址的客户端会被当作本机用户，无需登录。离家使用手机时，请参考[公网访问与穿透选型](/zh/guides/tunnel)。
 
+### 知识库 RSS 与 Zotero 源只连接公网地址
+
+你配置的知识库 RSS 订阅或 Zotero 服务器，现在和你交给 Myrm 的其他地址一样受保护：只能连到公网地址，响应超过大小上限（订阅源 10 MiB、Zotero 每页 5 MiB）时会失败，而不是被截断。因此，位于 `localhost` 或内网的源（例如自托管的 RSSHub 或 Zotero 服务器）升级后会停止同步，并报告 `the address could not be reached`。把它的主机写进 `MYRM_ALLOWED_INTERNAL_HOSTS` 并重启服务即可（见[环境变量](/zh/self-hosting/environment-variables)的“安全”一节）。同一台机器上的服务请填它的 IP 地址，例如 `127.0.0.1`，因为 `localhost` 仍会被拒绝。
+
 升级大版本前请查阅 [CHANGELOG](https://github.com/lyleway/myrm-agent/blob/main/CHANGELOG.md) 中的破坏性变更说明。
