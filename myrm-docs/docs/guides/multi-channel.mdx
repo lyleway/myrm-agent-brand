@@ -455,10 +455,6 @@ Receive critical alerts even after closing your browser — no native app requir
 
 When the PWA is closed or backgrounded, the server sends push notifications via the W3C Web Push standard (VAPID). This covers scenarios where IM channels are not configured or the user simply wants browser-native alerts.
 
-<Warning>
-In the current release the server cannot send Web Push notifications: it fails to read its own generated VAPID key when it sends, so nothing reaches the browser. The setup below takes effect once a fix ships; until then, use an IM channel for alerts while you are away.
-</Warning>
-
 ### Supported Events
 
 | Event | Example |
