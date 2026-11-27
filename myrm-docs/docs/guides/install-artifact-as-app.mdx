@@ -1,6 +1,6 @@
 ---
 title: Install an HTML Artifact as an App
-description: Turn an HTML page your Agent built into an app with its own window. Notifications and network access are allowed one by one, network access only reaches the sites the page declared, and every action leaves a metadata-only record.
+description: Turn an HTML page your Agent built into an app with its own window. Each capability is allowed one by one, network access only reaches the sites the page declared, the desktop app can give an app a menu bar item, global shortcuts and a launcher, and every action leaves a metadata-only record.
 ---
 
 # Install an HTML Artifact as an App
@@ -15,16 +15,21 @@ No account is needed. Installing, deciding and the network proxy all run inside 
 2. The app opens on its own page. On the desktop app it opens in its own window; if you open the same app again, the existing window is brought forward instead of a second one being created.
 3. Installed apps are listed in the **Apps** section of the artifacts page, and in the **Apps** entry of the tray menu on desktop.
 
-The app menu in the title bar offers **Permissions** and **Uninstall**; on desktop it also has **Keep on top**, which is your own switch for that window, not something an app can ask for.
+The app menu in the title bar offers **Permissions** and **Uninstall**. On desktop it also has **Keep on top**, which is your own switch for that window, and **Add to system launcher**.
 
 ## What an app can ask for
 
-An app page declares what it needs in a small block inside its HTML. Two capabilities exist today:
+An app page declares what it needs in a small block inside its HTML. Five capabilities exist:
 
 | Capability | What it lets the page do | Boundary |
 | --- | --- | --- |
 | **Notifications** | Show a notification on this device | Title and body are length-limited, and bursts are cut off |
 | **Network access** | Send a request to the websites it declared | Only those exact host names, https only, GET / HEAD / POST |
+| **Menu bar item** (desktop) | One small icon in the menu bar or system tray, with a short status text | Named after the app by Myrm; the page only sets a status text (up to 24 characters) and a tooltip (up to 80) |
+| **Keyboard shortcuts** (desktop) | Key combinations that work in any program and tell the page when pressed | Up to 4 per app, each with a modifier other than Shift plus a letter, digit or F1–F12 |
+| **Float over other windows** (desktop) | Keep the app's window above others | You can also switch it yourself from the app menu |
+
+The three desktop capabilities work only in the app's own window. In a browser tab, inside a chat, or in the main window's preview, the page's call is answered "unsupported". Calls are rate-limited per minute for every capability.
 
 Network access does not let the page connect on its own. The page runs in a sandbox whose content security policy blocks its own `fetch`, XHR and WebSocket connections; a request goes to your Myrm server, which checks it against the declared hosts, refuses private, loopback and link-local addresses after resolving the name, does not follow redirects, drops request headers that could re-route the call, and limits request and response sizes.
 
@@ -35,21 +40,44 @@ The first time you open an app that declares something, a dialog asks what it ma
 - **Save** records your choice for each capability. Allow one and deny the other if you like.
 - **Not now** records nothing. The app's calls are refused for now, the title bar shows **Permissions to review**, and the dialog appears again the next time you open the page.
 - A denial stays until you change it from **Permissions**.
-- When a later version of the page declares more than you approved, for example a new website, you are asked again. A new version that asks for no more than you already allowed does not interrupt you.
+- When a later version of the page declares more than you approved, for example a new website or a new key combination, you are asked again. A new version that asks for no more than you already allowed does not interrupt you.
 
-The dialog lists the websites a network permission covers, so you can see where data may go before you agree.
+The dialog lists the websites a network permission covers and the key combinations a shortcut permission covers, so you can see where data may go and what the app will listen for before you agree. It also says plainly that nobody has reviewed the app's code and that a permission covers this version only; for a file that did not come from one of your own conversations it adds a warning, and it names any websites the page loads scripts from, because those scripts can change without asking you again.
+
+## Taking a permission back
+
+When you revoke a permission, later calls are refused and the page is told which capability was taken back, so it can stop depending on it. What the page set up on the desktop goes at once: the menu bar item, its key combinations and the floating window. Uninstalling an app removes all of that too, together with its launcher.
+
+## Menu bar item, shortcuts and closing windows on desktop
+
+Closing an app window, a chat window or the pet layer just closes that window. Only closing the main window follows your **Close to Tray** setting, so closing a small app never stops the backend or hides Myrm.
+
+An app that has a menu bar item is different: closing its window only hides it, because the icon is now its way back in. The icon's menu shows the app's name, the status line, **Show window**, **Permissions…** and **Quit app**; **Quit app** closes the window for real and takes the item, the key combinations and the floating state with it. If the page removes its item while the window is hidden, the window comes back, so the app never ends up with no entry point.
+
+A key combination that Myrm itself uses (for example your Global Shortcut), another app already holds, or another program has taken is refused, and two apps never share one. Combinations are released when the window is destroyed, and they are put back after you change Myrm's own shortcuts in Settings.
+
+Quitting Myrm from the tray menu, or from the macOS menu bar with Cmd+Q, asks first while any app window is open, hidden ones included, because those apps and their items and shortcuts disappear with Myrm. With no app window open it quits right away. The macOS Dock menu's Quit and a system shutdown or log out end the process without asking; macOS gives an app no way to hold those back.
+
+## Add to the system launcher
+
+**Add to system launcher** in the app menu creates an entry that opens the app in one click, even when Myrm is not running. It only opens `myrmagent://app/<id>`; it carries no code of its own.
+
+- **macOS**: an `.app` in `~/Applications/Myrm Apps/`. It is made locally and never downloaded, so macOS opens it without a notarization prompt. It has no Dock icon of its own: it hands over to Myrm, and the app opens as a Myrm window.
+- **Windows** and **Linux**: a Start menu shortcut and a `.desktop` entry. These are written by the same code but have not been verified on those systems yet.
+
+Myrm only touches entries it created itself, in that folder. An app window can manage only its own launcher, and uninstalling the app removes it.
+
+## Installing from the browser
+
+On the web version, each app page also points the browser at a manifest for that app alone, so the browser's **Install** or **Add to Dock** creates a window for this app rather than for the whole site. The manifest is served without a login because browsers fetch it without credentials; it contains only the app's id and the name the page passes in, nothing from your data.
 
 ## What gets recorded
 
 Every call an app makes, allowed or refused, leaves one line in the app's **Recent activity**: which capability, the result (done, blocked, too frequent, failed) and, for network calls, the host name. Prompts, replies, message text and file contents are never stored. Uninstalling an app removes its permissions and its activity; the HTML artifact itself stays in your artifacts.
 
-## Closing windows on desktop
-
-Closing an app window, a chat window or the pet layer just closes that window. Only closing the main window follows your **Close to Tray** setting, so closing a small app never stops the backend or hides Myrm.
-
 ## Ask your Agent to build one
 
-Describe the tool you want and mention that it should be an installable app that needs notifications or specific websites. The Agent follows the workbench skill, which teaches it the declaration block, the two calls, and how a page should behave when a permission is refused. Say which websites the app may reach; an app can declare at most 20.
+Describe the tool you want and mention that it should be an installable app that needs notifications, specific websites, a menu bar status or a shortcut. The Agent follows the workbench skill, which teaches it the declaration block, each call, and how a page should behave when a permission is refused or when it runs outside the desktop window. Say which websites the app may reach; an app can declare at most 20.
 
 ## Bringing an app over from Claude
 
@@ -57,10 +85,9 @@ Give the exported single HTML file to your Agent and ask it to port the app to M
 
 ## What is not there yet
 
-- An app does not get its own Dock icon or its own Cmd+Tab entry; apps are windows of the Myrm process.
-- No launcher in the system menu or application folder, no per-app tray icon or global shortcut.
-- Only notifications and network access are supported; calling the model or your connectors from an app page is not.
-- Revoking a permission makes later calls fail; the page is not told about the revocation.
+- An app does not get its own Dock icon or its own Cmd+Tab entry; apps are windows of the Myrm process. The launcher and the menu bar item are entry points into Myrm, not separate programs.
+- Calling the model or your connectors from an app page is not supported.
 - The page sandbox still lets a page load images from other sites, which is a way to send data out that the permission dialog does not cover. Install apps you trust, and do not paste secrets into an app you did not write.
+- Launchers on Windows and Linux, and whether Spotlight lists a macOS launcher, have not been verified on real systems.
 
 To send a read-only copy to someone else instead, see [Artifact Sharing](./artifact-sharing).
