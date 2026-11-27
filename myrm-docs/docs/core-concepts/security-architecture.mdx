@@ -411,6 +411,8 @@ When installing skills from any source (GitHub, SkillHub, file upload), every sk
 | **AST Analyzer** | Python Abstract Syntax Tree structural analysis | Dangerous imports (`os.system`, `subprocess`), hidden function calls, suspicious code patterns |
 | **LLM Auditor** | Semantic threat assessment by language model | Socially-engineered attacks, multi-step exfiltration chains, intent-masked malicious logic |
 
+Before the scan, a package that declares an install-time script (`preinstall`, `install`, `postinstall`, `prepublish`, `preprepare`, `prepare` or `postprepare`), carries a file a package manager runs on install (`binding.gyp`, `.npm-extension.cjs`, `.pnpmfile.cjs`) or has a `package.json` the audit cannot read is refused before a single file is written, so no install step can run code. After the scan, a package scoring under 50 is refused.
+
 ### Trust Levels
 
 The install scan produces one of four recommendations, and an installed skill's runtime authority is capped by its trust level:
@@ -419,7 +421,7 @@ The install scan produces one of four recommendations, and an installed skill's 
 |---------------------|---------|
 | **TRUSTED** | No findings |
 | **INSTALLED** | Medium or low findings; trust attenuation stays active |
-| **UNTRUSTED** | High severity findings; requires user confirmation |
+| **UNTRUSTED** | High severity findings (score 25 to 49); a package installed from a registry, URL or archive is refused, and a local skill you adopt is blocked unless you explicitly allow it |
 | **REJECT** | Critical findings; installation and file edits are blocked |
 
 After installation a skill runs under one of two runtime trust levels (`SkillTrust`): **INSTALLED** (registry or external skills, restricted to read-only tools) and **TRUSTED** (user-placed local or workspace skills, full tool access).

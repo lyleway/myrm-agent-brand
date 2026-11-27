@@ -360,6 +360,8 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 | **AST 分析** | Python 抽象语法树结构分析 | 危险导入（`os.system`、`subprocess`）、隐藏函数调用、可疑代码模式 |
 | **LLM 审计** | 语言模型语义威胁评估 | 社工攻击、多步外泄链、意图伪装的恶意逻辑 |
 
+扫描之前，声明了安装期脚本（`preinstall`、`install`、`postinstall`、`prepublish`、`preprepare`、`prepare` 或 `postprepare`）、带有包管理器安装时会运行的文件（`binding.gyp`、`.npm-extension.cjs`、`.pnpmfile.cjs`）、或 `package.json` 读不出来的包，会在写入任何文件之前被拒绝，安装环节没有机会运行代码。扫描之后，得分低于 50 的包同样被拒绝。
+
 ### 信任等级
 
 安装扫描会给出四种建议等级，已安装技能的运行时权限由其信任等级封顶：
@@ -368,7 +370,7 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 |----------|------|
 | **TRUSTED** | 无发现 |
 | **INSTALLED** | 中/低风险发现，信任衰减保持生效 |
-| **UNTRUSTED** | 高危发现，需用户确认 |
+| **UNTRUSTED** | 高危发现（得分 25 到 49）；从注册中心、链接或压缩包安装的包会被拒绝，你自己采纳的本地技能除非明确放行也会被拦下 |
 | **REJECT** | 严重发现，阻止安装与文件修改 |
 
 安装之后，技能按两个运行时信任等级（`SkillTrust`）运行：**INSTALLED**（注册表/外部技能，仅限只读工具）与 **TRUSTED**（用户自行放置的本地或工作区技能，完整工具访问）。
