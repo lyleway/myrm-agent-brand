@@ -933,9 +933,9 @@
         },
         "crossPlatformHandoff": {
           "feature": "跨端会话接力 · Web↔IM 无缝转移+群聊共享",
-          "hermes": "CLI 或桌面端的 /handoff <platform> 把进行中的会话转到消息平台的主频道（Telegram、Discord、Slack、Matrix 会新开线程；沿用同一会话 ID 与完整记录）；/resume 可接回 CLI",
-          "openclaw": "会话由 Gateway 持有，控制台、终端、移动端与编码工具可接入同一会话；session.identityLinks 让同一个人在各渠道的私聊共用会话；手动的 /dock-* 渠道切换已被移除",
-          "myrmAgent": "Handoff REST API + 右键菜单一键转移Dialog(自动列出已连接渠道+图标+状态灯) + IM /handoff双向命令 + 3种SessionPolicy(Persistent/Daily/Idle) + Agent身份保留 + UNIQUE冲突自动解绑"
+          "hermes": "CLI 或桌面端的 /handoff <platform> 把进行中的会话转到消息平台的主频道（Telegram、Discord、Slack、Matrix 会新开线程；沿用同一会话 ID 与完整记录）；/resume 可接回 CLI；未找到从聊天回复到网页视图的链接",
+          "openclaw": "会话由 Gateway 持有，控制台、终端、移动端与编码工具可接入同一会话；session.identityLinks 让同一个人在各渠道的私聊共用会话；手动的 /dock-* 渠道切换已被移除；定时任务结果与凭据请求带 Control UI 链接，界面里能复制任意会话的链接，但未找到普通回复上的链接",
+          "myrmAgent": "每条存进会话的 IM 回复自带「在浏览器继续」按钮，点开就是写下这条回复的会话（不支持按钮的渠道显示为文字链接；需要公网地址） + Handoff REST API + 右键菜单一键转移Dialog(自动列出已连接渠道+图标+状态灯) + IM /handoff双向命令 + 3种SessionPolicy(Persistent/Daily/Idle) + Agent身份保留 + UNIQUE冲突自动解绑"
         },
         "configSync": {
           "feature": "企业级配置同步 · 离线队列+3-Way Merge+版本回滚",

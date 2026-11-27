@@ -933,9 +933,9 @@
         },
         "crossPlatformHandoff": {
           "feature": "Cross-Platform Handoff · Seamless Web↔IM transfer + group chat sharing",
-          "hermes": "/handoff <platform> in the CLI or the desktop app moves the live session to a messaging home channel (fresh thread on Telegram, Discord, Slack and Matrix; same session id and full transcript); /resume brings it back to the CLI",
-          "openclaw": "The Gateway owns the session, so the Control UI, terminal, mobile and coding harnesses attach to the same one; session.identityLinks shares a person's DM session across channels; manual /dock-* channel moves were removed",
-          "myrmAgent": "Handoff REST API + right-click 'Transfer to...' Dialog (auto-discovers connected channels with icons & status) + IM /handoff bidirectional command + 3 SessionPolicies (Persistent/Daily/Idle) + Agent identity preserved + UNIQUE conflict auto-unbind"
+          "hermes": "/handoff <platform> in the CLI or the desktop app moves the live session to a messaging home channel (fresh thread on Telegram, Discord, Slack and Matrix; same session id and full transcript); /resume brings it back to the CLI; no link from a chat reply to a web view found",
+          "openclaw": "The Gateway owns the session, so the Control UI, terminal, mobile and coding harnesses attach to the same one; session.identityLinks shares a person's DM session across channels; manual /dock-* channel moves were removed; scheduled-job results and credential requests carry a Control UI link and the UI can copy a link to any session, but no link on an ordinary reply found",
+          "myrmAgent": "A 'Continue in browser' button on every IM reply saved to a conversation, opening the exact conversation it was written in (a text link on channels without buttons; needs a public address) + Handoff REST API + right-click 'Transfer to...' Dialog (auto-discovers connected channels with icons & status) + IM /handoff bidirectional command + 3 SessionPolicies (Persistent/Daily/Idle) + Agent identity preserved + UNIQUE conflict auto-unbind"
         },
         "configSync": {
           "feature": "Enterprise Config Sync · Offline queue + 3-Way Merge + version rollback",
