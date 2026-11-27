@@ -151,7 +151,7 @@ The agent config panel offers progress modes (off by default — zero Turn1 toke
 | **Planning** | `todo_write` | Multi-step task breakdown and live progress |
 | **Kanban** | kanban_* | Cross-session board and DAG orchestration (chat: orchestrator 6 tools; task worker: 6 tools) |
 
-With Planning enabled, todos persist in the chat sandbox under `{sandbox}/.myrm/progress/<chat>/todos.json`; CompletionGuard blocks premature completion when file writes exist but todos remain incomplete. The frontend merges repeated SSE `tasks_steps` events by `step_key` so ProgressSteps never duplicate on re-emit. Planning is **off by default** (~200 tokens when enabled) — simple Q&A pays zero progress-tool tax.
+With Planning enabled, todos persist in the chat sandbox under `{sandbox}/.myrm/progress/<chat>/todos.json`; CompletionGuard blocks premature completion when file writes exist but todos remain incomplete. Each `todo_write` also sends the whole plan as one `plan_update` signal, and the plan panel (part of the Goals feature) re-reads the plan from the server, so it follows the list as the agent changes it. Planning is **off by default** (~200 tokens when enabled) — simple Q&A pays zero progress-tool tax.
 
 ### Deferred Tool Loading
 

@@ -118,11 +118,12 @@ When compression alone isn't sufficient, an LLM generates a structured summary w
 
 ### Layer 4.5: Post-Compaction Reread
 
-After summarization, the `PostCompactionRereadProcessor` automatically re-reads the top 5 most recently modified/created files from the `ArtifactTracker`, injecting their latest content into the context as a `HumanMessage`. This ensures the agent has fresh file contents immediately after compaction — not stale snapshots from before compression occurred.
+When a compaction step (compress, session notes or summary) has saved tokens, the `PostCompactionRereadProcessor` re-reads the top 5 most recently modified/created files from the `ArtifactTracker` and appends their latest content to the end of the request as a `HumanMessage`. This ensures the agent has fresh file contents immediately after compaction — not stale snapshots from before compression occurred. Steps that leave file text readable (thinking cleanup, media filtering, cache-TTL pruning) never trigger it.
 
-- **Dynamic budget**: Total reread content is capped at 50,000 tokens to prevent context re-inflation
+- **Dynamic budget**: A quarter of the window that is left, never below 5,000 and never above 50,000 tokens; one file takes at most 40% of it, with its head and tail kept
+- **Same view as a normal read**: Each path opens against the run's workspace root and its text goes through the same secret masking as `file_read_tool`, so a re-injected file shows what a normal read would show
 - **Edit gate unaffected**: The read-before-edit records come from the agent's own file reads. Pruning and compaction never clear them, so the re-injected files need no re-registration
-- **Prompt Cache safe**: Content is injected as `HumanMessage`, never touching the system prompt prefix
+- **Prompt Cache safe**: Content is appended at the request tail as a `HumanMessage`, never touching the system prompt prefix
 
 ### Layer 5: Cache Optimization
 
@@ -320,44 +321,25 @@ Additionally, sub-agents **inherit the full context pipeline** via `enable_conte
 
 **Why this matters**: Sub-agents can handle long logs so the main agent only sees results — Myrm does this with zero information loss (`file_read_tool` on `vault://` URIs, line ranges supported) and structured handover state. The chat UI shows **VaultArtifactCard** for vaulted results; no extra LLM vault tools needed.
 
-## Session Tree Bound Branch State & Atomic Isolation
+## Rewind, Retry & Workspace Files
 
-In long-running development workflows requiring session rewinding or parallel exploratory branching (forking), the physical workspace can drift from the session history — a **sandbox workspace split-brain**. When a user rewinds history or forks a conversation, stale code edits and corrupted task lists can linger in the physical workspace, injecting inconsistent states into model prompts and causing hallucination loops.
+In long-running development workflows requiring session rewinding or alternative retries, the physical workspace can drift from the session history — a **sandbox workspace split-brain**. When a user rewinds history, stale code edits can linger in the physical workspace while the conversation they belong to is gone, injecting inconsistent states into model prompts and causing hallucination loops.
 
-Myrm binds task state to the message tree: `fold_branch_todo_state` rebuilds the todo list from the active branch's own messages, and the server realigns the workspace todo file after every tree mutation:
+### Key Architectural Guarantees
 
-```
-                ┌────────────────────────────────┐
-                │   Session Tree Root (Turn 0)   │
-                └───────────────┬────────────────┘
-                                │
-                                ▼
-                ┌────────────────────────────────┐
-                │        Branch A (Active)       │
-                │ Snapshot: Todos A + Workspace A│
-                └───────────────┬────────────────┘
-                                │
-               ┌────────────────┴────────────────┐
-               ▼                                 ▼
-┌──────────────────────────────┐  ┌──────────────────────────────┐
-│     Branch B (Sibling)       │  │     Branch C (Rewind/Fork)   │
-│ Isolated Folded todos.json   │  │ Atomic Rollback              │
-└──────────────────────────────┘  └──────────────────────────────┘
-```
-
-### 1. Key Architectural Guarantees
-
-1. **Mutation Coverage**:
-   - After every tree mutation — rewind, retry, undo, sibling switch — `sync_workspace_todos_for_active_branch` realigns the workspace todo file with the active branch; `resolve_session_todo_store` folds the branch's messages first and falls back to the file.
-   - **Rewind** runs in two phases when file revert is requested: the physical workspace revert comes first (after a pre-rewind snapshot that is restored if the revert fails), then the atomic database mutation — so a failed file revert never leaves the messages deleted while the files stay changed.
+1. **Rewind reverts files in two phases**:
+   - When file revert is requested, the physical workspace revert comes first (after a pre-rewind snapshot that is restored if the revert fails), then the atomic database mutation — so a failed file revert never leaves the messages deleted while the files stay changed.
 
 2. **Atomic Writes & Deletion Guard**:
    - The todo list is written with crash-safe atomic writes (`atomic_write`), never overwritten in place.
-   - The workspace todo file is deleted only when no messages remain; when messages exist but the fold yields no todo state, the existing file is left untouched.
+   - After every tree mutation — rewind, retry, regenerate, undo, truncate, sibling switch — the server runs `sync_workspace_todos_for_active_branch` on the chat's todo file. It deletes the file only when no messages remain; otherwise it leaves the file untouched.
 
 3. **Multi-Scale Turn Timeline Rail & Instant UI Feedback**:
    - The WebUI features an integrated `TurnTimelineRail` with hover preview cards and Alt+↑/↓ keyboard turn jumping for navigating long sessions.
-   - Task lists are rebuilt from each branch's own tool result details, so tasks never bleed across divergent branches.
+
+### Known Boundary: the Plan Does Not Follow the Branch
+
+Each chat keeps one plan, in its own todo file; the plan is not stored with the messages. After an undo, a retry or a switch to another version of an answer, the plan stays as the agent last wrote it — it is not rolled back to the plan of the version you return to.
 
 ## Session Notes
 
