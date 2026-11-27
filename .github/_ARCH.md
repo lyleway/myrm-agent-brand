@@ -2,7 +2,7 @@
 
 ## 架构概述
 
-闭源 `myrm-agent-brand` 仓库 GitHub Actions CI 根。营销站与文档站的变更经 `brand-check.yml` 校验（PR、推送 `main`、每日定时）；生产发布仅 `website-v*` tag → Deploy Hook。仓库私有，Actions 只用账户免费额度，约束见 [workflows/_ARCH.md](workflows/_ARCH.md)。
+闭源 `myrm-agent-brand` 仓库 GitHub Actions CI 根。营销站与文档站的变更经 `brand-check.yml` 校验（PR、推送 `main`、每周一定时）；生产发布仅 `website-v*` tag → Deploy Hook。仓库私有，Actions 只用账户免费额度，约束见 [workflows/_ARCH.md](workflows/_ARCH.md)。
 
 ## 子目录
 
@@ -14,7 +14,7 @@
 
 | 文件 | 触发 | 职责 |
 |------|------|------|
-| `brand-check.yml` | PR → `main` 与推送 `main`（`myrm-website/**`、`myrm-docs/**`、`.github/**`、根目录 `*.md`）；每日定时 | website 侧 `lint` + `validate:locales` + `validate:docs-slugs` + `validate:claims` + `test`；docs 侧 `lint` + `validate:fractal-docs` + `validate:private-refs` + `validate:mdx` + `validate:doc-refs` + `validate:links` + `validate:product-links` + `validate:symbols` + `test`；只校验、不部署 |
+| `brand-check.yml` | PR → `main` 与推送 `main`（`myrm-website/**`、`myrm-docs/**`、`.github/**`、根目录 `*.md`）；每周一定时 | 单 job 依次运行 website 侧 `lint` + `validate:locales` + `validate:docs-slugs` + `validate:claims` + `test` 与 docs 侧 `lint` + `validate:fractal-docs` + `validate:private-refs` + `validate:mdx` + `validate:doc-refs` + `validate:links` + `validate:product-links` + `validate:symbols` + `test`；只校验、不部署 |
 | `website-release.yml` | `website-v*` tag push | preflight → assert `origin/main == tag` → POST `CF_PAGES_DEPLOY_HOOK` → smoke |
 
 详情见 [workflows/_ARCH.md](workflows/_ARCH.md)。

@@ -1,7 +1,8 @@
 name: Brand Check
 
 # main moves by direct pushes as well as by pull requests, so both trigger the gates.
-# The nightly run re-checks the brand copy against the newest public code, which changes without any brand commit.
+# The weekly run re-checks the brand copy against the newest public code, which changes without any brand commit.
+# Website and docs checks share one Ubuntu job so checkout, myrm-agent clone, and Bun setup run once per push.
 on:
   pull_request:
     branches:
@@ -20,7 +21,7 @@ on:
       - '.github/**'
       - '*.md'
   schedule:
-    - cron: '23 2 * * *'
+    - cron: '23 2 * * 1'
 
 permissions:
   contents: read
@@ -33,19 +34,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  website-check:
-    name: Website lint, validate, and test
+  brand-check:
+    name: Website and docs validation
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: myrm-website
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # The claims gate reads the code anchors from a myrm-agent/ directory next to this checkout.
+      # The claims, symbol, and product-link gates read code anchors from a sibling myrm-agent/ directory.
       - name: Check out the public code the copy cites
         working-directory: ${{ github.workspace }}
         run: git clone --quiet --depth 1 https://github.com/lyleway/myrm-agent.git ../myrm-agent
@@ -55,74 +53,68 @@ jobs:
         with:
           bun-version: latest
 
-      - name: Install dependencies
+      - name: Install website dependencies
+        working-directory: myrm-website
         run: bun install
 
-      - name: Typecheck
+      - name: Website typecheck
+        working-directory: myrm-website
         run: bun run lint
 
       - name: Validate locales
+        working-directory: myrm-website
         run: bun run validate:locales
 
       - name: Validate docs slugs
+        working-directory: myrm-website
         run: bun run validate:docs-slugs
 
       - name: Validate marketing claims
+        working-directory: myrm-website
         run: bun run validate:claims
 
-      - name: Run script tests
+      - name: Run website script tests
+        working-directory: myrm-website
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun run test
 
-  docs-check:
-    name: Docs fractal gate
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
+      - name: Install docs dependencies
         working-directory: myrm-docs
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      # The symbol and product-link gates read the public code from a myrm-agent/ directory next to this checkout.
-      - name: Check out the public code the docs cite
-        working-directory: ${{ github.workspace }}
-        run: git clone --quiet --depth 1 https://github.com/lyleway/myrm-agent.git ../myrm-agent
-
-      - name: Install Bun
-        uses: oven-sh/setup-bun@v1
-        with:
-          bun-version: latest
-
-      - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Typecheck
+      - name: Docs typecheck
+        working-directory: myrm-docs
         run: bun run lint
 
       - name: Validate fractal docs
+        working-directory: myrm-docs
         run: bun run validate:fractal-docs
 
       - name: Validate no private references
+        working-directory: myrm-docs
         run: bun run validate:private-refs
 
       - name: Validate MDX syntax
+        working-directory: myrm-docs
         run: bun run validate:mdx
 
       - name: Validate architecture doc references
+        working-directory: myrm-docs
         run: bun run validate:doc-refs
 
       - name: Validate internal links
+        working-directory: myrm-docs
         run: bun run validate:links
 
       - name: Validate documentation links in the product code
+        working-directory: myrm-docs
         run: bun run validate:product-links
 
       - name: Validate code symbols and anchors
+        working-directory: myrm-docs
         run: bun run validate:symbols
 
       - name: Run docs script tests
+        working-directory: myrm-docs
         run: bun run test
