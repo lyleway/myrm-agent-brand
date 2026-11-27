@@ -941,7 +941,7 @@
           "feature": "Enterprise Config Sync · Offline queue + 3-Way Merge + version rollback",
           "hermes": "Git-based profile distributions (hermes profile install and update) move a profile between machines while memories stay per-machine; pre-update snapshots keep config.yaml and other state files; no live sync, offline queue or merge found",
           "openclaw": "Gateway-owned config: config.patch (JSON merge patch) and config.apply need a baseHash once a config exists; .bak ring, last-known-good copy restored by doctor --fix, clobber guard; no multi-device sync or offline queue found",
-          "myrmAgent": "24 config types+optimistic lock+3-way merge+same-device silent resolve+no false conflict on refresh+offline queue+AES encryption+Time-Machine+providers SSOT key consolidation+legacy JSON auto-heal"
+          "myrmAgent": "30 config types+optimistic lock+3-way merge+conflict dialog with a diff+same-device silent resolve+no false conflict on refresh+per-account offline queue (secret keys are never written to browser storage)+stalled requests cancelled at a deadline and retried with backoff+AES-256-GCM for sensitive keys at rest+Time-Machine rollback+providers SSOT key consolidation+legacy JSON auto-heal"
         },
         "taskResilience": {
           "feature": "Task Execution Resilience · Offline guardian+Catchup Inbox+IM notify+sleep prevention",

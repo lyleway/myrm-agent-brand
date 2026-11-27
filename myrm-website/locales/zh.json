@@ -941,7 +941,7 @@
           "feature": "企业级配置同步 · 离线队列+3-Way Merge+版本回滚",
           "hermes": "基于 Git 的配置档分发（hermes profile install 与 update）可在机器间迁移配置档，记忆各机独立；更新前快照会保存 config.yaml 等状态文件；未发现实时同步、离线队列或合并机制",
           "openclaw": "配置由 Gateway 持有：config.patch（JSON 合并补丁）与 config.apply 在配置已存在时必须带 baseHash；.bak 备份环、last-known-good 副本由 doctor --fix 恢复、防误覆盖保护；未发现多设备同步或离线队列",
-          "myrmAgent": "24种配置+乐观锁+三向合并+同设备静默消解+刷新不误报冲突+离线队列+AES加密+Time-Machine+providers SSOT 键合并+旧版 JSON 导入自动修复"
+          "myrmAgent": "30种配置+乐观锁+三向合并+带差异对比的冲突对话框+同设备静默消解+刷新不误报冲突+按账号隔离的离线队列（密钥类配置不写入浏览器存储）+停滞请求到期取消并退避重试+敏感配置 AES-256-GCM 加密落盘+Time-Machine 回滚+providers SSOT 键合并+旧版 JSON 导入自动修复"
         },
         "taskResilience": {
           "feature": "长任务执行保障 · 断线托管+Catchup速览+IM通知+防休眠",

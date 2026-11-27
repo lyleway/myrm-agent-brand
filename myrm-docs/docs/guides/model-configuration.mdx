@@ -206,14 +206,16 @@ This means when pasting from docs or terminal, even if your input has extra spac
 Myrm keeps settings consistent across browser tabs, desktop app, and SaaS — without nagging you on every refresh.
 
 **What you get:**
-- Change language, TTS, or model defaults on your phone — your desktop picks it up automatically
+- Change language, TTS, or model defaults on your phone — your desktop shows them the next time it loads its settings (a restart or reload). Myrm does not poll the server, so a page you already have open does not change underneath you
 - Open multiple tabs or hard-refresh — **no false "Configuration Conflict" dialogs**
-- Work offline — changes queue locally and sync when you're back online
-- Break something? **Config Time Machine** rolls back any key to a previous version
+- Work offline — changes queue locally and sync when you're back online. Pending edits to non-secret preferences (chat and personal settings, for example) also survive a reload; edits to anything the server stores encrypted — provider keys, search keys, MCP servers, channel credentials — are retried from memory only and are lost if you close the page before the server answers
+- A stalled server does not freeze the settings page — a save is cancelled when the server's response headers take more than 10 seconds, or its body more than 30 seconds after the headers arrive, then retried with a growing pause (1 second, doubling, up to 1 minute)
+- Break something? **Config Time Machine** rolls a setting back to a previous version
 
 **How it works (user-facing):**
-- **Smart merge** — if two devices edit *different* fields, both changes apply automatically
-- **Honest conflicts** — if two devices edit the *same* field, you choose which version to keep
+- **Version check** — every save carries the version it was based on; the server refuses a save that is behind (HTTP 409) instead of overwriting newer data, and the browser then merges or asks you
+- **Smart merge** — if two devices edit *different* fields of a setting, both changes apply automatically
+- **Honest conflicts** — if two devices edit the *same* field, you see how the two versions differ and choose which one to keep (the whole value, not field by field)
 - **Same-device silence** — your own tab refreshing never triggers a conflict prompt
 - **Idempotent sync** — identical content never bumps version numbers or creates noise
 

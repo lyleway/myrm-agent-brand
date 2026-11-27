@@ -284,7 +284,7 @@ GUI 配置编辑器提供 5 个独立面板（技能 / MCP / 内置工具 / 子�
 - **用户开关 ON → Turn1 直接可用**：默认或手动开启的内置工具（含 **cron（需手动开启）**、**structured_clarify**、computer_use、x_search、invoke_acp_agent_tool 等）、已绑定 skill 对应工具，首轮即出现在 LLM schema，无需先调 `discover_capability`。**Cron 默认关闭（可发现加载）**——仅开启的用户承担约 2,100–2,300 tok 的 eager schema（区间对应英文与中文工具描述）。**`structured_clarify` 关闭时不暴露 `ask_question_tool` schema**。Harness **`ClarificationGuardMiddleware`** 保证每轮至多一次 `ask_question_tool`，且与并行工具互斥。
 - **active_tool_groups SSOT**：`derive_active_tool_groups()` 统一推导已启用工具组；依赖或回退于某个工具组的技能据此显示或隐藏。
 - **全矩阵回归**：CI 测试把 **13 个有工具的 GUI 可切换** builtin（含 web_search、memory、cron、**structured_clarify** 及 browser/external_cli/computer_use/wiki/kanban/planning/三媒体）锁定到对应的 harness 工具组；另外两个开关 `skill_market`、`skill_manage` 没有工具组。Agent 基线 `file_ops` / `code_execute` 运行时强制。可编辑白板见 [通过 MCP 绘制图表](/zh/guides/diagram-via-mcp)。
-- **预检缺口提示**：Agent 循环开始前检查两件事实：网页搜索已开启但没有可用的搜索服务（未配置或不可达），以及导入的配置仍缺少部分内容（迁移就绪度）。任一成立都会在该回合自己的响应流上弹出信息提示 toast（SSE `capability_gap`，不改 Turn1 schema），其操作直达对应设置页；本地安装下，搜索缺失的 toast 在发现本机搜索服务时可一键启用免费搜索。`discover_capability` 未命中只给智能体返回重试提示，不弹 toast。
+- **预检缺口提示**：Agent 循环开始前检查两件事实：网页搜索已开启但没有配置搜索服务，以及导入的配置仍缺少部分内容（迁移就绪度）。任一成立都会在该回合自己的响应流上弹出信息提示 toast（SSE `capability_gap`，不改 Turn1 schema），其操作直达对应设置页；本地安装下，搜索缺失的 toast 在发现本机搜索服务时可一键启用免费搜索。网页搜索这项检查只读配置，不向搜索服务发请求；已配置但出故障的服务会在第一次搜索时暴露。`discover_capability` 未命中只给智能体返回重试提示，不弹 toast。
 - **会话工具面板**：聊天输入框 **wrench 图标**通过 SSE `tools_snapshot` 展示本会话 **Turn1 已绑定**工具列表（含 layer 标签），比静态配置页更准确反映「此刻 Agent 能调用什么」。
 - **控制面工具（默认 0 Turn1 token）**：编排信号（Verifier）、CompletionGuard（`_completion_check`）、Verifier（`submit_verdict`）、Workflow PTC（`spawn_subagent`/`notify`）**登记供审计，但不进入默认 Chat bind**——简单对话不为 spawn/编排工具付 schema 税。默认 Turn1 工具层受 CI 门禁约束：按实际发给模型提供方的载荷计量 token，超出预算即构建失败。
 

@@ -212,4 +212,13 @@ export const COUNT_CLAIMS = [
     countPattern: /^ {4}"[a-z_]+": "[^"]+",$/gm,
     locales: { zh: [/(\d+) 家提供商的密钥/], en: [/for (\d+) providers/] },
   },
+  {
+    id: 'configKeys',
+    anchor: 'myrm-agent/myrm-agent-frontend/src/services/config/types.ts',
+    expect: 30,
+    literal: null,
+    // 配置同步层只认 `ConfigKey` 联合类型里的键，每个成员单占一行 `  | 'name'`。
+    countPattern: /^ {2}\| '[A-Za-z_]+';?$/gm,
+    locales: { zh: [/(\d+)种配置/], en: [/(\d+) config types/] },
+  },
 ] as const;
