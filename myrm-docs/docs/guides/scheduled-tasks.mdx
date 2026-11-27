@@ -150,6 +150,22 @@ When creating a **Script (Python)** task, the dialog shows an inline delivery ta
 
 This eliminates the need to navigate to a separate delivery configuration page. The model selector is automatically hidden for script tasks since no LLM is involved.
 
+### Delivery Status
+
+When a task delivers to an address (a channel plus a chat ID, channel name or webhook URL), the task's delivery settings show a status pill for that address:
+
+| Pill | Meaning |
+|------|---------|
+| **Delivery OK** | The latest delivery to this address went through |
+| **Recent failures** | The latest one or two deliveries failed |
+| **Cannot deliver** | Three deliveries in a row failed, or the receiver refused for good (credentials or address) |
+
+The pill also says how long ago the newest delivery was, so a status that rests on an old delivery is not read as a current one. For the last two states, click the pill: it gives the reason in plain words (for example "The receiver refused access"), what to check, how many deliveries in a row failed and when the last one did.
+
+- **It is about the address, not the task.** Tasks that deliver to the same address count together; a task that fails on its own, or a delivery that was skipped, does not make the address look bad.
+- **Only real deliveries count.** A test send does not change the status; it updates after the next delivery to that address.
+- **No pill, no verdict.** Nothing is shown before the first delivery to an address, or when results stay in the task history.
+
 ## Delivery Assurance (Opt-In Post-Run Review)
 
 For **Agent** scheduled tasks (not script-only jobs), you can enable an optional delivery review per Agent:
