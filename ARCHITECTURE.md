@@ -19,7 +19,7 @@
 
 ## Cloudflare Pages（生产）
 
-**唯一部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 **`website-release.yml`**（tag preflight + Deploy Hook）与 **`brand-check.yml`**（PR、推送 `main`、每日定时的校验，不部署）。禁止 Vercel、`workflow_dispatch` 或其他 deploy workflow。
+**唯一部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 **`website-release.yml`**（tag preflight + Deploy Hook）与 **`brand-check.yml`**（PR、推送 `main`、每周一定时的校验，不部署）。禁止 Vercel、`workflow_dispatch` 或其他 deploy workflow。
 
 ### Dashboard 配置（已生效）
 
@@ -105,6 +105,6 @@
 
 - 仓根不得再放置第二套 Next 应用（`package.json` / `src/` 等于废弃副本）。
 - 仓根 `.gitignore` 含 `.agent/`、`.myrm/`（本地联调 agent workspace 产物，勿提交）。
-- **营销站 CI/CD 仅 Cloudflare Pages**；GHA 仅 **`website-release.yml`**（tag 发布）+ **`brand-check.yml`**（PR、推送 `main`、每日定时的 lint/validate/test）；禁止 Vercel 与其他 deploy workflow；push `main` 只触发校验、不自动部署
+- **营销站 CI/CD 仅 Cloudflare Pages**；GHA 仅 **`website-release.yml`**（tag 发布）+ **`brand-check.yml`**（PR、推送 `main`、每周一定时的 lint/validate/test）；禁止 Vercel 与其他 deploy workflow；push `main` 只触发校验、不自动部署
 - 勿对子目录执行 rsync 覆盖（会破坏 submodule `.git`）。
 - 对外域名统一 `myrmagent.ai` / `app.myrmagent.ai` / `docs.myrmagent.ai`；GitHub 统一 `lyleway/myrm-agent`。

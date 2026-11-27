@@ -1,6 +1,6 @@
 ---
 title: Install an HTML Artifact as an App
-description: Turn an HTML page your Agent built into an app with its own window. Each capability is allowed one by one, network access only reaches the sites the page declared, the desktop app can give an app a menu bar item, global shortcuts and a launcher, and every action leaves a metadata-only record.
+description: Turn an HTML page your Agent built into an app with its own window. Each capability is allowed one by one, network access only reaches the sites the page declared, a page can ask your own model within a daily budget, the desktop app can give an app a menu bar item, global shortcuts and a launcher, and every action leaves a metadata-only record.
 ---
 
 # Install an HTML Artifact as an App
@@ -19,17 +19,20 @@ The app menu in the title bar offers **Permissions** and **Uninstall**. On deskt
 
 ## What an app can ask for
 
-An app page declares what it needs in a small block inside its HTML. Five capabilities exist:
+An app page declares what it needs in a small block inside its HTML. Six capabilities exist:
 
 | Capability | What it lets the page do | Boundary |
 | --- | --- | --- |
 | **Notifications** | Show a notification on this device | Title and body are length-limited, and bursts are cut off |
 | **Network access** | Send a request to the websites it declared | Only those exact host names, https only, GET / HEAD / POST |
+| **Model calls** | Ask the AI model you configured one question and get the text back | One completion per call, with no tools and no memory of your chats; the question up to 16,000 characters, the answer up to 4,096 tokens; a fixed budget of $1 a day for each app on top of your own daily budget |
 | **Menu bar item** (desktop) | One small icon in the menu bar or system tray, with a short status text | Named after the app by Myrm; the page only sets a status text (up to 24 characters) and a tooltip (up to 80) |
 | **Keyboard shortcuts** (desktop) | Key combinations that work in any program and tell the page when pressed | Up to 4 per app, each with a modifier other than Shift plus a letter, digit or F1–F12 |
 | **Float over other windows** (desktop) | Keep the app's window above others | You can also switch it yourself from the app menu |
 
 The three desktop capabilities work only in the app's own window. In a browser tab, inside a chat, or in the main window's preview, the page's call is answered "unsupported". Calls are rate-limited per minute for every capability.
+
+Model calls do not give the page a key either. The page sends its question to your Myrm server, which runs it on the model you configured, so what it costs comes out of your own account. Each call reserves its worst-case cost before it runs and settles to the real cost afterwards, so calls that overlap cannot overshoot the app's day, and what an app spends counts toward your own daily budget too. The question goes through your risk rules like a message you typed: a text a rule holds is refused and you see the usual notice. A model whose price Myrm does not know is refused, because its cost could not be counted. The answer is text the page shows; treat it as untrusted.
 
 Network access does not let the page connect on its own. The page runs in a sandbox whose content security policy blocks its own `fetch`, XHR and WebSocket connections; a request goes to your Myrm server, which checks it against the declared hosts, refuses private, loopback and link-local addresses after resolving the name, does not follow redirects, drops request headers that could re-route the call, and limits request and response sizes.
 
@@ -73,11 +76,11 @@ On the web version, each app page also points the browser at a manifest for that
 
 ## What gets recorded
 
-Every call an app makes, allowed or refused, leaves one line in the app's **Recent activity**: which capability, the result (done, blocked, too frequent, failed) and, for network calls, the host name. Prompts, replies, message text and file contents are never stored. Uninstalling an app removes its permissions and its activity; the HTML artifact itself stays in your artifacts.
+Every call an app makes, allowed or refused, leaves one line in the app's **Recent activity**: which capability, the result (done, blocked, too frequent, failed) and, for network calls, the host name; for a model call, what it cost or why it was refused. Prompts, replies, message text and file contents are never stored. Uninstalling an app removes its permissions and its activity; the HTML artifact itself stays in your artifacts.
 
 ## Ask your Agent to build one
 
-Describe the tool you want and mention that it should be an installable app that needs notifications, specific websites, a menu bar status or a shortcut. The Agent follows the workbench skill, which teaches it the declaration block, each call, and how a page should behave when a permission is refused or when it runs outside the desktop window. Say which websites the app may reach; an app can declare at most 20.
+Describe the tool you want and mention that it should be an installable app that needs notifications, specific websites, a model answer, a menu bar status or a shortcut. The Agent follows the workbench skill, which teaches it the declaration block, each call, and how a page should behave when a permission is refused or when it runs outside the desktop window. Say which websites the app may reach; an app can declare at most 20.
 
 ## Bringing an app over from Claude
 
@@ -86,7 +89,7 @@ Give the exported single HTML file to your Agent and ask it to port the app to M
 ## What is not there yet
 
 - An app does not get its own Dock icon or its own Cmd+Tab entry; apps are windows of the Myrm process. The launcher and the menu bar item are entry points into Myrm, not separate programs.
-- Calling the model or your connectors from an app page is not supported.
+- Calling your connectors or your Agent's tools from an app page is not supported; a model call is a single question and answer.
 - The page sandbox still lets a page load images from other sites, which is a way to send data out that the permission dialog does not cover. Install apps you trust, and do not paste secrets into an app you did not write.
 - Launchers on Windows and Linux, and whether Spotlight lists a macOS launcher, have not been verified on real systems.
 
