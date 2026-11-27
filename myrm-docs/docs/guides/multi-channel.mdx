@@ -632,7 +632,7 @@ Transfer a conversation from one platform to another without losing context.
 
 ### Automatic "Continue in Browser" Button
 
-Every IM reply from the Agent includes a **"Continue in browser"** button at the bottom. Tapping it opens the full Web UI conversation page — complete with tool call steps, code diffs, and file history — in one click.
+Every IM reply the Agent saves to a conversation includes a **"Continue in browser"** button at the bottom. Tapping it opens the full Web UI conversation page — complete with tool call steps, code diffs, and file history — in one click. Replies that no conversation holds carry no button: FAQ semantic-cache answers, and notices issued before the Agent starts working (for example, when a budget limit is reached).
 
 - **Precise routing** — The button links to `/{chatUUID}` using the database Chat UUID (not the IM platform's peer ID), so it always opens the correct conversation
 - **Background task notifications** — When a `/btw` background task finishes, the IM notification also includes the button
