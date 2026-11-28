@@ -468,6 +468,8 @@ When the PWA is closed or backgrounded, the server sends push notifications via 
 | Background task done | Long-running task completed |
 | System notification | Security events, pairing requests, OAuth callbacks |
 
+The Approval request push is sent for approvals that open in the approval drawer, such as outbound draft reviews and MCP questions. A tool approval that asks before running a command or edit (for example `git push`) does not trigger this push: answer it in the app, or on the approval card in the conversation when the turn started from an IM channel.
+
 ### Setup
 
 1. Navigate to **Settings > System > Push Notifications**
@@ -496,7 +498,7 @@ On iOS, the card automatically detects whether the app is running in standalone 
 
 ### One-click approval deep links
 
-Tapping a push notification opens the exact chat and **approval drawer** — not just the homepage.
+Tapping an approval push opens the exact chat and **approval drawer** — not just the homepage. Tool approvals such as `git push` do not trigger an approval push; answer those in the app.
 
 - **Approval requests** navigate to `/{chat_id}?approval={id}`; the WebUI opens the global ApprovalDrawer and strips the query param for a clean URL
 - **Tasks awaiting review** navigate to `/settings/kanban?board_id={id}&status=in_review`; the Kanban settings page opens that board with the In Review status filter on
