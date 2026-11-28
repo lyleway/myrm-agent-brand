@@ -16,7 +16,7 @@ Camoufox's browser build (about 1.2 GB) is not installed by default. Install it 
 Three-layer interaction stack:
 
 1. **Headless Chrome / Camoufox** — Full browser rendering with anti-bot fallback
-2. **DOM Parser** — Structured content extraction (self-healing locators, Shadow DOM)
+2. **ARIA Snapshot** — The page as the browser's own accessibility tree, every element carrying the browser's own reference (iframes and open Shadow DOM included)
 3. **Vision** — Screenshot-based interaction for complex UIs
 
 ### 12-Layer Anti-Detection Stealth
@@ -39,48 +39,46 @@ Myrm injects a comprehensive anti-detection system that makes automated browsing
 | Must use expensive residential proxies | Works with standard proxies |
 | Manual browser profile management | Automatic fingerprint management with self-healing |
 
-## Page Understanding — Dual-Path ARIA Snapshot
+## Page Understanding — Native ARIA Snapshot
 
 Myrm uses a **semantic accessibility tree** instead of raw DOM for page understanding. This means your agent sees the page the way a screen reader does — structured, noise-free, and focused on interactive elements.
 
 ### How It Works
 
-| Path | When Used | Speed | Method |
-|------|-----------|-------|--------|
-| **Fast Path** | Default | Faster | Playwright native `ariaSnapshot()` — zero JS injection |
-| **Custom Path** | Complex edge cases | Slower | JavaScript traversal with depth control |
+One call to the browser's own accessibility snapshot returns the whole page — every iframe and open Shadow DOM included — and every element in it carries a reference that the browser itself assigned. Myrm reads that text line by line, masks password values, marks what an open dialog covers, and hands the agent the elements it may act on.
 
 ### What the Agent Sees
 
 Instead of thousands of DOM nodes, the agent gets a clean semantic tree:
 
 ```yaml
-- heading "Sign In" [level=1]
-- textbox "Email" [ref=1]
-- textbox "Password" [ref=2]
-- button "Log In" [ref=3]
-- link "Forgot password?" [ref=4]
+- heading "Sign in" [level=1] [ref=e4]
+- textbox "Email" [ref=e7]: alice@example.com
+- textbox "Password" [ref=e9]: "[PASSWORD HIDDEN]"
+- button "Sign in" [ref=e10]
 ```
 
-Every interactive element gets a stable **ref ID** that the agent uses for precise targeting — no fragile CSS selectors.
+Every element gets a **ref** that the browser assigns and binds to the element itself — not to its position or its name. It stays the same for as long as the element is in the document, so the agent targets precisely without fragile CSS selectors. If the element is gone, the action fails with a clear message; it never lands on a different element. Password values are masked in the snapshot.
 
 ### Built-in Resilience
 
-- **Shadow DOM traversal** — Sees through Web Components automatically
-- **iframe extraction** — Cross-origin iframes included in the tree
-- **Scope filtering** — `full`, `interactive`, or `focused` views for token efficiency
+- **Shadow DOM traversal** — Sees through open Web Components automatically
+- **iframe extraction** — Iframes are part of the same tree, and their elements are addressable like any other
+- **Scope filtering** — `interactive`, `content-only`, `content`, or `full` views for token efficiency
 - **Incremental diff** — Only shows what changed between snapshots
+- **Covered-control marks** — Controls that an open dialog or overlay covers are marked `[blocked]` and carry no ref, so the agent deals with the overlay first
 
 ### Why Not Occlusion Detection?
 
 Scanning every element with `elementFromPoint` is one way to prune occluded elements. We deliberately don't do this because:
 
-1. It slows every snapshot (reflow for every element)
+1. It slows every snapshot (a hit test for every element)
 2. It can accidentally prune valid elements (dropdown menus, tooltips)
 3. Playwright's `click()` already refuses to click covered elements
-4. If a click fails, our **Self-Healing Locator** fixes it in O(1) time
 
-Net result: fast snapshots that are far smaller than DOM-based approaches, without the accuracy trade-offs of pruning.
+What Myrm does instead: when an open dialog or overlay covers the page, a bounded sample of the controls decides whether it really blocks them, and the covered controls are marked `[blocked]`. An action on a ref whose element is no longer on the page fails with a clear message and never guesses at another element.
+
+Net result: snapshots without the accuracy trade-offs of pruning.
 
 ## Humanized Interaction
 
@@ -111,7 +109,7 @@ For pages where DOM refs do not map to visible elements (Google Docs, Figma, She
 To handle complex real-world web pages, dynamic editors, and anti-scraping walls, Myrm's official prebuilt skill `browser-automation` (v1.1.0) introduces an industrial-grade operational standard:
 
 ### 1. Three-Track Decision Tree
-- **Track 1: Standard DOM Semantic Track (Default Baseline)**: For standard HTML forms, buttons, and links, prioritize accessible semantic `@ref` interactions.
+- **Track 1: Standard DOM Semantic Track (Default Baseline)**: For standard HTML forms, buttons, and links, act through the `ref` of the accessible semantic element.
 - **Track 2: Visual Coordinate Track (Canvas & Collaborative Apps)**: For Google Docs, Sheets, Feishu Docs, Notion canvas, Figma, etc. (when `[VISUAL_CONTENT_DETECTED]` is hinted), switch to viewport coordinate interactions via `interact_at`.
 - **Track 3: Script-First Batch Processing Track (Dense Form Filling)**: For multi-field same-page submissions, aggregate interactions into a single turn.
 
@@ -375,7 +373,7 @@ When Agent operates browsers or desktop apps, you never have to guess what it's 
 | **ProgressSteps** | Tree-shaped step tracker | Tool icons, Agent badges, duration, progress bar, error diagnostics, recovery buttons, and live terminal output |
 | **HITL Approval** | Approve/Deny with payload editing | Review operations before they execute, edit parameters, compare code diffs in Monaco Editor |
 | **VNC Takeover** | Remote browser control | When Agent gets stuck, VNC opens automatically so you can take over and fix the issue |
-| **SSE Events** | 10+ real-time event types | browser_view_update, desktop_view_update, locator_self_healed, captcha states, tool lifecycle — all streamed live |
+| **SSE Events** | 10+ real-time event types | browser_view_update, desktop_view_update, captcha states, tool lifecycle — all streamed live |
 
 ### Design Highlights
 

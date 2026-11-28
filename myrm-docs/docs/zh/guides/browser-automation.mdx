@@ -16,7 +16,7 @@ Camoufox 的浏览器构建（约 1.2 GB）默认不安装。执行一次 `camou
 三层交互栈：
 
 1. **无头 Chrome / Camoufox** — 完整渲染，含反爬回退
-2. **DOM 解析器** — 结构化内容提取（自愈定位器、Shadow DOM）
+2. **ARIA 快照** — 浏览器自己的无障碍树，每个元素带着浏览器分配的引用（含 iframe 与开放的 Shadow DOM）
 3. **视觉** — 复杂 UI 的截图交互
 
 ### 12 层反检测隐身体系
@@ -39,54 +39,52 @@ Myrm 注入全方位反检测系统，让自动化浏览与真实用户无法区
 | 必须使用昂贵的住宅代理 | 标准代理即可工作 |
 | 手动管理浏览器配置 | 自动指纹管理 + 自愈机制 |
 
-## 页面理解 — 双路径 ARIA 快照
+## 页面理解 — 原生 ARIA 快照
 
 Myrm 使用**语义无障碍树**而非原始 DOM 来理解页面。Agent 像屏幕阅读器一样看到页面 — 结构化、无噪音、聚焦可交互元素。
 
 ### 工作原理
 
-| 路径 | 使用场景 | 速度 | 方法 |
-|------|---------|------|------|
-| **快速路径** | 默认 | 较快 | Playwright 原生 `ariaSnapshot()` — 零 JS 注入 |
-| **自定义路径** | 复杂边缘场景 | 较慢 | JavaScript 遍历，支持深度控制 |
+一次调用浏览器自带的无障碍快照就取回整页 — 所有 iframe 与开放的 Shadow DOM 都在其中 — 树上每个元素都带着浏览器自己分配的引用。Myrm 逐行读取这段文本，给密码值打码，标出被打开的对话框遮住的控件，再把 Agent 可以操作的元素交给它。
 
 ### Agent 看到什么
 
 取代数千个 DOM 节点，Agent 获得简洁的语义树：
 
 ```yaml
-- heading "登录" [level=1]
-- textbox "邮箱" [ref=1]
-- textbox "密码" [ref=2]
-- button "登录" [ref=3]
-- link "忘记密码?" [ref=4]
+- heading "登录" [level=1] [ref=e4]
+- textbox "邮箱" [ref=e7]: alice@example.com
+- textbox "密码" [ref=e9]: "[PASSWORD HIDDEN]"
+- button "登录" [ref=e10]
 ```
 
-每个可交互元素获得稳定的 **ref ID**，Agent 用于精确定位 — 告别脆弱的 CSS 选择器。
+每个元素获得一个由浏览器分配、绑定到元素本身的 **ref**，而不是绑定到它的位置或名字。元素还在文档里，ref 就不变，Agent 因此精确定位，告别脆弱的 CSS 选择器。元素已经不在时，操作会明确失败，绝不会落到另一个元素上。快照里的密码值会被打码。
 
 ### 自适应紧凑快照与 ContentVault 防爆落盘
 
-- **导航即就绪（自适应 1500 Tokens 预算）**：在 `browser_navigate` 完成后，系统自动装配 1500 Tokens 预算内的视口核心可交互树（带 `@ref` 标签），Agent 打开网页后无需额外调用快照即可直接发起点击/输入，省去一轮额外的快照往返。
+- **导航即就绪（自适应 1500 Tokens 预算）**：在 `browser_navigate` 完成后，系统自动装配 1500 Tokens 预算内的视口核心可交互树（每个元素带 `[ref=…]`），Agent 打开网页后无需额外调用快照即可直接发起点击/输入，省去一轮额外的快照往返。
 - **大文本防爆保护（30,000 字符门限）**：文本提取超过 30,000 字符时自动物化落盘至本地 ContentVault 并返回锚点引用，彻底杜绝超长页面塞爆 LLM 上下文。
 - **Code-as-Action 脚本执行**：除 8 大标准语义工具外，支持通过 `browser_execute_script_tool` 编写批量 Python 脚本。脚本在独立的 worker 进程里运行，只能调用 `interact` 与 `evaluate` 两个会话步骤，没有文件、网络与宿主对象，并有墙钟、CPU、内存与输出上限；两个步骤都经过高危动作审批闸门。
 
 ### 内建韧性
 
-- **Shadow DOM 穿透** — 自动穿越 Web Components
-- **iframe 提取** — 跨域 iframe 内容纳入树中
-- **范围过滤** — `full`、`interactive` 或 `focused` 视图控制 token 消耗
+- **Shadow DOM 穿透** — 自动穿越开放的 Web Components
+- **iframe 提取** — iframe 与主文档在同一棵树里，其中的元素和其他元素一样可以直接操作
+- **范围过滤** — `interactive`、`content-only`、`content` 或 `full` 视图控制 token 消耗
 - **增量 diff** — 仅展示快照间的变化
+- **遮挡标记** — 被打开的对话框或遮罩盖住的控件标为 `[blocked]` 且没有 ref，Agent 先处理遮罩
 
 ### 为何不做遮挡检测？
 
-某些工具（如 OpenCLI）用 `elementFromPoint` 逐个扫描元素来剪枝被遮挡节点。我们刻意不做，因为：
+用 `elementFromPoint` 逐个扫描元素来剪枝被遮挡节点是一种做法。我们刻意不这样做，因为：
 
-1. 每次快照都会变慢（每个元素触发 reflow）
+1. 每次快照都会变慢（每个元素一次命中检测）
 2. 可能误剪有效元素（下拉菜单、提示框）
 3. Playwright 的 `click()` 已内建 actionability 检查，拒绝点击被遮挡元素
-4. 点击失败时，**自愈定位器**以 O(1) 时间修复
 
-最终效果：快照速度快，Token 远少于 DOM 方案，且没有剪枝带来的精度损失。
+Myrm 的做法是：页面被打开的对话框或遮罩盖住时，抽取有限数量的控件判断它是否真的挡住了它们，被盖住的控件标为 `[blocked]`。对已不在页面上的元素的 ref 操作，会带着清楚的说明失败，绝不去猜另一个元素。
+
+最终效果：没有剪枝带来的精度损失。
 
 ## 拟人化交互
 
@@ -117,7 +115,7 @@ Myrm 发送到真实浏览器的每一个输入，都以物理上真实的人类
 为应对真实网络世界中五花八门的复杂页面与反爬阻碍，Myrm 的官方预置技能 `browser-automation`（v1.1.0）内置了工业级标准操作树：
 
 ### 1. 三轨操作决策树（Three-Track Decision Tree）
-- **Track 1: 标准 DOM 语义轨（首选基线）**：面向常规 HTML 表单、按钮与链接，优先走语义无障碍 `@ref` 属性交互。
+- **Track 1: 标准 DOM 语义轨（首选基线）**：面向常规 HTML 表单、按钮与链接，优先按语义无障碍元素的 `ref` 交互。
 - **Track 2: Visual 坐标轨（Canvas 与富协作应用）**：面向 Google Docs、Sheets、飞书文档、Notion 画布、Figma 等现代富文本页面（页面提示 `[VISUAL_CONTENT_DETECTED]` 时），自动切换至视口物理坐标 `interact_at`。
 - **Track 3: Script-First 批处理轨（表单批量填写）**：面向同页多字段密集录入，单轮聚合执行。
 
@@ -409,7 +407,7 @@ Agent 使用 `verify_goal="购物车数量显示为 2"`。点击后，系统自�
 | **ProgressSteps 树状进度** | 树状步骤追踪器 | 工具图标 + Agent 标识 + 耗时 + 进度条 + 错误诊断 + 恢复按钮 + 终端输出 |
 | **HITL 审批** | Approve/Deny + 编辑 payload | 执行前审阅操作，编辑参数，Monaco Editor 代码 Diff 对比 |
 | **VNC 接管** | 远程浏览器控制 | Agent 卡住时 VNC 自动弹出，你可以远程操作解决问题 |
-| **SSE 事件** | 10+ 实时事件类型 | browser_view_update / desktop_view_update / locator_self_healed / captcha / tool lifecycle 全链路推送 |
+| **SSE 事件** | 10+ 实时事件类型 | browser_view_update / desktop_view_update / captcha / tool lifecycle 全链路推送 |
 
 ### 设计亮点
 

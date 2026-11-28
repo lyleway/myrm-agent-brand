@@ -106,6 +106,10 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * domain or SPF/DKIM management, and nothing extracts or opens a sign-up
  * verification link on its own. Each entry is deleted in the commit that ships its
  * mechanism.
+ *
+ * Browser element refs are assigned by the browser and bound to the element itself; an
+ * action on a ref whose element left the page fails with a clear message and never lands
+ * on a replacement, so self-healing locator wording is retired as well.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -326,6 +330,12 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
       'voice completion announced in a later session, per-window deduplication, tool calls without a server-side agent, or a CPU saving for the pet window',
     reason:
       'a finished voice task is read out only if a voice session is open in its chat at that moment, otherwise it is just posted to the chat; Realtime tool calls other than background-task and reminder calls run in a single-tool agent run on the server; there is no per-window deduplication and no CPU measurement; the voice guide describes what happens',
+  },
+  {
+    pattern: /self[-\s]?healing\s+locators?|SelfHealingLocator|locator_self_healed|自愈[^\n；。，,]{0,4}定位/i,
+    label: 'self-healing locator of browser element refs',
+    reason:
+      'a ref is bound to its element by the browser and an action on a ref whose element left the page fails with a clear message, so no locator heals or guesses a replacement; describe the bound ref and the clear failure instead',
   },
 ];
 
