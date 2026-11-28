@@ -13,7 +13,7 @@ Passing raw search snippets or full HTML into the model wastes tokens and hurts 
 
 ```
 Query → multi-engine search → merge + dedup (round-robin across questions) → top results
-URL   → HTTP fetch (+ optional L4 fallback) → DOM prune → (optional) BM25+vector+Reranker → clean text
+URL   → HTTP fetch (+ optional L4 fallback) → DOM prune → clean text
 ```
 
 **Result:** Fewer tokens when reading pages (DOM pruning in `web_fetch`), $0/month local operation.
@@ -224,17 +224,6 @@ Myrm keeps **local-first**, supports keyless free-tier out of the box, and treat
 
 A site on your blocklist (**Settings → Security**, or per agent under **Agent → Security**) is refused by `web_fetch`: the call fails with the reason in chat, and so does a redirect that leads to a listed host. The HTTP tier checks every hop before requesting it. The list is read on every call, so an edit applies from the next turn. The allowlist does not limit `web_fetch`; [Browser Automation](/guides/browser-automation) covers both lists (along with browser-layer DoH and ad/tracker blocking).
 
-### fetch_and_extract (Smart Extraction)
-
-When semantic search is enabled and **Reranking** is turned on in **Settings → Default Model → Retrieval Enhancement**, `web_fetch` supports **fetch_and_extract**:
-
-1. Local HTTP fetch (+ optional L4 remote fallback)
-2. Chunk page content
-3. **BM25 + vector hybrid retrieval** narrows large chunk sets in memory (50 chunks or fewer by default skip straight to reranking)
-4. Reranker re-ranking → top relevant passages only
-
-Unlike LLM-based page summarization, this is **zero-LLM local filtering**.
-
 ### Content Cleaning
 
 Before text enters the Agent context:
@@ -275,7 +264,6 @@ The `/research` route (**More → Research** in the sidebar) provides a dedicate
 | Built-in search | ✅ |
 | Multi-query merge + dedup | ✅ round-robin + URL/content dedup |
 | Built-in fetch | ✅ Local HTTP (`curl_cffi`) + optional L4 Firecrawl v2 keyless |
-| Vector extract mode | ✅ fetch_and_extract |
 | DOM pruning | ✅ |
 | Chinese search | ✅ SearxNG+Baidu |
 | Image search | ❌ (web_search + web_fetch / browser) |
@@ -290,9 +278,8 @@ The `/research` route (**More → Research** in the sidebar) provides a dedicate
 | Clean search snippets | ✅ |
 | Dedup multi-query results | ✅ URL+content hash |
 | Domain diversity sort | ✅ decay_factor=0.8 |
-| Keep only relevant passages (fetch_and_extract) | ✅ BM25+vector+Reranker |
 
-**Plain language:** We don't dump whole pages into the AI — we extract body text, strip ads and nav, dedupe, and keep only passages that match your question.
+**Plain language:** We don't hand raw HTML to the AI — we extract the body text, strip ads and nav, and cut long pages to one shared budget; the complete text stays on disk to read back by line range.
 
 ### Zero-Config Setup
 
@@ -300,7 +287,6 @@ The `/research` route (**More → Research** in the sidebar) provides a dedicate
 |---|------|
 | web_fetch out of box | ✅ **Local HTTP + optional L4 Firecrawl v2 keyless**, no API key needed |
 | web_search out of box | ✅ GUI one-click local SearXNG |
-| Smart long-page extract | ✅ fetch_and_extract (BM25+vector+Reranker) |
 
 Myrm fetches and cleans pages locally.
 
@@ -310,7 +296,7 @@ In **deep search** mode, Myrm automatically verifies whether retrieved content i
 
 ### How It Works
 
-After each `web_search` or `web_fetch` call (when `search_depth == "deep"`):
+After each `web_search` call (when `search_depth == "deep"`):
 
 1. A **lightweight LLM** (your configured `lite_model`) evaluates the retrieved snippets against the original query
 2. Returns a structured verdict: sufficient / insufficient + missing aspects + suggested follow-up queries
@@ -361,8 +347,7 @@ No extra API round-trips — search and fetch run inside the sandbox.
 ## Configuration
 
 1. Open **Settings → Search** — pick engine, API keys, SearxNG URL
-2. Open **Settings → Default Model → Retrieval Enhancement**, enable semantic search and turn on **Reranking** so `web_fetch` extracts only the relevant passages of long pages
-3. **Web Fetch** works out of the box (it reads over HTTP and needs no browser)
+2. **Web Fetch** works out of the box (it reads over HTTP and needs no browser)
 
 ## Migration Tips
 

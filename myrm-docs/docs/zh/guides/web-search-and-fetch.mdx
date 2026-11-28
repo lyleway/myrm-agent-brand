@@ -13,7 +13,7 @@ Myrm 内置 **web_search** 与 **web_fetch**，协同工作：搜索找来源，
 
 ```
 查询 → 多引擎搜索 → 合并 + 去重（按问题轮流取）→ 靠前结果
-URL  → 本地 HTTP 抓取（+ 可选 L4 兜底）→ DOM 剪枝 →（可选）BM25+向量+Reranker → 干净文本
+URL  → 本地 HTTP 抓取（+ 可选 L4 兜底）→ DOM 剪枝 → 干净文本
 ```
 
 **结果：** 读取网页时更省 Token（`web_fetch` 的 DOM 剪枝），本地运行 **$0/月**。
@@ -224,17 +224,6 @@ Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
 
 你黑名单里的站点（**Settings → 安全**，或按 Agent 在 **Agent → 安全** 里配置）会被 `web_fetch` 拒绝：调用失败，聊天里能看到原因，重定向到名单内主机的请求同样被拒。HTTP 层在请求之前判定每一跳。名单每次调用现读，改动从下一轮起生效。白名单不约束 `web_fetch`；两份名单及浏览器层 DoH / 广告追踪拦截见[浏览器自动化](/zh/guides/browser-automation)。
 
-### fetch_and_extract（智能提取）
-
-在「设置 → 默认模型 → 检索增强」中启用语义搜索并开启「重排序」后，`web_fetch` 支持 **fetch_and_extract**：
-
-1. 本地 HTTP 抓取（+ 可选 L4 远程兜底）
-2. 页面分块
-3. **BM25 + 向量混合检索**在内存中缩小大分块集合（默认不超过 50 块时直接重排）
-4. Reranker 重排 → 仅 top 相关段落
-
-与基于 LLM 的页面摘要不同，这里是**零 LLM 本地过滤**。
-
 ### 内容清洗
 
 文本进 Agent 上下文前：
@@ -275,7 +264,6 @@ Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
 | 内置搜索 | ✅ |
 | 多查询合并与去重 | ✅ 轮流取 + URL/内容去重 |
 | 内置抓取 | ✅ 本地 HTTP（`curl_cffi`）+ 可选 L4 Firecrawl v2 Keyless |
-| 向量提取模式 | ✅ fetch_and_extract |
 | DOM 剪枝 | ✅ |
 | 中文搜索 | ✅ SearxNG+百度 |
 | 图片搜索 | ❌（web_search + web_fetch / browser） |
@@ -290,9 +278,8 @@ Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
 | 清洗搜索片段 | ✅ |
 | 多查询去重 | ✅ URL+内容 hash |
 | 同源衰减排序 | ✅ decay_factor=0.8 |
-| 只保留相关段落（fetch_and_extract） | ✅ BM25+向量+Reranker |
 
-**通俗说：** 我们不把整页丢给 AI — 提取正文、去广告导航、去重，只保留与问题相关的段落。
+**通俗说：** 我们不把原始 HTML 丢给 AI — 提取正文、去广告导航，长页按一份共享预算截取，完整文本落盘，可按行区间读回。
 
 ### 零配置
 
@@ -300,7 +287,6 @@ Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
 |---|------|
 | 开箱 web_fetch | ✅ **本地 HTTP + 可选 L4 Firecrawl v2 Keyless**，无需 API Key |
 | 开箱 web_search | ✅ GUI 一键本地 SearXNG |
-| 长页智能提取 | ✅ fetch_and_extract |
 
 Myrm 在本地抓取并清洗页面。
 
@@ -310,7 +296,7 @@ Myrm 在本地抓取并清洗页面。
 
 ### 工作原理
 
-每次 `web_search` 或 `web_fetch` 调用后（当 `search_depth == "deep"` 时）：
+每次 `web_search` 调用后（当 `search_depth == "deep"` 时）：
 
 1. **轻量级 LLM**（你配置的 `lite_model`）评估检索结果与原始查询的匹配度
 2. 返回结构化评估：充分/不充分 + 缺失信息 + 建议的后续查询
@@ -361,8 +347,7 @@ page = await tools.web_fetch("https://example.com/pricing")
 ## 配置
 
 1. **设置 → 搜索** — 选引擎、API Key、SearxNG URL
-2. 在「设置 → 默认模型 → 检索增强」中启用语义搜索并开启「重排序」— `web_fetch` 只提取长网页中的相关段落
-3. **Web Fetch** 开箱可用（走 HTTP 读取，不需要浏览器）
+2. **Web Fetch** 开箱可用（走 HTTP 读取，不需要浏览器）
 
 ## 迁移提示
 
