@@ -58,13 +58,13 @@ Instead of thousands of DOM nodes, the agent gets a clean semantic tree:
 - button "Sign in" [ref=e10]
 ```
 
-Every element gets a **ref** that the browser assigns and binds to the element itself — not to its position or its name. It stays the same for as long as the element is in the document, so the agent targets precisely without fragile CSS selectors. If the element is gone, the action fails with a clear message; it never lands on a different element. Password values are masked in the snapshot.
+Every element gets a **ref** that the browser assigns and binds to the element itself — not to its position or its name. It stays the same for as long as the element is in the document, so the agent targets precisely without fragile CSS selectors. If the element is gone, the action fails with a clear message; it never lands on a different element. Password values are masked in the snapshot, along with any other element whose text is that same value.
 
 ### Built-in Resilience
 
 - **Shadow DOM traversal** — Sees through open Web Components automatically
 - **iframe extraction** — Iframes are part of the same tree, and their elements are addressable like any other
-- **Scope filtering** — `interactive`, `content-only`, `content`, or `full` views for token efficiency
+- **Scope** — `interactive`, `content-only`, `content` (default), or `full` decides which elements carry a ref; the page text is shown in every scope, and `compact` drops the lines that carry no name, text, or ref
 - **Incremental diff** — Only shows what changed between snapshots
 - **Covered-control marks** — Controls that an open dialog or overlay covers are marked `[blocked]` and carry no ref, so the agent deals with the overlay first
 

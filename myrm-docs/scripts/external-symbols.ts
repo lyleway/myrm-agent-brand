@@ -81,6 +81,7 @@ export const EXTERNAL_SYMBOLS: ReadonlyMap<string, string> = new Map<string, str
     'workboard_verify',
     'workspaceOnly',
     'write_approval',
+    'yaml_text',
   ]),
   ...register(THIRD_PARTY_API, ['parentbased_always_on', 'scrollBy']),
   ...register(EXAMPLE_VALUE, [
