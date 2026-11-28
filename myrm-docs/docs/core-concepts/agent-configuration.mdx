@@ -159,10 +159,10 @@ Not all tools need to occupy the LLM prompt at all times. Myrm splits tools into
 
 | Tier | Behavior | Examples |
 |------|----------|---------|
-| **Immediate** | Always available in the prompt when enabled | File ops, terminal, search, browser, **image/video/TTS when you toggle them in Agent config** (AgentDeclared eager mount) |
+| **Immediate** | Always available in the prompt when enabled | File ops, terminal, search, browser, **image/video/TTS once you have picked their models and toggled them in Agent config** (AgentDeclared eager mount) |
 | **Deferred** | Loaded on demand when intent is detected | Interactive forms (`structured_clarify`), **cron management (default)**, computer use, optional integrations |
 
-**Media tools & credentials**: When you enable Image / Video / TTS in the Agent built-in tools panel, those tools appear in Turn 1 **only if** a provider API key or media gateway is configured in Settings → Model Service. If credentials are missing, the UI shows an inline amber warning with a link to Settings — the agent will not crash or expose broken tool schemas.
+**Media tools & what they need**: Image, Video and TTS appear in Turn 1 **only when all three hold**: the tool is switched on in the Agent built-in tools panel, you have picked a model for it in Settings → Model Service → Default Model (nothing is preselected, so a saved API key alone offers nothing), and its provider has an API key or the media gateway is configured. When one is missing, the panel says which, for example "no image model is selected", and offers **Open Settings**; the agent does not crash or expose a tool it cannot run. See [Image, Video & Speech Generation](/guides/media-generation).
 
 This saves approximately 4,000 tokens per turn for agents with many *deferred* tools configured, while media tools you explicitly opt into are immediately callable without an extra discovery step.
 
