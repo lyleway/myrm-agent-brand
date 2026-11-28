@@ -14,7 +14,7 @@ Communicate with your agent using voice on supported channels.
 6 TTS engines available for agent voice output: ElevenLabs, Fish Audio, MiniMax, free Edge, and the local Piper and Voicebox.
 
 **Two TTS paths (by design):**
-- **Settings > Voice** — channel replies, WebRTC, and IM voice bubbles (6 engines, streaming, smart summary)
+- **Settings > Channels > Voice** — channel replies, WebRTC, and IM voice bubbles (6 engines, streaming, smart summary)
 - **Agent config TTS** — chat command "read this out loud" makes the `tts_generate` tool return an audio player in the message (ElevenLabs can bill through the Gateway; Volcengine always connects directly with your own key); setup and limits are in [Image, Video & Speech Generation](/guides/media-generation)
 
 ### Speech-to-Text (STT)
@@ -38,9 +38,25 @@ Audio file size limit is **25MB**. Uploaded files are automatically transcribed 
 
 The Tauri desktop client also supports audio upload with a native file dialog covering 30+ file formats.
 
+## Dictation: Speak into the Message Box
+
+Voice Interaction is an experimental feature and is off by default. Turn it on under **Settings > Developer > Experimental** (it needs microphone permission); the microphone button then appears in the chat input.
+
+1. In **Settings > Channels > Voice**, switch speech-to-text on and pick an engine.
+2. Press the microphone button, speak, and press it again to stop.
+3. The recognized words are appended to what you already typed, and you press Send yourself.
+
+How the words arrive depends on the engine:
+
+- **Engines with a live stream** (for example Deepgram) receive audio while you speak, and the words recognized so far show next to the button.
+- **Local Whisper** has no live stream: it transcribes the whole clip in one request after you stop. It needs no key, but it is an optional extra (`local-stt`; run `uv sync --extra local-stt` when you run from source), and its default model is `base`.
+- **No engine set up**: the button tells you so, and later presses fall back to your browser's built-in speech recognition where the browser has one.
+
+With **Voice session mode** switched on (see Setup), recognized speech is sent automatically instead.
+
 ## Voice Modes
 
-Myrm Agent supports **4 voice interaction modes**, selectable in Settings > Voice:
+Myrm Agent supports **4 voice interaction modes**, selectable in Settings > Channels > Voice:
 
 | Mode | Latency profile | Tool Calling | Description |
 |------|-----------------|--------------|-------------|
@@ -88,28 +104,16 @@ Myrm Agent supports **full-duplex voice conversations** — you can interrupt th
 
 This makes voice conversations feel more like talking to a real person: interruptions don't cause the Agent to lose track or repeat itself.
 
-## In-Call Sandbox Live Co-Creation & Hardcore Productivity
+## Wake Words in Discord Voice Channels
 
-Unlike conventional chatbots restricted to superficial small talk, Myrm deeply connects full-duplex calls to a sandboxed execution engine:
+In a Discord voice channel, the agent can answer only when it is addressed:
 
-- **Generate Spreadsheets & Charts Mid-Call**: Dictate data requests on the fly (e.g. "Aggregate Q3 sales across regions and plot a bar chart"); the agent runs Python/Pandas inside an isolated sandbox within seconds.
-- **Collaborative Canvas Synchronization**: Generated Excel spreadsheets and interactive Recharts appear live in the call canvas, allowing real-time voice refinement ("highlight row 2", "switch to a stacked area chart").
+- Set the wake words in the Discord channel settings, separated by commas.
+- An utterance whose transcript contains a wake word wakes the agent. After each accepted utterance it stays awake for 30 seconds, so follow-ups need no wake word.
+- With no wake word configured, the agent answers every utterance.
+- The match runs on the transcript after speech recognition. It is not an always-on detector on your device, so nothing listens for a wake word outside a Discord voice channel.
 
-## FaceTime-Style Standalone Call Windows & Spatial Audio
-
-- **Dual-Mode Call Windows**: Switch seamlessly between a minimal low-power **Phone Call** (voice wave orb) and an embodied **Video Chat** (full-screen or PiP avatar with subtle micro-expressions).
-- **WebXR Spatial Audio Positioning**: Dynamically adjusts binaural time differences and frequency filtering based on the avatar's screen position, creating tangible co-presence.
-
-## "Thinking Out Loud" & STAR Mock Interview Coach
-
-- **Brainstorming & Thought Extraction**: Freely talk through unstructured thoughts without crafting precise prompts; the agent listens attentively and extracts real-time mind maps on the side canvas.
-- **STAR Mock Interview Practice**: Switches into an adversarial interview mode with challenging follow-up probes; generates a comprehensive post-session cadence radar covering speech rate (WPM), hesitation pauses, and structured logic.
-
-## Hands-Free Wake Word for Daily Chores & Kitchen Assistance
-
-Integrated low-power offline wake-word detection (Sherpa-ONNX / OpenWakeWord) keeps standby CPU usage strictly below 1%:
-- Supports offline activation via "Hey Hermes" or your custom companion name;
-- Backed by a short pre-roll RingBuffer to eliminate first-syllable loss, enabling effortless voice control when cooking with messy hands or doing household chores.
+In the WebUI, a voice session starts from the voice button in the chat input; the desktop client also has a global push-to-talk hotkey.
 
 ## Voice Coding & Written Diff Approval Pipeline
 
@@ -127,18 +131,20 @@ In the Tauri desktop client, voice interaction is seamlessly unified with the fl
 
 - **Floating Pet with Halo Ripple**: The pet companion features a dynamic acoustic halo wave that pulses with speaking volume, replacing heavy full-screen voice overlays.
 - **Independent Alpha Mouse Click-Through**: The transparent pet window stays on top with pixel-level alpha sampling, ensuring zero mouse interception on underlying IDEs or browsers.
-- **Global PTT with Screen Vision Context**: Holding the global push-to-talk hotkey captures the current active window screenshot, OCR text, and title, streaming multimodal context directly into the voice session without switching windows.
-- **Quick Replay (F13 DoD)**: Double-clicking the pet companion instantly replays the last spoken agent response or interrupts active playback.
+- **Global PTT with Screen Context**: Holding the global push-to-talk hotkey captures the active window: a screenshot, its title, and the text you have selected (or, with no selection, the window's text). It travels with your transcribed words, and is dropped if it is more than 30 seconds old.
+- **Quick Replay**: Double-clicking the pet companion replays the last spoken agent response, or interrupts playback if the agent is speaking.
 - **100ms Smart Throttling**: Audio volume levels and state transitions are throttled to 10fps over Tauri IPC, reducing CPU overhead for all-day background copilot presence.
 
 ## Setup
 
-1. Navigate to **Settings > Voice**
-2. Select your preferred TTS and STT engines
-3. Configure language and voice preferences
-4. For custom STT endpoints, set the Base URL field (available for OpenAI and xAI providers)
-5. For Realtime mode, configure an OpenAI API key in Settings > Providers
-6. For Gemini Live mode, configure a Google API key in Settings > Providers
+1. Turn on **Voice Interaction** under **Settings > Developer > Experimental** (experimental, off by default)
+2. Navigate to **Settings > Channels > Voice**
+3. Select your preferred TTS and STT engines
+4. Configure language and voice preferences
+5. For custom STT endpoints, set the Base URL field (available for OpenAI and xAI providers)
+6. For a hands-free voice session, turn on **Voice session mode** under **Settings > Preferences**: recognized speech is then sent automatically and replies are read aloud. **Full-duplex mode** (on by default) and **Agent Bridge mode** (off by default) sit next to it. These switches are stored on the device you set them on
+7. For Realtime mode, configure an OpenAI API key in Settings > Providers
+8. For Gemini Live mode, configure a Google API key in Settings > Providers
 
 ## Security
 
