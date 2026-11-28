@@ -1143,7 +1143,7 @@
         },
         "approvalPayloadAudit": {
           "feature": "Real work requires real boundaries · What you approve is recorded verbatim, and an expired approval is rejected unless you choose otherwise",
-          "hermes": "Has approvals with a timeout",
+          "hermes": "An unanswered approval is denied when its wait ends (5 minutes by default); headless cron and webhook sessions choose deny or approve by setting",
           "openclaw": "Approval routing with notice timeouts; a prompt that times out or has no reachable UI is resolved by askFallback (deny by default, allowlist or full selectable); always-allow grants list the exact command, use count and state, with optional expiry and revoke",
           "myrmAgent": "**When an action needs your sign-off, Myrm keeps a verbatim record of exactly what you approved**, risk-tiered. A tool call that needs approval never executes before it, so nothing it would send leaves until you sign off. If you walk away, it is auto-rejected on expiry by default and never left hanging; expiry approves only if you turn that on in Settings, and never for actions only you may approve, such as payments or irreversible outbound actions."
         },

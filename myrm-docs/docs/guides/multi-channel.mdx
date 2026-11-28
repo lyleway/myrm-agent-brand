@@ -811,7 +811,7 @@ Each topic can be independently configured via **Settings → Channel Routing**:
 | Setting | Options | Description |
 |---------|---------|-------------|
 | Reply Mode | Auto Send / Draft Review | Auto Send sends immediately; Draft Review holds for approval |
-| Timeout | 1 min – 1 hour | How long to wait before auto-action |
+| Timeout | 1 min – 1 hour (default 5 min) | How long a held reply waits before the On expiry action applies. Expired replies are settled by a check that runs every 5 minutes, so the action can follow the end of the wait by up to about five minutes |
 | On expiry | Discard draft / Send automatically | What happens when nobody reviews in time |
 
 ### How It Works
