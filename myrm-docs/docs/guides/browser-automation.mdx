@@ -313,7 +313,7 @@ Myrm's **ConsentDismisser** runs automatically after every page navigation — z
 
 ### Configuration
 
-Auto-dismiss is **enabled by default**. To disable it per agent, set `auto_dismiss_consent: false` in the agent's browser configuration.
+Auto-dismiss is **enabled by default**, and the agent settings have no switch for it. When you embed the harness as an SDK, pass `auto_dismiss_consent=False` to `BrowserSession` to turn it off.
 
 ## Credential Vault (Login Without Leaking Passwords)
 
