@@ -193,14 +193,14 @@ When local HTTP fetch fails, you can **opt in** to a remote reader fallback (Set
 
 | Provider | Role |
 |----------|------|
-| Jina Reader | First remote attempt (optional API key; free tier when available) |
-| Firecrawl v2 | Second attempt — **Keyless (1,000 req/mo free)** or bring your own API key for higher quotas |
+| Jina Reader | First remote attempt (optional API key; without a key Jina allows about 20 requests per minute per IP address and may refuse anonymous requests from some networks — Myrm then moves on to Firecrawl) |
+| Firecrawl v2 | Second attempt — **keyless** (free, capped per IP address per day by Firecrawl) or your own API key for the limits of your Firecrawl plan |
 
 The provider decides how it handles pages that block automated access; Firecrawl, for example, may retry with its own stealth proxy by default (Myrm's local fetch never does).
 
 **Firecrawl v2 highlights:**
 
-- **Zero-config start** — works without an API key; Firecrawl's free tier gives you 1,000 requests/month
+- **Zero-config start** — works without an API key; Firecrawl's keyless tier is free but capped per IP address per day (Firecrawl publishes no number), so add your own key if you read many pages this way
 - **Custom API Base** — point to your own self-hosted Firecrawl instance; non-HTTPS or private/loopback endpoints require explicit network-isolation confirmation, and cloud metadata addresses are always blocked
 - **One-click verify** — the Settings UI tests connectivity against your configured endpoint (including self-hosted)
 

@@ -193,14 +193,14 @@ Agent 可通过 `web_search_tool` 的 `time_range` 显式限制结果时间窗�
 
 | 提供商 | 作用 |
 |--------|------|
-| Jina Reader | 第一远程尝试（可选 Key；无 Key 时尝试免费档） |
-| Firecrawl v2 | 第二尝试 — **Keyless 免费层（1,000次/月）**或输入 API Key 获更高配额 |
+| Jina Reader | 第一远程尝试（可选 Key；不带 Key 时 Jina 限每个 IP 每分钟约 20 次请求，部分网络的匿名请求还可能被拒绝——此时 Myrm 改用 Firecrawl） |
+| Firecrawl v2 | 第二尝试 — **免 Key**（免费，由 Firecrawl 按 IP 每天限量）或输入自己的 API Key，按你 Firecrawl 套餐的额度使用 |
 
 拒绝自动访问的页面由该服务按它自己的默认方式处理，例如 Firecrawl 默认可能改用它自己的隐身代理重试（Myrm 本地读取不会这样做）。
 
 **Firecrawl v2 亮点：**
 
-- **零配置即用** — 无需 API Key 即可使用 Firecrawl 免费层（1,000 次/月）
+- **零配置即用** — 无需 API Key 即可使用；Firecrawl 免 Key 档免费但按 IP 每天限量（Firecrawl 未公布具体数字），经常读页面时请配上自己的 Key
 - **自定义 API Base** — 指向你自己的 Firecrawl 自托管实例；使用非 HTTPS 或私网/回环地址时必须显式勾选网络隔离确认，云元数据地址始终禁止访问
 - **一键验证** — 设置界面可测试你配置的端点连通性（含自托管地址）
 
