@@ -14,7 +14,7 @@ Communicate with your agent using voice on supported channels.
 6 TTS engines available for agent voice output: ElevenLabs, Fish Audio, MiniMax, free Edge, and the local Piper and Voicebox.
 
 **Two TTS paths (by design):**
-- **Settings > Channels > Voice** — channel replies, WebRTC, and IM voice bubbles (6 engines, streaming, smart summary)
+- **Settings > Channels > Voice** — channel replies, voice sessions, and IM voice bubbles (6 engines, streaming, optional summary of long replies)
 - **Agent config TTS** — chat command "read this out loud" makes the `tts_generate` tool return an audio player in the message (ElevenLabs can bill through the Gateway; Volcengine always connects directly with your own key); setup and limits are in [Image, Video & Speech Generation](/guides/media-generation)
 
 ### Speech-to-Text (STT)
@@ -23,7 +23,7 @@ Communicate with your agent using voice on supported channels.
 
 ### Video Audio Transcription
 
-Video messages (including Telegram circular video notes) are automatically transcribed using the same STT pipeline. The agent understands what is said in video messages without any extra configuration.
+Video messages that arrive through a chat channel (including Telegram circular video notes) are transcribed by the same STT pipeline once speech-to-text is switched on in **Settings > Channels > Voice**. The transcript is added to the message, so the agent can act on what was said.
 
 ### Audio File Upload
 
@@ -60,49 +60,49 @@ Myrm Agent supports **4 voice interaction modes**, selectable in Settings > Chan
 
 | Mode | Latency profile | Tool Calling | Description |
 |------|-----------------|--------------|-------------|
-| Audio Only | Sequential (STT → Agent → TTS) | Via Agent Bridge | Standard STT → Agent → TTS pipeline |
-| Agent Bridge | Sequential (STT → Agent → TTS) | Full Agent tools | Server-side Agent handles the conversation with all capabilities |
-| OpenAI Realtime | Direct (speech-to-speech) | Native Function Calling | WebRTC direct connection to OpenAI with tool declarations from Agent Profile |
-| Gemini Live | Direct (speech-to-speech) | Native Function Calling | WebSocket to Google Gemini with tool declarations |
+| Audio Only | Sequential (STT → Agent → TTS) | The chat's own agent | The transcript is sent as an ordinary chat message and the reply is read aloud |
+| Agent Bridge | Sequential (STT → Agent → TTS) | The agent profile's tools, skills and MCP servers | The server runs the agent for each spoken turn and streams the reply back as speech |
+| OpenAI Realtime | Direct (speech-to-speech) | Function calling | WebRTC connection to OpenAI; tool declarations are built from the Agent Profile |
+| Gemini Live | Direct (speech-to-speech) | Function calling | WebSocket to Google Gemini; tool declarations are built from the Agent Profile |
 
-### Native Function Calling (Realtime & Gemini Live)
+### Function Calling (Realtime & Gemini Live)
 
-In Realtime and Gemini Live modes, tool declarations are dynamically injected from the selected Agent Profile. The AI can call tools (web search, memory, file ops, code execution, browser, kanban, background tasks) directly during the voice conversation — without server-side Agent relay. Tool calls stay on the low-latency speech-to-speech path.
+In Realtime and Gemini Live modes the tool declarations come from the selected Agent Profile: web search, memory search, file operations, code execution, browser and Kanban where the profile enables them, plus background-task and reminder tools that are always offered. Skills and MCP servers are not part of the declarations.
+
+When the model calls a tool, the app forwards the call to the server. Background-task and reminder calls are handled directly; every other tool runs in a short single-tool agent run under that profile's security settings.
 
 ### Voice and text are one conversation
 
-Voice is another way into the same agent, not a separate assistant with a weaker brain:
+Voice is another way into the same agent:
 
-- **Same session, same permissions**: a voice session is bound to a chat, so memory, skills, and tool permissions are exactly the ones that chat already has — talking instead of typing never quietly grants extra reach.
+- **Same chat, same agent**: in Audio Only and Agent Bridge modes a voice session is bound to a chat and runs with that chat's agent profile, so speaking and typing use the same tools, skills, MCP servers and security settings.
 - **Long turns keep going after you stop talking**: in Agent Bridge mode, a voice turn that runs past ~15 seconds is handed to a background task instead of being cut off, and the result comes back to the same chat.
-- **Results come back to you**: the finished work lands in the originating chat, and your next voice session announces the summary — no polling, no "is it done yet?".
+- **Results land in the chat**: the finished work is posted to the chat it came from (see Background Task Completion Announcement for what is read out).
 
 ### Voice Background Tasks
 
-During a voice conversation, you can say things like "research XXX for me" and the AI will automatically dispatch it as a background task:
+Work that takes a while can be handed off during a voice conversation, for example "research XXX for me". In Realtime and Gemini Live modes the model starts, checks, cancels and steers background tasks with tools; in Agent Bridge mode a turn that outlasts 15 seconds moves to the background by itself:
 
-- **Instant dispatch**: A single voice command creates a background research task without interrupting the conversation
-- **Panel visibility**: Dispatched tasks appear in the Activity Panel in real time, with one-click cancel or steer
-- **Durable persistence**: Tasks are persisted via the Kanban system with restart recovery and zombie detection
-- **Completion notification**: Results are automatically pushed to the originating chat when the task finishes
+- **Panel visibility**: Dispatched tasks appear in the Background Tasks panel, where each one can be cancelled or steered
+- **Durable persistence**: Tasks are stored as Kanban tasks, which gives them persistence, restart recovery and stuck-task detection
+- **Completion notice**: When a task finishes, its result is posted to the chat it came from
 
 ### Background Task Completion Announcement
 
-When a voice-dispatched background task finishes, your agent **proactively speaks up** during your next voice session — across all four voice modes symmetrically (Audio Only / Agent Bridge / OpenAI Realtime / Gemini Live):
+When a voice-dispatched background task finishes, its result is posted to the chat it came from. If a voice session is open in that same chat at that moment, the agent also says that the task finished (or failed) and names it, in all four voice modes, using your configured TTS engine:
 
-- **Speak, walk away, hear the result**: Dispatch a long task by voice, leave the computer, and the agent announces the result summary when you're back in a voice session. No need to poll the panel or ask "is it done yet?"
-- **Never interrupts current speech**: If the agent is mid-sentence when the task completes, the announcement queues safely in the TTS pipeline and plays the moment it finishes speaking — queue-safe insertion, no abrupt cut-offs
-- **Announcement is part of the conversation**: The announcement is spoken as a natural continuation of the chat, and the chat timeline refreshes in real time so you can immediately follow up with details and the agent answers with full context
-- **No duplicate announcements across windows**: With multiple windows or devices open, only the active voice session announces — session-scoped deduplication, exactly once
+- **Read out only while a session is open**: a task that finishes when no voice session is open is not announced afterwards. Its result waits in the chat
+- **Names the task, the details stay in the chat**: the spoken line is the status and task title; the result text itself is in the chat message
+- **Never cuts in**: if the agent is speaking when the task finishes, the announcement waits in the speech queue and plays once the agent has finished speaking
+- **Follow up right away**: the result is an ordinary chat message, so you can ask for details by voice or by typing
 
 ## Full-Duplex & Barge-in Awareness
 
-Myrm Agent supports **full-duplex voice conversations** — you can interrupt the Agent at any time while it's speaking (Barge-in). When you do:
+Myrm Agent supports **full-duplex voice conversations**: you can interrupt the Agent while it is speaking (Barge-in), and its speech stops.
 
-1. **TTS playback stops immediately**
-2. **The AI model is automatically notified** that its previous reply was interrupted — it won't repeat what it already said, and will naturally address your new input
-
-This makes voice conversations feel more like talking to a real person: interruptions don't cause the Agent to lose track or repeat itself.
+- **Audio Only**: your voice has to stay above a volume threshold for about 300 ms to count as an interruption
+- **Realtime and Gemini Live**: the provider's own voice detection handles the interruption
+- **Agent Bridge**: the model is also told that its previous reply was interrupted and is asked not to repeat what it already said; the note stays attached for 2 minutes
 
 ## Wake Words in Discord Voice Channels
 
@@ -129,11 +129,11 @@ When away from your desk, voice-driven coding is a transformative workflow. Myrm
 
 In the Tauri desktop client, voice interaction is seamlessly unified with the floating Desktop Pet Companion:
 
-- **Floating Pet with Halo Ripple**: The pet companion features a dynamic acoustic halo wave that pulses with speaking volume, replacing heavy full-screen voice overlays.
-- **Independent Alpha Mouse Click-Through**: The transparent pet window stays on top with pixel-level alpha sampling, ensuring zero mouse interception on underlying IDEs or browsers.
+- **Floating Pet with Halo Ripple**: While a voice session runs, a halo appears around the pet: blue while listening, green while speaking, purple while thinking, and it grows and shrinks with the volume.
+- **Click-Through**: The pet window is transparent and always on top. It ignores the mouse except while the cursor is over the pet or its controls (checked pixel by pixel), so clicks on the transparent area reach the apps underneath.
 - **Global PTT with Screen Context**: Holding the global push-to-talk hotkey captures the active window: a screenshot, its title, and the text you have selected (or, with no selection, the window's text). It travels with your transcribed words, and is dropped if it is more than 30 seconds old.
 - **Quick Replay**: Double-clicking the pet companion replays the last spoken agent response, or interrupts playback if the agent is speaking.
-- **100ms Smart Throttling**: Audio volume levels and state transitions are throttled to 10fps over Tauri IPC, reducing CPU overhead for all-day background copilot presence.
+- **100 ms Throttle**: Voice state and volume updates reach the pet window at most every 100 ms (10 per second); going idle is sent at once.
 
 ## Setup
 

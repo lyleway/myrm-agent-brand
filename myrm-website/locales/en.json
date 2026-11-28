@@ -1635,13 +1635,13 @@
         },
         "voiceBgDone": {
           "label": "Voice task closure",
-          "title": "Speak, walk away — the agent speaks up when your task is done",
-          "desc": "Dispatch a background task by voice (research, report, script), then leave the computer. When it finishes, the agent proactively tells you the result in your next voice session — symmetrically across all four voice modes (audio_only / agent_bridge / OpenAI Realtime / Gemini Live), so nothing is ever missed. Task finishes while the agent is mid-sentence? The completion announcement queues safely in the TTS pipeline and plays the moment it finishes speaking — it never interrupts what you're hearing. Multiple windows open? Session-scoped deduplication means only the active voice window announces, exactly once. The chat timeline refreshes in real time too, so when you want details you can just ask, and the agent answers with full context.",
+          "title": "Hand it off by voice — the result lands in your chat",
+          "desc": "Dispatch a background task by voice (research, report, script) and carry on, or step away. When it finishes, the result is posted to the chat it came from. If a voice session is open in that chat at that moment, the agent also says that the task finished and names it — in all four voice modes (audio_only / agent_bridge / OpenAI Realtime / Gemini Live). If the agent is mid-sentence, the announcement waits in the speech queue and plays once it has finished speaking. A task that finishes while no voice session is open is not announced later; its result waits in the chat, where you can ask for details by voice or by typing. Tasks run as persistent Kanban tasks that you can cancel or steer from the Background Tasks panel.",
           "stat": "4",
-          "statLabel": "voice modes announce symmetrically",
-          "tag1": "Proactive completion announcement with result summary",
-          "tag2": "Queue-safe insertion — never interrupts current speech",
-          "tag3": "Multi-window dedup · live timeline refresh"
+          "statLabel": "voice modes announce a finished task",
+          "tag1": "Result posted to the originating chat",
+          "tag2": "Queued behind current speech",
+          "tag3": "Persistent Kanban task · cancel or steer from the panel"
         },
         "i18nLocalization": {
           "label": "Chinese & English, one agent",

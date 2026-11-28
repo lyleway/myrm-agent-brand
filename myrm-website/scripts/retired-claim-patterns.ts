@@ -319,6 +319,14 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     reason:
       'the code ships none of these; voice starts from the microphone button or the desktop push-to-talk key, and only Discord voice channels take wake words, matched on the transcript; the voice guide lists what exists',
   },
+  {
+    pattern:
+      /(?:next|later)\s+voice\s+session|back\s+in\s+a\s+voice\s+session|下一次语音会话|下次语音会话|回来听结论|session-scoped\s+dedup|会话级去重|without\s+server-side\s+Agent\s+relay|无需服务端\s*Agent\s*中转|reducing\s+CPU\s+overhead|显著降低\s*CPU|zero\s+mouse\s+interception/i,
+    label:
+      'voice completion announced in a later session, per-window deduplication, tool calls without a server-side agent, or a CPU saving for the pet window',
+    reason:
+      'a finished voice task is read out only if a voice session is open in its chat at that moment, otherwise it is just posted to the chat; Realtime tool calls other than background-task and reminder calls run in a single-tool agent run on the server; there is no per-window deduplication and no CPU measurement; the voice guide describes what happens',
+  },
 ];
 
 export function appendRetiredClaimViolations(
