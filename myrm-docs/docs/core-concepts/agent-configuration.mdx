@@ -159,10 +159,10 @@ Not all tools need to occupy the LLM prompt at all times. Myrm splits tools into
 
 | Tier | Behavior | Examples |
 |------|----------|---------|
-| **Immediate** | Always available in the prompt when enabled | File ops, terminal, search, browser, **image/video/TTS once you have picked their models and toggled them in Agent config** (AgentDeclared eager mount) |
+| **Immediate** | Always available in the prompt when enabled | File ops, terminal, search, browser, **image/video/TTS once you have chosen them in Settings and toggled them in Agent config** (AgentDeclared eager mount) |
 | **Deferred** | Loaded on demand when intent is detected | Interactive forms (`structured_clarify`), **cron management (default)**, computer use, optional integrations |
 
-**Media tools & what they need**: Image, Video and TTS appear in Turn 1 **only when all three hold**: the tool is switched on in the Agent built-in tools panel, you have picked a model for it in Settings → Model Service → Default Model (nothing is preselected, so a saved API key alone offers nothing), and its provider has an API key or the media gateway is configured. When one is missing, the panel says which, for example "no image model is selected", and offers **Open Settings**; the agent does not crash or expose a tool it cannot run. See [Image, Video & Speech Generation](/guides/media-generation).
+**Media tools & what they need**: Image, Video and TTS appear in Turn 1 **only when all three hold**: the tool is switched on in the Agent built-in tools panel, you have picked what it needs in Settings → Model Service → Default Model (an image model; a video provider and model; a speech provider, model and voice; nothing is preselected, so a saved API key alone offers nothing), and its provider has an API key or the media gateway is configured. When one is missing, the panel says which, for example "no image model is selected", and offers **Open Settings**; the agent does not crash or expose a tool it cannot run. See [Image, Video & Speech Generation](/guides/media-generation).
 
 This saves approximately 4,000 tokens per turn for agents with many *deferred* tools configured, while media tools you explicitly opt into are immediately callable without an extra discovery step.
 
