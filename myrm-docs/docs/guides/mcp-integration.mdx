@@ -148,6 +148,13 @@ Add MCP servers to `mcp_servers.json`:
 2. Import a standard Agent Plugins bundle (`.zip` or directory)
 3. Myrm parses the manifest, persists the bundled file tree, and registers the plugin's MCP servers automatically
 
+### When a file in the bundle cannot be read
+
+Myrm reads `plugin.json` and `mcp.json` before it installs anything, and the import dialog says what it found:
+
+- **`plugin.json` cannot be read** (not valid JSON, nested more than 64 levels deep, or holding a number of more than 4,300 digits) — the dialog says "This is not a supported plugin package, so it cannot be imported.", offers nothing to confirm, and installs nothing.
+- **`mcp.json` cannot be read** — the dialog says "The MCP server settings are invalid, so no MCP servers are imported. Skills can still be imported." The bundle's skills import as usual and its MCP servers stay off.
+
 ### Manage plugin MCP servers (enabled state)
 
 Imported plugins never activate their bundled MCP servers without your consent — every server is persisted as **disabled by default** (secure default, so a plugin can't launch arbitrary external commands behind your back). Manage them in the plugin manager dialog, where each server shows its persisted `enabled` state at a glance:
