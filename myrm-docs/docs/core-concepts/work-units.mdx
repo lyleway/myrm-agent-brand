@@ -96,14 +96,14 @@ Access via **Settings > Developer > Usage Statistics** to see comprehensive cost
 - **Per-model breakdown** — calls, tokens, and cost for each model used
 - **Routing analysis** — how smart routing distributes work across tiers (simple/standard/reasoning)
 - **Estimated savings** — what you would have paid without smart routing vs actual cost
-- **Cache savings** — dollar amount saved by prompt caching, plus cache break diagnostics
+- **Cache savings** — dollar amount saved by prompt caching, net of what writing the cache cost, plus cache break diagnostics
 - **Activity heatmap** — when you're most active across the week
 - **Top sessions** — your most expensive conversations ranked
 - **Per-session drill-down** — click any session for detailed token/tool/timeline analytics
 
 ### Per-Message Cost
 
-Every assistant message shows a **WaterDrop** icon displaying the real-time cost of that specific response, including cache savings percentage. Enable it in **Settings > Personal > Show cost estimation**.
+Each assistant reply carries a usage detail with its token breakdown and cost in USD, the share of the prompt read from the cache, and the dollars the cache saved. When at least 5% of a reply's prompt came from the cache, a **WaterDrop** banner under it also shows the hit rate, how many new tokens were consumed and, when the saving is positive, the amount saved (local mode only). Both are controlled by **Settings > Personal > Token Usage Statistics**, which is on by default.
 
 ### Context Usage Ring
 
