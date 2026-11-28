@@ -304,7 +304,7 @@
         "content": {
           "tag": "内容创作",
           "title": "多模态内容生产",
-          "description": "图片生成、视频与动态沙盘推演（代码驱动时间轴视频 Remotion / HTML5 Canvas / FFmpeg 沙箱本地秒级渲染，支持战术沙盘反事实推演与电影级分镜预可视化，文字图表矢量清晰且改 1 秒不重算整条；兼顾多引擎文生视频与长镜头无缝续写）、语音合成、文档撰写；vault 内 Markdown 一键转微信公众号风格 HTML（块级内联样式），WebUI 预览后 HITL 推送到公众号草稿箱（WeChatDraftPanel：标题/作者/摘要/封面 + 合规扫描阻断/警告 + 设置页出口 IP 白名单引导；文内首图自动预填封面）；工作区目录智能整理与本地外部工程一键接纳（文件夹拖放与本地浏览器零摩擦创建 Myrm 项目并自动绑定 workspace_path，配合温和 soft gate 引导与只读探查示范）。",
+          "description": "图片生成与编辑、文生视频与图生视频、语音合成、文档撰写；vault 内 Markdown 一键转微信公众号风格 HTML（块级内联样式），WebUI 预览后 HITL 推送到公众号草稿箱（WeChatDraftPanel：标题/作者/摘要/封面 + 合规扫描阻断/警告 + 设置页出口 IP 白名单引导；文内首图自动预填封面）；工作区目录智能整理与本地外部工程一键接纳（文件夹拖放与本地浏览器零摩擦创建 Myrm 项目并自动绑定 workspace_path，配合温和 soft gate 引导与只读探查示范）。",
           "prompt": "\"把这篇 Markdown 排版成公众号风格，预览后推送到草稿箱等我确认\""
         },
         "team": {
@@ -566,10 +566,10 @@
           "myrmAgent": "四模式(audio_only/agent_bridge/OpenAI Realtime/Gemini Live)+Realtime与Gemini Live原生Function Calling+**Settings 对齐的记忆搜索**（与 Chat 同一「历史会话搜索」开关 — 语音声明裁剪 corpus + 运行时 respect opt-in）+**Web对话与桌面内联结构化表单**（`structured_clarify`，纯语音会话不含UI渲染）+**打断感知 Barge-in Latch**（用户打断时模型自动获知“上次没说完”，不重复已说内容自然衔接；实例级隔离多会话安全）+Vision+5个STT提供商+视频音频转录+自定义STT端点+对话框直传音频8格式(mp3/wav/ogg等)+25MB分级校验+Tauri桌面端30+扩展名+双TTS路径(Settings Voice渠道免费Edge/流式/摘要；Agent tts_generate聊天Audio工件+Gateway BYOK)+**语音后台任务面板完整闭环**（语音说一句即派发后台研究 → Kanban 持久化 → Activity Panel 实时可见 → 完成自动推送聊天）+ Chrome E2E 通过（2026-08） + **全双工通话联动沙箱实时画表出活**（边打音视频电话随口说需求，沙箱内 Python/Pandas 即时出 Excel/交互图表并协同指示，彻底打破竞品连简单图表都画不了的“纯闲聊花瓶”局限）+ **跨模态人格不变量单真相源**（文字聊体贴、打电话开口依然温暖，严禁在语音通道为省延迟阉割核心人设，告别竞品“文字当人看、语音变机器”的人格割裂）+ **仿 FaceTime 独立音视频通话视窗与 WebXR 空间音频**（极简纯音频波形电话与全屏/画中画具身视频通话自由切换）+ **毫秒级本地打断拦截与端侧硬件 AEC**（随时自然插话，瞬间静音无啸叫）+ **Tauri 离线端侧唤醒词与预拾音环形缓冲**（厨房做饭家务双手被占用时喊一声就能办事）+ **大声思考伴听与 STAR 模拟面试私教**（长段思考动态提炼思维导图，全真高压求职面试追问与停顿复盘）"
         },
         "multimodalGeneration": {
-          "feature": "多模态生成 · 图片/视频/语音一句话创作",
-          "hermes": "FAL.ai图片+2视频Plugin+10TTS",
-          "openclaw": "image_generate + video_generate（18 个后端）+ music_generate + TTS",
-          "myrmAgent": "图片模型（Agent 勾选+凭证就绪即 Turn1 可用 · 缺 Key 时配置面板内联警告链设置 · Harness 引擎/Server 适配分层 · Failover+Gateway+编辑+Inpainting+SSRF · **超长截图与微信长图自适应切片**：纯内存智能探测高度与长宽比，避免传统压缩导致的严重字迹马赛克失真，多切片异步并发转写+段落无缝缝合，识别率取决于所用 OCR/ASR 引擎，Prompt Cache 前缀保持不变 · **异步生图：即时 task_id + 聊天气泡 ImageTaskCard + SSE 进度，生图时继续对话；密钥写入任务队列前 AES 加密，云沙箱安全**） · 视频引擎(Veo/Qwen/MiniMax/xAI Grok + **FAL.ai FLUX.3 Video & Kling 1.6 Pro**，支持首尾关键帧插值与长镜头无缝续写 + **原生公网 URL 直通防 413 崩溃** + **显式 Mode 优先防篡改** + 统一单工具多态调度，**Prompt Cache 前缀锁定** + T2V/I2V/V2V + **对话内 VideoTaskCard 内嵌播放器+进度条+重试** — 视频生成后直接在对话中预览，无需额外导出流程 + **工具无关沙箱**：Agent 可在沙箱内 npm/npx 安装并使用任意视频工具(HyperFrames/Remotion/FFmpeg/CapCut API)——不锁定单一框架 + **内置7步Multi-Shot Pipeline**：自动检测provider时长限制、规划分镜、base image视觉一致性、I2V生成、FFmpeg无损拼接、BGM后期叠加、关键帧质量验证 + **平台导出规格控制**：10种画幅(含9:16竖屏) + 3级分辨率 + 自动归一化引擎snap到provider支持的最近值 + 6平台SKILL问卷(抖音/YouTube/B站/小红书/微信视频号/通用) + QC双通道：ffprobe硬指标检查 + Vision字幕安全区验证) · 5 TTS(含免费 Edge+流式+长文本摘要+自定义端点) · 截图即操作 · Vision 自动降级（有序 failover + Settings 链路自检 + 一键推荐 + 聊天 gap CTA） · **创意设计全覆盖**：沙箱内ffmpeg视频剪辑/Pillow+ImageMagick批量图片处理 + computer_use智能操控Adobe PS/AI/InDesign(AppleScript/COM自动路由) + Figma MCP接入——不需要专用PS插件(Adobe版本更新常破坏API)，AI原生引擎更可靠 "
+          "feature": "多模态生成 · 在对话里生成图片、视频和语音",
+          "hermes": "图片、视频、语音三类工具（8 个图片插件、4 个视频插件、11 个语音后端，默认是免费的 Edge 语音）；一次调用要等文件生成完；在聊天平台上，网关会自动附上图片和语音，视频则要靠模型在回复里点名这个文件",
+          "openclaw": "图片、视频、音乐、语音工具，提供商清单最宽（12 个图片、17 个视频、5 个音乐、17 个语音插件）；结果以后续一轮智能体对话的方式送回，由它写说明并发出文件，另有审阅模式，结果先留着，智能体检查后才发送",
+          "myrmAgent": "在设置里选一次模型，智能体就拿到图片、视频、语音工具（没有任何预选，面板会写明缺什么）。**结果自己出现在对话里，不取决于模型怎么写**：图片和视频在后台生成，你可以接着聊天，卡片上有进度、取消和重试，语音直接是播放器。**每个文件先存进你的媒体库才报成功**，并在工作区放一份副本供 shell 与文件工具使用；图片可带蒙版、按原尺寸编辑。内置 7 步视频技能：规划分镜、保持画面统一、拼接片段、加配乐、检查关键帧"
         },
         "securityLayers": {
           "feature": "纵深安全 · 隐私不泄露",
