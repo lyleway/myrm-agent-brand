@@ -191,6 +191,9 @@ describe('retired claim patterns', () => {
     ['SelfHealingLocator (ARIA + visual + semantic)', 'self-healing locator of browser element refs'],
     ['SSE events: locator_self_healed, captcha states', 'self-healing locator of browser element refs'],
     ['自愈定位器在布局变更后仍能找到元素', 'self-healing locator of browser element refs'],
+    ['code-to-timeline video via Remotion / HTML5 Canvas / FFmpeg', 'code-driven timeline video'],
+    ['HyperFrames renders the storyboard into a clip', 'code-driven timeline video'],
+    ['代码驱动时间轴视频（Remotion）本地渲染', 'code-driven timeline video'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -275,6 +278,8 @@ describe('retired claim patterns', () => {
     '对话分享页顶部展示 Agent 身份卡片',
     'an action on a ref whose element left the page fails with a clear message and never lands on another element',
     '自动指纹管理 + 自愈机制',
+    'video generation from text or images, saved to the media library',
+    '视频由视频生成工具产出，并保存到媒体库',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

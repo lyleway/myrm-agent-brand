@@ -110,6 +110,10 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * Browser element refs are assigned by the browser and bound to the element itself; an
  * action on a ref whose element left the page fails with a clear message and never lands
  * on a replacement, so self-healing locator wording is retired as well.
+ *
+ * Video comes from the video generation tool and is saved to the media library; myrm-agent
+ * has no Remotion or HyperFrames integration, so copy that names either toolchain is retired.
+ * The entry is deleted in the commit that ships a timeline renderer.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -336,6 +340,12 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     label: 'self-healing locator of browser element refs',
     reason:
       'a ref is bound to its element by the browser and an action on a ref whose element left the page fails with a clear message, so no locator heals or guesses a replacement; describe the bound ref and the clear failure instead',
+  },
+  {
+    pattern: /Remotion|HyperFrames/i,
+    label: 'code-driven timeline video through Remotion or HyperFrames',
+    reason:
+      'myrm-agent has no Remotion or HyperFrames integration; video comes from the video generation tool and is saved to the media library, so say that instead',
   },
 ];
 
