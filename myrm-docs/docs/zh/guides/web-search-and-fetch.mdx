@@ -196,6 +196,8 @@ Agent 可通过 `web_search_tool` 的 `time_range` 显式限制结果时间窗�
 | Jina Reader | 第一远程尝试（可选 Key；无 Key 时尝试免费档） |
 | Firecrawl v2 | 第二尝试 — **Keyless 免费层（1,000次/月）**或输入 API Key 获更高配额 |
 
+拒绝自动访问的页面由该服务按它自己的默认方式处理，例如 Firecrawl 默认可能改用它自己的隐身代理重试（Myrm 本地读取不会这样做）。
+
 **Firecrawl v2 亮点：**
 
 - **零配置即用** — 无需 API Key 即可使用 Firecrawl 免费层（1,000 次/月）
