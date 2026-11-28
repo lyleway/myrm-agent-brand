@@ -76,6 +76,8 @@ export const UNDELIVERED_WORDS = [
   '技能供应链投毒秒级重扫', 'supply chain malicious package rescan', 'AdvisoryAck', 'SHA-256 Lockfile', 'SHA-256 跨平台哈希锁',
   // 技能导入前只做静态文件扫描，没有 CVE 查询；安全仪表板只有依赖告警、限流、审计日志、审计统计四个页签
   'pre-import CVE', '供应链与 CVE 漏洞', '6 维度实时体检',
+  // 代码里没有代码驱动的时间轴视频渲染：myrm-agent 里没有 Remotion、HyperFrames 的任何实现
+  'Remotion', 'HyperFrames',
 ];
 
 /** 守卫只读取轮播磁贴的 stat，其余字段保持不透明。 */
