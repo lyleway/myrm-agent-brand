@@ -311,6 +311,14 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     reason:
       'no code gives an agent an outward identity, a per-agent inbound switch, a trusted-peer list or a short address; a readable public address is designed, not shipped, so say that instead',
   },
+  {
+    pattern:
+      /WebXR|Sherpa-ONNX|OpenWakeWord|Hey\s+Hermes|FaceTime-Style|仿\s*FaceTime|STAR\s+(?:mock\s+)?interview|STAR\s*模拟面试|cadence\s+radar|复盘雷达图|Persona\s+Invariant|人格不变量|In-Call\s+Sandbox|通话中沙箱|通话联动沙箱|Hands-?free\s+Wake\s+Word|免提唤醒|端侧唤醒|Pre-Roll\s+RingBuffer|预拾音环形缓冲|(?:Hardware|硬件(?:级)?)\s*AEC|Thinking\s+Out\s+Loud|大声思考/i,
+    label:
+      'offline wake-word engine, WebXR spatial audio, FaceTime-style call windows, mock-interview coach, in-call sandbox charting, persona invariant or hardware AEC',
+    reason:
+      'the code ships none of these; voice starts from the microphone button or the desktop push-to-talk key, and only Discord voice channels take wake words, matched on the transcript; the voice guide lists what exists',
+  },
 ];
 
 export function appendRetiredClaimViolations(

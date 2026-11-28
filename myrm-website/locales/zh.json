@@ -561,9 +561,9 @@
         },
         "voiceInteraction": {
           "feature": "语音交互 · 说话即操作 + 视频自动转录",
-          "hermes": "CLI 语音模式 + 按句流式 TTS + 桌面 GPT-Live 全双工",
+          "hermes": "CLI 与 TUI 语音模式 + 设备本地唤醒词 + 本地 faster-whisper（无需密钥）+ Discord 语音频道 + 按句流式 TTS + 桌面 GPT-Live 全双工",
           "openclaw": "Talk 模式覆盖 macOS、iOS、Android、Apple Watch 与浏览器（含实时语音）；语音唤醒词；经 Twilio、Telnyx 或 Plivo 打电话；TTS 与语音消息转写",
-          "myrmAgent": "四模式(audio_only/agent_bridge/OpenAI Realtime/Gemini Live)+Realtime与Gemini Live原生Function Calling+**Settings 对齐的记忆搜索**（与 Chat 同一「历史会话搜索」开关 — 语音声明裁剪 corpus + 运行时 respect opt-in）+**Web对话与桌面内联结构化表单**（`structured_clarify`，纯语音会话不含UI渲染）+**打断感知 Barge-in Latch**（用户打断时模型自动获知“上次没说完”，不重复已说内容自然衔接；实例级隔离多会话安全）+Vision+5个STT提供商+视频音频转录+自定义STT端点+对话框直传音频8格式(mp3/wav/ogg等)+25MB分级校验+Tauri桌面端30+扩展名+双TTS路径(Settings Voice渠道免费Edge/流式/摘要；Agent tts_generate聊天Audio工件+Gateway BYOK)+**语音后台任务面板完整闭环**（语音说一句即派发后台研究 → Kanban 持久化 → Activity Panel 实时可见 → 完成自动推送聊天）+ Chrome E2E 通过（2026-08） + **全双工通话联动沙箱实时画表出活**（边打音视频电话随口说需求，沙箱内 Python/Pandas 即时出 Excel/交互图表并协同指示，彻底打破竞品连简单图表都画不了的“纯闲聊花瓶”局限）+ **跨模态人格不变量单真相源**（文字聊体贴、打电话开口依然温暖，严禁在语音通道为省延迟阉割核心人设，告别竞品“文字当人看、语音变机器”的人格割裂）+ **仿 FaceTime 独立音视频通话视窗与 WebXR 空间音频**（极简纯音频波形电话与全屏/画中画具身视频通话自由切换）+ **毫秒级本地打断拦截与端侧硬件 AEC**（随时自然插话，瞬间静音无啸叫）+ **Tauri 离线端侧唤醒词与预拾音环形缓冲**（厨房做饭家务双手被占用时喊一声就能办事）+ **大声思考伴听与 STAR 模拟面试私教**（长段思考动态提炼思维导图，全真高压求职面试追问与停顿复盘）"
+          "myrmAgent": "四模式(audio_only/agent_bridge/OpenAI Realtime/Gemini Live)+Realtime与Gemini Live原生Function Calling+**Settings 对齐的记忆搜索**（与 Chat 同一「历史会话搜索」开关 — 语音声明裁剪 corpus + 运行时 respect opt-in）+**Web对话与桌面内联结构化表单**（`structured_clarify`，纯语音会话不含UI渲染）+**打断感知 Barge-in Latch**（用户打断时模型自动获知“上次没说完”，不重复已说内容自然衔接；实例级隔离多会话安全）+Vision+5个STT提供商+视频音频转录+自定义STT端点+对话框直传音频8格式(mp3/wav/ogg等)+25MB分级校验+Tauri桌面端30+扩展名+双TTS路径(Settings Voice渠道免费Edge/流式/摘要；Agent tts_generate聊天Audio工件+Gateway BYOK)+**语音后台任务面板完整闭环**（语音说一句即派发后台研究 → Kanban 持久化 → Activity Panel 实时可见 → 完成自动推送聊天）"
         },
         "multimodalGeneration": {
           "feature": "多模态生成 · 在对话里生成图片、视频和语音",
