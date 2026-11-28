@@ -187,6 +187,10 @@ describe('retired claim patterns', () => {
     ['**逐个 Agent 的对外开关**与**可信对端名单**都由你定', 'agent outward identity, inbound trusted-peer gate'],
     ['**短地址与自带自有域名**可以直接由你 Agent 本来就有的稳定标识派生', 'agent outward identity, inbound trusted-peer gate'],
     ['Agent 今天就有自己的身份 —— 不必等顶级域', 'agent outward identity, inbound trusted-peer gate'],
+    ['If a click fails, our **Self-Healing Locator** fixes it in O(1) time', 'self-healing locator of browser element refs'],
+    ['SelfHealingLocator (ARIA + visual + semantic)', 'self-healing locator of browser element refs'],
+    ['SSE events: locator_self_healed, captcha states', 'self-healing locator of browser element refs'],
+    ['自愈定位器在布局变更后仍能找到元素', 'self-healing locator of browser element refs'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -269,6 +273,8 @@ describe('retired claim patterns', () => {
     'Per-agent `external_cli` switch under Settings → Developer → External Agents',
     '可读的公开地址是「已设计」不是「已上线」',
     '对话分享页顶部展示 Agent 身份卡片',
+    'an action on a ref whose element left the page fails with a clear message and never lands on another element',
+    '自动指纹管理 + 自愈机制',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

@@ -106,6 +106,10 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * domain or SPF/DKIM management, and nothing extracts or opens a sign-up
  * verification link on its own. Each entry is deleted in the commit that ships its
  * mechanism.
+ *
+ * Browser element refs are assigned by the browser and bound to the element itself; an
+ * action on a ref whose element left the page fails with a clear message and never lands
+ * on a replacement, so self-healing locator wording is retired as well.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -318,6 +322,12 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
       'offline wake-word engine, WebXR spatial audio, FaceTime-style call windows, mock-interview coach, in-call sandbox charting, persona invariant or hardware AEC',
     reason:
       'the code ships none of these; voice starts from the microphone button or the desktop push-to-talk key, and only Discord voice channels take wake words, matched on the transcript; the voice guide lists what exists',
+  },
+  {
+    pattern: /self[-\s]?healing\s+locators?|SelfHealingLocator|locator_self_healed|自愈[^\n；。，,]{0,4}定位/i,
+    label: 'self-healing locator of browser element refs',
+    reason:
+      'a ref is bound to its element by the browser and an action on a ref whose element left the page fails with a clear message, so no locator heals or guesses a replacement; describe the bound ref and the clear failure instead',
   },
 ];
 

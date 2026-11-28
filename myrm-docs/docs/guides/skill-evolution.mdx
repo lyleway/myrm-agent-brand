@@ -188,14 +188,14 @@ Myrm takes a different approach:
 |--------|:---------------------:|:-------------:|
 | Format | Python/JS code with CSS selectors | Natural language guide |
 | When site changes | Script breaks, manual re-forge | Agent adapts in real-time |
-| Element location | Brittle `#id` / `.class` selectors | SelfHealingLocator (ARIA + visual + semantic) |
+| Element location | Brittle `#id` / `.class` selectors | Role and name read from a fresh ARIA snapshot on every run |
 | Failure recovery | Re-run forge pipeline | FIX evolution drafts a repair from the failed run |
 | Maintenance | Manual | Repairs arrive as proposals you approve |
 
 This architecture means:
 
 - **No "self-test" step needed** — skills are interpreted by an AI that adapts to the current page state.
-- **No re-forging on redesign** — the SelfHealingLocator finds elements even after layout changes.
+- **No re-forging on redesign** — the agent picks elements from a fresh snapshot by role and name on every run, so a control that moved or was restyled is still found while it is on the page.
 - **Review-gated repair** — if a failure is attributed to the skill itself, the FIX evolution type drafts a patch from the failed run's log and queues it for your Diff Review; nothing is merged silently. Credential, environment and transient network failures are reported with a remediation hint instead of rewriting the skill, and a locked skill is never changed.
 
 ## Desktop Workflow Skill Recorder
