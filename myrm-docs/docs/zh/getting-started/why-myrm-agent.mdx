@@ -123,7 +123,7 @@ Myrm Agent 在 Agent 中间件栈中实现了透明的自愈机制：每次 LLM 
 - **在跑的子代理就在眼前**：对话区有一条**并发子代理的横向泳道条**（`myrm-agent-frontend/src/components/features/chat-window/in-flight-steer/ActiveSubagentSwimlanesBar.tsx`，由 `ChatWindowSatellites.tsx` 挂载），谁在忙一目了然，你还能当场 steer；
 - **找会话不用靠翻**：侧栏的置顶会话**可拖拽排序**（`ChatHistorySections.tsx` 的 `PinnedSection`，落库 `src/services/chat.ts` 的 `reorderPinnedChats`），时间分组**可折叠**（`DateGroupSection`）；
 - **你批的是哪一版，存的就是哪一版**：每条审批都把它授权的那份载荷原样存下（`app/database/models/approval.py` 的 `ApprovalRecord.payload`），并带**动作类型**（`action_type`）与**风险分级**（`severity`）；
-- **到点默认拒绝**：没人处理的审批到期会**自动拒绝并写明超时原因**（`app/services/approvals/registry.py` 的 `cleanup_expired_approvals`），被挂起的 Agent 由 harness 侧恢复（`ApprovalTimeoutScheduler`）；只有你自己选的两项设置会让到期变成批准：「超时行为」设为「允许」（只能由你本人批准的操作除外），以及渠道话题的「超时策略」设为「自动发送」；
+- **到点默认拒绝**：没人处理的审批到期会**自动拒绝并写明超时原因**（`app/services/approvals/registry.py` 的 `cleanup_expired_approvals`），被挂起的 Agent 由 harness 侧恢复（`ApprovalTimeoutScheduler`）；只有你自己选的两项设置会让到期变成批准：「超时行为」设为「允许」（只能由你本人批准的操作除外），以及草稿审核模式下渠道话题的「超时策略」设为「自动发送」；
 - **名字像密钥的变量不会跟着走**：子进程**默认不继承名字标明是凭据的环境变量**（`myrm-agent/myrm-agent-harness/.../core/security/process_env/env_isolation.py` 的 `build_isolated_child_env`、`shell_bleed.py` 的 `scan_content_for_env_leaks`）；桌面专属指令**只在真的要操控桌面时才注入**（`app/ai_agents/general_agent/mount_resolver.py` 的 `resolve_agent_mount`）；
 - **诚实边界**：「批准必须发生在 Agent 之外」与「执行的就是被批准的那份载荷」**仍在路线图上**，我们不宣称已防篡改。
 
