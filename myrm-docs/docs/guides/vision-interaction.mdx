@@ -52,18 +52,9 @@ While fallback analysis runs, the chat shows an **Analyzing image** (or **Analyz
 
 Identical images in the same session are **cached by content hash** — repeat uploads do not trigger duplicate vision API calls.
 
-## Async Image Generation
+## Making Images Instead of Reading Them
 
-When your agent has the **image generation** tool enabled and credentials are ready, saying “draw a banner” does **not** block the chat while the image renders.
-
-1. The agent enqueues a background task and returns a `task_id` immediately.
-2. An **ImageTaskCard** appears in the message thread with live progress (SSE, with polling fallback).
-3. You can keep chatting, refine the prompt, or start another task while images render.
-4. Finished images appear in the card and can flow into the media library.
-
-**Security (cloud & desktop):** API keys and Gateway tokens are **AES-GCM sealed before** the task is written to local `tasks.db` — backups and sandbox volumes never store plaintext secrets.
-
-Enable image models under **Settings → Models** (or your agent’s tool panel) and pick a provider (OpenAI-compatible gateways including Azure, xAI, Together and Volcengine; Gemini; Stability AI; MiniMax — with automatic failover).
+Drawing, editing and animating pictures is a separate set of tools with their own setup and result cards. See [Image, Video & Speech Generation](/guides/media-generation).
 
 ## Tips
 

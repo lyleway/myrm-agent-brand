@@ -1,0 +1,72 @@
+---
+title: 图片、视频与语音生成
+description: 选好模型、打开工具，了解结果如何出现在对话里、文件存在哪里，以及哪些还没覆盖。
+---
+
+# 图片、视频与语音生成
+
+想要一张图、一段视频或一句朗读，直接说就行：结果会自己以卡片的形式出现在对话里，不取决于模型在回复里怎么写。图片和视频在后台生成，你可以接着聊天；每个文件都先存进媒体库，才会报告成功。
+
+## 打开方式
+
+智能体只有在**你**选定了要用哪个模型之后，才会拿到媒体工具。只保存了 API Key 不会让工具出现，也没有任何预选的模型。
+
+1. 打开 **设置 → 模型服务 → 默认模型**。「图像生成」「视频生成」「语音合成」三张卡片各选一项：
+   - **图片**：8 个模型之一，来自 OpenAI、Google、Together AI、Stability AI 和 xAI。
+   - **视频**：6 家提供商之一：Google Veo、Qwen Wan、MiniMax Hailuo、xAI Grok、FAL.ai、火山引擎 Seedance。
+   - **语音**：ElevenLabs 或火山引擎语音，再选模型和音色。
+2. 在同一张卡片上保存该提供商的 API Key，点「测试连接」。
+3. 在智能体的配置面板里打开「内置工具」，打开「图片生成」「视频生成」或「语音生成」开关。
+
+缺什么，面板会直接写明（「尚未选择图片模型」「当前图片模型对应的服务商未配置 API Key」），并给出「打开设置」和「重新检查」。已保存的模型如果目录里不再提供（例如厂商已下线），就视为没有选择：下拉框会重新让你选，选好之前智能体拿不到这个工具。
+
+## 在对话里得到什么
+
+**图片**（`image_tool`）
+
+- 一次请求生成 1 到 4 张，每张是一个独立的后台任务，各有一张卡片：进度、「取消任务」、「重试任务」，完成后显示图片，可预览、下载，并有「编辑此图」。
+- 编辑一次处理一张图，当轮就给出结果，要求所选模型能编辑。带蒙版时图片保持原尺寸，因为蒙版只适用于同尺寸的图；蒙版里透明的区域会被重新生成。
+- 参考图可以是之前的结果、工作区里的文件，或网页地址。
+
+**视频**（`video_tool`）
+
+- 一次请求是一个后台任务。卡片显示进度，有「取消任务」和「重试任务」，完成后就地播放。
+- 参考图和参考视频在任务开始时读取，可用的选项随所选提供商支持的能力而定。
+
+**语音**（`tts_generate`）
+
+- 文本上限 1,500 字符。结果是消息里的音频播放器，音频存好之后才会出现。
+- 聊天渠道里的语音回复用的是另外的渠道语音设置，见 [语音交互](/zh/guides/voice-interaction)。
+
+智能体被告知不要在回复里重复文件地址，因为卡片已经把结果展示出来了。下一步要用到结果时，它会去查任务，最多可以等 90 秒。
+
+## 文件存在哪里
+
+- **媒体库。** 每个文件先存好，工具或任务才报告成功。存不进去就算生成失败，而不是留下一个没有文件的结果。在 **资料库** 页面（`/library`）里找你的文件。
+- **工作区副本。** 智能体工作区里的 `_generated/` 目录会放一份真实副本，以媒体命名，shell 和文件工具可以直接打开。改动副本不会影响媒体库里的原件。
+- **30 天后。** 任务记录 30 天后会被清理，文件仍留在媒体库里，旧卡片会这样说明并链接过去。
+- **重启之后。** 应用关闭时还在运行的任务，会以失败卡片结束（「生成因应用关闭而中断，可以重试。」），点「重试任务」即可重新开始。
+
+## 密钥与隐私
+
+提供商密钥和网关令牌在任务写入本地任务库之前就用 AES-GCM 加密。服务器没有加密密钥时，它们会被剔除，而不是以明文存下来。
+
+## 还没覆盖的部分
+
+- 还没有用真实的提供商账号把图片、视频、语音各完整跑通一遍。卡片链路在浏览器里实机跑过：图片和语音网关用本地替身，视频用真实提供商加一把它会拒绝的密钥。
+- 可选范围比一些别的智能体窄：8 个图片模型、6 家视频提供商、2 家语音提供商，没有音乐生成。见 [竞品对比](/zh/getting-started/competitor-comparison) 里的这一行。
+- 没有任何预选，新装的环境要先完成上面的设置，工具才会出现。
+- 本文说的是应用里的对话。把生成的文件发到聊天平台渠道不在这里介绍。
+
+## 面向开发者
+
+生成引擎在开源的 harness 里，不依赖外面的产品也能用：`ImageGenerator`（`myrm-agent-harness/src/myrm_agent_harness/toolkits/llms/image/generator.py`）、`VideoGenerator`（`myrm-agent-harness/src/myrm_agent_harness/toolkits/llms/video/generator.py`）和 `AsyncTTSEngine`（`myrm-agent-harness/src/myrm_agent_harness/toolkits/llms/tts/generator.py`）。每个引擎接收一个媒体回调，由它存下结果并返回稳定的引用；配置了回调时，存不下来的结果就是一次失败的生成，没配置时则原样返回提供商给的结果。
+
+产品层补上你在对话里看到的这些：`myrm-agent-server/app/ai_agents/media_tools/` 里的三个工具；只有你选定模型才挂载工具的规则，即 `is_image_model_selected`（`myrm-agent-server/app/core/media/selection.py`）；由工具自己的结果登记卡片，即 `announce_result`（`myrm-agent-server/app/ai_agents/media_tools/result_announcement.py`）；媒体库，即 `create_media_persist_callback`（`myrm-agent-server/app/ai_agents/media_tools/media_persist.py`）；以及工作区副本，即 `WorkspaceExporter`（`myrm-agent-server/app/ai_agents/media_tools/workspace_export.py`）。
+
+## 相关文档
+
+- [模型配置](/zh/guides/model-configuration)：提供商、密钥与默认模型槽位
+- [视觉与图片理解](/zh/guides/vision-interaction)：发送图片，以及视觉备选
+- [语音交互](/zh/guides/voice-interaction)：渠道语音与实时语音
+- [设计与创意工作流](/zh/guides/design-and-creative)：创意技能与可就地渲染的工件类型
