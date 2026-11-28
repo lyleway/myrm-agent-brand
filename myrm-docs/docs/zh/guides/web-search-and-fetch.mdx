@@ -76,11 +76,11 @@ Myrm 采用 4 层路由智能 —— 全程无需额外 Planner LLM 调用：
 
 | 场景 | 优先工具 | 原因 |
 |------|----------|------|
-| 读文章/文档/博客（无需点击） | **web_fetch** | 更快更省；内部处理 JS 渲染 |
+| 读文章/文档/博客（无需点击） | **web_fetch** | 更快更省；只走 HTTP 读取，不启动浏览器 |
 | 登录、表单、点击、无限滚动 | **browser** | 完整交互 + Extension Bridge 复用登录态 |
 | 先找 URL | **web_search** | 发现来源后再抓或浏览 |
 
-**机制**：工具描述 + Dynamic Hints（仅在配对工具可用时注入）+ Loop Guard 对称建议 + 浏览器池隔离（CRAWL vs AGENT）。
+**机制**：工具描述 + Dynamic Hints（仅在配对工具可用时注入）+ Loop Guard 对称建议。
 
 效果：零额外延迟、不破坏 prompt cache、比静态预规划更灵活。
 
@@ -195,6 +195,8 @@ Agent 可通过 `web_search_tool` 的 `time_range` 显式限制结果时间窗�
 |--------|------|
 | Jina Reader | 第一远程尝试（可选 Key；无 Key 时尝试免费档） |
 | Firecrawl v2 | 第二尝试 — **Keyless 免费层（1,000次/月）**或输入 API Key 获更高配额 |
+
+拒绝自动访问的页面由该服务按它自己的默认方式处理，例如 Firecrawl 默认可能改用它自己的隐身代理重试（Myrm 本地读取不会这样做）。
 
 **Firecrawl v2 亮点：**
 
@@ -360,7 +362,7 @@ page = await tools.web_fetch("https://example.com/pricing")
 
 1. **设置 → 搜索** — 选引擎、API Key、SearxNG URL
 2. 在「设置 → 默认模型 → 检索增强」中启用语义搜索并开启「重排序」— `web_fetch` 只提取长网页中的相关段落
-3. **Web Fetch** 开箱可用（浏览器级用 Patchright 若已安装）
+3. **Web Fetch** 开箱可用（走 HTTP 读取，不需要浏览器）
 
 ## 迁移提示
 

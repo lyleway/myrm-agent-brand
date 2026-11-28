@@ -347,7 +347,7 @@ Myrm 的 **ConsentDismisser** 在每次页面导航后自动运行——零配�
 
 ### 配置
 
-默认**自动启用**。如需为某个智能体禁用，在智能体浏览器配置中设置 `auto_dismiss_consent: false`。
+默认**自动启用**，智能体设置里没有对应的开关。把 harness 作为 SDK 嵌入使用时，创建 `BrowserSession` 时传入 `auto_dismiss_consent=False` 即可关闭。
 
 ## 凭证库（登录而不泄露密码）
 

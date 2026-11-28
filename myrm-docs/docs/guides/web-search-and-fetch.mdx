@@ -76,11 +76,11 @@ When both **web_fetch** and **browser** tools are enabled, Myrm guides the Agent
 
 | Task | Preferred tool | Why |
 |------|----------------|-----|
-| Read article / docs / blog (no clicks) | **web_fetch** | Faster, cheaper; JS rendering handled internally |
+| Read article / docs / blog (no clicks) | **web_fetch** | Faster, cheaper; one HTTP read, no browser started |
 | Login, forms, clicks, infinite scroll | **browser** | Full interaction + session reuse via Extension Bridge |
 | Find URLs first | **web_search** | Discovery before fetch or browse |
 
-**How it works:** Tool descriptions + Dynamic Hints (injected only when the paired tool is available) + symmetric Loop Guard suggestions + separate browser pool isolation (CRAWL vs AGENT).
+**How it works:** Tool descriptions + Dynamic Hints (injected only when the paired tool is available) + symmetric Loop Guard suggestions.
 
 This means: no extra latency, no prompt cache break, and more flexible than a static pre-planner.
 
@@ -195,6 +195,8 @@ When local HTTP fetch fails, you can **opt in** to a remote reader fallback (Set
 |----------|------|
 | Jina Reader | First remote attempt (optional API key; free tier when available) |
 | Firecrawl v2 | Second attempt — **Keyless (1,000 req/mo free)** or bring your own API key for higher quotas |
+
+The provider decides how it handles pages that block automated access; Firecrawl, for example, may retry with its own stealth proxy by default (Myrm's local fetch never does).
 
 **Firecrawl v2 highlights:**
 
@@ -360,7 +362,7 @@ No extra API round-trips — search and fetch run inside the sandbox.
 
 1. Open **Settings → Search** — pick engine, API keys, SearxNG URL
 2. Open **Settings → Default Model → Retrieval Enhancement**, enable semantic search and turn on **Reranking** so `web_fetch` extracts only the relevant passages of long pages
-3. **Web Fetch** works out of the box (browser tier uses Patchright if installed)
+3. **Web Fetch** works out of the box (it reads over HTTP and needs no browser)
 
 ## Migration Tips
 
