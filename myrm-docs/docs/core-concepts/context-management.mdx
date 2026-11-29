@@ -127,7 +127,7 @@ When a compaction step (compress, session notes or summary) has saved tokens, th
 
 ### Layer 5: Cache Optimization
 
-Provider-specific cache markers (Anthropic `cache_control`, Qwen prefixed cache) are injected to maximize prompt cache hits on subsequent requests.
+This layer works out where cache breakpoints belong for providers that need explicit markers (Anthropic-style `cache_control`). The markers are not yet written into the request body, so Myrm does not claim a cache hit-rate or cost benefit from this layer today. Providers with automatic prefix caching need no markers; for them the frozen prefix and the append-only policy described under Prompt Cache Optimization below are what keep the prefix stable.
 
 ## Reversible Compression
 
@@ -179,13 +179,11 @@ Prompt caching bills cache-hit input tokens at the provider's discounted cache-r
 4. **Only-Append Policy** — History messages are never modified in-place, preserving prefix stability
 5. **Cache-Safe Skill Attenuation** — After loading a skill, tool access is narrowed via `tool_choice.allowed_tools`; the bound tool schema list stays frozen so Prefix Cache is not invalidated mid-session
 
-### Cache Preheat & Idle KeepAlive (Zero Cold-Start)
+### Cache Preheat & Idle Keep-Alive Probes
 
-Myrm automatically pre-warms the Anthropic/Qwen server-side prefix cache at three key moments:
+For Claude and Qwen models Myrm sends a background probe request at agent initialization, and then one every 4 minutes while the agent stays idle (`CacheKeepAliveManager`, replaced when the LLM fails over to another model).
 
-1. **Agent initialization** — Right after the system prompt is built, a fire-and-forget `max_tokens=0` request seeds the cache while the user is still typing. The first real message hits a warm cache, so the cached prefix is not reprocessed and time-to-first-token drops.
-2. **Post-compaction** — After context compaction rewrites the message list, the new prefix is immediately preheated to avoid a cache miss on the next message.
-3. **Idle keep-alive** — When the agent is idle for more than 4 minutes, a background `CacheKeepAliveManager` sends a zero-output probe of the cached prefix every 4 minutes to prevent the provider's 5-minute TTL from evicting it. Users who resume after a thinking break avoid a cold restart, and each probe is billed at the cache-read price. The manager automatically pauses during active conversations and correctly replaces itself during LLM failover.
+A probe is an ordinary model request built from the system prompt and a placeholder user message. It carries no tool definitions and no cache marker, so it does not replay the prefix a real request sends. Its effect on the next real request's cache read has not been measured on a real account, so Myrm does not claim a latency or cost benefit from it today.
 
 ### Protection Features
 
