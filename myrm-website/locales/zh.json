@@ -785,7 +785,7 @@
           "feature": "全量资产与会话零摩擦平滑迁移 · 换工具不丢记忆、规则与多轮历史",
           "hermes": "hermes import-agent（官方插件）可导入 OpenClaw、Claude Code、Codex CLI、Cursor、Grok Bot 与 OpenBot 的配置：指令、技能、MCP 服务器、记忆；先出逐项计划，支持 --dry-run；hermes sessions import 可加载 Claude Code 与 Codex CLI 的会话历史",
           "openclaw": "openclaw migrate 可导入 Claude、Codex CLI 与 Hermes 的配置（工作区文件、记忆、技能、可选凭据），带计划预览、dry-run 与迁移前备份；Hermes 会话只归档供人工查看，不会加载；openclaw sessions import 可加载 Claude Code、Codex、OpenCode 与 Pi 的会话转录",
-          "myrmAgent": "多车道图形向导：本地版/桌面版自动发现本机的 Hermes、OpenClaw、Claude Code、Codex、Pi、PLUR 数据，云托管版上传压缩包即可识别 · Dry-run 预演/一键生效/原子回滚 · Claude Code/Codex 会话高保真转录解析 + 沙箱路径重锚（零 FileNotFoundError）+ 工具输出两阶段安全压缩 + 导入即刻一键续聊 · 提供商密钥：勾选一个选项，就把 Hermes 的 .env 里 20 家提供商的密钥存进设置（本地版/桌面版；不勾选则什么都不导入），放不进去的密钥（例如还没配置的多区域提供商）会在结果页按名称列出 · 诚实边界：Hermes 历史会话目前只能导入导出的 JSON/JSONL，Kanban 不自动迁移，登录态与 auth.json 里的密钥值不会被导入（这些密钥需重新填写）"
+          "myrmAgent": "多车道图形向导：本地版/桌面版自动发现本机的 Hermes、OpenClaw、Claude Code、Codex、Pi、PLUR 数据，云托管版上传压缩包即可识别 · Dry-run 预演/一键生效/原子回滚 · Claude Code 会话高保真转录解析 + 沙箱路径重锚（零 FileNotFoundError）+ 工具输出两阶段安全压缩 + 导入即刻一键续聊 · 提供商密钥：勾选一个选项，就把 Hermes 的 .env 里 20 家提供商的密钥存进设置（本地版/桌面版；不勾选则什么都不导入），放不进去的密钥（例如还没配置的多区域提供商）会在结果页按名称列出 · 诚实边界：Codex 的会话历史暂不导入（指令、记忆文件与设置会导入），Hermes 历史会话目前只能导入导出的 JSON/JSONL，Kanban 不自动迁移，登录态与 auth.json 里的密钥值不会被导入（这些密钥需重新填写）"
         },
         "workspaceRulesCompat": {
           "feature": "项目规则兼容 · 你的 AGENTS.md / .cursorrules / CLAUDE.md 直接生效",

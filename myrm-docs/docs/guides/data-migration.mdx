@@ -105,19 +105,20 @@ When migrating from **Pi**, the wizard auto-scans `~/.pi/agent/` and provides fi
 
 Hermes MoA presets are **not imported**: they do not map one-to-one onto Myrm's MoA overlay, and an imported copy would look migrated while behaving differently. If your Hermes setup used MoA, the post-import readiness check shows a setup hint that links to the Agent settings, where you enable the MoA overlay and then pick a preset in the chat model picker.
 
-## Zero-Friction Cross-Platform Session Migration (Claude Code / Codex)
+## Zero-Friction Cross-Platform Session Migration (Claude Code)
 
-When migrating from **Claude Code** or **OpenAI Codex CLI** to Myrm, the wizard not only transfers rules and configs, but also provides **high-fidelity conversational transcript & context handoff**:
+When migrating from **Claude Code** to Myrm, the wizard not only transfers rules and configs, but also provides **high-fidelity conversational transcript & context handoff**:
 
 | Technical Dimension | Typical Friction When Switching Tools | Myrm Zero-Friction Solution | Core Architecture |
 |---|---|---|---|
 | **Session Continuity** | Context lost on tool switch, forcing user to restart and re-explain background | High-fidelity Session Lane preserves multi-turn user prompts, thinking traces, and tool arguments/outputs | `runtime/context/transcripts/` + `SessionMigrationService` |
-| **Protocol Normalization** | Claude Code and Codex store sessions in different formats | `ClaudeTranscriptParser` / `CodexTranscriptParser` extract clean turns and strip Claude Code `<system-reminder>` artifacts | `claude_parser.py` · `codex_parser.py` |
+| **Protocol Normalization** | Claude Code stores a session as per-block JSONL entries, with side branches and injected notes | `ClaudeTranscriptParser` folds them into clean turns of the branch a resumed session continues and strips Claude Code `<system-reminder>` artifacts | `claude_parser.py` |
 | **Sandbox Workspace Re-anchoring** | Hardcoded host paths (e.g. `/Users/dev/...`) cause `FileNotFoundError` in sandbox | `SandboxPathRemapper` detects `host_root` and recursively normalizes all tool paths to container `/workspace` | `path_remapper.py` |
 | **Context Window Preservation** | Massive raw compile or installation logs flood prompt and overflow context | `ToolOutputCompactor` two-stage compaction keeps head/tail 25/15 lines and collapses middle logs, saving history tokens | `tool_compactor.py` |
 | **Instant Handoff Loop** | Unclear where imported sessions go or how to resume work | Preview Step renders `SessionPreviewCard`; Result Step provides instant **Go to Session & Resume** button | `memory-migration-wizard/` |
 
 **Honest Boundaries:**
+- Codex CLI session history is not imported yet: for Codex the wizard migrates instructions, memory files and settings, but does not read the sessions Codex keeps;
 - Transcripts are ingested into structured canonical turns bound to the target Agent Profile and persisted in SQLite;
 - Single ultra-long lines trigger character-level safe truncation to guarantee context protection;
 - Side effects of past tool calls are not re-executed against real external environments.
