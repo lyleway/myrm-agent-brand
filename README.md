@@ -39,7 +39,7 @@ bun run validate:fractal-docs    # 分形 _ARCH + 导航页 + 分区门禁
 bun run test                     # 校验脚本单测（自动发现 myrm-docs/scripts 下的测试文件，对应关系见 myrm-docs/scripts/_ARCH.md）
 ```
 
-`bun run build` 前会自动执行 locale 与 docs slug 校验，并 `bake:release` 写入 `public/desktop-release.json`（GitHub Releases 元数据，用于静态 export 首屏；**不入库**，见 `myrm-website/.gitignore`）。
+`bun run build` 前会自动执行 locale 与 docs slug 校验，并 `bake:release` 写入 `public/desktop-release.json`（GitHub Releases 元数据，用于静态 export 首屏；**不入库**，见 `myrm-website/.gitignore`），`bake:build-info` 写入 `public/build-info.json`（本次构建的提交，发布工作流据此核对线上站点；同样不入库）。
 
 本地开发可选 `bun run bake:release` 预热下载元数据；未 bake 时下载页会 fallback 到 live GitHub API。
 
@@ -68,7 +68,7 @@ git tag website-v1.2.0
 git push origin website-v1.2.0
 ```
 
-GitHub Actions `website-release.yml` 会 preflight（`build`+`test`）→ POST Deploy Hook → CF 从 `main` 最新 commit 构建部署。
+GitHub Actions `website-release.yml` 会 preflight（`build`+`test`）→ POST Deploy Hook → CF 从 `main` 最新 commit 构建部署 → `bun run verify:live-build` 轮询线上 `build-info.json`，等到它写着这次的提交；CF 构建失败时线上保持旧版，这一步让工作流变红。
 
 ### 本地应急（`release-website` CLI）
 
