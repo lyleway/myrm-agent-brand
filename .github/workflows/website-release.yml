@@ -19,7 +19,7 @@ jobs:
   release:
     name: Preflight and deploy (${{ github.ref_name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Resolve release tag
         id: tag
@@ -86,13 +86,20 @@ jobs:
           fi
           echo "Deploy hook accepted (${{ steps.tag.outputs.tag }} → myrmagent.ai). Check CF Pages → Deployments."
 
+      # A failed Cloudflare Pages build leaves the previous site up and the hook above has already answered 2xx, so
+      # without this step the run is green while the release never went live.
+      - name: Wait for the Cloudflare Pages build of this commit
+        working-directory: myrm-website
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: bun run verify:live-build -- "$(git rev-parse HEAD)"
+
       - name: Post-deploy desktop-release smoke
         env:
           DESKTOP_VERSION: ${{ steps.tag.outputs.desktop_version }}
         run: |
           set -euo pipefail
-          echo "[post-deploy] Waiting 90s for Cloudflare Pages build…"
-          sleep 90
           payload="$(curl -fsSL 'https://myrmagent.ai/desktop-release.json')"
           version="$(jq -r '.version // empty' <<<"$payload")"
           target_count="$(jq '.targets | length' <<<"$payload")"

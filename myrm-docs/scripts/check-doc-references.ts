@@ -31,6 +31,8 @@ const CROSS_REPO_PREFIXES = ['myrm-agent/', 'myrm-control-plane/'] as const;
 /** 文档里出现、但不是本仓文件的文件名，每一项都写明原因。 */
 const EXTERNAL_FILE_MENTIONS: ReadonlyMap<string, string> = new Map([
   ['public/desktop-release.json', '构建产物：bake:release 生成，不入库'],
+  ['public/build-info.json', '构建产物：bake:build-info 生成，不入库'],
+  ['build-info.json', '构建产物 public/build-info.json 在线上站点的文件名'],
   ['latest.json', 'Tauri updater 清单：随 GitHub Release 发布'],
   ['middleware.ts', '主产品 WebUI 的文件'],
   ['catalog.py', '控制面代码'],

@@ -5,14 +5,16 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "dev:3002": "next dev --webpack -p 3002",
-    "build": "bun run validate:locales && bun run validate:docs-slugs && bun run bake:release && next build",
+    "build": "bun run validate:locales && bun run validate:docs-slugs && bun run bake:release && bun run bake:build-info && next build",
     "bake:release": "bun run scripts/bake-desktop-release.ts",
+    "bake:build-info": "bun run scripts/bake-build-info.ts",
     "lint": "tsc --noEmit && tsc --noEmit -p scripts/tsconfig.json",
     "test": "bun test scripts/",
     "validate:fractal-docs": "bun run scripts/check-fractal-docs.ts",
     "validate:locales": "bun run scripts/validate-marketing-locales.ts",
     "validate:docs-slugs": "bun run scripts/validate-docs-slugs.ts",
     "release:website": "bun run scripts/release-website.ts",
+    "verify:live-build": "bun run scripts/verify-live-build.ts",
     "release:website:dry-run": "bun --no-env-file run scripts/release-website.ts",
     "validate:claims": "bun run scripts/check-marketing-claims.ts"
   },
