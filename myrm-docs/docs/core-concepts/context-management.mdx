@@ -470,7 +470,7 @@ Per-chat lock prevents concurrent compression requests from trampling each other
 A manual compaction has a model summarize the whole history, which can take minutes, longer than a proxy lets one request wait (the product's own Next proxy cuts a request at 30 seconds, a stock nginx at 60). So the server only accepts the request: `POST /chats/{id}/compact` answers 202 with a run id and the compaction goes on in the background, and the page reads the outcome from `GET /chats/{id}/compact/runs/{run_id}`, first after 0.3 seconds and then at growing intervals of up to 2 seconds.
 
 - **The wait is the server's answer.** The page waits up to 11 minutes, a little longer than the server's own limits above (90 seconds without progress, 600 seconds in all), so the outcome you read is the server's, not a request timeout.
-- **A second click joins.** Compacting again while a run is going, after a page reload too, joins that run instead of paying for a second summary.
+- **A second click joins.** Compacting again while a run is going, after a page reload too, joins that run and reads its result; it does not start a second summary.
 - **Failure and restart.** If the page cannot reach the server for 60 seconds it stops waiting while the compaction carries on. The server keeps the newest 64 runs in memory and gives runs in progress up to 120 seconds to finish at shutdown; a run it no longer holds answers 404, which the page reports as a failure even if the compaction finished and was saved.
 - **No cancel.** A run in progress cannot be cancelled.
 
