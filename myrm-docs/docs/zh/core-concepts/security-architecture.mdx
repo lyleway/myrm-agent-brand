@@ -436,7 +436,7 @@ harness 的 `FileLock`（供投递队列使用）以 `O_NOFOLLOW` 打开锁文�
 
 ### Stdio 进程环境变量注入防御与全生命周期子进程凭证隔离门禁
 
-对于 Stdio 类型的 MCP 服务器，以及 Myrm 为智能体启动的每一个进程（Bash Shell、Python 脚本、后台任务、CUA 驱动），环境变量都按变量名分两层过滤：
+对于 Stdio 类型的 MCP 服务器，以及 Myrm 为智能体启动的每一个进程（Bash Shell、Python 脚本、后台任务），环境变量都按变量名分两层过滤：
 - **静态预检阻断**：保存的 MCP 配置里，`env` 一旦点名加载器钩子、语言运行时或 Shell 启动钩子、Git 程序钩子，或流量、证书、包源重定向（65 个具名变量，外加 `LD_`、`DYLD_`、`GIT_CONFIG_`、`GIT_SSL_` 四个名字族，不区分大小写），就标记 `CRITICAL` 并拒绝保存，例如 `LD_PRELOAD`、`NODE_OPTIONS`、`HTTP_PROXY`、`GIT_SSH_COMMAND`。名字带凭据字眼的变量若是明文取值，同样标记 `CRITICAL`，并建议改用金库引用。装配配置和会话启动服务时会再用同一份名单过滤一次；服务随后从 MCP SDK 的精简基础集（POSIX 下 6 个变量）加上清洗后的 `env` 起步。
 - **运行时按名字过滤命令与子进程**（`env_isolation.py:build_isolated_child_env`）：
   - Shell、脚本、后台任务或浏览器启动前，宿主环境按名字过滤：名字含 13 个凭据字段之一（`KEY`、`SECRET`、`TOKEN`、`PASSWORD`、`CREDENTIAL`、`AUTH_`、`_AUTH`、`AUTHORIZATION`、`AUTHENTICATION`、`BEARER`、`PRIVATE`、`SIGNATURE`、`PASS`）、属于 54 个具名变量（凭据、云启动上下文、套接字等），或以六个前缀（`LD_`、`DYLD_`、`GIT_SSL_`、`GIT_CONFIG_KEY_`、`GIT_CONFIG_VALUE_`、`OTEL_`）开头的变量被去掉；
@@ -744,12 +744,12 @@ Provider 训练政策在可能时链接官方文档。启用 Privacy Routing 且
 |---------|--------------------|
 | MCP 服务 | 只带声明（URL 或启动命令）和接收方需要自行提供的密钥*名称*：请求头取值变为 `{{secret:NAME}}` 占位符，环境变量取值永不写入。需要从本地路径启动程序、依赖随包文件或声明里夹带凭据的服务，会列入“未随包带出” |
 | 技能 | 仅文本文件，使用与单技能导出相同的脱敏器检查；二进制、超大和隐藏文件（如 `.env`）列入“未随包带出” |
-| 智能体设置 | 只写入被归类为可移植的字段（默认拒绝：新字段在被归类前不会分享）。安全策略（`security_overrides`、`trusted_desktop_apps`）、`openapi_services`、`tool_gateway_config`、通知目标和渠道绑定永不离开设备 |
+| 智能体设置 | 只写入被归类为可移植的字段（默认拒绝：新字段在被归类前不会分享）。安全策略（`security_overrides`）、`openapi_services`、`tool_gateway_config`、通知目标和渠道绑定永不离开设备 |
 
 **导入。** 外来的包一律视为不可信输入：
 
 - 每个技能都走完整的安装流水线与全文件安全扫描；`SKILL.md` 干净但脚本恶意的技能会被拒绝，且不留下任何残留。
-- 智能体只能收窄自己的权限，包里永远不携带安全策略：`security_overrides`、`default_security_preset`、`trusted_desktop_apps` 等安全与机器本地字段导入时一律丢弃。工具授权限定为默认集合，循环预算不超过系统默认值。
+- 智能体只能收窄自己的权限，包里永远不携带安全策略：`security_overrides`、`default_security_preset` 等安全与机器本地字段导入时一律丢弃。工具授权限定为默认集合，循环预算不超过系统默认值。
 - MCP 服务导入后默认停用，密钥由你自己填写，绝不从包里读取。
 
 ### 隐私安全规则分享
@@ -1062,7 +1062,7 @@ MyRM 实施 5 层隔离防护：
    - `CORE`：88 个安全名字的短名单（例如 `PATH`、`HOME`、`USER`、语言区域、代理设置，以及 Git 作者与提交者身份），其余一律去掉，剩下的名字仍要过凭据过滤；
    - `ALL`：整个环境减去凭据过滤（13 个名字字段、54 个具名变量、6 个前缀）；
    - `NONE`：绝对零变量物理绝缘模式；
-2. **执行面覆盖**：覆盖持久 Shell 会话、Python 子进程、后台任务、浏览器启动、CUA 驱动、钩子、隧道、定时任务条件与被委派的 CLI。被委派的 CLI、钩子、隧道、定时任务条件与 CUA 驱动从 `CORE` 起步；Python 子进程、后台任务与浏览器启动使用 `ALL` 过滤；智能体的 Shell 从 `CORE` 起步，再叠加按名字过滤过的宿主环境；
+2. **执行面覆盖**：覆盖持久 Shell 会话、Python 子进程、后台任务、浏览器启动、钩子、隧道、定时任务条件与被委派的 CLI。被委派的 CLI、钩子、隧道与定时任务条件从 `CORE` 起步；Python 子进程、后台任务与浏览器启动使用 `ALL` 过滤；智能体的 Shell 从 `CORE` 起步，再叠加按名字过滤过的宿主环境；
 3. **与开发者工具链兼容、避免误杀**：名字含 `AUTHOR` 的变量（`GIT_AUTHOR_NAME`、`GIT_AUTHOR_EMAIL`）不会被当作认证类名字，除非同时带有 `TOKEN`、`KEY`、`SECRET`、`PASSWORD`、`PASS` 或 `AUTHORIZATION`；提交者名字不含凭据字段，原样通过，所以 Git 提交照常工作。匹配只看名字，因此它是过滤器而不是边界：`TOKENIZERS_PARALLELISM` 这类无害变量会被去掉，名字里没有凭据字段的机密则不会。
 
 ## 前端 Mermaid 图表 SVG 工业级安全净化 (Mermaid Preview Strict Sanitization)
