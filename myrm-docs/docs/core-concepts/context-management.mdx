@@ -108,7 +108,7 @@ In OpenAI's published ARC-AGI-3 results (public task set), retaining private rea
 
 ### Layer 4: Structured Summarization
 
-When compression alone isn't sufficient, an LLM generates a structured summary with 14 fields (user goal, active tasks, completed actions, errors, decisions, artifacts, blocked items, next steps, etc.) to replace the compressed history. A SummaryAuditor validates quality, and incremental merge ensures new information is folded into existing summaries without loss. Before persistence, all summary fields undergo dual redaction (credential leak detection + PII redaction) to ensure sensitive data from raw messages never survives into compressed history.
+When compression alone isn't sufficient, an LLM generates a structured summary with 14 fields (user goal, active tasks, completed actions, errors, decisions, artifacts, blocked items, next steps, etc.) to replace the compressed history. A SummaryAuditor validates quality, and incremental merge folds new information into the existing summary. Before persistence, all summary fields undergo dual redaction (credential leak detection + PII redaction) to ensure sensitive data from raw messages never survives into compressed history.
 
 **Task continuity fields**: The summary includes dedicated `blocked_items` (up to 3 current blockers) and `next_steps` (up to 5 planned actions). These are rendered in the U-curve tail zone of the summary message — the high-attention region identified by Lost-in-Middle research — ensuring the agent precisely remembers "what's blocking progress" and "what to do next" after compaction.
 
@@ -464,6 +464,15 @@ Local models (Ollama, vLLM) may take 30-90 seconds for summarization. A dual-tim
 | **ProgressClock heartbeat** | Each streamed token resets idle timer | Distinguishes "slow but alive" from "completely hung" |
 
 Per-chat lock prevents concurrent compression requests from trampling each other. Full pre-compaction backup ensures 100% recovery if compression is aborted.
+
+### Manual Compaction: Accepted at Once, Result by Run ID
+
+A manual compaction has a model summarize the whole history, which can take minutes, longer than a proxy lets one request wait (the product's own Next proxy cuts a request at 30 seconds, a stock nginx at 60). So the server only accepts the request: `POST /chats/{id}/compact` answers 202 with a run id and the compaction goes on in the background, and the page reads the outcome from `GET /chats/{id}/compact/runs/{run_id}`, first after 0.3 seconds and then at growing intervals of up to 2 seconds.
+
+- **The wait is the server's answer.** The page waits up to 11 minutes, a little longer than the server's own limits above (90 seconds without progress, 600 seconds in all), so the outcome you read is the server's, not a request timeout.
+- **A second click joins.** Compacting again while a run is going, after a page reload too, joins that run instead of paying for a second summary.
+- **Failure and restart.** If the page cannot reach the server for 60 seconds it stops waiting while the compaction carries on. The server keeps the newest 64 runs in memory and gives runs in progress up to 120 seconds to finish at shutdown; a run it no longer holds answers 404, which the page reports as a failure even if the compaction finished and was saved.
+- **No cancel.** A run in progress cannot be cancelled.
 
 ### Compression Lifecycle Diagnostics (UI)
 
