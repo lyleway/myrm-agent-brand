@@ -1170,7 +1170,7 @@
         "title": "迁移只要三步：先看清，再决定，能撤回",
         "step1": {
           "title": "1 · 扫描本机",
-          "desc": "自动发现 Hermes、OpenClaw、Claude Code、Codex、Pi 的规则、技能、会话与配置，以及 PLUR 的记忆。"
+          "desc": "自动发现 Hermes、OpenClaw、Claude Code、Codex、Pi 的规则、技能与配置，Claude Code、OpenClaw、Pi 的会话历史，以及 PLUR 的记忆。"
         },
         "step2": {
           "title": "2 · Dry-run 预览",

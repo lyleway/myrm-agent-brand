@@ -1170,7 +1170,7 @@
         "title": "Migration in three steps: see it, decide, roll back",
         "step1": {
           "title": "1 · Scan this machine",
-          "desc": "Auto-discover Hermes, OpenClaw, Claude Code, Codex, and Pi rules, skills, sessions, and config, plus PLUR memories."
+          "desc": "Auto-discover Hermes, OpenClaw, Claude Code, Codex, and Pi rules, skills, and config, the session history of Claude Code, OpenClaw and Pi, plus PLUR memories."
         },
         "step2": {
           "title": "2 · Dry-run preview",
