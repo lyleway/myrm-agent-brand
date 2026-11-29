@@ -25,7 +25,7 @@
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |
 | `bake-build-info.ts` | 核心 | 构建前写入 `public/build-info.json`（本次构建的提交：Cloudflare Pages 给的 `CF_PAGES_COMMIT_SHA`，没有则取 `git rev-parse HEAD`；不是 40 位提交号就让构建失败） | ✅ |
 | `verify-live-build.ts` | 核心 | 发布工作流在部署钩子之后轮询线上 `build-info.json`，等到它的提交等于或晚于标签提交（晚于由 GitHub 比较接口判定）才算发布成功，超时退出 1：Cloudflare Pages 构建失败时线上保持旧版、钩子早已回了 2xx，没有这一步工作流就是绿的 | ✅ |
-| `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook） | ✅ |
+| `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook）+ `verify:live-build` 等线上站点写着这次的提交，作业没启动或构建失败时以非零退出 | ✅ |
 | `marketing-claim-registry.ts` | 核心 | 数量型宣称注册表（概念 → 代码锚点 → 期望值 → 中英官网取数正则）；新增或调整一条数量宣称只改这里，由 `check-marketing-claims.ts` 消费 | ✅ |
 | `check-marketing-claims.ts` | 核心 | 营销宣称守门：注册表里的数量型宣称对照并列的 `myrm-agent/…` 代码锚点，中英官网每一处对应数字都要与代码一致、已登记句式必须仍能命中；轮播磁贴的 stat 不得是百分比，官网不得含归属拔高措辞与未交付能力词，公开仓库应用内 locales（`myrm-agent-frontend/locales/*.json`）同样经 `copy-gates.ts` 过未实测百分比与耗时/倍数门禁；`collectClaimViolations(roots?)` 收集全部违规与应用内 locale 文件数，只有直接运行本文件才打印并以非零退出码失败（命令行第一个参数可指定 monorepo 根），被 import 时不执行；锚点不在本仓库里，所以在 `brand-check.yml`（并列检出公开仓库）与 `release:website` 的本地 preflight 运行，不进 `bun run build` | ✅ |
 | `check-fractal-docs.ts` | 核心 | 品牌仓 _ARCH 存在 + 核心文件 IOP 门禁 | ✅ |

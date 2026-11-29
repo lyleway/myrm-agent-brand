@@ -54,7 +54,8 @@ export async function waitForLiveBuild(
     if (probe.now() + intervalMs > deadline) {
       throw new Error(
         `The live site was not built from ${expected.slice(0, 7)} within ${Math.round(timeoutMs / 1000)} s ` +
-          `(last seen: ${live === null ? 'nothing readable' : live.slice(0, 7)}). Check the Cloudflare Pages deployment.`,
+          `(last seen: ${live === null ? 'nothing readable' : live.slice(0, 7)}). Check the release workflow run for this tag ` +
+          `(jobs that fail within seconds with no step mean the GitHub account's billing is blocking Actions) and the Cloudflare Pages deployment.`,
       );
     }
     await probe.sleep(intervalMs);
