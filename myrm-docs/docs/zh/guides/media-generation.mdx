@@ -62,7 +62,7 @@ description: 选好模型、打开工具，了解结果如何出现在对话里�
 
 生成引擎在开源的 harness 里，不依赖外面的产品也能用：`ImageGenerator`（`myrm-agent-harness/src/myrm_agent_harness/toolkits/llms/image/generator.py`）、`VideoGenerator`（`myrm-agent-harness/src/myrm_agent_harness/toolkits/llms/video/generator.py`）和 `AsyncTTSEngine`（`myrm-agent-harness/src/myrm_agent_harness/toolkits/llms/tts/generator.py`）。每个引擎接收一个媒体回调，由它存下结果并返回稳定的引用；配置了回调时，存不下来的结果就是一次失败的生成，没配置时则原样返回提供商给的结果。
 
-产品层补上你在对话里看到的这些：`myrm-agent-server/app/ai_agents/media_tools/` 里的三个工具；只有你选定模型才挂载工具的规则，即 `is_image_model_selected`（`myrm-agent-server/app/core/media/selection.py`）；由工具自己的结果登记卡片，即 `announce_result`（`myrm-agent-server/app/ai_agents/media_tools/result_announcement.py`）；媒体库，即 `create_media_persist_callback`（`myrm-agent-server/app/ai_agents/media_tools/media_persist.py`）；以及工作区副本，即 `WorkspaceExporter`（`myrm-agent-server/app/ai_agents/media_tools/workspace_export.py`）。
+产品层补上你在对话里看到的这些：`myrm-agent-server/app/ai_agents/media_tools/` 里的三个工具；只有你选定模型才挂载工具的规则，即 `is_image_model_selected`（`myrm-agent-server/app/core/media/selection.py`）；由工具自己的结果登记卡片，各工具经 `announce_tool_result`（`myrm-agent-harness/src/myrm_agent_harness/utils/runtime/progress_sink.py`）宣告结果；媒体库，即 `create_media_persist_callback`（`myrm-agent-server/app/ai_agents/media_tools/media_persist.py`）；以及工作区副本，即 `WorkspaceExporter`（`myrm-agent-server/app/ai_agents/media_tools/workspace_export.py`）。
 
 ## 相关文档
 
