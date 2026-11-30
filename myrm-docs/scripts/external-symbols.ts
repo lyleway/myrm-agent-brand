@@ -48,7 +48,7 @@ export const EXTERNAL_SYMBOLS: ReadonlyMap<string, string> = new Map<string, str
     'WORKSPACE_PATH',
   ]),
   ...register(COMPETITOR, [
-    'AgenticLoop',
+    'AgentToolResult',
     'FS_SANDBOX_DENIED',
     'HERMES_WRITE_SAFE_ROOT',
     'OnRequest',

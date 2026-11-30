@@ -346,14 +346,6 @@ Every memory recall is wall-clock time-guarded so a slow or hung backend can nev
 
 Myrm's uniform, transparent fail-open across the entire recall path keeps answers fast and honest even when infrastructure degrades.
 
-### Retrieval Sufficiency Guard
-
-When enabled, the Retrieval Sufficiency Guard (RSG) evaluates whether search results adequately cover the user's query after retrieval completes. It detects missing information aspects, identifies negative-constraint violations (e.g., "everything except X"), and suggests follow-up search queries. The Agent then autonomously decides whether to re-search — no internal hardcoded loops, just intelligent judgment.
-
-This contrasts with pipeline-based approaches (e.g., MindMemOS's `AgenticLoop`) that mechanically iterate N rounds regardless of query complexity. Myrm's Agent-first approach means simple queries complete in one round at zero extra cost, while complex multi-entity queries benefit from Agent-driven follow-up searches that are contextually aware.
-
-The RSG is shared infrastructure (`toolkits/retriever/sufficiency/`) already used by web search tools and available to memory search through configuration. Default: off (opt-in for users who want maximum recall on complex queries).
-
 ### Cross-Task Confidence Tiers & Anti-Future Leakage Shield
 
 Long-term memory can mislead when cross-task background is mistaken for instructions, and offline benchmarks can leak memories from the future. Myrm records the reuse boundary on every episodic memory and enforces a hard temporal upper bound at retrieval:

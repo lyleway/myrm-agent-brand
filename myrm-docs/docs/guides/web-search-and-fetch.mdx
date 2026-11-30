@@ -68,7 +68,7 @@ Myrm employs 4 layers of routing intelligence — all without a separate Planner
 | 1 | LLM natural selection | Agent decides which tools to call per step |
 | 2 | Tool description guidance | Each tool states when it should be invoked |
 | 3 | Capability discovery | `skill_search_tool` finds the bound skills (MCP and user skills) that the inline catalog does not list, by BM25 or regex; it is mounted only while such skills exist |
-| 4 | RSG post-verification | Evaluates quality and guides follow-up searches |
+| 4 | RSG post-verification | In deep search, evaluates the results and guides follow-up searches |
 
 ### Web Fetch vs Browser (Smart Routing)
 
@@ -146,7 +146,7 @@ For official or authoritative sources, add `site:` operators in the query (e.g. 
 
 A provider without a time parameter, or a value that cannot be parsed, gets no time filter; the search result then ends with a "Time filter notice" naming what was not applied.
 
-**Strategy D (Parameter Escalation):** When the Retrieval Sufficiency Guard reports insufficient results, the Agent autonomously retries with adjusted queries or a narrower `time_range` — no RSG code changes needed.
+**Strategy D (Parameter Escalation):** When the Retrieval Sufficiency Guard (deep search only) reports insufficient results, the Agent autonomously retries with adjusted queries or a narrower `time_range` — no RSG code changes needed.
 
 **Per-turn search budget:** inside each delegated sub-agent run (for example a delegated research worker), `ToolTurnBudgetGuard` limits `web_search_tool` to 20 search queries (harness `SECURITY_SYSTEM.md` §6.2). The main agent's own searches are bounded by LoopGuard and the iteration budget.
 
@@ -298,20 +298,21 @@ In **deep search** mode, Myrm automatically verifies whether retrieved content i
 
 After each `web_search` call (when `search_depth == "deep"`):
 
-1. A **lightweight LLM** (your configured `lite_model`) evaluates the retrieved snippets against the original query
-2. Returns a structured verdict: sufficient / insufficient + missing aspects + suggested follow-up queries
-3. Detects **negative constraint violations** (e.g. "exclude React" but results contain React content)
-4. Result is appended to tool output for the main Agent to act on
+1. The agent's **main model** — not the `lite_model` — evaluates the first 4,000 characters of the retrieved results against the original query
+2. It returns a structured verdict: sufficient / insufficient + missing aspects + suggested follow-up queries + its own confidence
+3. It detects **negative constraint violations** (e.g. "exclude React" but results contain React content)
+4. When the verdict is "insufficient" with confidence of at least 0.6, a notice naming the missing aspects, the suggested searches and any exclusion violations is appended to the tool output for the main Agent to act on; a lower-confidence verdict is discarded and the results pass through unchanged
 
 ### Key Design Choices
 
 | Aspect | Decision | Why |
 |--------|----------|-----|
 | Activation | `deep` mode only | Normal search stays fast; deep search gets quality assurance |
-| Model | `lite_model_cfg` (Flash/Haiku) | Keeps cost < $0.001/evaluation |
-| Output | JSON Schema enforced | Reliable structured output even from local models |
+| Model | The agent's main model | Nothing extra to configure; each deep `web_search` call adds one call to that model |
+| Input | First 4,000 characters of the results | Keeps the evaluation call small; results beyond that are not seen by the evaluator |
+| Output | Strict JSON Schema requested | A reply that cannot be parsed fails open |
 | Failure | Fail-open (`is_sufficient=True`) | Never blocks the main workflow |
-| Threshold | `confidence >= 0.7` to pass | Below threshold → treated as insufficient |
+| Threshold | `confidence >= 0.6` to act on the verdict | A lower-confidence verdict is discarded, so the results pass through unchanged |
 
 ### Negative Constraints
 
