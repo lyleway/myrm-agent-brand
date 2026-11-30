@@ -153,18 +153,15 @@ Agent 配置面板提供进度模式（默认关闭，不占 Turn1 Token）：
 
 启用 Planning 后，进度持久化在 chat sandbox 的 `{sandbox}/.myrm/progress/<chat>/todos.json`；CompletionGuard 会在有文件写入且 todos 未完成时阻断过早结束。每次 `todo_write` 还会把整份计划作为一条 `plan_update` 信号发出，计划面板（属于 Goals 功能）随之向服务端重新读取计划，因此面板跟着 Agent 对清单的修改实时更新；回合结束、出错或被停止之后，未完成的计划仍留在面板里。Planning **默认关闭**——简单问答零进度工具税；开启后 `todo_write` 的工具定义在每次请求里约 300 token（按 o200k_base 分词器计）。
 
-### 延迟工具加载
+### 工具如何挂载
 
-并非所有工具都需要始终占用 LLM Prompt 空间。Myrm 将工具分为两级：
+Myrm 没有工具级的延迟加载。构建 Agent 时，每个工具按你所在的界面、Agent 内置工具面板里的开关、你配置的凭据和部署所支持的能力决定挂载与否，所有已挂载的工具在第一轮就全部绑定。没打开的工具不占任何空间；打开的工具，其定义会进入每一次请求。
 
-| 级别 | 行为 | 示例 |
-|------|------|------|
-| **即时** | 启用后始终在 Prompt 中可用 | 文件操作、终端、搜索、浏览器、**在设置里选好并在 Agent 配置中勾选的图片/视频/TTS**（AgentDeclared 即时挂载） |
-| **延迟** | 检测到意图时按需加载 | 交互式表单（`structured_clarify`）、**定时任务（默认）**、Computer Use、可选集成 |
+- **Computer Use**：在网页对话里，打开 Computer Use 且部署支持时，才会挂载三个桌面工具。它们的定义给每次请求增加约 1,400 token（按 o200k_base 分词器计）。
+- **技能**：只有技能目录放不进它的提示词预算、有技能被隐藏时，才会挂载技能搜索工具。
+- **每轮收窄**：一轮对话的意图可以收窄模型能调用哪些已绑定的工具，但不改变已绑定的清单。
 
 **媒体工具需要什么**：图片、视频和 TTS **同时满足三件事**才会出现在 Turn 1 schema 中：在 Agent 内置工具面板里打开该工具；在「设置 → 模型服务 → 默认模型」里选好它需要的内容（图片模型；视频的提供商和模型；语音的提供商、模型和音色；没有任何预选，只保存了 API Key 不会挂载任何工具）；对应供应商已配置 API Key 或媒体网关。缺哪一项，面板就写明哪一项，例如「尚未选择图片模型」，并给出「打开设置」；Agent 不会崩溃，也不会暴露跑不起来的工具。详见[图片、视频与语音生成](/zh/guides/media-generation)。
-
-对于配置了较多*延迟*工具的 Agent，每轮可节省约 4,000 Token；你明确启用的媒体工具则无需额外发现步骤即可直接调用。
 
 ### 技能热重载
 
@@ -281,7 +278,7 @@ GUI 配置编辑器提供 5 个独立面板（技能 / MCP / 内置工具 / 子�
 - **27 预置 Agent 工具矩阵**：服务启动时 initializer 幂等同步全部规格；Agent 指示器菜单与设置页智能体列表仅展示产品开放的 built-in（隐藏的不列出）。
 - **写路径单入口**：`persist_enabled_builtin_tools` 校验后再落库；legacy ID 返回 422，避免 silent 失效。
 - **默认 profile**：UI 默认开启 `web_search` + `memory` + **`structured_clarify`（结构化多题澄清表单）**；**文件/代码执行能力始终可用**（Agent 基线，无需用户勾选）。表单 payload 使用 **`requires_confirmation: bool`**；`true` 时 WebUI 以琥珀色强调风险确认。
-- **用户开关 ON → Turn1 直接可用**：默认或手动开启的内置工具（含 **cron（需手动开启）**、**structured_clarify**、computer_use、x_search、invoke_acp_agent_tool 等）、已绑定 skill 对应工具，首轮即出现在 LLM schema，无需先调 `discover_capability`。**Cron 默认关闭（可发现加载）**——仅开启的用户承担约 2,100–2,300 tok 的 eager schema（区间对应英文与中文工具描述）。**`structured_clarify` 关闭时不暴露 `ask_question_tool` schema**。Harness **`ClarificationGuardMiddleware`** 保证每轮至多一次 `ask_question_tool`，且与并行工具互斥。
+- **用户开关 ON → Turn1 直接可用**：默认或手动开启的内置工具（含 **cron（需手动开启）**、**structured_clarify**、computer_use、x_search、invoke_acp_agent_tool 等）、已绑定 skill 对应工具，首轮即出现在 LLM schema，无需先调 `discover_capability`。**Cron 默认关闭**——仅开启的用户承担约 2,100–2,300 tok 的 eager schema（区间对应英文与中文工具描述）。**`structured_clarify` 关闭时不暴露 `ask_question_tool` schema**。Harness **`ClarificationGuardMiddleware`** 保证每轮至多一次 `ask_question_tool`，且与并行工具互斥。
 - **active_tool_groups SSOT**：`derive_active_tool_groups()` 统一推导已启用工具组；依赖或回退于某个工具组的技能据此显示或隐藏。
 - **全矩阵回归**：CI 测试把 **13 个有工具的 GUI 可切换** builtin（含 web_search、memory、cron、**structured_clarify** 及 browser/external_cli/computer_use/wiki/kanban/planning/三媒体）锁定到对应的 harness 工具组；另外两个开关 `skill_market`、`skill_manage` 没有工具组。Agent 基线 `file_ops` / `code_execute` 运行时强制。可编辑白板见 [通过 MCP 绘制图表](/zh/guides/diagram-via-mcp)。
 - **预检缺口提示**：Agent 循环开始前检查两件事实：网页搜索已开启但没有配置搜索服务，以及导入的配置仍缺少部分内容（迁移就绪度）。任一成立都会在该回合自己的响应流上弹出信息提示 toast（SSE `capability_gap`，不改 Turn1 schema），其操作直达对应设置页；本地安装下，搜索缺失的 toast 在发现本机搜索服务时可一键启用免费搜索。网页搜索这项检查只读配置，不向搜索服务发请求；已配置但出故障的服务会在第一次搜索时暴露。`discover_capability` 未命中只给智能体返回重试提示，不弹 toast。

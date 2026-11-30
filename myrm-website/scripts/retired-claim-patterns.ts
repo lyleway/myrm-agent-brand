@@ -379,6 +379,19 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
       'the three desktop tool definitions measure about 1,400 tokens in total and no other tool set was measured next to them, so drop the saving',
   },
   {
+    pattern:
+      /loaded\s+on\s+demand\s+when\s+intent\s+is\s+detected|检测到意图时按需加载|saves?\s+approximately\s+4,?000\s+tokens?\s+per\s+turn|每轮可节省约\s*4,?000\s*Token/i,
+    label: 'tools loaded on demand when intent is detected, saving 4,000 tokens per turn',
+    reason:
+      'Myrm has no tool-level deferred loading: every mounted tool, computer use included, is bound on the first turn and its definition is part of every request, and the intent of a turn only narrows which bound tools the model may call, so say how tools are mounted instead',
+  },
+  {
+    pattern: /Cron\s+default\s+is\s+OFF\s*\(discoverable\)|Cron\s*默认关闭[（(]可发现加载[）)]/i,
+    label: 'cron tool discoverable on demand while the Cron switch is off',
+    reason:
+      'cron_manage_tool is mounted only when the Cron switch is on (enable_cron_eager) and bound on the first turn; no discovery step loads it otherwise, so say that the switch decides instead',
+  },
+  {
     pattern: /(?:completely|fully)\s+eliminat\w+\s+empty[-\s]tree|彻底告别空树崩溃|空树崩溃/i,
     label: 'empty-tree crashes eliminated by the restore wait',
     reason:
