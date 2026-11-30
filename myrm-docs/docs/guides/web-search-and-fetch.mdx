@@ -189,7 +189,7 @@ Explicit site blocks (HTTP 403/429, `cf-mitigated: challenge`, `x-amzn-waf-actio
 
 ### Optional L4 Remote Fallback (Default OFF)
 
-When local HTTP fetch fails, you can **opt in** to a remote reader fallback (Settings → Search → **Web Fetch Remote Escalation**). Enabling remote fallback sends the target URL to the configured remote provider (URLs leave your local machine):
+When local HTTP fetch fails, you can **opt in** to a remote reader fallback (Settings → Search → **Remote Web Fetch Fallback**). Enabling remote fallback sends the target URL to the configured remote provider (URLs leave your local machine):
 
 | Provider | Role |
 |----------|------|
@@ -219,6 +219,8 @@ Myrm keeps **local-first**, supports keyless free-tier out of the box, and treat
 **Explicit Opt-In Design:** Search only activates when you manually configure and enable a provider in Settings. Myrm never makes search network calls without your explicit configuration. No search provider enabled = no search at all.
 
 **Transparent Fallback:** When a primary provider fails and falls back to your configured backup, you receive a real-time notification in the chat — never a silent switch.
+
+**Pages stay out of retrieval models:** `web_fetch` returns whole pages and `web_search` orders results by rule (the domain diversity sort above), so neither sends page or result text to an embedding or reranking service. What the two retrieval models do receive is listed on the **Retrieval Enhancement** card under **Settings → Default Model**.
 
 ### Site Blocklist
 

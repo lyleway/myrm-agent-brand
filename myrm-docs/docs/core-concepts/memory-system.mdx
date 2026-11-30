@@ -781,7 +781,7 @@ A memory you pinned or locked is removed with the rest: the cascade does not ski
 
 ## Embedding Configuration
 
-Myrm supports 7+ embedding providers out of the box. Configure in **Settings → Retrieval → Embedding**:
+Myrm supports 7+ embedding providers out of the box. Configure in **Settings → Default Model → Retrieval Enhancement**: quick setup takes one provider and one API key shared by semantic search and reranking (the providers that offer both kinds of model), and **Configure separately** sets the embedding model on its own, for any provider in the table below, a custom model name or a self-hosted endpoint:
 
 | Provider | Setup |
 |----------|-------|
@@ -810,7 +810,7 @@ For users this means: switching embedding models (API or local Ollama) needs zer
 
 When you change the embedding model in Settings, previously stored memories are encoded with the old model's vectors and cannot be retrieved by the new model. Myrm handles this transparently:
 
-1. **Automatic Detection** — Whenever you open Settings > Models > Embedding or Settings > Memory, the system looks for "orphan collections" (memories stored under a previous model)
+1. **Automatic Detection** — Whenever you open Settings > Default Model or Settings > Memory, the system looks for "orphan collections" (memories stored under a previous model)
 2. **Inline Notice** — If any are found, a notice on both pages shows how many there are and that they are not used in replies until they are migrated
 3. **One-Click Migration** — Click "Migrate" to re-embed those memories with your new model. It runs in the background, shows how many have been processed, and ends with how many were migrated, already present, or failed. Migrated memories keep their identity, owner scope, pin state and timestamps; if some fail, the notice stays and running it again only retries what is missing
 4. **Safe & Resumable** — A memory leaves its old collection only after it is confirmed in the new model's collection. If migration is interrupted or a step fails, the original stays and the next run continues from there; an old collection is deleted once it is empty. Deleting memories later (for example, clearing all memories or permanently deleting a single one) covers the old and the new collections alike, so a deleted memory never comes back in a later migration
