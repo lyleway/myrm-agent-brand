@@ -19,7 +19,7 @@ Agents call tools while they work on a turn. To give an agent tools from code, s
 | `@codebase` mention | Lightweight workspace file/extension overview injected into the user message (use with grep/glob for exploration) |
 | `web_search` | Multi-engine search with multi-query merge — returns deduplicated snippets |
 | `structured_clarify` | In-chat structured form: choice buttons, multi-select checkboxes, and free-text questions. Answers resume the same run; a 900s backend guard auto-resumes with `no_answer`. On by default (`structured_clarify`); turn it off and no `ask_question_tool` schema is sent at Turn1 |
-| `todo_write` | Structured task planning for multi-step objectives. Hard-enforced MAX_TODOS=20 limit prevents over-planning; single `in_progress` concurrency keeps execution focused. Violations auto-corrected with LLM feedback. Opt-in via Planning toggle or auto-enabled on resume when existing todos detected |
+| `todo_write` | Structured task planning for multi-step objectives. Hard-enforced MAX_TODOS=20 limit prevents over-planning (a longer list is rejected with an error); single `in_progress` concurrency keeps execution focused (an extra in-progress item is reverted to pending, with a note back to the model). Opt-in via Planning toggle or auto-enabled on resume when existing todos detected |
 | `web_fetch` | Local HTTP fetch (`curl_cffi`) + optional L4 remote fallback (Jina / Firecrawl) with DOM pruning and Markdown extraction |
 
 ### Default tool groups vs on-demand capabilities

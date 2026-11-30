@@ -151,7 +151,7 @@ Agent 配置面板提供进度模式（默认关闭，不占 Turn1 Token）：
 | **Planning** | `todo_write` | 多步任务分解与实时进度 |
 | **Kanban** | kanban_* | 跨会话看板与 DAG 编排（chat orchestrator 6 工具；task worker 6 工具） |
 
-启用 Planning 后，进度持久化在 chat sandbox 的 `{sandbox}/.myrm/progress/<chat>/todos.json`；CompletionGuard 会在有文件写入且 todos 未完成时阻断过早结束。每次 `todo_write` 还会把整份计划作为一条 `plan_update` 信号发出，计划面板（属于 Goals 功能）随之向服务端重新读取计划，因此面板跟着 Agent 对清单的修改实时更新。Planning **默认关闭**（开启约 200 token）——简单问答零进度工具税。
+启用 Planning 后，进度持久化在 chat sandbox 的 `{sandbox}/.myrm/progress/<chat>/todos.json`；CompletionGuard 会在有文件写入且 todos 未完成时阻断过早结束。每次 `todo_write` 还会把整份计划作为一条 `plan_update` 信号发出，计划面板（属于 Goals 功能）随之向服务端重新读取计划，因此面板跟着 Agent 对清单的修改实时更新；回合结束、出错或被停止之后，未完成的计划仍留在面板里。Planning **默认关闭**——简单问答零进度工具税；开启后 `todo_write` 的工具定义在每次请求里约 300 token（按 o200k_base 分词器计）。
 
 ### 延迟工具加载
 

@@ -19,7 +19,7 @@ Agent 在处理一轮对话时调用工具。要从代码里给 Agent 配置工�
 | `@codebase` mention | 轻量工作区文件/扩展名概览，注入用户消息（配合 grep/glob 探索代码） |
 | `web_search` | 多引擎搜索 + 多查询合并 — 返回去重片段 |
 | `structured_clarify` | 对话内结构化表单：选项按钮、多选复选框、开放文本作答。提交后同一个 run 续跑；后端 900 秒守护超时以 `no_answer` 自动续跑。默认开启（`structured_clarify`）；关闭后 Turn1 不下发 `ask_question_tool` schema |
-| `todo_write` | 多步骤目标的结构化任务规划。硬性约束 MAX_TODOS=20 防止过度规划；单一 `in_progress` 并发限制保持执行聚焦。违规自动纠正并反馈 LLM。通过 Planning 开关按需启用，或在续聊时检测到已有 todos 自动启用 |
+| `todo_write` | 多步骤目标的结构化任务规划。硬性约束 MAX_TODOS=20 防止过度规划（超过 20 项直接返回错误）；单一 `in_progress` 并发限制保持执行聚焦（多出的进行中项回退为 pending，并向模型返回说明）。通过 Planning 开关按需启用，或在续聊时检测到已有 todos 自动启用 |
 | `web_fetch` | 本地 HTTP 抓取（`curl_cffi`）+ 可选 L4 远程兜底（Jina / Firecrawl），内置 DOM 剪枝与 Markdown 提取 |
 
 ### 默认工具组 vs 按需能力

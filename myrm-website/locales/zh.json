@@ -953,7 +953,7 @@
           "feature": "长任务执行保障 · 断线托管+Catchup速览+IM通知+防休眠",
           "hermes": "桌面端「保持电脑唤醒」（关闭、工作时、始终），定时休眠打断回合后会提议一次开启；网关重启后让每个被中断的回合恢复一次，并补发尚未送达的回复；未发现离线补读收件箱",
           "openclaw": "重启恢复会给每个被中断的根执行一条系统输入，让它检查现状后继续（不重放）；Computer 执行期间保持唤醒最长 1 小时，「保持电脑唤醒」为可选开关；未发现补读收件箱",
-          "myrmAgent": "5层保障+Catchup Inbox+26渠道通知+完成/澄清OS弹窗(切走自动提醒)+结构化多题澄清表单(按Agent GUI开关·关闭零Schema·危险操作琥珀确认·澄清单轮Guard防并行·LangGraph resume live E2E已验证)+3平台防休眠+Kanban持久化+服务重启恢复+智能静默安抚(长任务期间自动推送i18n进度通知含步骤数与阶段名)+单轨 Planning（`todo_write` + Capability Gap 一键启用 + Kanban 默认关闭·按需启用·CompletionGuard+沙箱 todos SSOT·续聊 resume 已验证·live E2E 通过·**防失控约束**：MAX_TODOS=20 防过度规划+单一 in_progress 强制聚焦+智能纠正优于硬拒绝+note 反馈闭环）+SSE 重连零残留（断线/错误/取消后自动清除幽灵进度·fetchId 竞态保护·已完成步骤保留）+**离线守护智能通知**（SSE error chunk精确检测→成功/失败通知精准分流·Durable Resume失败主动告警·用户友好消息零技术泄露·通知中心一键跳转对应对话）+**Blocked 任务即时推送**（任务因反复失败或人工阻塞→IM 中英双语推送含阻塞原因·定时重试调度静默过滤·完成/失败/阻塞三态精准通知模板）"
+          "myrmAgent": "5层保障+Catchup Inbox+26渠道通知+完成/澄清OS弹窗(切走自动提醒)+结构化多题澄清表单(按Agent GUI开关·关闭零Schema·危险操作琥珀确认·澄清单轮Guard防并行·LangGraph resume live E2E已验证)+3平台防休眠+Kanban持久化+服务重启恢复+智能静默安抚(长任务期间自动推送i18n进度通知含步骤数与阶段名)+单轨 Planning（`todo_write` + Capability Gap 一键启用 + Kanban 默认关闭·按需启用·CompletionGuard+沙箱 todos SSOT·续聊 resume 已验证·live E2E 通过·**防失控约束**：MAX_TODOS=20 防过度规划+单一 in_progress 强制聚焦+智能纠正优于硬拒绝+note 反馈闭环）+计划面板断线重读（实时流重连后向服务端重新读取计划·fetchId 竞态保护丢弃过期回复·回合结束、出错或被取消后未完成的计划仍留在面板里，进行中的步骤不再转圈）+**离线守护智能通知**（SSE error chunk精确检测→成功/失败通知精准分流·Durable Resume失败主动告警·用户友好消息零技术泄露·通知中心一键跳转对应对话）+**Blocked 任务即时推送**（任务因反复失败或人工阻塞→IM 中英双语推送含阻塞原因·定时重试调度静默过滤·完成/失败/阻塞三态精准通知模板）"
         },
         "longTaskOrchestration": {
           "feature": "长程任务闭环 · 极简审阅+优雅挂起+静默自省",
@@ -1185,7 +1185,7 @@
     "engineering": {
       "title": "为长会话而生",
       "subtitle": "输出压缩、缓存与成本可观测、真实浏览器验证，让长时间运行的任务保持稳定。",
-      "ptcFootnote": "两轨制程序化工具调用（PTC）：将查车站代码➔查票➔余票过滤等多步骤依赖链折叠至沙箱内存原子串联，中间原始报文留在沙箱内，不污染上下文。Kanban LLM 工具按角色绑定（聊天 orchestrator 6 / Worker 6，full 仅 opt-in 12）。PTC 适合同脚本批量本地工具；单次搜网仍走 native。Planning 默认关闭，按需启用约 200 tok/轮；启用后 `todo_write` 写入沙箱 todos SSOT，CompletionGuard 防早退。MAX_TODOS=20 + 单一 in_progress 约束防止规划爆炸和执行失焦。",
+      "ptcFootnote": "两轨制程序化工具调用（PTC）：将查车站代码➔查票➔余票过滤等多步骤依赖链折叠至沙箱内存原子串联，中间原始报文留在沙箱内，不污染上下文。Kanban LLM 工具按角色绑定（聊天 orchestrator 6 / Worker 6，full 仅 opt-in 12）。PTC 适合同脚本批量本地工具；单次搜网仍走 native。Planning 默认关闭（启用后工具定义使每次请求多约 300 token）；`todo_write` 写入沙箱 todos SSOT，CompletionGuard 防早退。MAX_TODOS=20 + 单一 in_progress 约束防止规划爆炸和执行失焦。",
       "cards": {
         "shellCompression": {
           "title": "Shell 输出三层压缩",
