@@ -743,7 +743,7 @@
           "feature": "Public access + Enterprise MCP tunnel + Zero-Trust Tailscale",
           "hermes": "Docs/skill",
           "openclaw": "Gateway stays on loopback: Tailscale Serve or Funnel can be configured automatically (Funnel needs a shared password); Cloudflare Tunnel with Access SSO has a setup guide; SSH tunnels for remote clients",
-          "myrmAgent": "Ingress SSOT + channel badges + one-click Cloudflare tunnel + Mobile Hub QR + E2EE NaCl Box encryption + 6-level TrustZone + DNS rebinding protection + **Enterprise Private MCP Reverse Tunnel** + **Native Tailscale Zero-Trust Guard** (end-to-end WireGuard hardware encryption, zero public exposure, active 1.0s probe preventing ERR_CONNECTION_REFUSED dead paths with auto dual-mode fallback, out-of-the-box HTTPS Secure Context for mic/PWA)"
+          "myrmAgent": "Ingress SSOT + channel badges + one-click Cloudflare tunnel + Mobile Hub QR + E2EE Noise NK encryption + 6-level TrustZone + DNS rebinding protection + **Enterprise Private MCP Reverse Tunnel** + **Native Tailscale Zero-Trust Guard** (end-to-end WireGuard hardware encryption, zero public exposure, active 1.0s probe preventing ERR_CONNECTION_REFUSED dead paths with auto dual-mode fallback, out-of-the-box HTTPS Secure Context for mic/PWA)"
         },
         "mobileRemote": {
           "feature": "Mobile command center · Monitor, approve, and steer from your phone",
