@@ -37,8 +37,10 @@
 ### 发布流程（仅两条路径）
 
 1. 日常：`git push origin main` → 仅更新代码，不上线（CF 可能显示 skipped 记录，可忽略）
-2. **正式发布**：`git tag website-v1.2.0 && git push origin main && git push origin website-v1.2.0` → Actions `website-release.yml` preflight → **assert origin/main == tag** → POST Deploy Hook → CF 构建部署
-3. **本地应急**：`bun run release:website -- website-v1.2.0` → 本地 preflight + push tag → GHA POST Hook（见 [`release-website.ts`](myrm-website/scripts/release-website.ts)）；tag 已在 HEAD 时删远程 tag 后重推以重新触发 GHA
+2. **正式发布**：`git tag website-v1.2.0 && git push origin main && git push origin website-v1.2.0` → Actions `website-release.yml` preflight → **assert origin/main == tag** → POST Deploy Hook → CF 构建部署 → `verify:live-build` 轮询线上 `build-info.json`，等到它写着这次的提交才算成功（CF 构建失败时线上保持旧版，钩子早已回了 2xx，没有这一步工作流是绿的）
+3. **本地应急**：`bun run release:website -- website-v1.2.0` → 本地 preflight + push tag → GHA POST Hook → 轮询线上 `build-info.json`，站点写着这次的提交脚本才成功退出（见 [`release-website.ts`](myrm-website/scripts/release-website.ts)）；tag 已在 HEAD 时删远程 tag 后重推以重新触发 GHA
+
+标签推送后工作流作业在 1 至 2 秒内失败、没有任何步骤，注解写着「recent account payments have failed or your spending limit needs to be increased」：这是 GitHub 账号的付款失败或额度不足挡住了私有仓库的 Actions，不是代码问题，到 Settings 的 Billing & plans 处理后重跑 `release:website`；处理之前它会在等线上站点时超时失败并点出这一原因。发布不改走 wrangler、Vercel 或直接 POST Hook。
 
 | Secret | 仓库 | 用途 |
 |--------|------|------|
@@ -48,7 +50,8 @@
 |------|------|
 | `myrm-website/wrangler.toml` | CF Pages 项目元数据（`pages_build_output_dir = "out"`）；**非** CLI 上传入口 |
 | `myrm-website/public/_redirects` | `/install.sh`、`/install.ps1` → `lyleway/myrm-agent` 安装脚本 |
-| `myrm-website/scripts/release-website.ts` | 本地应急：preflight + push tag（不 POST Hook） |
+| `myrm-website/scripts/release-website.ts` | 本地应急：preflight + push tag（不 POST Hook）+ 等线上站点写着这次的提交 |
+| `myrm-website/scripts/bake-build-info.ts`、`myrm-website/scripts/verify-live-build.ts` | 构建时写入 `public/build-info.json`（本次构建的提交）；发布工作流在钩子之后轮询线上的它，确认站点就是这次发布的提交 |
 
 `myrm-website/next.config.ts` 使用 `output: 'export'`，`next build` 静态产物在 `myrm-website/out/`。
 
@@ -86,6 +89,7 @@
 - 架构文档引用门禁：`myrm-docs/scripts/check-doc-references.ts`（`validate:doc-refs`）——`ARCHITECTURE.md` / `README.md` / `CONTRIBUTING.md` / `*_SYSTEM.md` / 各 `_ARCH.md` 里引用的文件路径与 `bun run` 脚本名必须真实存在，每个 `_ARCH.md` 必须登记所在目录的全部条目
 - 文档 ↔ 代码事实门禁：`myrm-docs/scripts/check-docs-symbols.ts`（`validate:symbols`）——文档与官网文案里的指标名、工具名、`符号 in 路径` 锚点必须能在 `myrm-agent/` 代码里找到，需要 `myrm-agent/` 与 `myrm-agent-brand/` 并列的布局（本地 monorepo；`brand-check.yml` 把公开仓库浅克隆到检出目录旁）；`check-docs-links.ts`（`validate:links`）——站内链接必须可达；`check-product-doc-links.ts`（`validate:product-links`）——产品前端代码里 `getDocsUrl` 的字面量页面路径在英文与 `zh/` 页面里都必须存在，同样需要并列的 `myrm-agent/`
 - `public/desktop-release.json`：构建链 `bake:release` 产物（CF Pages / 本地 build），静态 export 首屏用；**不入库**（见 `myrm-website/.gitignore`），本地 dev 可选 `bun run bake:release` 或依赖 live GitHub fetch
+- `public/build-info.json`：构建链 `bake:build-info` 产物，写着本次构建的提交，供发布工作流的 `verify:live-build` 核对线上站点；**不入库**
 
 ## 文档与官网 i18n
 

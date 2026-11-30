@@ -23,14 +23,18 @@
 | `validate-marketing-locales.ts` | 核心 | locales 键契约（zh/en 全量；`locales/` 只允许 `en.json` 与 `zh.json`）+ 竞品格标记契约；文案扫描（legacy URL / 已撤回宣称 / 未实测百分比 / 耗时 / 倍数 / 无具名竞品断言 / 加粗标记 / 原生 emoji / 逐功能测试计数）委托 `copy-gates.ts`；cloud 定价对账委托 `cloud-pricing-contract.ts`；`collectLocaleViolations(root?)` 收集全部违规，只有直接运行本文件才打印并以非零退出码失败（命令行第一个参数可指定 root），被 import 时不执行 | ✅ |
 | `validate-docs-slugs.ts` | 核心 | 营销 slug ↔ Mintlify nav ↔ MDX orphan（en/zh 双语，`docs.json` 的 `navigation.languages` 必须恰为 en、zh）+ 文档文本禁止项扫描（legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数、无具名竞品断言；竞品对比页另扫括号内的路线图条目号，一律拒绝）委托 `copy-gates.ts`；zh 竞品对比页另过英文句零容忍门禁；`collectDocsViolations(docsRoot?)` 收集全部违规与摘要行用的页数，只有直接运行本文件才打印并以非零退出码失败（命令行第一个参数可指定 docsRoot），被 import 时不执行 | ✅ |
 | `bake-desktop-release.ts` | 核心 | 构建前写入 `public/desktop-release.json` | ✅ |
-| `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook） | ✅ |
+| `bake-build-info.ts` | 核心 | 构建前写入 `public/build-info.json`（本次构建的提交：Cloudflare Pages 给的 `CF_PAGES_COMMIT_SHA`，没有则取 `git rev-parse HEAD`；不是 40 位提交号就让构建失败） | ✅ |
+| `verify-live-build.ts` | 核心 | 发布工作流在部署钩子之后轮询线上 `build-info.json`，等到它的提交等于或晚于标签提交（晚于由 GitHub 比较接口判定）才算发布成功，超时退出 1：Cloudflare Pages 构建失败时线上保持旧版、钩子早已回了 2xx，没有这一步工作流就是绿的 | ✅ |
+| `release-website.ts` | 核心 | 本地应急：preflight（claims + build + test）+ push tag（GHA POST Hook）+ `verify:live-build` 等线上站点写着这次的提交，作业没启动或构建失败时以非零退出 | ✅ |
 | `marketing-claim-registry.ts` | 核心 | 数量型宣称注册表（概念 → 代码锚点 → 期望值 → 中英官网取数正则）；新增或调整一条数量宣称只改这里，由 `check-marketing-claims.ts` 消费 | ✅ |
 | `check-marketing-claims.ts` | 核心 | 营销宣称守门：注册表里的数量型宣称对照并列的 `myrm-agent/…` 代码锚点，中英官网每一处对应数字都要与代码一致、已登记句式必须仍能命中；轮播磁贴的 stat 不得是百分比，官网不得含归属拔高措辞与未交付能力词，公开仓库应用内 locales（`myrm-agent-frontend/locales/*.json`）同样经 `copy-gates.ts` 过未实测百分比与耗时/倍数门禁；`collectClaimViolations(roots?)` 收集全部违规与应用内 locale 文件数，只有直接运行本文件才打印并以非零退出码失败（命令行第一个参数可指定 monorepo 根），被 import 时不执行；锚点不在本仓库里，所以在 `brand-check.yml`（并列检出公开仓库）与 `release:website` 的本地 preflight 运行，不进 `bun run build` | ✅ |
 | `check-fractal-docs.ts` | 核心 | 品牌仓 _ARCH 存在 + 核心文件 IOP 门禁 | ✅ |
 | `docs-contract.test.ts` | 辅助 | docs-contract locale 单测 | — |
 | `desktop-release.test.ts` | 辅助 | desktop-release 解析单测 | — |
 | `detect-user-platform.test.ts` | 辅助 | 平台与 Mac 架构检测单测：返回形状、iPadOS 伪装成 macOS 回退未知、WebGL 渲染器判定 Apple Silicon 与 Intel（含 AMD）及其是否需要下载引导；Chromium 架构提示（`userAgentData` 的 arm / x86 确认；缺少 API、被拒、未知值与超过 1 s 上限都保持「未确认」；已落定的提示不留定时器；已确认的平台不再请求提示）；桩住 `navigator`、`document` 与定时器，与纯函数解析测试隔离 | — |
-| `baked-manifest-smoke.test.ts` | 辅助 | bake 后 manifest 冒烟；未 bake 时（PR 检查、新克隆）跳过，`REQUIRE_BAKED_RELEASE=1`（发布流水线）下缺失或为空即失败 | — |
+| `baked-manifest-smoke.test.ts` | 辅助 | bake 后 manifest 与 `build-info.json` 冒烟；未 bake 时（PR 检查、新克隆）跳过，`REQUIRE_BAKED_RELEASE=1`（发布流水线）下缺失或为空即失败，`build-info.json` 还必须写着检出的提交 | — |
+| `bake-build-info.test.ts` | 辅助 | 构建提交的取值（Cloudflare Pages 给的优先、回退到 git、大小写归一、非提交号拒绝）与 `build-info.json` 的内容 | — |
+| `verify-live-build.test.ts` | 辅助 | 线上构建等待：一次读到即返回、旧版时继续轮询直到追上、更晚的提交放行、读不到时继续、超时与分叉都失败并点名两个提交；探针在 1,000 次轮询后抛错，忽略期限的等待会失败而不是卡死 | — |
 | `deploy-paths.test.ts` | 辅助 | deploy-paths 单测 | — |
 | `release-website.test.ts` | 辅助 | release-website 单测 | — |
 | `check-fractal-docs.test.ts` | 辅助 | fractal 门禁单测 | — |
@@ -57,13 +61,13 @@
 
 ## 构建链
 
-`bun run build` → `validate:locales` → `validate:docs-slugs` → `bake:release` → `next build`
+`bun run build` → `validate:locales` → `validate:docs-slugs` → `bake:release` → `bake:build-info` → `next build`
 
-CF Pages / 本地 `bun run build` 按序执行 `validate:locales` → `validate:docs-slugs` → `bake:release` → `next build`。`validate:claims` 需要并列的 `myrm-agent/` 锚点，CF Pages 构建与 `website-release.yml` 的单仓检出里没有，因此不进 build：日常由 `brand-check.yml` 并列检出公开仓库后运行，发布前由 `release:website` 的本地 preflight 先于 build 运行。
+CF Pages / 本地 `bun run build` 按序执行 `validate:locales` → `validate:docs-slugs` → `bake:release` → `bake:build-info` → `next build`。`validate:claims` 需要并列的 `myrm-agent/` 锚点，CF Pages 构建与 `website-release.yml` 的单仓检出里没有，因此不进 build：日常由 `brand-check.yml` 并列检出公开仓库后运行，发布前由 `release:website` 的本地 preflight 先于 build 运行。
 
 **部署仅两条路径**（见仓根 `ARCHITECTURE.md`）：
 
-1. `git push origin website-v1.2.0` → GHA `website-release.yml`（`CF_PAGES_DEPLOY_HOOK` 仅 GHA Secret）
+1. `git push origin website-v1.2.0` → GHA `website-release.yml`（`CF_PAGES_DEPLOY_HOOK` 仅 GHA Secret）；钩子之后由 `verify:live-build` 等到线上站点就是这次提交的构建
 2. 本地应急：`bun run release:website -- website-v1.2.0`（preflight + push tag，不 POST Hook）
 
 禁止：`wrangler pages deploy`、Vercel、GHA `workflow_dispatch`、本地/跨仓直接 POST Hook。

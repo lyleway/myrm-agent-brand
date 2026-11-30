@@ -485,7 +485,7 @@ Every MCP server configuration is scanned against 14 threat types before activat
 
 ### Stdio Process Environment Variable Guard & Subprocess Credential Isolation Gate
 
-An MCP server's environment, and the environment of every process Myrm starts for the agent (Bash sessions, Python scripts, background jobs, CUA drivers), are filtered by variable name in two layers:
+An MCP server's environment, and the environment of every process Myrm starts for the agent (Bash sessions, Python scripts, background jobs), are filtered by variable name in two layers:
 - **Static Pre-flight Blocking**: Saving an MCP configuration whose `env` names a loader hook, a language-runtime or shell-startup hook, a Git program hook, a traffic, certificate or package-source redirect (65 named variables plus the `LD_`, `DYLD_`, `GIT_CONFIG_` and `GIT_SSL_` families, matched case-insensitively) raises a `CRITICAL` finding and is refused. A plaintext value under a name that carries a credential word is `CRITICAL` as well, and the scan recommends a vault reference instead. The same list is applied again when the configuration is assembled and when a session starts the server; the server then starts from the MCP SDK's short base set (six variables on POSIX) plus the cleaned `env`.
 - **Runtime Name Filter for Commands and Child Processes** (`env_isolation.py:build_isolated_child_env`):
   - Before a shell, script, background job or browser starts, the host environment is filtered by name: a variable is dropped when its name contains one of 13 credential fragments (`KEY`, `SECRET`, `TOKEN`, `PASSWORD`, `CREDENTIAL`, `AUTH_`, `_AUTH`, `AUTHORIZATION`, `AUTHENTICATION`, `BEARER`, `PRIVATE`, `SIGNATURE`, `PASS`), is one of 54 named variables (credentials, cloud launch context, sockets and similar), or starts with one of six prefixes (`LD_`, `DYLD_`, `GIT_SSL_`, `GIT_CONFIG_KEY_`, `GIT_CONFIG_VALUE_`, `OTEL_`);
@@ -825,12 +825,12 @@ When long conversations are compressed into structured summaries, PII and creden
 |--------------|----------------------|
 | MCP servers | Only the declaration (URL or launch command) and the *names* of the secrets the recipient must supply. Header values become `{{secret:NAME}}` placeholders and environment values are never written. Servers that start a program from a local path, ship bundled files, or carry a credential inside the declaration are listed as not included |
 | Skills | Text files only, checked by the same sanitizer as single-skill export; binary, oversized and hidden files (such as `.env`) are listed as not included |
-| Agent settings | Only fields classified as portable are written (default-deny: a new field is not shared until it is classified). Security policy (`security_overrides`, `trusted_desktop_apps`), `openapi_services`, `tool_gateway_config`, notification targets and channel bindings never leave |
+| Agent settings | Only fields classified as portable are written (default-deny: a new field is not shared until it is classified). Security policy (`security_overrides`), `openapi_services`, `tool_gateway_config`, notification targets and channel bindings never leave |
 
 **Import.** A package from outside is untrusted input:
 
 - Every skill goes through the full install pipeline and a whole-file security scan; a skill with a clean `SKILL.md` but a malicious script is rejected and leaves nothing behind.
-- Agents can only narrow their own permissions, and a package never carries security policy: `security_overrides`, `default_security_preset`, `trusted_desktop_apps` and other machine-local fields are dropped on import. Tool grants are limited to the default set and the loop budget cannot exceed the system default.
+- Agents can only narrow their own permissions, and a package never carries security policy: `security_overrides`, `default_security_preset` and other machine-local fields are dropped on import. Tool grants are limited to the default set and the loop budget cannot exceed the system default.
 - MCP servers are imported disabled; you enter the keys yourself, they are never read from the package.
 
 ### Privacy-safe Rule Sharing
@@ -1221,7 +1221,7 @@ To prevent untrusted scripts and child processes from exfiltrating sensitive tok
    - `CORE`: A short list of 88 safe names (for example `PATH`, `HOME`, `USER`, locale, proxy settings and the Git author and committer identity); everything else is dropped, and the credential filter still applies to what remains.
    - `ALL`: The whole environment minus the credential filter (13 name fragments, 54 named variables and 6 prefixes).
    - `NONE`: Complete environment isolation with zero inherited variables.
-2. **Execution Surface Coverage**: Applied across persistent shell sessions, Python subprocesses, background jobs, browser launches, CUA drivers, hooks, tunnels, scheduled-job conditions and delegated CLIs. Delegated CLIs, hooks, tunnels, scheduled-job conditions and CUA drivers start from `CORE`; Python subprocesses, background jobs and browser launches use the `ALL` filter; the agent's shell starts from `CORE` and adds the name-filtered host environment on top.
+2. **Execution Surface Coverage**: Applied across persistent shell sessions, Python subprocesses, background jobs, browser launches, hooks, tunnels, scheduled-job conditions and delegated CLIs. Delegated CLIs, hooks, tunnels and scheduled-job conditions start from `CORE`; Python subprocesses, background jobs and browser launches use the `ALL` filter; the agent's shell starts from `CORE` and adds the name-filtered host environment on top.
 3. **Toolchain-Safe Credential Matching**: A name containing `AUTHOR` (`GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`) is not mistaken for an authentication name unless it also carries `TOKEN`, `KEY`, `SECRET`, `PASSWORD`, `PASS` or `AUTHORIZATION`; committer names carry no credential fragment and pass as they are, so Git commits keep working. The match is by name, so it is a filter, not a boundary: a harmless variable such as `TOKENIZERS_PARALLELISM` is dropped and a secret whose name carries no credential fragment is not.
 
 ## Zero-Key Subprocess Sanitization vs MITM Proxy

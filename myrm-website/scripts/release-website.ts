@@ -3,11 +3,12 @@
  * - git origin/main (POS: 发布源分支)
  *
  * [OUTPUT]
- * - release-website CLI: preflight → git tag + push tag（由 GHA POST Deploy Hook）
+ * - release-website CLI: preflight → git tag + push tag（由 GHA POST Deploy Hook）→ 等线上站点写着这次的提交
  * - normalizeWebsiteTag, resolveTagReleaseAction, assertWorkingTreeClean, mapTagRevParseExitCode, parseCliArgs, remoteTagExistsOnOrigin
  *
  * [POS]
- * 营销站本地应急发布：本地 preflight 后 push `website-v*` tag，由 GHA `website-release.yml` POST CF Deploy Hook。
+ * 营销站本地应急发布：本地 preflight 后 push `website-v*` tag，由 GHA `website-release.yml` POST CF Deploy Hook；
+ * 之后轮询线上 `build-info.json`，所以脚本成功就是站点已上线，作业没启动或构建失败时脚本以非零退出，而不是停在「标签已推送」。
  * 禁止本地直接 POST Hook、wrangler CLI 上传、Vercel、GHA workflow_dispatch。
  *
  * Prerequisites (CF Dashboard):
@@ -95,6 +96,7 @@ function usage(): never {
       '',
       'Preflight (clean tree, sync main, tag check, claims, build, test) → git tag → push tag.',
       'Tag push triggers GHA website-release.yml → POST CF Deploy Hook (secret only in GitHub).',
+      'Then waits until the live site reports this commit (verify:live-build); a non-zero exit means it did not go live.',
       'Use --dry-run to validate preflight without tag push.',
     ].join('\n'),
   );
@@ -245,9 +247,10 @@ function main(): void {
 
   pushReleaseTag(tag, action);
 
-  console.info(
-    `[release-website] Done. ${tag} @ ${shortSha(headCommit)} → GHA website-release.yml → myrmagent.ai (after CF build).`,
-  );
+  console.info('[release-website] Waiting for the live site to report this commit…');
+  runInWebsite(`bun run verify:live-build -- ${headCommit}`);
+
+  console.info(`[release-website] Done. ${tag} @ ${shortSha(headCommit)} is live on myrmagent.ai.`);
 }
 
 if (import.meta.main) {

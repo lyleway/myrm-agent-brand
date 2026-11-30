@@ -11,11 +11,14 @@ import { UNNAMED_COMPETITOR_ALLOWANCES, findRawUnnamedCompetitorClaims } from '.
  * entry would silently excuse any future claim that reuses its text, so every entry must still excuse a
  * claim somewhere in the copy the validators scan. Entries that live in the public app locales can only
  * be verified while that checkout sits beside this one (CI clones it); without it they are skipped.
+ *
+ * The brand copy is found from this repository's own root, never through a directory name: the deploy build
+ * clones the repository under a name of its own, and a path that spells the name out reads no copy there.
  */
-const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
-const DOCS_DIR = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-docs', 'docs');
-const SITE_LOCALES_DIR = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-website', 'locales');
-const APP_LOCALES_DIR = join(REPO_ROOT, 'myrm-agent', 'myrm-agent-frontend', 'locales');
+const BRAND_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
+const DOCS_DIR = join(BRAND_ROOT, 'myrm-docs', 'docs');
+const SITE_LOCALES_DIR = join(BRAND_ROOT, 'myrm-website', 'locales');
+const APP_LOCALES_DIR = join(BRAND_ROOT, '..', 'myrm-agent', 'myrm-agent-frontend', 'locales');
 
 type ClaimSpan = { readonly start: number; readonly end: number };
 
