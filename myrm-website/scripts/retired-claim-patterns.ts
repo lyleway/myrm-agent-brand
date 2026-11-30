@@ -114,6 +114,17 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * Video comes from the video generation tool and is saved to the media library; myrm-agent
  * has no Remotion or HyperFrames integration, so copy that names either toolchain is retired.
  * The entry is deleted in the commit that ships a timeline renderer.
+ *
+ * Desktop control wording stays at what the code does. Only macOS delivers the coordinate
+ * fallback straight to the target process and refuses when the foreground application
+ * changed; Windows and Linux send global input, so background input on all three platforms
+ * is retired. After a slow approval the element path re-reads the target application, while
+ * the coordinate path only takes a new screenshot and compares nothing, so stale-coordinate
+ * protection is retired. The three desktop tool definitions measure about 1,400 tokens in
+ * total and no other tool set was measured next to them, so a saving on tool definitions is
+ * retired. The restore wait is a fixed 50 ms, so an end to empty-tree crashes is retired, and
+ * no declaration count in the channel providers equals 17, so that file-attachment channel
+ * count is retired. An entry is deleted in the commit that ships its mechanism or measurement.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -346,6 +357,38 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     label: 'code-driven timeline video through Remotion or HyperFrames',
     reason:
       'myrm-agent has no Remotion or HyperFrames integration; video comes from the video generation tool and is saved to the media library, so say that instead',
+  },
+  {
+    pattern:
+      /background\s+input\s+on\s+all\s+(?:3|three)\s+platforms|后台静默输入[（(]\s*三平台|三平台[，,]\s*不抢焦点/i,
+    label: 'background input on all three platforms',
+    reason:
+      'only macOS delivers the coordinate fallback straight to the target process and refuses when the foreground application changed; Windows and Linux send global input, so say that instead',
+  },
+  {
+    pattern: /stale[-\s]coordinate\s+(?:guard|protection)|审批延迟自动重验防误点|坐标过期保护/i,
+    label: 'stale-coordinate protection after an approval delay',
+    reason:
+      'after a slow approval the element path re-reads the target application and refuses a gone element, but the coordinate path only takes a new screenshot and compares nothing, so say that instead',
+  },
+  {
+    pattern:
+      /(?:saves?|saved|saving|节省|省)\s*(?:~|约)?\s*4,?000\+?\s*tokens?[^\n。.]{0,40}(?:tool\s+definitions?|工具定义|session|会话|request|请求)|4,?000\+?\s*tokens?\s+(?:saved|saving)\b|(?:tool\s+definitions?|工具定义)[^\n。.]{0,40}4,?000\+?\s*tokens?/i,
+    label: '4,000 tokens saved on desktop tool definitions',
+    reason:
+      'the three desktop tool definitions measure about 1,400 tokens in total and no other tool set was measured next to them, so drop the saving',
+  },
+  {
+    pattern: /(?:completely|fully)\s+eliminat\w+\s+empty[-\s]tree|彻底告别空树崩溃|空树崩溃/i,
+    label: 'empty-tree crashes eliminated by the restore wait',
+    reason:
+      'the restore waits a fixed 50 ms; a window that renders more slowly can still return an empty tree, and the snapshot then answers with an error message, so say that instead',
+  },
+  {
+    pattern: /\b17\s+channel\s+Bot\s+APIs?|17\s*(?:个)?渠道\s*Bot\s*API/i,
+    label: 'file attachments through 17 channel Bot APIs',
+    reason:
+      'no count of channels that declare file_upload or media equals 17, so name the channels that send file attachments instead of counting them',
   },
 ];
 

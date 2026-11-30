@@ -356,7 +356,13 @@ Password fields are **automatically masked** in screenshots — the Vision LLM n
 
 ## Computer Use
 
-Desktop automation via Computer Use protocol for native application control across macOS, Windows, and Linux.
+Desktop automation through three tools: `desktop_snapshot_tool` reads an application's accessibility tree and gives each element an `@dref` reference, `desktop_interact_tool` acts on an element by that reference, and `desktop_vision_tool` is the screenshot-and-coordinates fallback for surfaces with no accessibility tree. It controls your own desktop in the local and desktop-app modes; a SaaS sandbox needs a Visual Desktop and a VNC plan entitlement.
+
+- **Approval**: the first time an application is controlled you choose once, for the session, or always. In the local and desktop-app modes, Settings lists the applications you allowed always and revokes them.
+- **Refused outright**: password managers, banking and payment apps, messaging apps and terminals (matched by application name and window title) and Myrm's own window. On the coordinate path, dangerous key combinations and destructive typed text such as a download piped into a shell or rm -rf are refused as well.
+- **Background input**: on macOS the coordinate fallback goes straight to the target process and is refused if the foreground application changed. On Windows and Linux it sends global input.
+- **Platforms**: macOS is exercised against a fixture application. Windows and Linux are implemented and run in CI only, so check them on your own applications before relying on them.
+- **Known gaps**: on macOS a click on a disabled control or a fill on a control that takes no text can be reported as delivered, and the follow-up snapshot shows what actually changed. `scroll` is refused on macOS.
 
 ## 8-Layer Visual Tracing System
 

@@ -28,9 +28,9 @@ export const COUNT_CLAIMS = [
     expect: 26,
     literal: null, // 数量由注册项计数得到，见 countMatches
     countPattern: /^\s{4}"([a-z_]+)":\s*ChannelSpec\(/gm,
-    // 前置断言排除 "BM25 channels"；zh 排除另一条宣称 "17 渠道 Bot API 直发文件附件"。
+    // 前置断言排除 "BM25 channels"。
     locales: {
-      zh: [/(\d+)\s*(?:个)?渠道(?!\s*Bot API)/],
+      zh: [/(\d+)\s*(?:个)?渠道/],
       en: [/(?<![\w.])(\d+)\s*(?:IM )?channels/],
     },
   },

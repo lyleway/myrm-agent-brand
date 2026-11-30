@@ -514,12 +514,12 @@ Each token is scoped to a specific Agent Profile. When the external tool makes M
 
 #### Semantic Desktop Control Tools (When Desktop Exposure Enabled)
 
-When **Expose Desktop Control Tools** is toggled on, external agents gain access to Myrm's high-reliability Semantic Desktop Control (SDC) pipeline:
+When **Expose Desktop Control Tools** is toggled on, external agents gain access to Myrm's Semantic Desktop Control (SDC) tools:
 
 | Tool | Description |
 |------|-------------|
 | `desktop_snapshot_tool` | Captures the active desktop accessibility (AX) tree with `@dref` element references. Supports foreground and target application scoping with optional screenshots. |
-| `desktop_interact_tool` | Performs semantic UI actions on elements by their `@dref` ID (click, dblclick, fill, set_value, type, press, hover, focus, scroll) with 100% resolution independence. |
+| `desktop_interact_tool` | Performs semantic UI actions on elements by their `@dref` ID (click, dblclick, fill, set_value, type, press, hover, focus, scroll) by element reference instead of screen coordinates. On macOS `scroll` is refused. |
 | `desktop_vision_tool` | Fallback coordinate-based visual automation and screen capture for custom canvas elements or non-accessible surfaces. |
 
 :::tip

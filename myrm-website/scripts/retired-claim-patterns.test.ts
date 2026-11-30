@@ -194,6 +194,17 @@ describe('retired claim patterns', () => {
     ['code-to-timeline video via Remotion / HTML5 Canvas / FFmpeg', 'code-driven timeline video'],
     ['HyperFrames renders the storyboard into a clip', 'code-driven timeline video'],
     ['代码驱动时间轴视频（Remotion）本地渲染', 'code-driven timeline video'],
+    ['Background input on all 3 platforms (no focus-steal)', 'background input on all three platforms'],
+    ['后台静默输入（三平台，不抢焦点）', 'background input on all three platforms'],
+    ['9 dangerous key combos blocked + stale-coordinate guard after approval delay', 'stale-coordinate protection'],
+    ['审批延迟自动重验防误点', 'stale-coordinate protection'],
+    ['~4,000 tokens saved per request on tool definitions alone', '4,000 tokens saved on desktop tool definitions'],
+    ['Eliminates extra application management tools, saving 4,000+ tokens per session', '4,000 tokens saved on desktop tool definitions'],
+    ['仅工具定义即省 ~4,000 tokens/请求', '4,000 tokens saved on desktop tool definitions'],
+    ['atomically restoring the window, completely eliminating empty tree crashes', 'empty-tree crashes eliminated'],
+    ['确保 UI 树完整生成后再抓取，彻底告别空树崩溃', 'empty-tree crashes eliminated'],
+    ['+ 17 channel Bot APIs send file attachments', 'file attachments through 17 channel Bot APIs'],
+    ['17 渠道 Bot API 直发文件附件', 'file attachments through 17 channel Bot APIs'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -280,6 +291,14 @@ describe('retired claim patterns', () => {
     '自动指纹管理 + 自愈机制',
     'video generation from text or images, saved to the media library',
     '视频由视频生成工具产出，并保存到媒体库',
+    'a snapshot of a minimized window restores it first and waits 50 ms; a slower window can still return an empty tree',
+    '快照先还原最小化的窗口并固定等待 50 ms，渲染更慢的窗口仍可能读到空树',
+    'This saves approximately 4,000 tokens per turn for agents with many deferred tools configured',
+    '对于配置了较多延迟工具的 Agent，每轮可节省约 4,000 Token；你明确启用的媒体工具则无需额外发现步骤即可直接调用',
+    'The JSON body is truncated to 4,000 characters',
+    'macOS background input: the coordinate fallback goes straight to the target process and refuses if the foreground app changed',
+    'after a slow approval the target app is re-read; a gone element is refused and coordinate actions only get a fresh screenshot',
+    'channel Bot APIs send file attachments (Telegram, Slack, Feishu, WeCom, DingTalk and others)',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

@@ -101,12 +101,12 @@ When you refresh the Desktop Inspector panel, Myrm overlays **numbered badges [N
 - **Semantic-first** — `@dref` references remain the primary control path; numbers are a human-readable translation layer, not a replacement
 - **Filtered labels** — Static text and non-interactive nodes are excluded so the overlay stays readable
 
-### Target Window Auto-Heal & Restore (Zero-Token Architecture)
+### Target Window Restore
 
-When operating target applications (such as Calculator, Excel, or WeChat), even if the window is **minimized** or **suspended** in the background:
-- **Transparent Awakening**: The underlying SDC engine automatically perceives `WindowVisualState.Minimized`, negative coordinate bounding boxes (Windows), or `AXMinimized` attributes (macOS), atomically unminimizing and restoring the window.
-- **Rendering Settle Guard**: Automatically waits 50ms for the XAML/Win32/Cocoa UI hierarchy to instantiate, completely eliminating empty tree crashes.
-- **Zero Token Overhead**: Eliminates extra application management tools, saving 4,000+ tokens per session and preventing model confusion.
+When the target application's window is **minimized** or parked off-screen, a target-scoped snapshot restores it before the accessibility tree is read:
+- **macOS and Windows only**: macOS sets the window's `AXMinimized` attribute back to false. Windows reads the UIA window visual state and also treats a window with no area or a position far off-screen as parked. Linux has no restore step.
+- **Short fixed wait**: after a restore Myrm waits 50 ms. A window that renders more slowly can still return an empty tree, and the snapshot then answers with an error message so the agent can retry.
+- **No extra tools**: the restore happens inside the snapshot call, so there are no separate window-management tools whose definitions would join every request.
 
 <Note>
 **Deploy-aware behavior:** On **local/Tauri/WebUI local**, Computer Use controls your real Mac/PC/Linux desktop. On **SaaS sandbox**, it only mounts when the sandbox runs a **Visual Desktop** (noVNC) **and** your plan includes the VNC entitlement—headless sandboxes keep the toggle off so marketing matches reality.
