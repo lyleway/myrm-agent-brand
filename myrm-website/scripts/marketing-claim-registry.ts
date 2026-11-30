@@ -148,12 +148,13 @@ export const COUNT_CLAIMS = [
     locales: { zh: [/MAX_TODOS=(\d+)/], en: [/MAX_TODOS=(\d+)/] },
   },
   // Kanban 的 LLM 工具按角色分组：编排者 6、执行者 6，full 档（两组都开）12。前后断言只取「6 orchestrator / 6 worker」这一处句式。
+  // 编排者的工具分在 `_add_task_tool.py` 与 `_orchestrator_tools.py` 两个文件里，所以对整个目录按工具名计数；执行者只在 `_worker_tools.py`。
   {
     id: 'kanbanOrchestratorTools',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/toolkits/kanban/_orchestrator_tools.py',
+    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/toolkits/kanban',
     expect: 6,
     literal: null,
-    countPattern: /^\s{4}@tool\("kanban_/gm,
+    countPattern: /^\s{4}@tool\("kanban_(?:add_task|list_tasks|unblock|cancel_task|retry_task|revise_plan)"\)/gm,
     locales: {
       zh: [/orchestrator (\d+) \/ Worker \d+/],
       en: [/(\d+)(?= orchestrator \/ \d+ worker)/],
