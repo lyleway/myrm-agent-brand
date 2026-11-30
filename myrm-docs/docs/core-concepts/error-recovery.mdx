@@ -274,10 +274,10 @@ Weak models often **ignore tool feedback**: after a tool returns a clear, unreco
 
 ## File Checkpoint
 
-Before any destructive file operation, `SnapshotInterceptor` automatically takes a snapshot:
+`SnapshotInterceptor` automatically takes one snapshot per agent turn:
 
-- Covers file writes and edits, deletes and bash commands (`file_write`, `file_delete`, `bash`)
-- Per-turn deduplication prevents redundant snapshots
+- Taken as the turn starts, while the model's first request is in flight; a turn that did not start that way is snapshotted before its first shell command, Python run, file write or file delete (`bash`, `python`, `file_write`, `file_delete`)
+- A workspace that has not changed since the previous snapshot reuses it, so turns that change nothing add no restore points
 - Snapshots enable single-click rollback in the GUI
 
 ## Database Safety

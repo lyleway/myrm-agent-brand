@@ -641,7 +641,7 @@ Commands are analyzed through a 5-layer quote-aware pipeline before execution:
 
 **Privilege Escalation Floor**: All `sudo` commands are unconditionally BLOCKED at L2 — including `sudo apt install`, `sudo -S` (stdin password piping), `env sudo cmd`, and `bash -c 'sudo ...'` (caught recursively by L4). This cannot be bypassed by YOLO mode, Smart Guard, or user approval.
 
-**Auto-snapshot on destructive commands**: Commands matching destructive patterns (`rm`, `mv`, `git reset/clean/checkout/restore/apply` with arbitrary flag prefixes, `sed -i`, redirect overwrite) trigger an automatic workspace snapshot before execution, ensuring full recovery regardless of outcome.
+**Automatic snapshot per turn**: The workspace is snapshotted once for every agent turn, as the turn starts (a turn that did not start that way is snapshotted before its first shell command, Python run, file write or file delete), so everything the turn changes can be recovered regardless of how it was changed or how it ended.
 
 **SQL Guard (L2.5)**: Analyzes the *original* command (before quote stripping) to detect destructive SQL operations (`DROP`, `DELETE`, `TRUNCATE`, `ALTER`, `INSERT`, `UPDATE`, `CREATE`) embedded in database client commands. Defends against two advanced bypass vectors: multi-statement injection (`SELECT 1; DROP TABLE`) and WITH CTE wrapping (`WITH x AS (...) DELETE FROM`). Works with flag-based (`psql -c '...'`) and pipe-based (`echo '...' | psql`) patterns.
 

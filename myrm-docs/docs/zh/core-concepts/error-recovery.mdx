@@ -274,10 +274,10 @@ Agent 有可配置迭代上限（默认 50），阈值基于图递归限制动�
 
 ## 文件检查点
 
-任何破坏性文件操作前，`SnapshotInterceptor` 自动快照：
+`SnapshotInterceptor` 每个 Agent 回合自动快照一次：
 
-- 覆盖文件写入与编辑、删除和 bash 命令（`file_write`、`file_delete`、`bash`）
-- 每轮去重防冗余快照
+- 回合开始时在模型的第一次请求进行的同时拍下；没有这样开始的回合，在它的第一条 Shell 命令、Python 运行、文件写入或删除之前补拍（`bash`、`python`、`file_write`、`file_delete`）
+- 工作区自上一份快照以来没有变化时复用上一份，什么都没改的回合不会多出恢复点
 - 快照支持 GUI 一键回滚
 
 ## 数据库安全

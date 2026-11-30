@@ -568,7 +568,7 @@ AI 分类器（`TranscriptClassifier`）审查工具调用是否符合用户原�
 
 **特权提升无条件地板**：所有 `sudo` 命令在 L2 层被无条件 BLOCK——包括 `sudo apt install`、`sudo -S`（stdin 管道密码注入）、`env sudo cmd`、以及 `bash -c 'sudo ...'`（由 L4 递归捕获）。此规则不可被 YOLO 模式、Smart Guard 或用户审批绕过。
 
-**破坏性命令自动快照**：匹配破坏性模式的命令（`rm`、`mv`、`git reset/clean/checkout/restore/apply` 含任意前置 flag、`sed -i`、重定向覆盖）会在执行前自动触发工作区快照，确保无论结果如何均可完整恢复。
+**每回合自动快照**：每个 Agent 回合开始时对工作区快照一次（没有这样开始的回合，在它的第一条 Shell 命令、Python 运行、文件写入或删除之前补拍），回合造成的任何改动都可完整恢复，与改动方式和结果无关。
 
 **SQL 守卫（L2.5）**：分析*原始命令*（引号去除前）以检测嵌入在数据库客户端命令中的破坏性 SQL 操作（`DROP`、`DELETE`、`TRUNCATE`、`ALTER`、`INSERT`、`UPDATE`、`CREATE`）。防御两种高级绕过向量：多语句注入（`SELECT 1; DROP TABLE`）和 WITH CTE 包裹（`WITH x AS (...) DELETE FROM`）。支持 flag 模式（`psql -c '...'`）和管道模式（`echo '...' | psql`）。
 

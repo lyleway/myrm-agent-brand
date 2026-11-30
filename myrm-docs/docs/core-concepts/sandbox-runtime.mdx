@@ -137,7 +137,7 @@ This means you can upload a 5 MB CSV and ask "analyze quarterly trends with Pyth
 
 ## File Changes Are Reversible (Automatic Snapshots)
 
-Every file write, delete, patch and command execution snapshots the workspace first, so a bad turn never has to be undone by hand:
+Every turn snapshots the workspace before its first change (a file write, delete, patch, shell command or code run), so a bad turn never has to be undone by hand:
 
 - **Nothing to enable**: the snapshot happens on its own; there is no mode switch
 - **Rewind to any message**: roll back the conversation only, or the conversation and the files together

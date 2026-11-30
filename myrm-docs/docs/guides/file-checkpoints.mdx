@@ -5,7 +5,7 @@ description: Automatic file snapshots with selective rollback, external effect d
 
 # File Checkpoints & Rollback
 
-Every time your Agent runs a destructive command (file edits, shell commands), Myrm automatically captures a **Shadow Git snapshot** of your workspace. You can view changes, selectively restore files, and the Agent automatically adapts to your rollbacks.
+Myrm automatically captures a **Shadow Git snapshot** of your workspace once for every Agent turn, so whatever the turn changes (file edits, shell commands, Python runs) can be undone. You can view changes, selectively restore files, and the Agent automatically adapts to your rollbacks.
 
 ## Batch Atomic Edits
 
@@ -22,7 +22,7 @@ This avoids the classic multi-call failure mode where edit 3 fails but edits 1�
 
 <Steps>
   <Step title="Automatic Snapshot">
-    Before any destructive action (file writes, bash commands), the system transparently snapshots all tracked files using an isolated Shadow Git repository — completely separate from your project's `.git`.
+    As each turn starts, the system transparently snapshots all tracked files using an isolated Shadow Git repository — completely separate from your project's `.git`. The snapshot runs in the background while the model's first request is in flight, and the turn's first shell command, Python run, file write or file delete waits at most 3 seconds for it. A workspace that has not changed since the last snapshot reuses it.
   </Step>
   <Step title="Visual Timeline">
     Open the History panel to see a chronological timeline of all snapshots. Each card shows which files changed, with line-level statistics (+X/-Y lines).
@@ -168,7 +168,7 @@ The banner survives a page reload (`fileMutationFailures` is persisted in assist
 Users are not misled by the model claiming success when nothing was written.
 
 <Note>
-Turn undo uses lightweight per-message snapshots (default on, zero setup). Shadow Git checkpoints (below) are a separate, deeper rollback layer for destructive shell workflows.
+Turn undo uses lightweight per-message snapshots (default on, zero setup). Shadow Git checkpoints (below) are a separate, deeper rollback layer that also covers what shell commands and code runs change.
 </Note>
 
 ### Decide & Act

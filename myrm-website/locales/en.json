@@ -1151,7 +1151,7 @@
           "feature": "Revertible file changes · automatic snapshots",
           "hermes": "/rollback lists or restores filesystem checkpoints",
           "openclaw": "Rewind repoints a session to before a message but keeps the managed workspace and its accepted edits; forks neither clone the workspace nor undo file effects; no automatic file snapshots found",
-          "myrmAgent": "Every write, delete, patch and command execution is snapshotted first; rewind the conversation or the conversation and the files together; any folder, no git repository required, nothing to enable"
+          "myrmAgent": "Every turn is snapshotted before its first write, delete, patch or command; rewind the conversation or the conversation and the files together; any folder, no git repository required, nothing to enable"
         },
         "taskWorkspaceRow": {
           "feature": "Where the task runs · one folder row under the composer",

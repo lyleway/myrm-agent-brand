@@ -573,7 +573,7 @@ A new task needs an explicit folder boundary. Myrm puts a single **workspace row
 
 The chosen folder travels with the first message: a chat that is not persisted yet never fails to bind, and the first turn already runs in that folder. Chats bound to a project use the project folder.
 
-**Isolation needs no decision from you**: every file write, delete, patch and command execution is snapshotted first, and you can rewind the conversation or the conversation and the files together. It covers any folder, requires no git repository, and needs nothing enabled.
+**Isolation needs no decision from you**: every turn is snapshotted before its first file write, delete, patch, command or code run, and you can rewind the conversation or the conversation and the files together. It covers any folder, requires no git repository, and needs nothing enabled.
 
 ## Steering and Queueing While the Agent Works
 
