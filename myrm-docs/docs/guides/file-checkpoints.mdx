@@ -5,7 +5,7 @@ description: Automatic file snapshots with selective rollback, external effect d
 
 # File Checkpoints & Rollback
 
-Myrm automatically captures a **Shadow Git snapshot** of your workspace once for every Agent turn, so whatever the turn changes (file edits, shell commands, Python runs) can be undone. You can view changes, selectively restore files, and the Agent automatically adapts to your rollbacks.
+Myrm automatically captures a **Shadow Git snapshot** of your workspace once for every Agent turn, so the files the turn changes (by file edits, shell commands or Python runs) can be restored. You can view changes, selectively restore files, and the Agent automatically adapts to your rollbacks.
 
 ## Batch Atomic Edits
 
@@ -67,6 +67,13 @@ File checkpoints work out of the box:
 - **No git pollution** — Shadow Git is completely isolated from your project
 - **No performance impact** — async snapshots with 3-second timeout
 - **Auto storage management** — 50 snapshots per project, 2GB global cap, automatic cleanup
+
+## What a Snapshot Covers
+
+A snapshot holds the files of the turn's working folder, with or without a git repository:
+
+- **Left out** — credential files, files over 10 MB, version-control data, and dependency, build and cache folders (`.git`, `node_modules`, `dist` and the like)
+- **Not snapshotted** — a folder of more than 50,000 files, your home directory and the filesystem root; a turn there runs without a restore point
 
 ## Storage Architecture
 

@@ -137,11 +137,12 @@ This means you can upload a 5 MB CSV and ask "analyze quarterly trends with Pyth
 
 ## File Changes Are Reversible (Automatic Snapshots)
 
-Every turn snapshots the workspace before its first change (a file write, delete, patch, shell command or code run), so a bad turn never has to be undone by hand:
+Every turn snapshots the workspace before its first change (a file write, delete, patch, shell command or code run), so a bad turn does not have to be undone by hand:
 
 - **Nothing to enable**: the snapshot happens on its own; there is no mode switch
 - **Rewind to any message**: roll back the conversation only, or the conversation and the files together
-- **Any folder**: works outside git repositories too; without git it falls back to file-copy snapshots
+- **Works without git**: outside a git repository it falls back to file-copy snapshots
+- **Limits**: credential files, files over 10 MB, version-control data and dependency, build and cache folders such as `node_modules` are left out of a snapshot; a folder of more than 50,000 files, your home directory and the filesystem root are not snapshotted
 - **No silent overwrite**: the result lists which files were restored and which were skipped
 
 **Parallel Sub-Agent Workspace**: Parallel sub-agents work in the chat's one workspace. A write whose line range overlaps another agent's recent edit to the same file is blocked; `alternatives` candidates are read-only (write, edit and command tools are removed), so they cannot change the workspace.
