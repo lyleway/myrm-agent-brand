@@ -111,13 +111,15 @@ Myrm 实现全链路工业级政策阻断自愈闭环：
 | 分类 | 触发条件 | 自动生成的提示 |
 |------|---------|---------------|
 | `import` | `ModuleNotFoundError` | 智能安装命令+PyPI包名映射（如 `cv2` → `pip install opencv-python`） |
-| `not_found` | 命令不存在 | 通过工具发现引擎提供平台级安装命令 |
-| `permission` | 权限被拒 | 精准路径的 `chmod` 建议 |
+| `not_found` | 命令不存在 | 指出缺失的命令，提示安装它或检查 `PATH` |
+| `permission_denied` | 权限被拒 | 错误里带路径时给出精准路径的 `chmod +x` 建议，否则提示用 `ls -la` 检查权限 |
 | `timeout` | 执行超时 | 减少输入规模或拆分任务 |
 | `oom` | 内存不足 | 分块处理数据 |
 | `sandbox_ro` | 只读文件系统 | 重定向写入到 `/workspace` 目录 |
-| `network_blocked` | 网络访问被阻止 | 告知 Agent 不要用其他 HTTP 库重试 |
+| `network_blocked` | 沙箱自己的「Network access is blocked by sandbox policy」提示，或沙箱关闭网络时出现的连接被拒、域名解析失败、网络不可达 | 告知 Agent 不要用其他 HTTP 库重试 |
 | `syntax` | 语法错误 | 无提示（Agent 应自行修复代码） |
+
+分类先看退出码（124 为 `timeout`，137 为 `oom`，127 为 `not_found`），再看输出里顶格的行：缩进的 traceback 帧与引用的源码行（如 `urlopen(url, timeout=3)`）不会触发分类。沙箱放行网络时，连接被拒或域名解析失败只是命令本身的失败，不会被标成 `network_blocked`；不上报网络状态的执行器只按消息分类。
 
 引擎内置 import-to-PyPI 映射表（PIL → Pillow, sklearn → scikit-learn, yaml → PyYAML 等），并自动检测是否可用 `uv pip`。所有代码在 VenvManager 管理的共享虚拟环境中运行，确保用户安装的包不会污染系统 Python。
 

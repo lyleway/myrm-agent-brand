@@ -111,13 +111,15 @@ When the agent runs Python code or Bash commands, the execution engine automatic
 | Category | Trigger | Auto-generated Hint |
 |----------|---------|---------------------|
 | `import` | `ModuleNotFoundError` | Smart install command with PyPI name mapping (e.g. `cv2` → `pip install opencv-python`) |
-| `not_found` | Command not found | Platform-specific install command via tool discovery |
-| `permission` | Permission denied | `chmod` suggestion with the exact path |
+| `not_found` | Command not found | Names the missing command and tells the agent to install it or check `PATH` |
+| `permission_denied` | Permission denied | `chmod +x` suggestion with the exact path when the error names one; otherwise a permissions check with `ls -la` |
 | `timeout` | Execution timed out | Guidance to reduce input or split task |
 | `oom` | Out of memory | Guidance to process data in chunks |
 | `sandbox_ro` | Read-only filesystem | Redirect writes to `/workspace` |
-| `network_blocked` | Network access blocked | Tells agent to avoid retrying with different HTTP libraries |
+| `network_blocked` | The sandbox's own "Network access is blocked by sandbox policy" message, or a refused connection, failed name lookup or unreachable network while the sandbox has the network off | Tells agent to avoid retrying with different HTTP libraries |
 | `syntax` | Syntax error | No hint (agent should fix the code) |
+
+The category comes from the exit code first (124 is `timeout`, 137 is `oom`, 127 is `not_found`), then from the output lines that start at the margin: an indented traceback frame or a quoted source line such as `urlopen(url, timeout=3)` does not trigger a category. When the sandbox let the network through, a refused connection or a failed lookup is an ordinary command failure and is not labelled `network_blocked`; an executor that does not report its network state classifies by the message alone.
 
 The engine includes a built-in import-to-PyPI mapping table (PIL → Pillow, sklearn → scikit-learn, yaml → PyYAML, and more) and auto-detects whether `uv pip` is available. All code runs in an isolated shared virtual environment managed by VenvManager, ensuring user-installed packages never pollute the system Python.
 
