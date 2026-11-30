@@ -279,7 +279,7 @@ browser_interact(action="type", x=350, y=200, text="Q3 营收",
 
 Myrm 在 **`BrowserSession`** 统一拦截，以下路径共用同一套守卫：
 
-- `browser_interact_tool`（click / dblclick）
+- `browser_interact_tool`（click / dblclick；`steps` 批量里只有第一步能弹出审批卡，后面的高危步骤会在执行前让整批停下，并写明有几步没跑，Agent 改用单步调用重做那一步，已经做完的步骤不会再跑一遍）
 - `browser_execute_script_tool`（脚本内 `session.interact()` 与 `session.evaluate()`；脚本无法停下来等你审批，其中的高危步骤会被拒绝并停止脚本，Agent 改用单步工具，由你在审批卡上确认）
 - `browser_manage_tool` evaluate（L1 放行后仍走 L2 语义 guard）
 
