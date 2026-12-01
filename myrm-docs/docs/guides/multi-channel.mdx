@@ -795,6 +795,7 @@ On the other channels that card points you to the app, and a held reply also nam
 ### Security
 
 - **Group chat protection**: In a group, only the member whose message started the request can answer it, whether by typing, reacting or tapping a button. Anyone else's answer is ignored and the approval stays open. A direct message has one person in it, so whoever writes there answers. The exception is an approval the chat is not waiting on (for example a held reply): only an admin can decide it, in a group or in a direct message
+- **"Always allow" in a group**: A saved approval belongs to the account of whoever answered it, and everyone in the group would then run on it. So an "always" answer given in a group, whether typed, reacted or sent in a batch, approves the request once and saves nothing, and the card says so. The group's card does not list the ♾️ reaction. To save an "always allow", answer in a direct message
 - **Idempotency guard**: Already-resolved approvals cannot be re-resolved or status-flipped (DB-level PENDING check)
 - **Timeout guard**: Unanswered approvals auto-deny (configurable)
 - **Persistent allowlist**: "Always allow" decisions survive restarts

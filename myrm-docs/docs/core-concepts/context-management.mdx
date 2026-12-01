@@ -516,7 +516,7 @@ Switching models or adjusting context parameters takes effect on the next messag
 
 ### Frontend Visualization
 
-- **Context Health Ring** (`ContextUsageIndicator`): real-time SVG ring showing token usage percentage, health status dot (green/amber/red), one-click manual compression button, and auto fork-CTA at ≥75% usage.
+- **Context Health Ring** (`ContextUsageIndicator`): real-time SVG ring showing token usage percentage, health status dot (green/amber/red), one-click manual compression button, and auto fork-CTA at ≥75% usage. Its panel splits the context into categories (conversation, system prompt, MCP tools, skill tools, built-in tools, memory, workspace rules, other) and charts the growth of the last 12 turns. Typing `/context` (aliases `/ctx` and `/footprint`) opens the same panel; when the ring is not on screen, because the chat has no reply yet or the usage display is switched off in settings, the command says so instead of staying silent.
 - **Session Context Health Panel** (`SessionContextHealthPanel`): three-card layout with 20+ metrics covering compaction efficiency, pruning ROI, cache hit rates, and adaptive backoff status.
 
 ### Configuration Capabilities
