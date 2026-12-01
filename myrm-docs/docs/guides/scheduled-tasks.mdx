@@ -250,7 +250,7 @@ The `POST /cron/jobs` and `PATCH /cron/jobs/:id` endpoints accept an `acceptance
 | 4 | Cooldown period | Enforced minimum interval between pushes |
 | 5 | Max Fires limit | Auto-stops after N executions, push notification sent |
 | 6 | Skip If Active | Won't spawn new instance while previous runs |
-| 7 | Expires At | Auto-stops at expiration datetime, push notification sent |
+| 7 | Expires At | Auto-stops at expiration datetime, push notification sent; an expiration that has passed is refused on create and edit, and so is one that is not later than the first run of a new schedule |
 | 8 | PreFlight Condition | Sandboxed probe script must pass before execution |
 | 9 | No-content Skip | Heartbeat skips LLM call when all sections empty |
 | 10 | Failure Alert Cooldown | Even failure alerts have cooldown periods; the failure that pauses a task is always alerted at once |
