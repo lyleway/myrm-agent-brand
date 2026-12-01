@@ -141,8 +141,8 @@ Every turn snapshots the workspace before its first change (a file write, delete
 
 - **Nothing to enable**: the snapshot happens on its own; there is no mode switch
 - **Rewind to any message**: roll back the conversation only, or the conversation and the files together
-- **Works without git**: outside a git repository it falls back to file-copy snapshots
-- **Limits**: credential files, files over 10 MB, version-control data and dependency, build and cache folders such as `node_modules` are left out of a snapshot; a folder of more than 50,000 files, your home directory and the filesystem root are not snapshotted
+- **Works in any folder**: the folder does not have to be a git repository; on a machine without the git program, snapshots are plain file copies instead
+- **Limits**: credential files (`.env*`, keys and certificates, `config.json`), database files (`.db`, `.sqlite`, `.sqlite3`), files over 10 MB, version-control data and dependency, build and cache folders such as `node_modules` are left out of a snapshot; with git, so is every file your project's `.gitignore` lists, and a git repository nested inside the folder is recorded as a pointer without its files; a folder of more than 50,000 files, your home directory and the filesystem root are not snapshotted
 - **No silent overwrite**: the result lists which files were restored and which were skipped
 
 **Parallel Sub-Agent Workspace**: Parallel sub-agents work in the chat's one workspace. A write whose line range overlaps another agent's recent edit to the same file is blocked; `alternatives` candidates are read-only (write, edit and command tools are removed), so they cannot change the workspace.

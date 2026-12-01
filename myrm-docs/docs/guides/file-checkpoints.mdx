@@ -22,7 +22,7 @@ This avoids the classic multi-call failure mode where edit 3 fails but edits 1�
 
 <Steps>
   <Step title="Automatic Snapshot">
-    As each turn starts, the system transparently snapshots all tracked files using an isolated Shadow Git repository — completely separate from your project's `.git`. The snapshot runs in the background while the model's first request is in flight, and the turn's first shell command, Python run, file write or file delete waits at most 3 seconds for it. A workspace that has not changed since the last snapshot reuses it.
+    As each turn starts, the system transparently snapshots the working folder, apart from what a snapshot leaves out (see What a Snapshot Covers), using an isolated Shadow Git repository — completely separate from your project's `.git`. The snapshot runs in the background while the model's first request is in flight, and the turn's first shell command, Python run, file write or file delete waits at most 3 seconds for it. A workspace that has not changed since the last snapshot reuses it.
   </Step>
   <Step title="Visual Timeline">
     Open the History panel to see a chronological timeline of all snapshots. Each card shows which files changed, with line-level statistics (+X/-Y lines).
@@ -66,23 +66,24 @@ File checkpoints work out of the box:
 - **No setup required** — enabled by default on all deployment modes
 - **No git pollution** — Shadow Git is completely isolated from your project
 - **No performance impact** — async snapshots with 3-second timeout
-- **Auto storage management** — 50 snapshots per project, 2GB global cap, automatic cleanup
+- **Storage management** — with git, snapshots of a folder that no longer exists are removed automatically, and **Cleanup Old** in the snapshot list keeps the newest 20 snapshots of a folder; the file-copy fallback keeps the newest 20 per folder on its own
 
 ## What a Snapshot Covers
 
-A snapshot holds the files of the turn's working folder, with or without a git repository:
+A snapshot holds the files of the turn's working folder, whether or not it is a git repository. Myrm stores snapshots with the git program on the machine and falls back to plain file copies when there is none; the second bullet applies to git only:
 
-- **Left out** — credential files, files over 10 MB, version-control data, and dependency, build and cache folders (`.git`, `node_modules`, `dist` and the like)
-- **Not snapshotted** — a folder of more than 50,000 files, your home directory and the filesystem root; a turn there runs without a restore point
+- **Left out** — credential files (`.env*`, keys and certificates, `config.json`), database files (`.db`, `.sqlite`, `.sqlite3`), files over 10 MB, version-control data, and dependency, build and cache folders (`.git`, `node_modules`, `dist` and the like)
+- **Also left out with git** — every file your project's `.gitignore` lists; editor folders (`.vscode`, `.idea`), logs, compiled bytecode, archives and video files; the files of a git repository nested inside the folder, which is recorded as a pointer only
+- **Links** — a symbolic link is never followed: a snapshot does not copy what it points to, and a restore never writes through it
+- **Not snapshotted** — a folder of more than 50,000 files (`node_modules` does not count), your home directory and the filesystem root; a turn there runs without a restore point
 
 ## Storage Architecture
 
 The Shadow Git system uses a shared bare repository with per-project refs:
 
 - **Content deduplication** — identical files across projects stored only once
-- **Orphan cleanup** — deleted projects automatically pruned
-- **Corruption repair** — automatic `git fsck` + repack on detection
-- **Global gc** — periodic garbage collection keeps disk usage minimal
+- **Orphan cleanup** — snapshots of a folder that no longer exists are pruned automatically, checked at most once a day
+- **Global gc** — git garbage collection runs when the shared store passes 2 GB, checked at most once a day
 
 ## Crash Recovery
 
