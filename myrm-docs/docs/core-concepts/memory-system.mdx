@@ -9,7 +9,7 @@ Myrm's memory system implements the Agentic Memory Operations (AMO) paradigm —
 
 ## Memory Types
 
-The system supports **8 memory types** stored in SQLite + Qdrant:
+The system supports **7 memory types** stored in SQLite + Qdrant:
 
 | Type | What It Remembers | Example |
 |------|------------------|---------|
@@ -20,7 +20,6 @@ The system supports **8 memory types** stored in SQLite + Qdrant:
 | **Procedural** | How to do things (trigger → action rules) | "Deploy requires build then push" |
 | **Claim** | User assertions and corrections | AI respects your corrections |
 | **Task Digest** | Task execution summaries | AI remembers what was accomplished |
-| **Integration** | Third-party service data | Calendar events, Git activity |
 
 ## Tri-Level Memory Architecture & Scope Boundaries (Automatic Memory · Global Personalization · Project Rules)
 
@@ -251,10 +250,10 @@ The AMO paradigm (2025-2026) defines four core operations that a complete memory
 
 | Operation | What It Does | Myrm Implementation |
 |-----------|-------------|-------------------|
-| **Store** | Structured write with provenance tracking | 8 types + 5-level scope + correction chains + confidence scoring |
+| **Store** | Structured write with provenance tracking | 7 types + 5-level scope + correction chains + confidence scoring |
 | **Forget** | Compliance deletion + temporal decay + cognitive noise reduction | 5-dimension retention scoring + 3 modes (soft/hard/archive) + preference lifecycle |
 | **Retrieve** | Intent-aware multi-signal retrieval | 7-signal fusion (semantic + BM25 + entity + recency + rating + importance + preference) + MMR diversity |
-| **Synthetize** | Cross-session knowledge distillation | Consolidation (5 operations) + pattern discovery + subsumption + hierarchical tree summarization |
+| **Synthetize** | Cross-session knowledge distillation | Consolidation (5 operations) + pattern discovery + subsumption |
 
 ## 7-Signal Retrieval Fusion
 
@@ -365,20 +364,6 @@ Long-term memory can mislead when cross-task background is mistaken for instruct
 Relationships between memory entries are modeled as a knowledge graph with 4 semantic relation types (SUPPORTED, CONTRADICTED, SUPERSEDED, CONSTRAINED) and multi-hop traversal. Supports both SQLite CTE and Apache AGE backends with 3D visualization in the GUI.
 
 The knowledge graph is featured prominently in the unified **Learning Journey** page (`/journey`), where users can explore Claim/Evidence nodes alongside skill efficiency trends and growth KPIs in a single view. The graph API supports namespace filtering, allowing users to explore knowledge scoped to specific agents or shared contexts.
-
-## Integration Memory — Cross-Platform Knowledge Fusion
-
-Connect external services and automatically pull their data into your memory system. Any MCP-compatible server becomes a knowledge source with zero custom code:
-
-- **MCPBridgeProvider** auto-bridges any configured MCP Server (Notion, Feishu, DingTalk, GitHub, Slack, etc.) — no per-service adapter needed
-- **IntegrationSyncDaemon** discovers your MCP servers and syncs every 60 minutes automatically
-- **Auto Knowledge Extraction** — the system uses LLM to extract high-value profile traits from synced data and writes them directly to your user profile
-- **Hierarchical Tree Structure** — synced content is organized into navigable trees with LLM-generated summaries at each level
-- **Concurrent Fetch with Error Isolation** — multiple providers sync in parallel with semaphore limiting; one provider's failure never affects others
-- **5 prebuilt OAuth integrations** (Feishu, DingTalk, GitHub, Jira, Slack) with credential vault management
-- **Clean disconnect** — when you remove a provider, all its synced memories are automatically cleaned up
-
-The result: your AI assistant understands context from all your tools, not just what you tell it in conversation.
 
 ## Wiki Knowledge Base
 

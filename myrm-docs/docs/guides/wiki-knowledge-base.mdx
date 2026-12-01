@@ -240,7 +240,6 @@ Live updates require the Settings Wiki page to stay open (EventSource subscripti
 | **Gmail label** | Connect Google in Integrations; enable Gmail sync; type the label name (case-insensitive) | Messages under that label become Markdown under `wiki/raw/gmail/` |
 | **Google Drive folder** | Connect Google in Integrations; enable Drive sync; paste folder ID (`root` = My Drive) | Docs/Sheets/Slides/PDFs export to Markdown under `wiki/raw/gdrive/` |
 | **RSS** | One URL per line | Entries land under `wiki/raw/rss/` |
-| **Integration mirror** | Toggle on when integrations sync | New integration items can mirror into raw |
 
 **Zero-LLM pull:** fetching Gmail/RSS does **not** call your chat model. Optional **Auto-compile after sync** only uses LLM when a model is configured.
 
