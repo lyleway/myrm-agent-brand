@@ -59,16 +59,15 @@ OAuth tokens are AES-256-GCM encrypted at rest, auto-refreshed before expiry, an
 
 The Agent writes the queries, and each one is sent to the provider as written. Only what the Agent states explicitly changes a request: `time_range`; `site:` operators (mapped to Tavily's domain filter); and exact-phrase quoting of CVE ids and DOIs so engines match them whole (a phrase the Agent already quoted is left as written).
 
-### 4-Layer Intelligent Routing
+### 3-Layer Intelligent Routing
 
-Myrm employs 4 layers of routing intelligence — all without a separate Planner LLM call:
+Myrm employs 3 layers of routing intelligence — all without a separate Planner LLM call:
 
 | Layer | Mechanism | Benefit |
 |-------|-----------|---------|
 | 1 | LLM natural selection | Agent decides which tools to call per step |
 | 2 | Tool description guidance | Each tool states when it should be invoked |
 | 3 | Capability discovery | `skill_search_tool` finds the bound skills (MCP and user skills) that the inline catalog does not list, by BM25 or regex; it is mounted only while such skills exist |
-| 4 | RSG post-verification | In deep search, evaluates the results and guides follow-up searches |
 
 ### Web Fetch vs Browser (Smart Routing)
 
@@ -145,8 +144,6 @@ For official or authoritative sources, add `site:` operators in the query (e.g. 
 | `time_range="2026-01-01..2026-07-30"` | Direct passthrough | Smallest bucket covering the range start | `start_date` / `end_date` |
 
 A provider without a time parameter, or a value that cannot be parsed, gets no time filter; the search result then ends with a "Time filter notice" naming what was not applied.
-
-**Strategy D (Parameter Escalation):** When the Retrieval Sufficiency Guard (deep search only) reports insufficient results, the Agent autonomously retries with adjusted queries or a narrower `time_range` — no RSG code changes needed.
 
 **Per-turn search budget:** inside each delegated sub-agent run (for example a delegated research worker), `ToolTurnBudgetGuard` limits `web_search_tool` to 20 search queries (harness `SECURITY_SYSTEM.md` §6.2). The main agent's own searches are bounded by LoopGuard and the iteration budget.
 
@@ -291,50 +288,6 @@ The `/research` route (**More → Research** in the sidebar) provides a dedicate
 | web_search out of box | ✅ GUI one-click local SearXNG |
 
 Myrm fetches and cleans pages locally.
-
-## Retrieval Sufficiency Guard (RSG)
-
-In **deep search** mode, Myrm automatically verifies whether retrieved content is sufficient to answer the user's question — before the main LLM starts composing a response.
-
-### How It Works
-
-After each `web_search` call (when `search_depth == "deep"`):
-
-1. The agent's **main model** — not the `lite_model` — evaluates the first 4,000 characters of the retrieved results against the original query
-2. It returns a structured verdict: sufficient / insufficient + missing aspects + suggested follow-up queries + its own confidence
-3. It detects **negative constraint violations** (e.g. "exclude React" but results contain React content)
-4. When the verdict is "insufficient" with confidence of at least 0.6, a notice naming the missing aspects, the suggested searches and any exclusion violations is appended to the tool output for the main Agent to act on; a lower-confidence verdict is discarded and the results pass through unchanged
-
-### Key Design Choices
-
-| Aspect | Decision | Why |
-|--------|----------|-----|
-| Activation | `deep` mode only | Normal search stays fast; deep search gets quality assurance |
-| Model | The agent's main model | Nothing extra to configure; each deep `web_search` call adds one call to that model |
-| Input | First 4,000 characters of the results | Keeps the evaluation call small; results beyond that are not seen by the evaluator |
-| Output | Strict JSON Schema requested | A reply that cannot be parsed fails open |
-| Failure | Fail-open (`is_sufficient=True`) | Never blocks the main workflow |
-| Threshold | `confidence >= 0.6` to act on the verdict | A lower-confidence verdict is discarded, so the results pass through unchanged |
-
-### Negative Constraints
-
-Vector search and BM25 cannot handle exclusion criteria like *"recommend frameworks except React"*. RSG explicitly extracts these constraints and checks results against them:
-
-```
-Query: "Compare backend frameworks, exclude Node.js"
-Retrieved: Article mentioning Express.js (Node.js)
-RSG verdict: negative_constraint_violations = ["contains Node.js/Express content"]
-```
-
-The Agent sees this violation and knows to search again with better filtering.
-
-### Why a Dedicated Check
-
-Relying on the main LLM alone to judge whether it has enough information is unreliable because:
-
-1. LLMs tend to answer confidently even with insufficient data (hallucination)
-2. No explicit negative constraint checking is possible without a dedicated evaluator
-3. No structured guidance for what to search next
 
 ## PTC Integration
 
