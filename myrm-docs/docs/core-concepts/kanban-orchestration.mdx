@@ -428,14 +428,14 @@ For sub-agent orchestration, simply describe a complex task to any agent — it 
 
 ## External Agent Delegation
 
-Beyond internal sub-agents, Myrm can delegate tasks to **any external AI agent** — Claude Code, Codex CLI, Gemini CLI, or any custom CLI/ACP/SDK-compatible agent.
+Beyond internal sub-agents, Myrm can delegate tasks to the coding agents you already use — Claude Code, Codex CLI, Gemini CLI, Qwen Code, or any ACP agent you configure.
 
 ### Key capabilities
 
 | Feature | Description |
 |---------|-------------|
-| **3 Runtime Backends** | CLI (spawn process), ACP (protocol), SDK (direct integration) |
-| **MCP Tool Injection** | ACP/SDK runtimes pass Myrm tools (memory, web_search, skills) to external agents |
+| **3 Runtime Backends** | CLI (one process per turn), ACP (protocol), Codex app server (resident process) |
+| **MCP Tool Injection** | ACP and Codex app-server runtimes hand the session's MCP servers to the external agent; a CLI process is not given them |
 | **Session Reuse** | `persistent` mode maintains state across delegations (CLI `--resume`) |
 | **Safety Callbacks** | Permission requests + file I/O safety boundary (AcpCallbackHandler) |
 | **Per-Chat Pool** | One RuntimePool per conversation with idle cleanup and turn serialization |
@@ -444,7 +444,7 @@ Beyond internal sub-agents, Myrm can delegate tasks to **any external AI agent**
 ### Usage
 
 Simply use `invoke_acp_agent_tool` in any conversation:
-- **agent_name**: The configured backend (e.g., `claude-code`, `codex`, `gemini`)
+- **agent_name**: The configured backend (by default `claude-code`, `codex-cli`, `gemini-cli`, `qwen-code`)
 - **task**: Complete task description with all necessary context
 - **mode**: `persistent` (reuse session) or `oneshot` (fresh each time)
 
