@@ -447,3 +447,21 @@ Simply use `invoke_acp_agent_tool` in any conversation:
 - **agent_name**: The configured backend (e.g., `claude-code`, `codex`, `gemini`)
 - **task**: Complete task description with all necessary context
 - **mode**: `persistent` (reuse session) or `oneshot` (fresh each time)
+
+### Run a Kanban card on your own coding agent
+
+A board card can name one of your installed external agents (Claude Code, Codex, Gemini CLI, Qwen Code or an ACP agent you configured) instead of the built-in worker. So can each lane of a race card and the sub-tasks a card is split into. The card text reaches the agent as one chat turn, through the same delegation path as talking to that agent directly: the same policy check, the same runtime pool and the same approval cards, which here carry the card's title. The agent brings its own model, so a card that names one needs no model of its own, and someone who only uses CLI subscriptions does not have to configure a model first. A card can span up to 8 more repositories; when it has a branch, each repository gets its own worktree.
+
+| Permission mode | What it means | How a card gets it |
+|-----------------|---------------|--------------------|
+| **Ask first** (default) | Every request the agent makes comes to you as an approval. A request nobody answers ends the turn and blocks the card for a person, so the agent cannot try another way around the refusal; the agent's session is kept and the next run resumes it | Every card, until its creator chooses otherwise |
+| **Full Autonomy** | The agent changes files, runs commands and reaches the network without asking you first. The form says what that means for the chosen agent: it stays inside the limits the agent sets for its own workspace, every request it makes is approved automatically, or it runs with your own access to the computer. You confirm before the card is created | Chosen by the person creating the card, for that card alone |
+
+Full Autonomy is a per-card decision, not a setting that spreads:
+
+- The Full Autonomy you gave an agent in Settings applies to chats you sit in. Board cards do not follow it.
+- It can only be chosen when the card is created. Switching the card to a different agent, handing it back to the built-in worker, the sub-tasks a card is split into, race lanes, cards a model writes, and a backup export or import all start at Ask first again.
+- An external agent runs with your accounts and your files, so only a connection that may use the shell tool on that computer can assign one, choose Full Autonomy or change what a card on one is told. Everyone else can still move, retry and approve existing cards, and is refused without being signed out.
+- An agent Myrm cannot restrict (a custom command line it does not know) keeps its own behavior in either mode, so the form offers no choice for it.
+- A multi-repository card whose agent cannot open the extra repositories blocks for a person instead of letting the agent change one repository and call the task done.
+- An external agent has no completion check and no goal mode: what it says when it stops is the card's result, and its cost is not reported. A card on one is capped at 4 hours unless it sets its own maximum run time.

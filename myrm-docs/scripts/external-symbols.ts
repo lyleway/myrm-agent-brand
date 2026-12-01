@@ -71,6 +71,7 @@ export const EXTERNAL_SYMBOLS: ReadonlyMap<string, string> = new Map<string, str
     'kanban_create',
     'multi_agent',
     'music_generate',
+    'nonInteractivePermissions',
     'profile_routes',
     'registerWritableRoot',
     'sessions_spawn',
