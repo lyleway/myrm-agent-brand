@@ -169,6 +169,8 @@ Every approval surfaces the same four actions across all channels:
 | **Reject** (with feedback) | Button + feedback textarea | `/deny`, `2`, `n`, 👎 emoji |
 | **Allow Always** | Button → confirmation dialog (4 scopes for shell: permission / tool / exact / **pattern**) | `/approve-always`, `!y`, ♾️ emoji |
 
+**In a group chat, Allow Always saves nothing.** A saved rule belongs to the account of whoever answered it, and everyone in the group would then run on it. So an always-answer typed or reacted in a group approves the request once, and the card says so. Answer in a direct message to save it.
+
 **The note you write is read.** When you approve with a note — "only staging, not prod", "keep it under $3", "use the REST API instead" — the agent runs the action and then **receives your note as your instruction**, so the next step follows it. An approval note and a rejection reason travel on separate channels internally, which is why a timer's own "auto-approved after timeout" line is never mistaken for something you typed. Notes are risk-screened and length-bounded before they reach the model.
 
 <Note>
