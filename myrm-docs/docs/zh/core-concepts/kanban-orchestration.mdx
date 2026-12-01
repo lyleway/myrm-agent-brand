@@ -241,7 +241,7 @@ Worker 通过 **`kanban_attach`**（path/url，SSRF 安全）挂附件后，任�
 | 维度 | 说明 |
 |-----------|-------------|
 | `max_descendants` | 最大子 Agent 总数（默认 20） |
-| `max_children_per_agent` | 每 Agent 最大直接子节点（默认 5） |
+| `max_children_per_agent` | 每 Agent 同时在途的子 Agent 上限，排队中与运行中合计（默认 10） |
 | `max_spawn_depth` | 最大嵌套深度 |
 | `context_budget` | 每子 Agent 独立 Token 预算 |
 | `budget_tokens` / `max_cost_usd` | 硬性花费上限 |

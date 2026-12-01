@@ -245,7 +245,7 @@ Sub-agents operate under strict budget and logic limits:
 | Dimension | Description |
 |-----------|-------------|
 | `max_descendants` | Maximum total sub-agents spawned (default: 20) |
-| `max_children_per_agent` | Maximum direct children per agent (default: 5) |
+| `max_children_per_agent` | Maximum subagents one agent can have in flight at once, queued and running together (default: 10) |
 | `max_spawn_depth` | Maximum nesting depth |
 | `context_budget` | Independent token budget per sub-agent |
 | `budget_tokens` / `max_cost_usd` | Hard spending limits |
