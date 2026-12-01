@@ -220,6 +220,13 @@ describe('retired claim patterns', () => {
       'cron tool discoverable on demand',
     ],
     ['**Cron 默认关闭（可发现加载）**——仅开启的用户承担约 2,100–2,300 tok', 'cron tool discoverable on demand'],
+    ['## Integration Memory — Cross-Platform Knowledge Fusion', 'sync of connected MCP services into memory'],
+    ['MCPBridgeProvider auto-bridges any configured MCP Server', 'sync of connected MCP services into memory'],
+    ['**IntegrationSyncDaemon** discovers your MCP servers and syncs every 60 minutes', 'sync of connected MCP services into memory'],
+    ['| **Integration mirror** | Toggle on when integrations sync | New integration items can mirror into raw |', 'sync of connected MCP services into memory'],
+    ['OpenAI-Compatible Proxy · Integrated Memory · OpenAPI', 'sync of connected MCP services into memory'],
+    ['前往 **设置 > 集成 > 集成记忆** 将外部工作空间数据同步到 AI 的长期记忆中', 'sync of connected MCP services into memory'],
+    ['| **集成镜像** | 开启「镜像集成同步」 | 集成同步的新条目可写入 raw |', 'sync of connected MCP services into memory'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -318,6 +325,10 @@ describe('retired claim patterns', () => {
     'macOS background input: the coordinate fallback goes straight to the target process and refuses if the foreground app changed',
     'after a slow approval the target app is re-read; a gone element is refused and coordinate actions only get a fresh screenshot',
     'channel Bot APIs send file attachments (Telegram, Slack, Feishu, WeCom, DingTalk and others)',
+    'The system supports 7 memory types stored in SQLite + Qdrant',
+    'Settings > Tools > MCP lists the connected servers; credentials stay in the vault and an integrated search bar finds the tools',
+    '系统支持 7 种记忆类型，存储于 SQLite + Qdrant',
+    'Gmail label, Google Drive folder and RSS entries land in wiki raw on a schedule or on demand',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

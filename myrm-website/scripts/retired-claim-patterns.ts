@@ -125,6 +125,11 @@ const NO_MECHANISM = 'the code has no such mechanism, describe what exists inste
  * retired. The restore wait is a fixed 50 ms, so an end to empty-tree crashes is retired, and
  * no declaration count in the channel providers equals 17, so that file-attachment channel
  * count is retired. An entry is deleted in the commit that ships its mechanism or measurement.
+ *
+ * Connected MCP services are not synced into memory: the sync daemon, the bridge provider, the
+ * Integration memory type, its Settings page and the wiki integration-mirror source are gone, and memory
+ * has seven types. Copy that names the sync, the bridge or the page is retired; the entry is deleted in
+ * the commit that ships such a sync.
  */
 export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
   { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
@@ -402,6 +407,13 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     label: 'file attachments through 17 channel Bot APIs',
     reason:
       'no count of channels that declare file_upload or media equals 17, so name the channels that send file attachments instead of counting them',
+  },
+  {
+    pattern:
+      /Integration\s+[Mm]emory|Integrated Memory|MCPBridgeProvider|IntegrationSyncDaemon|IntegrationMemoryService|集成记忆|[Ii]ntegration\s+mirror|集成镜像/,
+    label: 'sync of connected MCP services into memory or wiki raw pages (integration memory, bridge provider, integration mirror)',
+    reason:
+      'the sync of connected MCP services into long-term memory and wiki raw pages was taken offline: no sync daemon, bridge provider, Integration memory type, Settings page or wiki integration-mirror source exists, so describe the seven memory types and the wiki sources that do exist instead',
   },
 ];
 
