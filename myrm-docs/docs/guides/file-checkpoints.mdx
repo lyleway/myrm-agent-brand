@@ -74,8 +74,8 @@ A snapshot holds the files of the turn's working folder, whether or not it is a 
 
 - **Left out** — credential files (`.env*`, keys and certificates, `config.json`), database files (`.db`, `.sqlite`, `.sqlite3`), files over 10 MB, version-control data, and dependency, build and cache folders (`.git`, `node_modules`, `dist` and the like)
 - **Also left out with git** — every file your project's `.gitignore` lists; editor folders (`.vscode`, `.idea`), logs, compiled bytecode, archives and video files; the files of a git repository nested inside the folder, which is recorded as a pointer only
-- **Links** — a symbolic link is never followed: a snapshot does not copy what it points to, and a restore never writes through it, even through a link that appears while the files are being copied (Linux and macOS; Windows checks each file just before it is used)
-- **Restored files** — with the file-copy fallback a restored file is a new file that keeps the recorded permissions and times; a file that was hard-linked to another name stops sharing its content with it, and extended attributes are not restored
+- **Links** — a symbolic link is never followed: a snapshot does not copy what it points to, and a restore never writes through it. With the file-copy fallback this holds even for a link that appears while the files are being copied (Linux and macOS; Windows checks each file just before it is used)
+- **Restored files** — with the file-copy fallback a restored file is a new file that keeps the recorded permissions and times on Linux and macOS; a file that was hard-linked to another name stops sharing its content with it, and extended attributes are not restored
 - **Not snapshotted** — a folder of more than 50,000 files (`node_modules` does not count), your home directory and the filesystem root; a turn there runs without a restore point
 
 ## Storage Architecture
