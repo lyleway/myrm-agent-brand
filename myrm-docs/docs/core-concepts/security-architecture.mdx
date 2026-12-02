@@ -654,9 +654,9 @@ Commands are analyzed through a 5-layer quote-aware pipeline before execution:
 When static analysis returns ASK (uncertain), an AI classifier provides semantic-level judgment:
 
 - **Reasoning-Blind design**: Only sees user messages and tool call sequences — never assistant reasoning or tool outputs, preventing the agent from rationalizing dangerous actions past the classifier
-- **Structured output**: Pydantic schema forces JSON format (not free-text), reducing injection surface
-- **Deterministic**: `temperature=0`, `max_tokens=200` for reproducible decisions
-- **Fail-safe**: Any error, timeout, or parse failure returns UNCERTAIN → falls back to HITL approval
+- **Structured output**: the verdict must be a reply that validates against a Pydantic schema; a reply that does not is a failed review, never a keyword guess, which keeps the injection surface small
+- **Deterministic**: the server builds the reviewer model with `temperature=0` for reproducible decisions; the reviewer sets no output cap of its own
+- **Fail-safe**: A missing reviewer, an error, an unusable reply or an answer later than the time limit (8 seconds by default) is an UNCERTAIN verdict at every step that consults the reviewer → a person decides (see [When the Reviewer Cannot Answer](#when-the-reviewer-cannot-answer))
 - **Context-aware**: Receives taint labels (EXTERNAL_NETWORK, SECRET) and trusted domains for nuanced judgment
 
 ### Bilingual Command Explanation
@@ -1015,11 +1015,24 @@ Smart Intent Guard is **enabled by default** for all new users. An auxiliary LLM
 | **Threshold Breach** | Consecutive denials → circuit-break auto-approval, revert to HITL | Too many denials |
 
 Fail-safe guarantees:
-- Classifier errors → fall back to HITL (never auto-approve on failure)
+- Classifier errors, timeouts and unusable replies → UNCERTAIN → HITL at every step that consults the reviewer (never auto-approve on failure)
 - Payment-like tool calls and irreversible outbound actions (channel notifications, publishing, `git push`) never reach the classifier: in a chat you are watching, they always wait for you
 - `temperature=0` for deterministic, reproducible decisions
-- Pydantic-enforced structured output (no free-text manipulation)
+- Pydantic-enforced structured output (a reply that does not validate is a failed review, not a verdict)
 - Taint labels injected for context-aware judgment
+
+### When the Reviewer Cannot Answer
+
+A reviewer that is missing, errors, returns a reply that does not validate against the schema, or has not answered within the time limit gives an **UNCERTAIN** verdict with a fixed one-sentence reason ("The security reviewer did not answer in time." or "The security reviewer is unavailable."). Every step that consults the reviewer handles it the same way: a request is never approved on the reviewer's silence.
+
+| Step | Result of an UNCERTAIN verdict |
+|------|--------------------------------|
+| ASK step (Transcript Classifier) | The request stays an approval card marked high risk, with the reason added |
+| Taint Escalation | The request stays an approval card marked high risk, with the reason added |
+| Outbound Check | The delegation is held for your review ("Always Allow" hidden) |
+| Shell Escalation | The command is held for your review ("Always Allow" hidden) |
+
+The time limit is `autoReviewTimeoutSeconds` in the saved security configuration (default 8 seconds, accepted range 0.1 to 60; an agent's own value overrides yours when it differs from the default). Settings has no control for it. The reviewer model itself is chosen in the Smart Intent Guard settings.
 
 ### Smart DENY → User Override (Once)
 
@@ -1032,7 +1045,7 @@ When the Transcript Classifier recommends DENY, Myrm does **not** silently rejec
 | **Override behavior** | Action executes this one time but is NOT added to the allowlist — next identical action still triggers review |
 | **Audit trail** | The reviewer's denial is recorded as an `LLM_REVIEW_DENY` event with its reason |
 | **Non-interactive sessions** | Cron jobs and shadow agents auto-deny without override option (fail-closed) |
-| **High-risk paths** | Taint escalation, outbound delegation, and shell escalation always hard-deny — no override possible (security red line) |
+| **High-risk paths** | Taint escalation and outbound delegation always hard-deny — no override possible (security red line); a shell-escalation refusal in a chat you watch is an Override Once card like any other |
 
 This prevents "false positive lockout" where the AI reviewer misclassifies a legitimate action, while maintaining full audit visibility.
 

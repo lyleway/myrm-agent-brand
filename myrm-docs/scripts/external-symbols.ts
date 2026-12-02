@@ -58,6 +58,7 @@ export const EXTERNAL_SYMBOLS: ReadonlyMap<string, string> = new Map<string, str
     'allowAgents',
     'allowBuilds',
     'askFallback',
+    'auto_review',
     'baseHash',
     'delegate_tool_toolsets',
     'external_directory',
