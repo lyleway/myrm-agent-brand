@@ -28,7 +28,7 @@ The desktop app provides deep system integration that no browser-based AI tool c
 
 ### Power & Security
 - **Smart Power Lock** — Automatically prevents system sleep while agent tasks are executing (macOS IOKit, Linux systemd-inhibit, Windows SetThreadExecutionState)
-- **Screen Lock Management** — Detect lock state, unlock for Computer Use sessions, and store credentials securely in the system Keychain
+- **Screen Lock Management** — Detect lock state; on macOS, also unlock for Computer Use sessions and store credentials securely in the system Keychain (unlock and Keychain storage are not available on Windows or Linux)
 - **Native Elevation** — Request admin privileges when needed (e.g., quarantine removal on macOS)
 - **OTA Auto-Update & Handoff Feedback** — Tauri updater with public-key safety validation to prevent supply-chain attacks, paired with cold-boot handoff verification for instant update feedback and automatic rollback protection
 

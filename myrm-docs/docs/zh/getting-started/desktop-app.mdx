@@ -28,7 +28,7 @@ Myrm Desktop 具备智能跨平台分发能力：
 
 ### 电源与安全
 - **智能防休眠** — Agent 执行任务时自动阻止系统休眠（macOS IOKit、Linux systemd-inhibit、Windows SetThreadExecutionState）
-- **屏幕锁定管理** — 检测锁定状态、为 Computer Use 会话解锁、在系统 Keychain 中安全存储凭证
+- **屏幕锁定管理** — 检测锁定状态；在 macOS 上还能为 Computer Use 会话解锁、在系统 Keychain 中安全存储凭证（Windows 与 Linux 暂不支持解锁与 Keychain 存储）
 - **原生提权** — 必要时请求管理员权限（如 macOS 隔离属性修复）
 - **OTA 自动更新与结果反馈** — Tauri 更新器 + 公钥安全校验，防止供应链攻击；结合冷启动更新交接协议（Update Handoff），跨版本升降级后毫秒级弹出更新结果反馈，并提供版本详情与安全回滚防护
 
