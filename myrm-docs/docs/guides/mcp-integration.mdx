@@ -70,6 +70,8 @@ Myrm's open architecture lets you connect to **any** storage service through mul
 Myrm natively exposes its long-term memory and Wiki knowledge base as a **standard outward MCP endpoint** (`/mcp`), so any MCP client can connect directly, with no separate relay service in between:
 
 - **Seamless External Agent Mounting**: Whether you run Claude Code in your terminal, Cursor in your IDE, or an open agent on mobile, simply point their MCP client to Myrm's URL to share your personal long-term memory ledger and Obsidian wiki.
+- **Read-Only Concierge Delegation Mode**: When sharing a vault or memory ledger with an external assistant that should only consult context, enable read-only delegation (`READ_ONLY_TOOLS` in `app/api/mcp/delegation_scope.py`: `memory_recall`, `memory_list`, and `wiki_query_tool`). Enforced on both tool listing (`readable_only`) and invocation (`require_readable`), read-only callers cannot modify files and `wiki_tools_for_agent` in `app/api/mcp/wiki_scope.py` sets `archive_queries=False` so external queries never pollute your vault query log.
+- **Governed Write Access**: When write tools (`wiki_ingest_tool`, `wiki_apply_tool`) are enabled, external writes still pass path/SSRF validation, credential scans, and narrow HITL staging instead of blindly overwriting compiled knowledge pages.
 - **Direct FC with Zero Proxy Overhead**: Eliminates unnecessary proxy layers; tool calls resolve in a single round-trip with a locked prompt-cache prefix and strict schema validation.
 - **Sandbox Isolation & OCAP Token Decay**: Third-party credentials remain securely sealed in your local sandbox volume. Task-scoped OCAP capability tokens decay automatically upon completion, preventing centralized single-point-of-failure leaks.
 

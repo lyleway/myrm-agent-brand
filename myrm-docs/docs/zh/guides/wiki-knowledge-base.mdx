@@ -591,7 +591,15 @@ Myrm 提供了原生开箱即用的 **Obsidian 开放格式解析与增量同步
 - `/mcp` 端点的真实工具列表（`wiki_query`、`wiki_ingest`、`wiki_apply`）
 - 随 bundle 分发给外部 agent 客户端（VS Code、Copilot、Kiro、Cursor、ChatGPT 等）的 `skills/myrm-memory/SKILL.md` 使用说明
 
-因此外部客户端读到的说明书永远不会描述一个端点没暴露的工具，也永远不会漏掉一个真实暴露的工具。MCP 面导入与应用内写入共享同一个 FTS5 索引——导入只是排队编译，概念要先经编译期真实提及计数防噪闸门与你的 HITL 审核后出版，`wiki_query` 才查得到新内容。导入只接受公网 URL 或文本内容：内网地址被 SSRF 守卫拒绝、本地文件路径直接拒绝——外部客户端不可能把导入变成穿透你内网的通道。
+因此外部客户端读到的说明书永远不会描述一个端点没暴露的工具，也永远不会漏掉一个真实暴露的工具。如果只想把知识库安全地借给外部协作者**只读检索**，Concierge 只读委派边界将访问收敛为 `READ_ONLY_TOOLS`（`app/api/mcp/delegation_scope.py` 中的 `memory_recall`、`memory_list`、`wiki_query_tool`），并通过 `wiki_tools_for_agent`（`app/api/mcp/wiki_scope.py`）设置 `archive_queries=False`，在禁止一切写入的同时也避免外部查询把日志回写进你的 vault。MCP 面导入与应用内写入共享同一个 FTS5 索引——导入只是排队编译，概念要先经编译期真实提及计数防噪闸门与你的 HITL 审核后出版，`wiki_query` 才查得到新内容。导入只接受公网 URL 或文本内容：内网地址被 SSRF 守卫拒绝、本地文件路径直接拒绝——外部客户端不可能把导入变成穿透你内网的通道。
+
+## 知识库生命周期治理与诚实安全边界
+
+长程运行的知识库还提供解耦的生命周期管理端点与健康缺陷统计（`app/api/wiki/routes/governance.py` 与 `WikiHealthReportResponse` in `app/services/wiki/health_report_service.py`）：支持有效期延期（extend）、归档（archive）、30 秒撤销（undo）、恢复激活（revive）以及悬空论断修复（`claims/heal`）。
+
+<Note>
+**诚实安全与清理边界：** 凭证拦截与高危注入防护作用于 `WIKI_RAW` 与 `WIKI_PUBLISH`，而通用 PII 假名化目前仅在 `PersistScanProfile.MEMORY_WRITE`（`core/security/persistence/content_scan.py`）启用，以保证 Wiki 笔记中的引用人名与原文保持可读。删除一条原始证据（`remove_raw_evidence` in `toolkits/wiki/pipeline/raw_gate/evidence_removal.py`）会更新溯源链与日志，但当概念页剩余 `sources` 为空时会跳过重编译，尚不会自动清理孤立概念页。
+</Note>
 
 ## 对比 DIY Wiki 技能
 
