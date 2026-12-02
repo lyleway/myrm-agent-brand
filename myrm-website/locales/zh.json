@@ -973,6 +973,12 @@
           "openclaw": "Workboard 插件：卡片看板加会话看板，Agent 可用工具创建、认领、完成卡片",
           "myrmAgent": "Worker 自治认领—Lead 只建任务、无需人肉分配 · DAG 完成自动解锁下游 · 每任务 Git Worktree 并行改码 · 共享工作区智能写串行（Per-Workspace Lock 规范化真实路径排队，心跳实时进度提示，彻底防止同目录并发覆盖）· 31 组件 GUI + 活动流实时 promoted/completed · Chat `kanban_add_task` 成功卡 +「在看板查看」深链过滤· Agent 挂附件后看板回形针徽标一点开 Drawer 即下载（SSRF 安全 kanban_attach）· 毫秒事件驱动（非 5s 轮询）· 架构级防谎（Worker/Orchestrator 工具面分离——Worker 无法谎称创建子任务）+ CompletionVerifier 双层质量闸 · 9 态生命周期 + IN_REVIEW 人工审批门（已验证任务须操作员 approve/reject 后才能完成——审批不可被 LLM 工具绕过）· 任务级技能配置闭环：GUI 技能选择器（与 agent 面板同源技能库，搜索多选）+ API 存在性校验（无效技能 id 400 + 可用技能提示，杜绝「配了不生效」静默失败）+ 运行中任务编辑「下次运行生效」提示 · Chrome E2E 通过"
         },
+        "externalAgentChat": {
+          "feature": "把一段聊天交给你已在用的编码 Agent · 它提出的每个请求仍先问你",
+          "hermes": "Claude Code、Codex 靠技能让模型在终端里驱动，打印模式不问任何确认，交互提示由模型按键回答；可选的 beta 版 Codex 运行时会转发 Codex 的审批并接回线程，但它自己的文档写明该运行时下记忆、待办、委派与浏览器工具不可用",
+          "openclaw": "Claude Code、Gemini CLI 等 ACP Agent 从聊天或 /acp spawn 启动，整个插件一个权限模式，没人能答复时，需要提示的写入或执行默认让会话失败；它的 Codex harness 会转发 Codex 的审批，聊天应用里的线程可以绑定到持久的 Agent 会话，这一点 Myrm 没有找到等价能力",
+          "myrmAgent": "Claude Code、Codex、Gemini CLI、Qwen Code 或你配置的 ACP Agent 在你的聊天里用它自己的登录或 API 密钥工作，可以作为主 Agent 这一轮里的一步（记忆、待办、浏览器与子 Agent 照常可用），也可以让聊天直接对着它说话 · 它提出的每个改文件、跑命令或联网请求，无论是哪个 Agent，都是同一种审批卡，默认先询问 · 请求 10 分钟没人答复就按拒绝，没有人可问的回合只能读取 · 「始终允许」只记住同一条纯文本命令或聊天自己文件夹内的编辑，不含脚本、构建与 CI 文件、点文件和可执行文件，8 小时后失效 · 把聊天指向一个还没在其中说过话的 Agent 前，先问你是否共享此前的对话，只交文字、密钥已遮盖 · 订阅登录用该 Agent 官方命令在终端里完成，不经过 Myrm，命名账号把工作与个人登录分开 · 局限：只有两档，没有只读或计划模式；Myrm 不认识的命令行要写明它的询问模式；用真实的 Claude Code 与 Codex 二进制配合脚本化的模型接口测过，还没在任一真实订阅上跑过；Windows 终端登录未测；托管工作区用你的 API 密钥，不运行 Claude Code 与 Codex"
+        },
         "kanbanExternalLane": {
           "feature": "看板卡片交给你已在用的编码 Agent · 权限逐卡选择",
           "hermes": "卡片由 Hermes 的 profile 执行（assignee、workspace、branch），没有外部 Agent 或权限模式字段；Claude Code、Codex 靠技能让模型在终端里驱动，打印模式不问任何确认，交互对话框由模型按键回答",
@@ -1572,7 +1578,7 @@
         "multiAgent": {
           "label": "多 Agent 舰队",
           "title": "外部 Agent 也能入队，协作可验收而非口头汇报",
-          "desc": "默认单 Agent 快速响应，复杂任务自动升级：single / batch / parallel / council / alternatives 五种编排模式按需选择。你已付费的 Claude Code、Codex 等外部 CLI 可直接安装认证后接入，成为团队里的执行者而不是被替换。每个子任务由独立验证者拿工作区 diff 复核，不采信 Agent 自述；关键节点走审批卡，可重放、可追溯；每任务 git worktree 隔离加项目级排队锁，多个 Agent 并行改代码不互相踩踏。每个 Agent 可配不同模型与预算，执行前先给成本估算，账单看得见。",
+          "desc": "默认单 Agent 快速响应，复杂任务自动升级：single / batch / parallel / council / alternatives 五种编排模式按需选择。你已付费的 Claude Code、Codex 等外部 CLI 用自己的官方命令登录后接入，成为团队里的执行者而不是被替换，它们提出的每个请求仍先问你。每个子任务由独立验证者拿工作区 diff 复核，不采信 Agent 自述；关键节点走审批卡，可重放、可追溯；每任务 git worktree 隔离加项目级排队锁，多个 Agent 并行改代码不互相踩踏。每个 Agent 可配不同模型与预算，执行前先给成本估算，账单看得见。",
           "stat": "5 种",
           "statLabel": "编排模式 · 外部 CLI 可直接入队",
           "tag1": "外部 CLI 接入 · Claude Code / Codex",

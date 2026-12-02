@@ -156,6 +156,7 @@ export const COMPARE_ROW_KEYS = [
   'crossPlatformHandoff',
   'configSync',
   'taskResilience',
+  'externalAgentChat',
   'kanbanUI',
   'kanbanExternalLane',
   'taskSkillConfig',
@@ -207,6 +208,7 @@ export type CompareTabKey = (typeof COMPARE_TAB_KEYS)[number];
 export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> = {
   all: COMPARE_ROW_KEYS,
   coding: [
+    'externalAgentChat',
     'gitPrPipeline',
     'codeReviewDiscipline',
     'workspaceReviewDiff',

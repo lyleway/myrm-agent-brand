@@ -243,7 +243,7 @@ The GUI agent config editor provides 5 dedicated panels (Skills / MCP / Built-in
 
 ### External Agent Delegation (ACP)
 
-Delegate tasks to external coding agents via the ACP protocol:
+Delegate tasks to the external coding agents you already use, through the ACP protocol, a command-line process or the Codex app server:
 
 - **Claude Code** — Anthropic's coding agent
 - **Codex CLI** — OpenAI's coding agent
@@ -251,7 +251,19 @@ Delegate tasks to external coding agents via the ACP protocol:
 - **Qwen Code** — Qwen's coding agent
 - **Any ACP-compatible agent** — extensible via RuntimePool
 
-The `invoke_acp_agent_tool` tool allows seamless handoff with full context injection, persistent/oneshot session modes, and one automatic retry for a transient failure.
+There are two ways to hand a chat to one of them. The model can call `invoke_acp_agent_tool` with a task it writes in full (the agent does not see your conversation, so the task carries what it needs), in persistent or one-shot session mode, with one automatic retry for a transient failure. That delegated run is one step of the main agent's own turn, so its memory, to-do list, browser and sub-agents stay available. Or you can point the chat straight at one agent with **Direct to External Agent** in the chat's agent panel, and that agent answers; if your security policy blocks it, it is unavailable or it fails midway, you see the error instead of a silent fallback to the main model.
+
+**Every request still asks you.** Each external agent has a permission level under **Settings → Developer → External Agents**: **Ask first** (the default) or **Full Autonomy**. Under Ask first, every file change, command or network request the agent makes comes to you in the chat as the same approval card, whichever backend it runs on:
+
+- A request nobody answers for 10 minutes is refused, and in a run with nobody to ask (a scheduled job or background work) an Ask-first agent can only read.
+- **Always allow** on the card remembers only the identical plain command, or edits inside the chat's own folders, in that chat and for that agent, for 8 hours or until you take it back. It never covers scripts, build or CI files, dotfiles, executables, or files the permission engine guards on its own (secrets, instruction files, git hooks), and a standing permission can only be given from the device the app runs on.
+- After you approve a file change, Myrm checks again where the files really are: if a folder was swapped for a link in the meantime, the approval is withdrawn.
+- A refusal can carry a comment. Claude Code passes it to the model; the other agents only learn that you refused.
+- Full Autonomy approves everything for that agent, and board cards do not follow this setting ([how cards ask](/core-concepts/kanban-orchestration)).
+
+**Sign-in, accounts and what is shared.** Subscription sign-in runs the agent's own official sign-in command in a real terminal, inside the app or in your own, so your sign-in never passes through Myrm. **New account…** keeps, for example, a work and a personal subscription apart; the default is the login already on this computer. A hosted workspace has no subscription sign-in: agents run on your own API key, and Claude Code and Codex are not available there. When you point a chat at an agent that has not been in it yet, Myrm asks whether to share the conversation so far: if you share, the agent receives your messages and the assistant's final replies as text (no tool output, files, images or reasoning), with secrets masked and within a size budget, once, when its session starts; if you do not, it only gets what you send next. **Share my memory with this agent** (off by default) lets it look things up in your memory and knowledge base while it works; it can only read, and what it reads goes to the service behind that agent.
+
+**Known limits:** two permission levels only (no read-only or plan mode); a command line Myrm does not know asks only if you name the mode in which it asks, otherwise Ask first refuses to run it; tested with real Claude Code and Codex binaries against scripted model APIs, not yet on a live subscription of either; terminal sign-in on Windows is untested.
 
 **Web chat benefits:** within the same conversation, external CLI agents reuse their session (`--resume`) so multi-turn delegation keeps context without cold starts. A per-chat turn lock serializes concurrent requests from multiple tabs or rapid clicks; cancel remains responsive (lock-exempt) so runs never deadlock. Direct-only agents skip mounting the delegate tool to save tokens when you only need the built-in visual CLI path.
 

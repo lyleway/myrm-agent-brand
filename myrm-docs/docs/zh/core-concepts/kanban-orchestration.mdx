@@ -376,6 +376,29 @@ Myrm 提供专属的实时仪表盘，从单一面板监控和控制所有子代
 
 描述复杂任务给任意 Agent，它会自动分解并按合适模式委派。
 
+## 外部 Agent 委派
+
+除内部子 Agent 之外，Myrm 还能把任务委派给你已在用的编码 Agent——Claude Code、Codex CLI、Gemini CLI、Qwen Code，或你配置的任意 ACP Agent。
+
+### 关键能力
+
+| 特性 | 说明 |
+|---------|-------------|
+| **三种运行时后端** | 命令行（每回合一个进程）、ACP（协议）、Codex app server（常驻进程） |
+| **MCP 工具注入** | ACP 与 Codex app server 运行时，以及 Claude Code（经 `--mcp-config` 文件），会把会话的 MCP 服务器交给外部 Agent；其他命令行程序拿不到，回合里会如实说明 |
+| **会话复用** | `persistent` 模式跨委派保持状态（CLI `--resume`） |
+| **权限转发** | 选「先询问」时，Agent 提出的每个改文件、跑命令或联网请求，在三种后端上都以审批卡送到你面前（[怎么问](/zh/core-concepts/agent-configuration)） |
+| **安全回调** | 权限请求 + 文件读写安全边界（AcpCallbackHandler） |
+| **每个聊天一个池** | 每个对话一个 RuntimePool，空闲清理并串行化回合 |
+| **厂商无关** | 不绑定任何单一厂商 |
+
+### 用法
+
+在任意对话里直接用 `invoke_acp_agent_tool`：
+- **agent_name**：已配置的后端（默认 `claude-code`、`codex-cli`、`gemini-cli`、`qwen-code`）
+- **task**：带全部必要上下文的完整任务描述
+- **mode**：`persistent`（复用会话）或 `oneshot`（每次全新）
+
 ## 把看板卡片交给你自己的编码 Agent
 
 看板卡片可以指定一个已安装的外部 Agent（Claude Code、Codex、Gemini CLI、Qwen Code，或你配置的 ACP Agent）来做，不再交给内置 worker；赛马卡的每条车道、卡片拆出的子任务同样可以。卡片原文像聊天里的一回合那样交给该 Agent，走与直接对它说话同一条委派链路：同一道策略闸门、同一个运行时池、同一套审批卡，只是这里的审批卡会带上卡片标题。Agent 自带模型，所以指定了外部 Agent 的卡片不需要另配模型，只用 CLI 订阅的用户也不必先配置模型。一张卡片可以再带至多 8 个仓库；设了分支时，每个仓库各有一份 worktree。

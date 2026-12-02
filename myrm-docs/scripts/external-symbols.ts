@@ -52,6 +52,7 @@ export const EXTERNAL_SYMBOLS: ReadonlyMap<string, string> = new Map<string, str
     'FS_SANDBOX_DENIED',
     'HERMES_WRITE_SAFE_ROOT',
     'OnRequest',
+    'PermissionPromptUnavailableError',
     '_scan_prose_for_phantom_ids',
     '_verify_created_cards',
     'additionalWritableRoots',

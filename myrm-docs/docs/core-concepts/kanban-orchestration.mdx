@@ -435,8 +435,9 @@ Beyond internal sub-agents, Myrm can delegate tasks to the coding agents you alr
 | Feature | Description |
 |---------|-------------|
 | **3 Runtime Backends** | CLI (one process per turn), ACP (protocol), Codex app server (resident process) |
-| **MCP Tool Injection** | ACP and Codex app-server runtimes hand the session's MCP servers to the external agent; a CLI process is not given them |
+| **MCP Tool Injection** | ACP and Codex app-server runtimes, and Claude Code through its `--mcp-config` file, hand the session's MCP servers to the external agent; other command-line programs are not given them, and the turn says so |
 | **Session Reuse** | `persistent` mode maintains state across delegations (CLI `--resume`) |
+| **Permission Relay** | Under Ask first, every file change, command or network request the agent makes reaches you as an approval card on any of the three backends ([how it asks](/core-concepts/agent-configuration)) |
 | **Safety Callbacks** | Permission requests + file I/O safety boundary (AcpCallbackHandler) |
 | **Per-Chat Pool** | One RuntimePool per conversation with idle cleanup and turn serialization |
 | **Vendor-Agnostic** | Not locked to any single provider |
