@@ -79,7 +79,7 @@ Implementation depth differs across the three platforms, so we do not write "wor
 | Capability group | macOS | Windows | Linux |
 |------------------|-------|---------|-------|
 | Desktop shell start / window / deep links | ✅ Real-stack + real-binary tested | ⚠️ Hot-start deep-link hand-off unverified | ⚠️ Hot-start deep link unverified |
-| Privacy curtain (screen-lock unlock + full-screen cover) | ✅ Real-stack tested | ⚠️ Code in place, no machine test yet | ❌ Explicitly disabled in code |
+| Privacy curtain (screen-lock unlock + full-screen cover) | ✅ Real-stack tested | ⚠️ Full-screen cover: code in place, no machine test yet; screen-lock unlock: not implemented | ❌ Explicitly disabled in code |
 | OS-level approval highlight | ⚠️ Structure tested, real click-through unverified | ⚠️ Unverified | ❌ Not supported |
 | Do-not-disturb sleep inhibition | ⚠️ IOKit branch in place, no per-platform test record | ⚠️ `SetThreadExecutionState` branch in place | ⚠️ `systemd-inhibit` branch in place |
 | Voice conversation + barge-in | ✅ | ✅ | ✅ |
