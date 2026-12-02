@@ -570,7 +570,15 @@ Turn on the **Wiki** tool for an agent, then generate an Agent Plugins bundle in
 - The `/mcp` endpoint's real tool list (`wiki_query`, `wiki_ingest`, `wiki_apply`)
 - The bundle's `skills/myrm-memory/SKILL.md` usage contract shipped to external agent clients (VS Code, Copilot, Kiro, Cursor, ChatGPT, ...)
 
-So the manual your external client reads never describes a tool the endpoint hides, and never hides one it exposes. MCP-side ingest writes the same shared FTS5 index as the in-app surface — ingest only queues the compile, and `wiki_query` finds the new content only after concepts publish: compile-time mention counting plus your HITL review come first. Ingest accepts public URLs or raw text only: intranet addresses are SSRF-rejected and local file paths are refused, so an external client can never turn ingest into a tunnel into your private network.
+So the manual your external client reads never describes a tool the endpoint hides, and never hides one it exposes. For external collaborators that only need retrieval, read-only Concierge delegation restricts callers to `READ_ONLY_TOOLS` (`memory_recall`, `memory_list`, `wiki_query_tool` in `app/api/mcp/delegation_scope.py`) with `archive_queries=False` via `wiki_tools_for_agent` in `app/api/mcp/wiki_scope.py`, preventing both writes and query-log pollution back into the vault. MCP-side ingest writes the same shared FTS5 index as the in-app surface — ingest only queues the compile, and `wiki_query` finds the new content only after concepts publish: compile-time mention counting plus your HITL review come first. Ingest accepts public URLs or raw text only: intranet addresses are SSRF-rejected and local file paths are refused, so an external client can never turn ingest into a tunnel into your private network.
+
+## Vault lifecycle governance & honest security boundaries
+
+Long-lived knowledge bases also expose lifecycle controls and health counters (`app/api/wiki/routes/governance.py` and `WikiHealthReportResponse` in `app/services/wiki/health_report_service.py`): extend validity, archive stale pages, undo actions within 30 seconds, revive archived entries, and heal broken claims.
+
+<Note>
+**Honest security & cleanup boundaries:** Credential and injection blocking runs on `WIKI_RAW` and `WIKI_PUBLISH` writes, while general PII pseudonymization runs exclusively on `PersistScanProfile.MEMORY_WRITE` in `core/security/persistence/content_scan.py` so real source names and citations stay readable in Wiki notes. Deleting a raw source (`remove_raw_evidence` in `toolkits/wiki/pipeline/raw_gate/evidence_removal.py`) updates provenance and audit logs, but skips re-compiling concept pages whose remaining `sources` become empty and does not auto-purge orphan concepts yet.
+</Note>
 
 ## Compared to DIY wiki skills
 
