@@ -342,6 +342,7 @@ The plan an agent writes with `todo_write` is saved with the assistant message o
 - The branch holds a plan: that plan is written to the file, so the plan you see and the plan the agent reads on its next turn are the plan of that branch.
 - The branch held a plan before the change and holds none now, or no messages remain: the file is deleted, so a plan written in a turn you removed does not come back.
 - The chat never had a plan saved with its messages (a chat that came from a chat channel or a scheduled task, or an older chat): the file is left as it is, because nothing else holds that plan.
+- A turn is running in the chat when the change arrives (a regeneration, a version switch, a truncation, or a chat-channel `/retry` or `/undo`): the file belongs to that turn, so nothing is rewritten and the plan the turn is writing stays. A rewind is refused while a turn runs.
 
 ## Session Notes
 
