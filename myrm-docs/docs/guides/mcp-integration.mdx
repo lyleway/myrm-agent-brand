@@ -230,7 +230,7 @@ Migrating from CLI/curl workflows: the agent understands your REST API's paramet
 
 ### Persistent Sessions
 
-Each MCP server runs on a single, persistent session that stays warm for the entire agent lifetime. Tool calls are serialized onto the session through an internal queue — no subprocess is spawned per call, and no re-initialization handshake is needed between calls.
+Each MCP server runs on a persistent session that stays warm between calls. Tool calls are serialized onto the session through an internal queue — no subprocess is spawned per call, and no re-initialization handshake is needed between calls. Chats that use the same server setup share one session. An agent whose requests carry credentials of its own (headers that reference its `{{secret:NAME}}` values) gets a session of its own, so one agent's secrets are never presented to a server on behalf of another.
 
 Myrm uses **MCP SDK 2.0** natively with an in-house `tool_converter` module for converting MCP tool schemas to LangChain tool instances — zero third-party adapter dependencies. This ensures full compatibility with the latest MCP protocol features while maintaining a minimal dependency footprint.
 
@@ -249,7 +249,7 @@ Every MCP tool call is protected by a dual-layer timeout mechanism:
 
 - **SDK layer** — `read_timeout_seconds` is passed to the MCP SDK session, preventing hung responses at the transport level
 - **Wrapper layer** — An independent `asyncio.timeout` wraps the entire execution (including response normalization), catching tools that stall after transport confirms receipt
-- **Per-server configurable** — Each server can set its own `connect_timeout` (default 15s) and `execute_timeout` (default 120s, max 300s)
+- **Per-server configurable** — Each server can set its own `connect_timeout` (default 15s) and `execute_timeout` (default 120s, max 600s)
 - **Graceful degradation** — On timeout, a descriptive error string is returned to the LLM (not an exception), allowing the agent to decide next steps
 - **Auto-retry on enumeration** — Tool discovery retries up to 3 times with 300ms backoff on transient failures
 
@@ -271,6 +271,7 @@ When a transport break occurs (subprocess crash, SSE/HTTP drop, idle timeout), t
 - **Bounded backoff** — Up to 5 reconnect attempts with exponential backoff (0.5s to 8s cap)
 - **Budget refresh** — A session that ran stable for 60+ seconds earns a fresh retry budget, so an unrelated blip hours later still gets full retries
 - **In-flight call fails explicitly** — The call that hit the break is failed (no silent auto-retry of non-idempotent tools), but subsequent calls succeed on the fresh session
+- **Forgotten session** — When a streamable-HTTP server no longer knows the session (it answers HTTP 404 to a request that carried the session id), the session is rebuilt through the same reconnect path as soon as the call or resource read that request belonged to fails. A refused tool call is reported to the model as refused, with no result and nothing replayed behind its back, so the model can simply call it again
 - **Proxy stability** — The tool objects held by the agent remain identical across reconnects, preserving prompt prefix cache hits
 
 ### Transport-Aware Keepalive
@@ -279,7 +280,7 @@ Remote transports (SSE, streamable HTTP) sit behind load balancers and NAT that 
 
 ### Connection Pool
 
-- **Singleton per server** — One warm connection per config-hash prevents resource leaks
+- **One connection per setup** — One warm connection per distinct server setup (endpoint or launch command, headers, tool filters, keepalive interval, timeouts, output limit, TLS material and the agent whose credentials it presents) prevents resource leaks; chats with the same setup share it
 - **Loop-aware** — Connections rebuild automatically on event-loop change
 - **TTL recycling** — Long-idle connections are closed and recreated on demand
 - **Last-resort rebuild** — The pool only rebuilds a connection when the actor's internal reconnect budget is fully exhausted
@@ -590,7 +591,7 @@ When an MCP server's OAuth token expires (common with GitHub, Linear, Notion, Sl
 1. **Instant detection** — When a tool call receives an HTTP 401 from the MCP server, the error is caught immediately (no need to exhaust reconnect retries first)
 2. **User notification** — A toast appears: **"{server} requires re-authorization"** with a one-click **"Reauthorize"** button
 3. **One-click fix** — Click the button to jump directly to **Settings → Extensions** where you can re-authorize with OAuth
-4. **Token hot-update** — After re-authorization, active sessions automatically pick up the fresh token via the connection pool — no page reload or session rebuild needed. The very next tool call uses the new credentials
+4. **Token hot-update** — After re-authorization, the connection pool reconnects the server's active sessions on its own once their queued calls finish — no page reload or manual reconnect needed. The next tool call after that uses the new credentials
 
 ## Enterprise Private MCP Tunnel (Cloud Only)
 
