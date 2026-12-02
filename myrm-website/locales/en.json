@@ -163,7 +163,7 @@
         },
         "data": {
           "question": "Where is my data stored?",
-          "answer": "Your workspace data stays in an isolated environment under your control — persistent memory, files, and sessions are not shared with other users. In Settings → Security Policy, the **Data Flow & Privacy Disclosure** panel shows a live map of what stays local vs what egresses to third parties (LLM providers, MCP, connectors, channels) based on your current configuration — not a static vendor list. You can download a compliance export (API keys redacted) in one click. See our Privacy Policy for details."
+          "answer": "Your workspace data stays in an isolated environment under your control — persistent memory, files, and sessions are not shared with other users. Standalone local and Tauri desktop builds emit zero default-on product usage telemetry to vendor servers and never scan what other AI tools you run locally. In Settings → Security Policy, the **Data Flow & Privacy Disclosure** panel shows a live map of what stays local vs what egresses to third parties (LLM providers, MCP, connectors, channels) based on your current configuration — not a static vendor list. You can download a compliance export (API keys redacted) in one click. See our Privacy Policy for details."
         },
         "embedWindow": {
           "question": "How is retrieval quality guaranteed for long or multi-language documents?",
