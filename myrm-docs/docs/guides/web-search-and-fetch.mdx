@@ -225,13 +225,13 @@ A site on your blocklist (**Settings → Security**, or per agent under **Agent 
 
 ### Links You @-Mention
 
-Write `@url:https://…` in a message and the agent is told which page you mean and is pointed at `web_fetch`; the page is not read while your message is built. It is read afterwards by the same guarded tool as any other page, so your site blocklist applies and the page text arrives marked as untrusted content instead of sitting inside your own message. An agent that has `web_fetch` turned off gets a reference saying the page was not read, so it tells you so instead of answering as if it had read it.
+Write `@url:https://…` in a message and the agent is told which page you mean and is pointed at `web_fetch`; the page is not read while your message is built. It is read afterwards by the same guarded tool as any other page, so your site blocklist applies and the page text arrives marked as untrusted content instead of sitting inside your own message. An agent that has `web_fetch` turned off gets a reference saying the page was not read and is told to say so rather than answer as if it had read it.
 
 ### Content Cleaning
 
 Before text enters the Agent context:
 
-1. **DOM pruning** — removes nav, ads, footer, sidebar, and multi-language switcher link walls (preserving translation-index pages), using iterative traversal so deeply nested pages never hit recursion limits; a page that shows plenty of text but is mostly links (a directory, an index or a front page) and that pruning would leave nearly empty is delivered whole, so it is never mistaken for an empty shell
+1. **DOM pruning** — removes nav, ads, footer, sidebar, and multi-language switcher link walls (preserving translation-index pages), using iterative traversal so deeply nested pages never hit recursion limits; a page that shows plenty of text but is mostly links (a directory, an index or a front page) and that pruning would leave nearly empty is delivered whole, so it is not mistaken for an empty shell
 2. **HTML → Markdown** — runs off the main event loop on a dedicated conversion thread, fails closed on conversion errors (never leaking error text as page content), and reuses raw Markdown for long L1 static pages
 3. **Full-content delivery** — pages share one character budget and long pages are cut head and tail; the complete text is saved so the omitted parts can be read back by line range, and a page whose source hit the fetch size limit is named at the end of the result
 4. **Binary routing** — PDFs parsed separately (no garbled HTML)
