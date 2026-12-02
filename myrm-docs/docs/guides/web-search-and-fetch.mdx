@@ -240,6 +240,8 @@ Before text enters the Agent context:
 
 ### Caching
 
+The caching below spans calls only in cloud-hosted deployments. The desktop app, the CLI and self-hosted Docker Compose installs start every call with an empty cache, and so does any call made with a site blocklist or with **Fetch Raw Webpage** switched on: there, the same page read in two calls is downloaded twice.
+
 - Request coalescing (concurrent same-URL = one fetch)
 - 15-minute freshness window (expired entries synchronously revalidate or refetch; `Cache-Control: no-store` responses are never cached)
 - ETag / Last-Modified conditional requests
