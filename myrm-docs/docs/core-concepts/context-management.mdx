@@ -330,14 +330,18 @@ In long-running development workflows requiring session rewinding or alternative
 
 2. **Atomic Writes & Deletion Guard**:
    - The todo list is written with crash-safe atomic writes (`atomic_write`), never overwritten in place.
-   - After every tree mutation — rewind, retry, regenerate, undo, truncate, sibling switch — the server runs `sync_workspace_todos_for_active_branch` on the chat's todo file. It deletes the file only when no messages remain; otherwise it leaves the file untouched.
+   - After every tree mutation — rewind, retry, regenerate, undo, truncate, sibling switch — the server runs `sync_workspace_todos_for_active_branch` on the chat's todo file, so the file matches the branch you are now on (see "The Plan Follows the Branch" below).
 
 3. **Multi-Scale Turn Timeline Rail & Instant UI Feedback**:
    - The WebUI features an integrated `TurnTimelineRail` with hover preview cards and Alt+↑/↓ keyboard turn jumping for navigating long sessions.
 
-### Known Boundary: the Plan Does Not Follow the Branch
+### The Plan Follows the Branch
 
-Each chat keeps one plan, in its own todo file; the plan is not stored with the messages. After an undo, a retry or a switch to another version of an answer, the plan stays as the agent last wrote it — it is not rolled back to the plan of the version you return to.
+The plan an agent writes with `todo_write` is saved with the assistant message of the turn that wrote it, as the turn left it, so it is part of the history it belongs to. After an undo, a retry, a regeneration, a switch to another version of an answer, a truncation or a rewind, the server rebuilds the chat's todo file from the branch you are on:
+
+- The branch holds a plan: that plan is written to the file, so the plan you see and the plan the agent reads on its next turn are the plan of that branch.
+- The branch held a plan before the change and holds none now, or no messages remain: the file is deleted, so a plan written in a turn you removed does not come back.
+- The chat never had a plan saved with its messages (a chat that came from a chat channel or a scheduled task, or an older chat): the file is left as it is, because it is the only place that plan exists.
 
 ## Session Notes
 
