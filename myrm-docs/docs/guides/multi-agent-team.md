@@ -109,7 +109,7 @@ Tools like BAND put a shared room around local coding agents (Claude Code, Codex
 
 **Where Myrm matches or exceeds**
 
-- **External CLIs join as workers** — Myrm installs and authenticates Claude Code, Codex and other CLIs as external agent backends, then delegates tasks to them with streaming and session resume. You keep the subscriptions you already pay for.
+- **External CLIs join as workers** — on your own machine you sign in to Claude Code, Codex and other CLIs with each one's own official command, and Myrm delegates tasks to them with streaming and session resume; every request they raise still asks you first. You keep the subscriptions you already pay for.
 - **Human approval is a gate, not a chat message** — approval cards, a replay-safe approval journal, and a pre-flight cost estimate before a multi-agent run spends anything.
 - **Completion is verified, not claimed** — a separate verifier inspects the workspace diff; an agent saying "done" is not evidence.
 - **Parallel work is isolated** — per-task git worktrees plus a project-level turn lock, so two agents editing the same repository do not overwrite each other.

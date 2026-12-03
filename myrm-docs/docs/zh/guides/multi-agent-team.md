@@ -59,7 +59,7 @@ Myrm 将后台子代理生命周期与父流解耦：
 
 ### 8. 双轨协作与外部 Agent 调度（ACP 协议集成）
 
-不仅能调度 Myrm 内部智能体，主 Agent 还能一键委派 Codex CLI、Claude Code、Gemini CLI 等外部专业编码工具协同作业：
+不仅能调度 Myrm 内部智能体，主 Agent 还能委派 Codex CLI、Claude Code、Gemini CLI 等外部专业编码工具协同作业：
 
 - **双轨架构与零调用歧义**——内部团队任务图采用专属 `delegate_task_tool`（支持 single、batch、race、council 等编排模式），外部独立编码 Agent 采用专属 `invoke_acp_agent_tool`（基于标准 ACP JSON-RPC 规范）。职责泾渭分明，避免 LLM 工具选取幻觉与 Schema 参数漂移。
 - **动态分层加载与 Token 零闲置**——未配置外部 Agent 时工具完全不注入上下文（0 Token 开销）；配置后挂载至 EXTENDED 扩展层，守护 Prompt Cache 前缀缓存。
@@ -119,7 +119,7 @@ BAND 这类工具的思路是：Claude Code、Codex、Hermes 仍在本地跑，�
 
 **我们不输的地方**
 
-- **外部 CLI 作为执行者接入**：Myrm 支持安装并认证 Claude Code、Codex 等 CLI 作为外部 Agent 后端，支持流式委派与会话续跑。你已有的订阅不浪费。
+- **外部 CLI 作为执行者接入**：在你自己的机器上，用各 CLI 自己的官方命令登录 Claude Code、Codex 等，Myrm 把任务委派给它们，支持流式输出与会话续跑；它们提出的每个请求仍先问你。你已有的订阅不浪费。
 - **审批是门禁，不是聊天消息**：审批卡 + 可重放的审批日志 + 多 Agent 执行前的成本估算，没批准不花钱。
 - **完成要验证，不认自述**：独立验证者看工作区 diff，Agent 说“做完了”不算证据。
 - **并行不打架**：每任务 git worktree 隔离 + 项目级轮次锁，两个 Agent 改同一个仓库不会互相覆盖。
