@@ -168,7 +168,7 @@ export const PERFORMANCE_CLAIM_ALLOWANCES: readonly PerformanceClaimAllowance[] 
   { snippet: 'under a millisecond for a short prompt (about 3 ms for an 8 KB paste on the development machine)', reason: INTENT_ROUTER_MEASURED },
   { snippet: '短提示词耗时远低于 1 毫秒（在开发机上，约 8 KB 的粘贴文本约 3 毫秒）', reason: INTENT_ROUTER_MEASURED },
   { snippet: 'no false positives from "enabled but never used" memory', reason: METRIC_DEFINITION },
-  { snippet: 'a voice turn that runs past ~15 seconds is handed to a background task', reason: VOICE_HANDOFF },
+  { snippet: 'a voice turn in a chat that runs past ~15 seconds is handed to a background task', reason: VOICE_HANDOFF },
   { snippet: '单次语音回合超过约 15 秒会自动移交后台任务继续执行', reason: VOICE_HANDOFF },
   { snippet: 'compile circuit state (~5s)', reason: WIKI_POLL },
   { snippet: 'compile 熔断状态（约 5s）', reason: WIKI_POLL },
