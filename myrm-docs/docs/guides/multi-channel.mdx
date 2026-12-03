@@ -238,12 +238,12 @@ Each channel has its own `RenderStyle` configuration controlling what content th
 | `reasoning_display` | OFF / COLLAPSED / INLINE | OFF (WeChat, WeCom, WhatsApp) or COLLAPSED (Telegram) |
 | `tool_summary_display` | OFF / COMPACT / DETAILED | OFF (WeChat, WeCom, WhatsApp) or COMPACT (Feishu, DingTalk) |
 
-With defaults, IM users only receive **progress labels, final results, and decision prompts** — no tool call parameters, reasoning tokens, or thinking tags. The `strip_thinking_tags()` function provides an additional safety net that removes any LLM thinking blocks that leak through.
+With defaults, IM users only receive **progress labels, final results, and decision prompts** — no full tool call parameters, reasoning tokens, or thinking tags. The `strip_thinking_tags()` function provides an additional safety net that removes any LLM thinking blocks that leak through.
 
-Progress labels are enriched with **input summaries** so you see exactly what the agent is doing:
+Progress labels are enriched with **input summaries**, a one-line digest of the call's main input (search query, URL, file path, code, skill name or text) cut at 80 characters, so you see what the agent is doing:
 
-- `🔍 Searching: AI coding tools 2025` (not just "Searching the web...")
-- `📄 Reading: config/settings.yaml` (not just "Reading file...")
+- `🔍 Searching the web: AI coding tools 2025` (not just "Searching the web...")
+- `📄 Reading file: config/settings.yaml` (not just "Reading file...")
 - `⏳ **notion_query** — Search meeting notes` (custom MCP tools get automatic coverage)
 
 All tools are covered — registered tools show their specific operation, and unregistered tools (including any MCP server you configure) get a generic fallback with input extraction. Updates are throttled (2s minimum interval) to avoid API rate limits.
