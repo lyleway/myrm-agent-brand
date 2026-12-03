@@ -229,7 +229,7 @@ Beyond MCP, Myrm can turn **any OpenAPI / Swagger specification** into callable 
 
 Migrating from CLI/curl workflows: the agent understands your REST API's parameters without handwritten tool definitions, weak models that stringify big numbers no longer cause 400s or precision loss, and schema-aware routing keeps every request on-contract. The token you connected goes only to the hosts it was registered for, whatever a spec or a model argument says, and a payment, order or transfer is not repeated by a network hiccup.
 
-What this does not cover: only OAuth tokens connected in Myrm are bound to hosts. An API key, Bearer or Basic credential set on the service itself travels with the service address and has no host list, and a request made by a command or script the agent runs does not pass through the bridge. A write that meets a momentary 5xx comes back as an error, and you or the model send it again.
+What this does not cover: only OAuth tokens connected in Myrm are bound to hosts. An API key, Bearer or Basic credential set on the service itself travels with the service address and has no host list, and a request that a command or script makes with its own HTTP client (`curl`, for example) does not pass through the bridge. A script that calls the service through its generated endpoint tools is covered like any other call. A write that meets a momentary 5xx comes back as an error, and you or the model send it again.
 
 ## Connection Management
 
