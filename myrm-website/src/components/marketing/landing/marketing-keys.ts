@@ -135,6 +135,7 @@ export const COMPARE_ROW_KEYS = [
   'toolOutputIntelligence',
   'pixelDiff',
   'toolSecurity',
+  'privateKeyMasking',
   'approvalNoteToModel',
   'approvalEditArgs',
   'approvalDiffRollback',
@@ -231,7 +232,7 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'agentPluginMemory',
     'memoryEvolutionAudit',
   ],
-  security: ['groundedClaims', 'sandbox', 'securityLayers', 'toolSecurity', 'approvalNoteToModel', 'approvalEditArgs', 'approvalDiffRollback', 'skillEffectAttribution', 'skillPermissionGate', 'credentialVault', 'groupAccountSafety', 'channelSendOnRequest', 'fileEditSafety', 'privacySafeShare', 'shareLink', 'cascadeDeletion', 'toolIntegration', 'toolProfileSsot', 'unifiedToolGateway', 'publishComplianceGate', 'approvalPayloadAudit', 'browserSiteLimits', 'outsideFolderAccess'],
+  security: ['groundedClaims', 'sandbox', 'securityLayers', 'toolSecurity', 'privateKeyMasking', 'approvalNoteToModel', 'approvalEditArgs', 'approvalDiffRollback', 'skillEffectAttribution', 'skillPermissionGate', 'credentialVault', 'groupAccountSafety', 'channelSendOnRequest', 'fileEditSafety', 'privacySafeShare', 'shareLink', 'cascadeDeletion', 'toolIntegration', 'toolProfileSsot', 'unifiedToolGateway', 'publishComplianceGate', 'approvalPayloadAudit', 'browserSiteLimits', 'outsideFolderAccess'],
   automation: [
     'subAgent',
     'kanbanUI',

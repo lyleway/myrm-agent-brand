@@ -778,6 +778,18 @@ For enterprise environments requiring centralized secret management without expo
 - SSH private keys
 - Entropy-based detection for unknown credential formats
 
+### Private Keys in Command Output and File Views
+
+When a command prints a private key, or a file view shows one, the key is masked before the model reads it, so the model has nothing to repeat. The mask runs on all three paths to the model: a command's stdout and stderr, the bash tool's result and each page the file tools return. It is always on; no setting turns it off.
+
+It recognizes a whole PEM or PGP block (any length), the first lines of a key (`head -n 5 id_rsa`), the last lines when the `END` marker has its own line, a block with no `END` marker, PuTTY `.ppk` files, age keys, and the base64 key in a kubeconfig `client-key-data`. The key body becomes `...redacted...`; the `BEGIN` and `END` lines stay, so you can see what was there.
+
+Long command output keeps its head and tail only. When the cut falls inside a key, the key is closed at the cut, so the truncation notice, the end of the output and the exit code stay readable instead of being masked along with the key.
+
+<Note>
+**Limits:** This is pattern matching on the markers a key carries, checked on synthetic keys and not on a measured sample of real files. It does not mask a key body whose `BEGIN` and `END` markers were both cut away, the lines above an `END` marker that shares its line with other text, or a JSON Web Key's private fields; a lone `BEGIN` line also masks the prose after it; and a reply is masked only once it is finished, not while it streams. This describes the open-source `main` branch as of 2026-12-04; an installer or image published before 2026-12-02 does not have all of it.
+</Note>
+
 ### PII Redaction & Privacy-Aware Routing
 
 Myrm provides 8-layer PII defense with 57+ detection capabilities:
