@@ -75,13 +75,13 @@ When the model calls a tool, the app forwards the call to the server. Background
 
 Voice is another way into the same agent:
 
-- **Same chat, same agent**: in Audio Only and Agent Bridge modes a voice session is bound to a chat and runs with that chat's agent profile, so speaking and typing use the same tools, skills, MCP servers and security settings.
-- **Long turns keep going after you stop talking**: in Agent Bridge mode, a voice turn that runs past ~15 seconds is handed to a background task instead of being cut off, and the result comes back to the same chat.
+- **Same chat, same agent**: in Audio Only and Agent Bridge modes a voice session opened in a chat is bound to that chat and runs with that chat's agent profile, so speaking and typing use the same tools, skills, MCP servers and security settings.
+- **Long turns keep going after you stop talking**: in Agent Bridge mode, a voice turn in a chat that runs past ~15 seconds is handed to a background task instead of being cut off, and the result comes back to the same chat. A session opened where no chat exists yet has no chat to report to, so it keeps working on the turn and answers when it is done.
 - **Results land in the chat**: the finished work is posted to the chat it came from (see Background Task Completion Announcement for what is read out).
 
 ### Voice Background Tasks
 
-Work that takes a while can be handed off during a voice conversation, for example "research XXX for me". In Realtime and Gemini Live modes the model starts, checks, cancels and steers background tasks with tools; in Agent Bridge mode a turn that outlasts 15 seconds moves to the background by itself:
+Work that takes a while can be handed off during a voice conversation, for example "research XXX for me". In Realtime and Gemini Live modes the model starts, checks, cancels and steers background tasks with tools; in Agent Bridge mode a turn in a chat that outlasts 15 seconds moves to the background by itself:
 
 - **Panel visibility**: Dispatched tasks appear in the Background Tasks panel, where each one can be cancelled or steered
 - **Durable persistence**: Tasks are stored as Kanban tasks, which gives them persistence, restart recovery and stuck-task detection
