@@ -534,9 +534,9 @@ When the agent works on a complex task for an extended period without sending an
 
 1. A parallel background monitor tracks the time since the last activity (message sent, progress update, etc.)
 2. After 2 minutes of silence, a heartbeat message is sent to the originating IM channel
-3. On subsequent heartbeats, the **same message is edited in place** with updated elapsed time, step count, and stage — no new messages are created
-4. If the channel does not support message editing, only a single message is sent (no spam)
-5. Up to 3 heartbeat cycles per task
+3. On later heartbeats, the **same message is edited in place** with updated elapsed time, step count, and stage; if the platform refuses an edit (for example, the message is too old), that heartbeat arrives as a new message instead
+4. If the channel cannot edit messages, only the first heartbeat is sent (no spam)
+5. Up to 3 heartbeats per task, edits included
 6. Uses NORMAL priority — the heartbeat arrives silently without triggering a push notification on your phone
 
 ### Example Message
@@ -553,22 +553,26 @@ Unlike simple interval timers, the monitor **resets whenever the agent produces 
 
 ### Channel-Aware Adaptation
 
-The heartbeat automatically detects whether the channel supports message editing (`ChannelCapabilities.edit`). Channels like Telegram and Discord support edit-in-place; channels that don't will receive a single heartbeat message and no further updates to avoid spam.
+The heartbeat automatically detects whether the channel supports message editing (`ChannelCapabilities.edit`). Channels like Telegram and Discord support edit-in-place; a channel that cannot edit receives the first heartbeat and no further updates, to avoid spam.
 
-If an edit operation fails (e.g., message too old to edit), the system gracefully falls back to sending a new message.
+A heartbeat can be edited only if the channel reports the id of the message it sent. A channel that reports none receives each heartbeat as its own message, still at most 3 per task.
+
+If an edit fails (for example, the message is too old to edit), the system falls back to sending a new message.
+
+> **Cloud-hosted service**: the heartbeat edits Telegram, Slack, Feishu and Discord messages through the cloud service. Whether each platform accepts those edits has not been verified end to end there; a refused edit arrives as a new message instead.
 
 ### Details
 
 | Aspect | Behavior |
 |--------|----------|
-| Silence threshold | 120 seconds (configurable via `_SILENCE_REASSURANCE_THRESHOLD`) |
-| Max heartbeats | 3 per task (configurable via `_MAX_REASSURANCE_COUNT`) |
-| Update mode | Edit-in-place (falls back to single send for channels without edit support) |
+| Silence threshold | 120 seconds (fixed) |
+| Max heartbeats | 3 per task (fixed) |
+| Update mode | Edit-in-place; a refused edit becomes a new message; a channel that cannot edit gets the first heartbeat only |
 | Priority | NORMAL — silent delivery, no push notification |
 | Language | Fully internationalized (English and Simplified Chinese — extensible via `.ftl` files) |
 | Typing indicator | Runs in parallel — "Typing..." keeps showing during the silence window |
 | Prompt cache | Zero impact — heartbeat is outbound-only, never modifies the system prompt |
-| Error handling | Send/edit failures are logged silently; the main task is never interrupted |
+| Error handling | An error while sending or editing is logged and never shown in the chat; the main task is never interrupted |
 
 ## In-Chat Agent Switching
 
