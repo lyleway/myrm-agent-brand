@@ -537,7 +537,7 @@ When the agent works on a complex task for an extended period without sending an
 3. On later heartbeats, the **same message is edited in place** with updated elapsed time, step count, and stage; if the platform refuses an edit (for example, the message is too old), that heartbeat arrives as a new message instead
 4. If the channel cannot edit messages, only the first heartbeat is sent (no spam)
 5. Up to 3 heartbeats per task, edits included
-6. Uses NORMAL priority — the heartbeat arrives silently without triggering a push notification on your phone
+6. Uses NORMAL priority. Only a Telegram bot you run yourself, in its default notification mode, sends the heartbeat without a push notification; on every other channel the platform's own notification rules decide whether it rings
 
 ### Example Message
 
@@ -559,7 +559,7 @@ A heartbeat can be edited only if the channel reports the id of the message it s
 
 If an edit fails (for example, the message is too old to edit), the system falls back to sending a new message.
 
-> **Cloud-hosted service**: the heartbeat edits Telegram, Slack, Feishu and Discord messages through the cloud service. Whether each platform accepts those edits has not been verified end to end there; a refused edit arrives as a new message instead.
+> **Cloud-hosted service**: the heartbeat edits Telegram, Slack, Feishu and Discord messages through the cloud service. Whether each platform accepts those edits has not been verified end to end there; a refused edit arrives as a new message instead. The heartbeat is not marked silent on the cloud service, so each platform's own notification rules decide whether it rings.
 
 ### Details
 
@@ -568,7 +568,7 @@ If an edit fails (for example, the message is too old to edit), the system falls
 | Silence threshold | 120 seconds (fixed) |
 | Max heartbeats | 3 per task (fixed) |
 | Update mode | Edit-in-place; a refused edit becomes a new message; a channel that cannot edit gets the first heartbeat only |
-| Priority | NORMAL — silent delivery, no push notification |
+| Priority | NORMAL — no push notification on a Telegram bot you run yourself in its default notification mode; no other channel marks it silent |
 | Language | Fully internationalized (English and Simplified Chinese — extensible via `.ftl` files) |
 | Typing indicator | Runs in parallel — "Typing..." keeps showing during the silence window |
 | Prompt cache | Zero impact — heartbeat is outbound-only, never modifies the system prompt |
