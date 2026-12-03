@@ -175,13 +175,12 @@ Myrm Desktop 具备智能跨平台分发能力：
 
 ## 远程访问（Mobile Hub）
 
-使用自选穿透工具实现远程访问，并可用手机指挥正在运行的 Agent：
+通过内置 Cloudflare Quick Tunnel、自托管出站中继或自选穿透工具开启远程访问，然后用手机指挥正在运行的 Agent：
 
 1. 进入 **设置 → 系统 → 访问**
 2. 启用 **WebUI 模式**与**密码保护**
-3. 对端口 `3000` 启动穿透（Cloudflare Tunnel、cpolar、NATAPP、frp 等）
-4. 将 **HTTPS** 地址粘贴到 **公网 Ingress** 并执行**连通性测试**
-5. 用手机扫 **Mobile Hub 二维码** — 选择活跃会话进入 **Status Board**（实时进度、审批、steer、停止、**Browser/Desktop Live Preview** — Agent 操作画面实时截图预览，支持全屏放大和浏览器/桌面切换）
+3. 任选一种接入方式：开启内置 **Cloudflare Quick Tunnel**、连接自建的出站中继 `myrm-agent-relay`（电脑无需开放端口），或对端口 `3000` 启动穿透（Cloudflare Named Tunnel、cpolar、NATAPP、frp 等）并将 **HTTPS** 地址粘贴到 **公网 Ingress** 执行**连通性测试**
+4. 用手机扫 **Mobile Hub 二维码** — 选择活跃会话进入 **Status Board**（实时进度、审批、steer、停止、**Browser/Desktop Live Preview** — Agent 操作画面实时截图预览，支持全屏放大和浏览器/桌面切换）
 
 ### 远程派活（Remote Spawn）
 
@@ -206,7 +205,7 @@ Agent 完成任务后，生成的文件（文档、代码、HTML 页面、图片
 
 配对令牌分级：Hub 列表令牌不能直接控制会话；打开会话后才签发绑定 `chat_id` 的控制令牌。详见[隧道指南](/zh/guides/tunnel)。
 
-**诚实说明**：隧道由你自选，Myrm 不托管流量。端到端加密中继（G2）在路线图中 — 当前安全依赖 HTTPS + 分级配对令牌 + 会话绑定。
+**诚实说明**：Myrm 已内置一键 Cloudflare Quick Tunnel，并在仓库中提供可自托管的出站中继 `myrm-agent-relay`（电脑零公网端口开放），但 Myrm 不托管你的中心化流量。Mobile Hub 接口请求与审批已启用 **Noise NK 端到端加密**（`X25519` + `ChaCha20-Poly1305` + `SHA-256`），配对码与电脑公钥随 URL `#` 段后传递（浏览器不会发送给中继服务器），并叠加分级配对令牌、`chat_id` 绑定、TrustZone 权限收紧以及公网/移动配对令牌下的交互式终端拒绝（`app/api/terminal/gate.py` 的 `connection_unavailable`，返回 HTTP 403 / WebSocket 4403）。按住说话的语音输入走独立 WebSocket，暂不支持经中继使用且不在此加密层内；请仅连接你自己运营或完全信任的中继。
 
 ## Agent 干活时你在屏幕上看到什么
 

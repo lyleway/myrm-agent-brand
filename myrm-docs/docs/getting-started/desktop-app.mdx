@@ -187,13 +187,12 @@ Open **Settings → System → About**:
 
 ## Remote Access (Mobile Hub)
 
-Enable remote access with your own tunnel tool, then control running agents from your phone:
+Enable remote access with the built-in Cloudflare Quick Tunnel, your own outbound relay, or a tunnel tool, then control running agents from your phone:
 
 1. Go to **Settings → System → Access**
 2. Enable **WebUI mode** and **password protection**
-3. Start a tunnel (Cloudflare Tunnel, cpolar, NATAPP, frp, etc.) against port `3000`
-4. Paste the **HTTPS** URL into **Public Ingress** and run **Test connectivity**
-5. Scan the **Mobile Hub QR** on your phone — pick an active session to open the **Status Board** (live progress, approvals, steer, **stop with confirmation toast**, **Browser/Desktop Live Preview** — real-time agent screen snapshots with Lightbox zoom and tab switching)
+3. Pick a connection path: start the built-in **Cloudflare Quick Tunnel**, connect your own outbound `myrm-agent-relay` (zero open ports on your computer), or point a tunnel (Cloudflare Named Tunnel, cpolar, NATAPP, frp, etc.) at port `3000` and paste the **HTTPS** URL into **Public Ingress** with **Test connectivity**
+4. Scan the **Mobile Hub QR** on your phone — pick an active session to open the **Status Board** (live progress, approvals, steer, **stop with confirmation toast**, **Browser/Desktop Live Preview** — real-time agent screen snapshots with Lightbox zoom and tab switching)
 
 ### Remote Spawn
 
@@ -218,7 +217,7 @@ All 16 artifact types are supported. No backend changes are needed — the data 
 
 Pair tokens are scoped: the Hub list token cannot control chats until you open a session; control tokens bind to one `chat_id`. See [Tunnel Guide](/guides/tunnel) for detailed configuration.
 
-**Honest note:** You bring the tunnel; Myrm does not host your traffic. End-to-end encrypted relay (G2) is on the roadmap — today, security relies on HTTPS + scoped pair tokens + session binding.
+**Honest note:** You bring the external tunnel or self-host the included `myrm-agent-relay` (or use the built-in one-click Cloudflare Quick Tunnel); Myrm does not host a central traffic relay for you. Mobile Hub API requests and approvals use **Noise NK end-to-end encryption** (`X25519` + `ChaCha20-Poly1305` + `SHA-256`) with your computer key and pairing code kept after `#` (never sent to the relay server), paired with scoped pair tokens, `chat_id` binding, TrustZone restrictions, and interactive shell terminal lock-out (`connection_unavailable` in `app/api/terminal/gate.py`, returning HTTP 403 / WebSocket 4403 on public or mobile-pair connections). Push-to-talk voice uses a separate WebSocket outside this encryption layer and is not supported over the relay yet; point Myrm only at a relay you operate or trust.
 
 ## What You See While Your Agent Works
 
