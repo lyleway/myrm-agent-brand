@@ -90,7 +90,7 @@ Myrm 实现全链路工业级政策阻断自愈闭环：
 | **工具执行** | `ToolError` + `ToolErrorCategory` | `timeout`、`oom`、`not_found`、`sandbox_ro`、`network_blocked`、`permission_denied`、`syntax`、`import`、`output_limit`、`loop_guard`、`circuit_breaker`、`policy_denied`、`user_declined`、`approval_timeout` 等 | 模型收到诊断上下文、`user_hint` 与按优先级排序的 `recovery_suggestions`，再自行决定如何继续 |
 | **交付物未落盘** | `UnwrittenDeliverable` | 只出现在回复里、从未经写工具落盘的大段代码或文档 | 完成守卫扣下该回答，要求模型写入文件或如实说明未完成部分；强制结束时自动将草案保全至 `.myrm/staged_artifacts/`（最多保留 20 份，超出时清理最旧的） |
 
-每个失败步骤展示脱敏后的错误文字与故障侧徽标。步骤带有 `error_category` 时显示本地化徽标（`ToolErrorCategory` 取值，WebUI 中英双语全覆盖）——开启重规划（默认）时，只有守卫拦截与基准拦截会带上；LLM 调用失败另给出本地化诊断，有一键修法时附可点击的 `RecoveryAction` 按钮。跨层同步测试套件确保 harness 枚举与前端 i18n key 永不漂移。
+每个失败步骤展示脱敏后的错误文字，能判定归因时再加故障侧徽标。步骤带有 `error_category` 时显示本地化徽标（`ToolErrorCategory` 取值，WebUI 中英双语全覆盖）——开启重规划（默认）时，只有守卫拦截、基准拦截与被工具调用上限拒绝的调用会带上；没有谁该担责的拒绝（你拒绝了、审批没人答复、本轮工具调用预算用完）按警告色显示且不带故障侧徽标，不会画成工具坏了；LLM 调用失败另给出本地化诊断，有一键修法时附可点击的 `RecoveryAction` 按钮。跨层同步测试套件确保 harness 枚举与前端 i18n key 永不漂移。
 
 ### 交互式恢复按钮
 
