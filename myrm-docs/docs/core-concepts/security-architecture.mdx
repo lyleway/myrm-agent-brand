@@ -787,7 +787,7 @@ It recognizes a whole PEM or PGP block (any length), the first lines of a key (`
 Long command output keeps its head and tail only. When the cut falls inside a key, the key is closed at the cut, so the truncation notice, the end of the output and the exit code stay readable instead of being masked along with the key.
 
 <Note>
-**Limits:** This is pattern matching on the markers a key carries, checked on synthetic keys and not on a measured sample of real files. It does not mask a key body whose `BEGIN` and `END` markers were both cut away, the lines above an `END` marker that shares its line with other text, or a JSON Web Key's private fields; a lone `BEGIN` line also masks the prose after it; and a reply is masked only once it is finished, not while it streams. Results of other tools, such as MCP replies and fetched web pages, were not part of this check. This describes the open-source `main` branch as of 2026-12-04; an installer or image published before 2026-12-02 does not have all of it.
+**Limits:** This is pattern matching on the markers a key carries, checked on synthetic keys and not on a measured sample of real files. It does not mask a key body whose `BEGIN` and `END` markers were both cut away, the lines above an `END` marker that shares its line with other text, or a JSON Web Key's private fields; a lone `BEGIN` line also masks the prose after it; and a reply is masked only once it is finished, not while it streams. The results of MCP calls and fetched web pages were not part of this check. This describes the open-source `main` branch as of 2026-12-04; an installer or image published before 2026-12-02 does not have all of it.
 </Note>
 
 ### PII Redaction & Privacy-Aware Routing
