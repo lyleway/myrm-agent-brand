@@ -853,6 +853,12 @@
           "openclaw": "No: its own --reason is documented as not persisted or forwarded",
           "myrmAgent": "Write a constraint when you approve — \"only staging, not prod\" — and the model actually receives it after the action result. Approve notes ride `guidance`; deny reasons ride `feedback`, so a timer's synthetic \"auto-approved\" line can never be mistaken for your words. Notes are risk-screened and length-bounded before they reach the model."
         },
+        "approvalEditArgs": {
+          "feature": "Fixing a call's arguments at the approval card · change one detail and approve",
+          "hermes": "No edit step found: a prompt is answered once, for the session, always or deny",
+          "openclaw": "No edit step found: a decision is allow once, allow always or deny",
+          "myrmAgent": "The web app's approval card has an Edit view: change one argument (a command, a path, a timeout) and approve, and the call runs with your value instead of a reject-and-ask-again round trip · Only the fields you changed are replaced; every field you leave alone goes back to the tool exactly as the model wrote it, so a masked key on the card never reaches the call · An edited shell command goes through the safety check again · Chat-app approval messages cannot carry an edit, and an edit opens no folder outside the workspace (plain Approve does) · In plain words: fix one detail and approve, without sending the model back to try again"
+        },
         "skillPermissionGate": {
           "feature": "Skill Preflight & Permission Gate · 27-Category / 121-Pattern Scanner + Runtime Boundary",
           "hermes": "skills_guard regex scan of external skills with a trust-aware install policy (builtin, trusted, community, agent-created; safe, caution, dangerous verdicts); community findings block unless forced",
