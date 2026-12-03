@@ -221,10 +221,15 @@ Beyond MCP, Myrm can turn **any OpenAPI / Swagger specification** into callable 
 | **Unified type coercion** | The same production coercion engine as MCP fixes wrong-typed arguments (string numbers → int/float, 1/0 ↔ bool, scalar → array, nested objects) — strict APIs stop returning 400 |
 | **Lossless numerics** | Big integers/IDs/amounts stay exact to the last digit (same Decimal-exact parsing as MCP), so snowflake IDs and financial values never drift |
 | **Exact request routing** | Object/array request bodies are sent as the body itself (not wrapped), query params are compact-JSON serialized, booleans sent lowercase — the wire payload matches the API contract |
+| **Your token goes only where you registered it** | The OAuth token you connected in Myrm is attached to a request only when the service has no authentication of its own, its address is HTTPS and its host is on that token's host list. Google Workspace, xAI, Feishu and DingTalk come with their hosts filled in; a token for any other provider is presented to no host until hosts are declared for it when it is saved. The list takes exact host names and `*.example.com` (subdomains, not `example.com` itself). A provider name that merely appears inside an address no longer matches, and a token never replaces an auth header the service already carries |
+| **A spec key or an argument cannot redirect the request** | A path template that does not start with `/` is refused, so a spec key such as `@evil.example/x` cannot pick the host. Each path value is encoded as a single path segment (`/`, `?`, `#` and `@` are encoded), and an empty value, `.` or `..` is refused. The assembled address must still have the service's own scheme, host and port; if it does not, the call returns an error before anything is sent, so no token leaves either |
+| **A write is not sent twice** | After a 5xx or a dropped connection only `GET`, `HEAD` and `OPTIONS` are retried; `POST`, `PUT`, `PATCH` and `DELETE` are sent once, because such a failure does not tell whether the service already acted. The one resend after a 401 with a renewed token stays for every method, because the service rejected the first copy before acting |
 
 ### Why This Matters
 
-Migrating from CLI/curl workflows: the agent understands your REST API's parameters without handwritten tool definitions, weak models that stringify big numbers no longer cause 400s or precision loss, and schema-aware routing keeps every request on-contract.
+Migrating from CLI/curl workflows: the agent understands your REST API's parameters without handwritten tool definitions, weak models that stringify big numbers no longer cause 400s or precision loss, and schema-aware routing keeps every request on-contract. The token you connected goes only to the hosts it was registered for, whatever a spec or a model argument says, and a payment, order or transfer is not repeated by a network hiccup.
+
+What this does not cover: only OAuth tokens connected in Myrm are bound to hosts. An API key, Bearer or Basic credential set on the service itself travels with the service address and has no host list, and a request made by a command or script the agent runs does not pass through the bridge. A write that meets a momentary 5xx comes back as an error, and you or the model send it again.
 
 ## Connection Management
 
