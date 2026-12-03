@@ -254,8 +254,8 @@ Every MCP tool call is protected by a dual-layer timeout mechanism:
 
 - **SDK layer** — `read_timeout_seconds` is passed to the MCP SDK session, preventing hung responses at the transport level
 - **Wrapper layer** — An independent `asyncio.timeout` wraps the entire execution (including response normalization), catching tools that stall after transport confirms receipt
-- **Per-server configurable** — Each server can set its own `connect_timeout` (default 15s) and `execute_timeout` (default 120s, max 600s)
-- **Graceful degradation** — On timeout, a descriptive error string is returned to the LLM (not an exception), allowing the agent to decide next steps
+- **Per-server configurable** — Each server can set its own `connect_timeout` (default 15s) and `execute_timeout` (default 120s, can be set up to 600s). A tool call the agent makes directly also meets the tool executor's own limit of 120 seconds (a tool that takes an integer `timeout` argument raises it to that value, up to 600 seconds): when it expires, the executor starts the call once more, so for other tools a longer `execute_timeout` takes effect only for calls made from scripts
+- **Graceful degradation** — When a timeout expires, a descriptive error string is returned to the LLM (not an exception), allowing the agent to decide next steps
 - **Auto-retry on enumeration** — Tool discovery retries up to 3 times with 300ms backoff on transient failures
 
 ### Error Transparency
