@@ -189,10 +189,10 @@ Myrm **三层**架构确保输出既干净又格式正确：
 
 | 控制项 | 选项 | 默认值 |
 |---------|---------|---------|
-| `reasoning_display` | OFF / COLLAPSED / INLINE | OFF（微信、企微、WhatsApp）或 COLLAPSED（Telegram） |
+| `reasoning_display` | OFF / COLLAPSED / INLINE | OFF（微信、企微、WhatsApp）、COLLAPSED（Telegram、Discord）或 INLINE（OneBot） |
 | `tool_summary_display` | OFF / COMPACT / DETAILED | OFF（微信、企微、WhatsApp）或 COMPACT（飞书、钉钉） |
 
-默认配置下，IM 用户只收到**进度标签、最终结果和决策提示** — 看不到完整的 tool 调用参数、reasoning token 或 thinking 标签。`strip_thinking_tags()` 函数提供额外安全网，清除任何可能泄露的 LLM 思考块。
+默认配置下，IM 用户收到**进度标签、最终结果和决策提示**。推理过程和工具摘要只在默认开启它们的渠道才加到最终消息里（见上表）：Telegram、Discord 以 COLLAPSED 模式把推理放在回答上方（OneBot 为 INLINE 内联），Telegram、Slack、Discord、飞书、钉钉等渠道在回答下方加一行工具摘要，例如 `🔍 Searching the web: AI 编程工具 2025 → 📄 Reading file: config/settings.yaml`。`strip_thinking_tags()` 函数会清除泄露到回答正文里的 LLM 思考块。
 
 进度标签会附带**操作内容摘要**：这次调用主要输入（搜索词、网址、文件路径、代码、技能名或文本）的一行摘要，超过 80 个字符截断，让你看到 Agent 在做什么：
 

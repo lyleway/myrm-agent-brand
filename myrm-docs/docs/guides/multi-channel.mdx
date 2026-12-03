@@ -235,10 +235,10 @@ Each channel has its own `RenderStyle` configuration controlling what content th
 
 | Control | Options | Default |
 |---------|---------|---------|
-| `reasoning_display` | OFF / COLLAPSED / INLINE | OFF (WeChat, WeCom, WhatsApp) or COLLAPSED (Telegram) |
+| `reasoning_display` | OFF / COLLAPSED / INLINE | OFF (WeChat, WeCom, WhatsApp), COLLAPSED (Telegram, Discord) or INLINE (OneBot) |
 | `tool_summary_display` | OFF / COMPACT / DETAILED | OFF (WeChat, WeCom, WhatsApp) or COMPACT (Feishu, DingTalk) |
 
-With defaults, IM users only receive **progress labels, final results, and decision prompts** — no full tool call parameters, reasoning tokens, or thinking tags. The `strip_thinking_tags()` function provides an additional safety net that removes any LLM thinking blocks that leak through.
+With defaults, IM users receive **progress labels, final results, and decision prompts**. Reasoning and the tool summary are added to the final message only on channels whose default turns them on (see the table above): Telegram and Discord show the reasoning in COLLAPSED mode above the answer (OneBot shows it INLINE), and Telegram, Slack, Discord, Feishu, DingTalk and others add a one-line tool summary below it, such as `🔍 Searching the web: AI coding tools 2025 → 📄 Reading file: config/settings.yaml`. The `strip_thinking_tags()` function removes any LLM thinking blocks that leak into the answer text.
 
 Progress labels are enriched with **input summaries**, a one-line digest of the call's main input (search query, URL, file path, code, skill name or text) cut at 80 characters, so you see what the agent is doing:
 
