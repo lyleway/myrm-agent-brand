@@ -83,7 +83,7 @@ Voice is another way into the same agent:
 
 Work that takes a while can be handed off during a voice conversation, for example "research XXX for me". In Realtime and Gemini Live modes the model starts, checks, cancels and steers background tasks with tools; in Agent Bridge mode a turn in a chat that outlasts 15 seconds moves to the background by itself:
 
-- **Panel visibility**: Dispatched tasks appear in the Background Tasks panel, where each one can be cancelled or steered
+- **Panel visibility**: Dispatched tasks appear in the Background Tasks panel, where a running one can be cancelled or steered
 - **Durable persistence**: Tasks are stored as Kanban tasks, which gives them persistence, restart recovery and stuck-task detection
 - **Completion notice**: When a task ends, a notice is posted to the chat it came from
 - **Language**: in Agent Bridge mode the spoken hints and the notices of a handed-off task are in Chinese when the speech-recognition language is Chinese and in English otherwise. So is the reason a blocked task stopped when the system itself recorded it (a step that needs approval, a step only you can approve, a login or captcha in the browser, an external agent that cannot go on, a failed merge of a dependency, a working folder that is too broad); a reason the agent or you wrote is shown as written
