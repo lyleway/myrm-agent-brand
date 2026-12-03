@@ -535,7 +535,7 @@ When the agent works on a complex task for an extended period without sending an
 1. A parallel background monitor tracks the time since the last activity (message sent, progress update, etc.)
 2. After 2 minutes of silence, a heartbeat message is sent to the originating IM channel
 3. On later heartbeats, the **same message is edited in place** with updated elapsed time, step count, and stage; if the platform refuses an edit (for example, the message is too old), that heartbeat arrives as a new message instead
-4. If the channel cannot edit messages, only the first heartbeat is sent (no spam)
+4. If the channel cannot edit messages, only the first heartbeat is sent (no spam), provided the channel reports the id of the message it sent
 5. Up to 3 heartbeats per task, edits included
 6. Uses NORMAL priority. Only a Telegram bot you run yourself, in its default notification mode, sends the heartbeat without a push notification; on every other channel the platform's own notification rules decide whether it rings
 
@@ -553,7 +553,7 @@ Unlike simple interval timers, the monitor **resets whenever the agent produces 
 
 ### Channel-Aware Adaptation
 
-The heartbeat automatically detects whether the channel supports message editing (`ChannelCapabilities.edit`). Channels like Telegram and Discord support edit-in-place; a channel that cannot edit receives the first heartbeat and no further updates, to avoid spam.
+The heartbeat automatically detects whether the channel supports message editing (`ChannelCapabilities.edit`). Channels like Telegram and Discord support edit-in-place; a channel that cannot edit receives the first heartbeat and no further updates, to avoid spam, provided it reports the id of the message it sent (see below).
 
 A heartbeat can be edited only if the channel reports the id of the message it sent. A channel that reports none receives each heartbeat as its own message, still at most 3 per task.
 
@@ -567,7 +567,7 @@ If an edit fails (for example, the message is too old to edit), the system falls
 |--------|----------|
 | Silence threshold | 120 seconds (fixed) |
 | Max heartbeats | 3 per task (fixed) |
-| Update mode | Edit-in-place; a refused edit becomes a new message; a channel that cannot edit gets the first heartbeat only |
+| Update mode | Edit-in-place; a refused edit becomes a new message; a channel that cannot edit gets the first heartbeat only, provided it reports the sent message's id |
 | Priority | NORMAL — no push notification on a Telegram bot you run yourself in its default notification mode; no other channel marks it silent |
 | Language | Fully internationalized (English and Simplified Chinese — extensible via `.ftl` files) |
 | Typing indicator | Runs in parallel — "Typing..." keeps showing during the silence window |
