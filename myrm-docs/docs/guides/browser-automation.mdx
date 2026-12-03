@@ -284,34 +284,13 @@ The agent can also switch policy at runtime using the `dialog_policy` action in 
 
 ### How It Works
 
-- In **Smart** mode (default), your agent never gets stuck on cookie banners or info alerts.
+- In **Smart** mode (default), your agent never gets stuck on an `alert`, a `confirm` or a `prompt`.
 - In **Wait for Agent** mode, the dialog content appears in the next browser snapshot, giving the AI full context to decide. If the agent doesn't respond within the timeout, a safe fallback fires automatically.
 - Dialog history is always visible to the agent — it knows what popups were handled and how.
 
-## Cookie Consent Auto-Dismissal
+## Cookie Banners
 
-Every website in Europe (and increasingly worldwide) shows GDPR/CCPA cookie banners. Without automation, your agent wastes an LLM call on every page just to click "Accept All."
-
-Myrm's **ConsentDismisser** runs automatically after every page navigation — zero configuration needed:
-
-1. **75+ CMP-specific selectors** — OneTrust, Cookiebot, Didomi, Quantcast, and dozens more, ordered by market share.
-2. **Generic attribute matching** — Catches custom consent implementations using `accept`, `agree`, `allow` patterns.
-3. **Multilingual text matching** — Accept buttons in 14 languages: English, German, French, Spanish, Italian, Dutch, Portuguese, Chinese, Japanese, Korean, Polish, Swedish, Danish, Norwegian.
-4. **Shadow DOM penetration** — Usercentrics, Axeptio, and other Shadow DOM CMPs.
-5. **CMP JavaScript APIs** — Direct API calls to Didomi, Cookiebot, Osano, and Klaro for guaranteed dismissal.
-6. **Container force-removal** — Last resort: removes 55+ known CMP containers and iframes when all click attempts fail.
-7. **Scroll restoration** — Removes CMP body scroll locks and CMP-specific CSS classes.
-
-### Real-World Impact
-
-- **Zero LLM cost** per page
-- Saves 1 LLM roundtrip per page navigation on EU/CCPA sites
-- 100-page crawl: saves about 100 LLM calls
-- Agent sees a clean page snapshot — no cookie banner clutter
-
-### Configuration
-
-Auto-dismiss is **enabled by default**, and the agent settings have no switch for it. When you embed the harness as an SDK, pass `auto_dismiss_consent=False` to `BrowserSession` to turn it off.
+A cookie banner is an ordinary element of the page, not a JavaScript dialog, so the dialog policy does not handle it. It appears in the page snapshot like any other element, and the agent accepts or rejects it by clicking, or leaves it alone, as it does with everything else on the page. Myrm never accepts a banner or removes one from the page on its own: what you consent to on a site follows from the agent's task, and the page the agent reads is the page the site serves.
 
 ## Credential Vault (Login Without Leaking Passwords)
 

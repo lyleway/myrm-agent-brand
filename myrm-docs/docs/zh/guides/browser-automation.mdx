@@ -318,34 +318,13 @@ JavaScript 弹窗（`alert`、`confirm`、`prompt`、`beforeunload`）若不处�
 
 ### 工作原理
 
-- **智能模式**（默认）：Agent 不会被 Cookie 横幅或提示性弹窗卡住。
+- **智能模式**（默认）：Agent 不会被 `alert`、`confirm`、`prompt` 弹窗卡住。
 - **等待 Agent 模式**：弹窗内容会出现在下一次浏览器快照中，AI 拥有完整上下文来决策。超时后自动安全回退。
 - 弹窗历史始终对 Agent 可见——它知道处理了哪些弹窗以及如何处理的。
 
-## Cookie 同意弹窗自动消除
+## Cookie 横幅
 
-全球所有网站（尤其欧洲 GDPR/CCPA 合规网站）都会显示 Cookie 同意横幅。如果不自动化处理，Agent 每访问一个页面都要浪费一次 LLM 调用来点击"全部接受"。
-
-Myrm 的 **ConsentDismisser** 在每次页面导航后自动运行——零配置：
-
-1. **75+ CMP 专用选择器** — OneTrust、Cookiebot、Didomi、Quantcast 等数十个主流 CMP，按市场份额排序。
-2. **泛用属性匹配** — 通过 `accept`、`agree`、`allow` 等模式捕获自定义同意实现。
-3. **14 种语言文本匹配** — 英语、德语、法语、西班牙语、意大利语、荷兰语、葡萄牙语、中文、日语、韩语、波兰语、瑞典语、丹麦/挪威语。
-4. **Shadow DOM 穿透** — Usercentrics、Axeptio 等使用 Shadow DOM 的 CMP。
-5. **CMP JavaScript API** — 直接调用 Didomi、Cookiebot、Osano、Klaro 的 JS API 确保消除。
-6. **容器强制移除** — 最后手段：当所有点击尝试失败后，移除 55+ 已知 CMP 容器和 iframe。
-7. **滚动恢复** — 移除 CMP 设置的 body 滚动锁定和 CMP 专用 CSS 类。
-
-### 实际效果
-
-- 每页**零 LLM 成本**
-- 每次导航到 EU/CCPA 网站节省 1 次 LLM 调用
-- 100 页爬取：节省约 100 次 LLM 调用
-- Agent 看到干净的页面快照——没有 Cookie 横幅干扰
-
-### 配置
-
-默认**自动启用**，智能体设置里没有对应的开关。把 harness 作为 SDK 嵌入使用时，创建 `BrowserSession` 时传入 `auto_dismiss_consent=False` 即可关闭。
+Cookie 横幅是页面上的普通元素，不是 JavaScript 弹窗，弹窗策略不处理它。它和页面上其他元素一样出现在页面快照里，Agent 像处理页面上的其他内容那样处理它：点击接受或拒绝，或者置之不理。Myrm 不会自己接受横幅，也不会把横幅从页面上移除：你在站点上同意什么由 Agent 的任务决定，Agent 读到的页面就是站点提供的页面。
 
 ## 凭证库（登录而不泄露密码）
 
