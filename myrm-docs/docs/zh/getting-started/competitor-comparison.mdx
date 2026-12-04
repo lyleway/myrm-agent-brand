@@ -146,6 +146,8 @@ OpenClaw 这个补丁版全部在修升级失败：回滚保留本地改动、�
 
 闭源 Personal Agent（Meta Muse、Today、xAI GrokBot、Instinct、OpenAI Dots）把「情感化打磨」和「零配置上手」做到了很高水平；Myrm 侧重的是**所有权、控制力与可扩展性**。我们诚实说明：如果你今天只想要最成熟的消费级陪伴体验，Muse/Today 在 3D 形象、安静回复、消息回应、称呼仪式、单助手呈现上更成熟；这些细节已进入路线图，未交付前不对外宣称已支持。
 
+价格也不是分水岭：截至 2026 年 12 月，Muse 有免费档，付费档为每月 $20 与 $100；OpenAI Dots 已包含在 ChatGPT Plus（每月 $20）里（均来自厂商官方页面）。真正的区别在于密钥、记忆与审计记录握在谁手里。
+
 | 维度 | Myrm Agent |
 |---|---|
 | **源码与托管** | WebUI、API 服务端、Tauri 桌面端与 harness 均为 MIT 开源，可本地/私有部署 |
@@ -238,6 +240,7 @@ Myrm 把渠道当产品能力，而不是桥：
 | **纯编码深度** | Claude Code、Codex、终端优先的 Agent | 如果你的工作 90% 是在 IDE 里改代码，先从它们开始。Myrm 是围绕工作的空间——记忆、文件、浏览器、Office、渠道、审批——不是「每个编码基准都更强」的承诺。 |
 | **类型精确的代码导航** | DeepSeek-Harness（`lsp` 工具）、OpenCode（文档记载的实验性 `lsp` 工具） | 语言服务器解析类型，装了服务器的语言都能覆盖。Myrm 没有内置的代码导航工具：靠 grep 与 glob 检索，需要符号与调用路径查询时，接入集成目录里的代码图谱 MCP 服务。需要跨多种语言的精确引用时，先用它们的语言服务器工具。 |
 | **从 Git worktree 或仓库开始任务** | OpenClaw、OpenCode、Codex | 它们可以把任务放进隔离的 Git worktree：OpenClaw、OpenCode 在新会话界面里选，Codex 用命令行选项 `--worktree`；OpenClaw 还能从粘贴的仓库地址开始。Myrm 在输入框下方只提供一行工作目录（选与不选都不拦输入，目录对第一条消息就生效）；这一步没有 worktree 或仓库目的地。 |
+| **发信的审批门槛** | Muse | Muse 把购买与发送邮件归为敏感写操作：每次都要你批准，永远不能设为「始终允许」（其连接器指南，2026-12 核对）。Myrm 默认会先问你，但你授予过的「始终允许」或 YOLO 模式能放行自带邮箱技能的发信，因为发信尚未列入永不自动放行清单。在此之前，可用两条命令黑名单规则让邮箱保持只读（见[安全架构](/zh/core-concepts/security-architecture)里「让邮箱保持只读」一节）。 |
 | **原生手机应用** | OpenClaw | OpenClaw 提供 macOS、iOS、Android、Windows 与 Linux 原生应用。Myrm 的手机路线是可安装的网页应用（PWA）。 |
 | **应用作为独立进程，以及带服务端的工件** | Claude、OpenCode、OpenClaw、Pi | Claude 的应用是独立进程，有自己的 Dock 图标与启动器；Myrm 的应用是 Myrm 进程里的窗口，Dock 与 Cmd+Tab 只显示 Myrm；Myrm 的启动器入口与每个应用的菜单栏图标是进入这个进程的入口，不是取代它。OpenCode 的工件 schema 列有服务端代码与数据库能力并发布到 URL，OpenClaw 的 Portals 代理真实的开发服务器，Pi 把页面状态与 Agent 双向共享；Myrm 的应用是没有自带服务端的前端页面，也没有把状态或选区回传给 Agent 的通道。 |
 | **能自己挑收件人、中途不用问人的智能体** | OpenClaw | 截至 2026-11-26（读源码，没有运行）：OpenClaw 内置的 `message` 工具由模型在每次调用里指定任意目标；我们在它的工具代码里没有找到目的地名单，也没有找到批准请求，配置开关可以把范围收窄到当前会话。Myrm 要你先列出目的地，聊天里每次发送前先问你，只有打开「外部工具」的定时任务才能不经询问发送，且只发给列出的目的地。如果你要的是自己挑收件人、从不停下来问的智能体，先从 OpenClaw 开始。 |

@@ -1098,6 +1098,17 @@ The command denylist operates at **Layer 2a.5** in the approval pipeline — aft
 
 The **Natural Language Policy Generator** can also produce command denylist and network blocklist rules from plain language descriptions (e.g., "block all force push and database drop commands") — the generated patterns are validated, previewed with human-readable explanations, and applied only after user confirmation.
 
+### Keeping a Mailbox Read-Only
+
+The bundled email skill runs one script, `email_manager.py`, for every action, and sending email is not on the never-auto-approve list that covers payment-like tool calls. It asks first by default, but an "Always allow" you grant or YOLO mode can release a send. To keep a mailbox read-only today, add two rules to the command denylist:
+
+- `*email_manager.py send*`
+- `*email_manager.py reply*`
+
+With these rules, `send` and `reply` are blocked even in YOLO mode, while `check` and the other read actions ask as before.
+
+Two limits to know. The rules match the skill's commands; they are not a mailbox permission, so a credential that can send can still be used by other code you approve. And when you choose "Always allow" on a mail command, the default scope is "Exact Command"; "Similar Commands" (`python3 …/email_manager.py *`) also covers `send` and `reply`, so keep "Exact Command" for this script.
+
 ## Memory Write Trust Isolation
 
 All memory writes pass through a unified security pipeline — even those triggered internally by the AI:

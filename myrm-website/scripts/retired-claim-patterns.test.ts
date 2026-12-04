@@ -243,6 +243,11 @@ describe('retired claim patterns', () => {
     ['Four-tier cognitive hierarchy with an Ebbinghaus decay gate', 'a four-tier memory hierarchy'],
     ['四层认知解耦：工作记忆、因果图谱剪枝与艾宾浩斯衰减闸', 'a four-tier memory hierarchy'],
     ['Export everything as an open `.myrmpkg` bundle', 'the .myrmpkg portable package'],
+    ['How does MyrmAgent differ from $200/mo closed assistants like OpenAI Dots?', 'a $200 or $500 monthly price'],
+    ['不搞闭源大厂锁在 $200/$500 每月天价门票的阶梯', 'a $200 or $500 monthly price'],
+    ['a cheap model (saving $200+/month)', 'a $200 or $500 monthly price'],
+    ['everything a Personal Agent should have without harvesting your private life', 'accusing closed assistants of harvesting private data'],
+    ['没有每月订阅门槛，也不出卖你的个人隐私', 'accusing closed assistants of harvesting private data'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -350,6 +355,9 @@ describe('retired claim patterns', () => {
     'New memories wait for your approval by default; pinned memories are never forgotten automatically',
     'A whole-app backup is one file, checked and previewed before it replaces anything, with an undo',
     'Bring your own keys for 28 built-in providers or any private endpoint',
+    'Muse has a free tier with $20 and $100 plans, and Dots comes with ChatGPT Plus at $20 a month',
+    'Muse 有免费档，付费档为 $20 与 $100；Dots 已包含在 ChatGPT Plus（每月 $20）里',
+    'we do not sell your data, and the data path stays in your own hands',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

@@ -461,6 +461,18 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     reason:
       'there is no .myrmpkg format: the whole-app backup is one file that is checked and previewed before a restore, so describe that instead',
   },
+  {
+    pattern: /\$(?:200|500)\s*\/\s*(?:\$500|mo\b|month)|\$200\+/i,
+    label: 'a $200 or $500 monthly price attributed to closed assistants',
+    reason:
+      'Meta Muse has a free tier with $20 and $100 plans and OpenAI Dots is included in ChatGPT Plus at $20 a month (vendor pages, checked 2026-12-04), so price is not the difference: quote the competitor plan with its date, or compare ownership and data path instead',
+  },
+  {
+    pattern: /harvest(?:ing)?\s+your\s+private\s+life|出卖你的个人隐私/i,
+    label: 'accusing closed assistants of harvesting private data',
+    reason:
+      'Meta states that Muse conversations are not shared with its ad systems, so the data-path difference is who runs the agent and holds the keys, not an accusation we cannot prove',
+  },
 ];
 
 export function appendRetiredClaimViolations(
