@@ -100,7 +100,7 @@ Expected response (excerpt):
 
 ## Production Docker builds (OSS server image)
 
-When building the open-source server image from pre-built harness wheels, the builder selects the correct platform core wheel via BuildKit `TARGETPLATFORM` and runs `verify-harness-distribution` before the image is considered ready. Mismatched or incomplete installs fail at build/startup time—not mid-conversation.
+The open-source server image builds the harness as a wheel from the repository source, installs it next to the locked dependencies, and runs the harness distribution check (`python -m myrm_agent_harness.runtime.install_guard.verify`) before the image is considered ready. An incomplete install fails the build—not mid-conversation.
 
 See the harness distribution guide in the monorepo: `myrm-agent/myrm-agent-harness/harness_packaging/DISTRIBUTION_SYSTEM.md`.
 
