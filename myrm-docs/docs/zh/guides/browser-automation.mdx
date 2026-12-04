@@ -375,14 +375,14 @@ Agent 使用 `verify_goal="购物车数量显示为 2"`。点击后，系统自�
 
 ### 设计技能集成
 
-设计类技能（`ui-design`、`popular-web-designs`、`infographic`）的 allowed-tools 包含 `browser_navigate_tool`。当 Agent 生成 HTML 设计稿时会自动：
+设计类技能（`ui-design`、`popular-web-designs`、`infographic`）的 allowed-tools 包含 `browser_navigate_tool`，并且都要求智能体在有浏览器时，于交付前检查自己生成的 HTML 工件：
 
 1. 在后台启动本地 HTTP 服务器
 2. 使用 `verify_goal` 描述预期的视觉效果进行导航
 3. 接收 3 层验证反馈（DOM + dHash + Vision LLM 评分）
-4. 修复渲染问题并重新验证，直到评分 ≥ 4
+4. 修复渲染问题并重新验证，直到评分达到 4 或以上
 
-这意味着您首次看到的 HTML 设计稿就是**经过验证的高质量结果**——减少 1-3 轮手动反馈。当浏览器工具不可用时，此步骤自动跳过，零影响。
+这一检查是技能要求的一步，不是系统强制执行的：浏览器工具不可用时会跳过，`ui-design` 对不是独立 HTML 页面的代码组件也会跳过。评分是模型对截图与你的描述所做的判断，不保证质量。
 
 ### 隐私保护
 

@@ -11,6 +11,17 @@ description: Search ClawHub-compatible registries, switch China/international mi
 - **Registry mirror panel**: pick **International (clawhub.ai)**, **China (iFlytek SkillHub)**, or a **custom URL**. Settings are probed before save—unreachable registries are rejected with a clear toast.
 - **Install → enabled**: successful installs show *Installed and enabled* and add the skill to your catalog—no need to edit agent allowlists for the default case.
 
+## Why not just clone a repository
+
+A list or a repository tells you what exists; it does not make it usable. Myrm takes over the steps in between:
+
+- **A look before you install**: a three-layer security scan plus an install-script audit. A serious risk blocks the install and a high risk needs your confirmation, so you do not have to read the source to judge.
+- **Missing dependencies, repaired for you**: it detects missing tools such as ffmpeg or pandoc and gives the fix command for brew, apt, winget or uv, so you do not guess the environment from a README.
+- **Usable the moment it is installed**: a successful install is added to the enabled catalog, so the next message can call the skill; no config edit and no restart.
+- **Permissions with edges**: a global switch plus a per-agent allowlist, and five general office skills enabled out of the box — not everything on, and not empty-handed.
+
+> In one line: others hand you a list to wrestle with; we give you a skill market where what you find just works.
+
 ## Steps
 
 <Steps>

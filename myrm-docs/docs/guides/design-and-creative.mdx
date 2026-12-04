@@ -43,7 +43,7 @@ Build a responsive dashboard for our support queue. Keep the existing brand colo
 1. **Design intent** — the agent states the surface type, audience, and a deliberate aesthetic direction before writing code. Your brief comes first (see below): the aesthetic direction covers only what it leaves open.
 2. **Visual system** — typography, palette, spacing rhythm, and motion language are chosen as a system, not improvised per component.
 3. **Implement** — the page or artifact is built with the project's stack; existing business logic is preserved during restyles.
-4. **Verify** — a small offline checker runs over the files the agent wrote, then the result is checked in a real browser: DOM/structure presence, a fast perceptual screenshot diff, then a Vision LLM score. A failed check goes back for repair before delivery.
+4. **Verify** — the skill has the agent run a small offline checker over the files it wrote and, when a browser is available, check the result there: DOM/structure presence, a fast perceptual screenshot diff, then a Vision LLM score. A failed check goes back for repair before delivery.
 
 ## Your brief comes first
 
@@ -64,7 +64,7 @@ Use it when the user asks for a specific brand feel. Pair it with `ui-design` wh
 
 ## More design skills on request
 
-The **Recommended skills** shelf in [Skill discovery](/guides/skill-discovery) lists two third-party design skills: `ui-ux-pro-max`, a searchable knowledge base of interface styles, palettes, font pairings and UX guidelines, and `emil-design-eng`, a design-engineering craft focused on interaction details and animation choices. They install only when you ask, are pinned to a reviewed version, and are not part of the built-in design stack.
+The **Recommended skills** shelf in [Skill discovery](/guides/skill-discovery) lists two third-party design skills: `ui-ux-pro-max`, a searchable knowledge base of interface styles, palettes, font pairings and UX guidelines, and `emil-design-eng`, a design-engineering craft focused on interaction details and animation choices. They install only when you ask, are pinned to one exact version, and are not part of the built-in design stack.
 
 ## 441 infographic combinations
 
@@ -81,9 +81,9 @@ Layouts include bento grid, linear progression, dashboard, funnel, comparison, t
 
 Design skills can use `browser_navigate_tool` with a `verify_goal`. The verification funnel is:
 
-1. **dHash screenshot comparison** — fast perceptual check for layout-level changes.
-2. **Vision LLM scoring** — a structured 1–5 judgment of whether the rendered result matches the brief.
-3. **DOM / structure presence (optional)** — when a structural assertion is available, the expected sections and controls are checked too.
+1. **DOM / structure presence (optional)** — when a structural assertion is available, the expected sections and controls are checked first.
+2. **dHash screenshot comparison** — fast perceptual check for layout-level changes.
+3. **Vision LLM scoring** — a structured 1–5 judgment of whether the rendered result matches the brief.
 
 This is intentionally more than “take a screenshot”. It catches blank pages, missing sections, and visual regressions before the user sees them.
 
@@ -107,7 +107,7 @@ Myrm renders these artifact types inline: code, document, HTML, image, video, au
 | Awesome DESIGN.md | `popular-web-designs` + `ui-design` |
 | UI UX Pro Max | The **Recommended skills** shelf (`ui-ux-pro-max`), or `popular-web-designs` for brand design systems |
 | Emil Kowalski's design-engineering skill | The **Recommended skills** shelf (`emil-design-eng`) |
-| Impeccable | `ui-design` (anti-slop review plus an offline checker); Impeccable's larger command set and rule-based detector have no counterpart |
+| Impeccable | `ui-design` (anti-slop review plus an offline checker of five rules); Impeccable's larger command set and much larger rule set have no counterpart |
 | Hallmark | `ui-design` (anti-slop + browser verification) |
 | Huashu Design | `infographic` + `ppt-outline-quality-gate` + `ui-design` |
 | video-shotcraft | `video-production-pipeline` (generative video); code-rendered video is on the roadmap |

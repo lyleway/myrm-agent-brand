@@ -43,7 +43,7 @@ Myrm 提供的是一套**设计能力栈**，不是一段提示词：真实品�
 1. **设计意图** — 写代码前先说明界面类型、目标用户与明确的审美方向。你的简报优先（见下节）：审美方向只管简报没有规定的部分。
 2. **视觉系统** — 字体、配色、间距节奏与动效语言作为一套系统选择，而不是每个组件临时发挥。
 3. **实现** — 用项目现有技术栈构建页面或工件；改版时保留既有业务逻辑。
-4. **验证** — 先用一个离线小检查器扫一遍智能体写出的文件，再在真实浏览器里检查：快速感知截图对比（dHash）→ Vision LLM 评分；结构/DOM 层可选；不通过就修完再交付。
+4. **验证** — 技能让智能体先用一个离线小检查器扫一遍写出的文件，有浏览器时再在真实浏览器里检查：结构/DOM 层（可选）→ 快速感知截图对比（dHash）→ Vision LLM 评分；不通过就修完再交付。
 
 ## 你的简报优先
 
@@ -64,7 +64,7 @@ Myrm 提供的是一套**设计能力栈**，不是一段提示词：真实品�
 
 ## 按需追加更多设计技能
 
-[技能发现](/zh/guides/skill-discovery) 里的 **精选推荐** 货架列了两个第三方设计技能：`ui-ux-pro-max`（可检索的界面风格、配色、字体搭配与体验准则知识库）和 `emil-design-eng`（专注交互细节与动画取舍的设计工程技能）。它们只在你要装时才安装，固定在审阅过的版本上，不属于内置设计能力栈。
+[技能发现](/zh/guides/skill-discovery) 里的 **精选推荐** 货架列了两个第三方设计技能：`ui-ux-pro-max`（可检索的界面风格、配色、字体搭配与体验准则知识库）和 `emil-design-eng`（专注交互细节与动画取舍的设计工程技能）。它们只在你要装时才安装，固定在一个确切的版本上，不属于内置设计能力栈。
 
 ## 441 种信息图组合
 
@@ -81,7 +81,7 @@ Myrm 提供的是一套**设计能力栈**，不是一段提示词：真实品�
 
 设计类技能可以用 `browser_navigate_tool` 配合 `verify_goal`。验证漏斗是：
 
-1. **DOM / 结构存在性** — 预期区块与控件是否存在。
+1. **DOM / 结构存在性（可选）** — 有结构断言时，先检查预期区块与控件是否存在。
 2. **dHash 截图对比** — 快速感知布局级变化。
 3. **Vision LLM 评分** — 结构化 1–5 分判断渲染结果是否匹配 brief。
 
@@ -107,7 +107,7 @@ Myrm 原生内联渲染：code、document、HTML、image、video、audio、SVG�
 | Awesome DESIGN.md | `popular-web-designs` + `ui-design` |
 | UI UX Pro Max | **精选推荐** 货架里的 `ui-ux-pro-max`，要品牌设计系统则用 `popular-web-designs` |
 | Emil Kowalski 的设计工程技能 | **精选推荐** 货架里的 `emil-design-eng` |
-| Impeccable | `ui-design`（反 slop 审查加离线检查器）；Impeccable 更大的命令集和规则检测器没有对应物 |
+| Impeccable | `ui-design`（反 slop 审查加一个五条规则的离线检查器）；Impeccable 更大的命令集和规模大得多的规则集没有对应物 |
 | Hallmark | `ui-design`（反 slop + 浏览器验证） |
 | Huashu Design | `infographic` + `ppt-outline-quality-gate` + `ui-design` |
 | video-shotcraft | `video-production-pipeline`（生成式视频）；代码渲染视频在 roadmap |
