@@ -227,6 +227,15 @@ describe('retired claim patterns', () => {
     ['OpenAI-Compatible Proxy · Integrated Memory · OpenAPI', 'sync of connected MCP services into memory'],
     ['前往 **设置 > 集成 > 集成记忆** 将外部工作空间数据同步到 AI 的长期记忆中', 'sync of connected MCP services into memory'],
     ['| **集成镜像** | 开启「镜像集成同步」 | 集成同步的新条目可写入 raw |', 'sync of connected MCP services into memory'],
+    ['| **Direct** | Server tools ≤ threshold AND within aggregate budget | Full tool schemas loaded upfront |', 'per-server tool-count threshold'],
+    ['| **PTC / Skill** | Server tools > threshold OR aggregate budget exceeded | Wrapped as a Skill |', 'per-server tool-count threshold'],
+    ['| **Direct** | 服务工具数 ≤ 阈值 且在总预算内 | 完整 schema 预加载 |', 'per-server tool-count threshold'],
+    ['Myrm treats every MCP server as a Skill, so a large tool catalog does not have to be pasted into the context', 'every MCP server routed as a Skill'],
+    ['Myrm 把每个 MCP 服务当作一个技能，这样庞大的工具目录不必每一轮都整份贴进上下文', 'every MCP server routed as a Skill'],
+    ['To prevent tool schema bloat in the system prompt, MCP tools support **deferred loading**:', 'MCP tools deferred one by one'],
+    ['防工具 Schema 撑爆系统提示词，支持**延迟加载**：', 'MCP tools deferred one by one'],
+    ['**Tool Search Prompt Cache Alignment**: Keeps tool schemas and prompt prefixes strictly stable', 'a tool search that exposes dynamic tools on demand'],
+    ['**工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化', 'a tool search that exposes dynamic tools on demand'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -318,7 +327,9 @@ describe('retired claim patterns', () => {
     'Myrm has no tool-level deferred loading: every mounted tool is bound on the first turn and adds its definition to every request',
     'Myrm 没有工具级的延迟加载。构建 Agent 时，每个工具按开关与凭据决定挂载与否',
     'the intent of a turn can narrow which of the bound tools the model may call; it does not change the bound list',
-    'To prevent tool schema bloat in the system prompt, MCP tools support deferred loading',
+    'A server outside the budget moves out whole and is reached as a Skill: its tool signatures load when the agent selects the Skill',
+    'A server inside the shared 15,000-token budget is bound with full schemas on the first turn, so its tools are callable at once',
+    '预算放不下的服务整个移出，按技能方式调用：Agent 选用该技能时才加载工具签名',
     '**Cron default is OFF** — only users who enable it pay ~2,100–2,300 tok of eager schema',
     '**Cron 默认关闭**——仅开启的用户承担约 2,100–2,300 tok 的 eager schema',
     'The JSON body is truncated to 4,000 characters',

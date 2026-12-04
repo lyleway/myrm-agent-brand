@@ -13,7 +13,7 @@ MCP is an open standard that lets AI agents connect to external data sources and
 
 ## How Myrm Loads Large MCP Servers
 
-Myrm treats every MCP server as a Skill, so a large tool catalog does not have to be pasted into the context on every turn:
+The MCP servers and OpenAPI services of an agent share one tool-schema budget of 15,000 tokens in the first request. A server that fits is bound as ordinary tools with their full schemas. A server that does not fit moves out whole and becomes a Skill, so a large tool catalog does not have to be pasted into the context on every turn. A Skill-routed server loads in layers:
 
 - **L1 — Skill catalog:** a token-budgeted catalog of short capability summaries is placed at the start of the conversation; skills that do not fit are still listed by name.
 - **L2 — Tool signatures:** selecting the skill loads the server's compact function signatures, not the full JSON Schema.
@@ -21,7 +21,7 @@ Myrm treats every MCP server as a Skill, so a large tool catalog does not have t
 - **Search:** when some skills are not shown in full, `skill_search_tool` finds them by capability; a known name can be selected directly.
 - **Execution:** calls run through Python PTC, so independent lookups can be combined in one script instead of one model round trip per call.
 
-This is different from exposing every MCP tool as a first-class JSON function. It keeps the model's action space small for large MCP fleets while preserving the real tool schema for execution.
+Servers inside the budget keep first-class JSON function tools, one round trip per call. Skill routing is what keeps the model's action space small for large MCP fleets while preserving the real tool schema for execution. The routing rules are in [Tools](/api-reference/tools).
 
 ## Service Catalog (One-Click Connect)
 
@@ -451,13 +451,13 @@ When an MCP server adds, removes, or updates its tools at runtime, Myrm detects 
 
 This is especially useful for MCP servers that dynamically register tools based on user state (e.g., a project management server that adds tools when a new board is created).
 
-## Deferred Loading
+## Token Budget and On-Demand Loading
 
-To prevent tool schema bloat in the system prompt, MCP tools support **deferred loading**:
+MCP tool schemas are a fixed cost of every request, so Myrm caps that cost instead of deferring tools one by one:
 
-- Tools are registered but not included in the initial prompt
-- When the agent needs a specific capability, the tool is loaded on demand
-- This keeps the system prompt compact and cache-friendly
+- A server inside the shared 15,000-token budget is bound with full schemas on the first turn, so its tools are callable at once
+- A server outside the budget moves out whole and is reached as a Skill: its tool signatures load when the agent selects the Skill, and one tool's full parameters load only when the agent reads that tool
+- There is no per-tool deferral inside a server. To keep tools out of an agent altogether, leave them unselected in **Agent Config Panel > MCP > Tool Selection**
 
 ## Reverse MCP Server (Connect)
 

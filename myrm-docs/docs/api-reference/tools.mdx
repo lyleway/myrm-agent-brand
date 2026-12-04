@@ -38,14 +38,16 @@ External tools connected via [MCP](/guides/mcp-integration) are automatically re
 
 ### Two-Route MCP Routing
 
-When you connect MCP servers with many tools, Myrm automatically selects the optimal routing strategy to minimize token usage while preserving full tool access:
+All MCP servers and OpenAPI services of an agent share one tool-schema budget of 15,000 tokens in the first request. Myrm routes each service by what it costs together with the others, so a large catalog cannot crowd out the conversation while every tool stays reachable:
 
 | Route | Condition | Behavior | User Experience |
 |-------|-----------|----------|-----------------|
-| **Direct** | Server tools ≤ threshold AND within aggregate budget | Full tool schemas loaded upfront | No discovery step before a call |
-| **PTC / Skill** | Server tools > threshold OR aggregate budget exceeded | Wrapped as a Skill (`skill_search` → `skill_select` → PTC) | On-demand discovery via skill search |
+| **Direct** | The service fits in the shared budget | Full tool schemas are sent with the first request | No discovery step before a call |
+| **PTC / Skill** | The service does not fit; the largest services move out first, each as a whole | Wrapped as one Skill: `skill_select` shows its tool signatures, then a Python script calls the tools | On-demand discovery; calls run from a script |
 
-Connecting a 50-tool MCP server does not inflate your Turn1 prompt — large servers are demoted to Skills and discovered on demand. Direct MCP tools show their real names in the UI.
+When the model's context window is known and is 32,768 tokens or less, no external tool schema is sent at all and every service is reached as a Skill, as long as the agent can run scripts. If services are routed as Skills but code execution is turned off for the agent, Myrm stops with a message asking you to turn code execution on or remove those services in the agent settings, instead of building an agent that cannot call them.
+
+Connecting a 50-tool MCP server does not push your Turn1 prompt past the budget: whatever does not fit is discovered on demand. Direct MCP tools show their real names in the UI.
 
 <Callout type="info">
 Security rules (ALLOW/ASK/DENY) apply to both direct MCP tools and Skill/PTC invocations. A per-tool DENY rule on `mcp__gmail__send_email` cannot be bypassed via the Skill path.

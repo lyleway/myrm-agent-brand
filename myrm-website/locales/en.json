@@ -617,7 +617,7 @@
           "feature": "Token cost · zero-LLM rule compression",
           "hermes": "Compressor first prunes old tool results with no LLM call, then summarizes; opt-in Tool Search loads MCP and plugin tool schemas on demand through three bridge tools",
           "openclaw": "Cache-TTL session pruning trims old tool results (on by default for Anthropic auth, off for other providers); Code Mode hides tool schemas behind exec and wait (experimental)",
-          "myrmAgent": "**zero-LLM rule engine** (session dedup + semantic output compression (graded by content type) + image/data-URI strip + checkpoint archive); Turn1 built-in tools + MCP discover→skill_select progressive load (a bounded skill catalog instead of every tool schema); **real-time token observability** (dedup savings + cached_tokens + CacheBreakDetector attribution) + model-switch compression preflight + transparent SaaS tier multipliers · **Tool Search Prompt Cache Alignment**: Keeps tool schemas and prompt prefixes strictly stable, preventing cache churn."
+          "myrmAgent": "**zero-LLM rule engine** (session dedup + semantic output compression (graded by content type) + image/data-URI strip + checkpoint archive); Turn1 built-in tools + one 15,000-token schema budget shared by MCP and OpenAPI services (a service that does not fit moves whole into a bounded skill catalog loaded on demand through skill_select); **real-time token observability** (dedup savings + cached_tokens + CacheBreakDetector attribution) + model-switch compression preflight + transparent SaaS tier multipliers · **Stable tool order for the prompt cache**: core tools always come first in a fixed order and MCP or OpenAPI tools after them, so a change in connected servers leaves the core tool prefix untouched."
         },
         "costRouting": {
           "feature": "3D Smart Routing + Auto-Escalation · Complexity + Privacy + Fallback",
@@ -779,7 +779,7 @@
           "feature": "PTC engine · complex tasks use fewer tokens",
           "hermes": "execute_code: the model writes a Python script that calls tools over RPC",
           "openclaw": "Code Mode (experimental): the model writes JavaScript that calls the hidden tool catalog",
-          "myrmAgent": "Native Direct FC for core tools; PTC only for concurrent orchestration"
+          "myrmAgent": "Native Direct FC for the core tools; MCP and OpenAPI services share one 15,000-token schema budget and a service that does not fit is called from a sandbox Python script; PTC orchestration only for concurrent multi-agent runs"
         },
         "cjkMigration": {
           "feature": "Zero-friction full-asset & session migration · switch tools without losing history",

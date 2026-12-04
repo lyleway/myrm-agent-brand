@@ -617,7 +617,7 @@
           "feature": "Token 消耗 · 零 LLM 规则压缩",
           "hermes": "压缩器先在不调用 LLM 的情况下裁剪旧工具结果，再做摘要；可选的 Tool Search 通过三个桥接工具按需加载 MCP 与插件工具的 schema",
           "openclaw": "cache-ttl 会话裁剪可清理旧工具结果（Anthropic 认证默认开启，其他提供商默认关闭）；Code Mode 把工具 schema 藏在 exec 与 wait 之后（实验特性）",
-          "myrmAgent": "**零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）；内置工具 Turn1 直出零代理开销 + MCP 技能 discover→skill_select 渐进加载（首轮只带有上限的技能目录，而不是全部工具 Schema）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化，杜绝 Schema 频繁微抖击穿提示词缓存"
+          "myrmAgent": "**零 LLM 规则引擎**（Session 去重 + 语义输出压缩（按内容类型分级） + 图片/data URI 剥离 + checkpoint 归档）；内置工具 Turn1 直出零代理开销 + MCP 与 OpenAPI 服务共用 15,000 token 的 schema 预算（放不下的整个服务改为有上限的技能目录，经 skill_select 按需加载）；**实时 Token 可观测**（dedup 节省 + cached_tokens + CacheBreakDetector 归因）+ 切换模型压缩预检 + SaaS 三级倍率透明面板 · **稳定的工具排序以保护提示词缓存**：核心工具始终按固定顺序排在最前，MCP 与 OpenAPI 工具排在其后，已连接服务的变动不会改动核心工具这一段前缀"
         },
         "costRouting": {
           "feature": "三维智能路由 + 自动升级 · 复杂度+隐私+容错",
@@ -779,7 +779,7 @@
           "feature": "精准分治 PTC 架构 · 告别 Universal PTC 陷阱与代码幻觉",
           "hermes": "execute_code：模型编写 Python 脚本，经 RPC 调用工具",
           "openclaw": "Code Mode（实验性）：模型编写 JavaScript 调用被隐藏的工具目录",
-          "myrmAgent": "8大核心基座走原生 Direct FC（结构化调用、无需生成代码 + Golden Prefix 缓存锁定）· 垂直业务走预置稳定 CLI 脚本（Skill PTC，免手写代码）· 仅多智能体高并发编排走 DW PTC（中间数据沙箱清洗）——避开 DeepSeek/CodeAct 式通用 PTC 包装带来的额外 Token 开销与缩进语法崩溃"
+          "myrmAgent": "8大核心基座走原生 Direct FC（结构化调用、无需生成代码 + Golden Prefix 缓存锁定）· MCP 与 OpenAPI 服务共用 15,000 token 的 schema 预算，放不下的整个服务改由沙箱 Python 脚本调用 · 垂直业务走预置稳定 CLI 脚本（Skill PTC，免手写代码）· 仅多智能体高并发编排走 DW PTC（中间数据沙箱清洗）——避开 DeepSeek/CodeAct 式通用 PTC 包装带来的额外 Token 开销与缩进语法崩溃"
         },
         "cjkMigration": {
           "feature": "全量资产与会话零摩擦平滑迁移 · 换工具不丢记忆、规则与多轮历史",

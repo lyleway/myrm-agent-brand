@@ -38,14 +38,16 @@ Agent 在处理一轮对话时调用工具。要从代码里给 Agent 配置工�
 
 ### 两路智能路由
 
-连接工具数量多的 MCP 服务时，系统自动选择最优路由策略以最小化 token 消耗，同时保留完整的工具访问能力：
+一个 Agent 的所有 MCP 服务与 OpenAPI 服务，共用首轮请求中 15,000 token 的工具 schema 预算。系统按每个服务与其他服务合计的开销决定怎么挂载，大型工具目录不会挤占对话上下文，每个工具仍然可用：
 
 | 路由 | 条件 | 行为 | 用户体验 |
 |------|------|------|----------|
-| **Direct** | 服务工具数 ≤ 阈值 且在总预算内 | 完整 schema 预加载 | 调用前无需发现步骤 |
-| **PTC / Skill** | 服务工具数 > 阈值 或超出总预算 | 封装为 Skill（`skill_search` → `skill_select` → PTC） | 通过技能搜索按需发现 |
+| **Direct** | 服务在共享预算内 | 首轮请求携带完整工具 schema | 调用前无需发现步骤 |
+| **PTC / Skill** | 服务放不下；最大的服务先整个移出 | 封装为一个 Skill：`skill_select` 展示其工具签名，再由 Python 脚本调用工具 | 按需发现；调用在脚本中进行 |
 
-连接 50+ 工具的 MCP 服务不会撑大 Turn1 prompt — 大服务降级为 Skill 按需发现。Direct 工具在 UI 显示真实工具名。
+已知模型上下文窗口不超过 32,768 token 时，首轮不再携带任何外部工具 schema，所有服务都以 Skill 方式调用，前提是 Agent 能运行脚本。若有服务按 Skill 方式调用，而该 Agent 关闭了代码执行，系统会停下来提示你开启代码执行，或在 Agent 设置中移除这些服务，而不是构建出一个调用不了它们的 Agent。
+
+连接 50+ 工具的 MCP 服务不会让 Turn1 prompt 超出预算：放不下的部分按需发现。Direct 工具在 UI 显示真实工具名。
 
 <Callout type="info">
 安全规则（ALLOW/ASK/DENY）对 Direct 与 Skill/PTC 路径均生效。针对 `mcp__gmail__send_email` 的 DENY 规则无法通过 Skill 路径绕过。

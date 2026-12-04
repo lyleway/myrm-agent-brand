@@ -415,6 +415,25 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     reason:
       'the sync of connected MCP services into long-term memory and wiki raw pages was taken offline: no sync daemon, bridge provider, Integration memory type, Settings page or wiki integration-mirror source exists, so describe the seven memory types and the wiki sources that do exist instead',
   },
+  {
+    pattern: /Server\s+tools\s*(?:≤|<=|>)\s*threshold|服务工具数\s*(?:≤|<=|>)\s*阈值/i,
+    label: 'MCP routing decided by a per-server tool-count threshold',
+    reason:
+      'there is no per-server threshold: MCP servers and OpenAPI services share one 15,000-token schema budget and, when their sum exceeds it, the largest service moves to scripts whole, so state the budget instead',
+  },
+  {
+    pattern:
+      /treats\s+every\s+MCP\s+server\s+as\s+a\s+Skill|把每个\s*MCP\s*服务当作一个技能|MCP\s+tools\s+support\s+\*{0,2}deferred\s+loading|撑爆系统提示词，支持\s*\*{0,2}延迟加载/i,
+    label: 'every MCP server routed as a Skill, or MCP tools deferred one by one',
+    reason:
+      'only a server that does not fit the shared schema budget moves to scripts as a Skill and the others are bound as ordinary tools on the first turn; a Skill-routed server is deferred whole and no tool is deferred on its own, so say which route applies when',
+  },
+  {
+    pattern: /Tool\s+Search\s+Prompt\s+Cache\s+Alignment|工具搜索与\s*Prompt\s*缓存对齐|长会话动态工具按需暴露/i,
+    label: 'a tool search that exposes dynamic tools on demand',
+    reason:
+      'Myrm has no tool search or tool catalog: every mounted tool is bound on the first turn, with the core tools first in a fixed order and external tools after them, so describe that ordering instead',
+  },
 ];
 
 export function appendRetiredClaimViolations(
