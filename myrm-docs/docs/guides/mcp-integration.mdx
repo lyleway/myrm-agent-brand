@@ -447,9 +447,9 @@ When an MCP server adds, removes, or updates its tools at runtime, Myrm detects 
 - **Prompt cache stability** — The prompt-facing proxy tools remain frozen; only the internal execution map is updated, so prompt prefix cache hits are never compromised
 - **Timeout protection** — The refresh re-fetch is bounded by the same connect timeout as session initialization, so a hung MCP server cannot deadlock the owner task
 - **Change logging** — Added and removed tools are logged at WARNING level for visibility; no-op refreshes are logged at INFO level
-- **Transparent to agents** — Agents continue using their existing tool references; new tools become callable immediately, removed tools fail explicitly on next invocation
+- **Transparent to agents** — The tool list offered to the model stays as it was when the connection became ready: a tool removed later is still listed and fails with an explicit "MCP tool not found" error on its next call, and a tool added later is not offered to the model until the connection is created again (for example after an idle timeout)
 
-This is especially useful for MCP servers that dynamically register tools based on user state (e.g., a project management server that adds tools when a new board is created).
+A server that registers tools based on user state (for example a project management server that adds tools when a new board is created) therefore exposes the new tools to the model only on its next connection, not while the current one stays alive.
 
 ## Token Budget and On-Demand Loading
 
