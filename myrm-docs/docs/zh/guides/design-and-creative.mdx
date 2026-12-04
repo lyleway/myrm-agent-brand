@@ -17,7 +17,7 @@ Myrm 提供的是一套**设计能力栈**，不是一段提示词：真实品�
     21 种布局 × 21 种风格 = 441 种组合，支持图片或交互 HTML 两种产出。适合数据总结、解释器与社交卡片。
   </Card>
   <Card title="前端 UI" icon="code">
-    `ui-design` 管审美与构图，`frontend-development` 管组件架构、响应式、无障碍与性能；两者设计为配合使用。
+    `ui-design` 管审美与构图，`frontend-development` 管组件架构、响应式、无障碍与性能；两者设计为配合使用，「UI 设计专家」智能体模板会把它们连同 `popular-web-designs` 与浏览器一起打开。
   </Card>
   <Card title="可编辑工件" icon="layer-group">
     HTML、SVG、Mermaid、React、图片、视频、音频、PDF、表格、演示文稿、Word 文档、架构图等直接在对话内渲染，支持主题同步、版本历史与指哪改哪。
@@ -40,10 +40,16 @@ Myrm 提供的是一套**设计能力栈**，不是一段提示词：真实品�
 
 ## 设计闭环怎么跑
 
-1. **设计意图** — 写代码前先说明界面类型、目标用户与明确的审美方向。
+1. **设计意图** — 写代码前先说明界面类型、目标用户与明确的审美方向。你的简报优先（见下节）：审美方向只管简报没有规定的部分。
 2. **视觉系统** — 字体、配色、间距节奏与动效语言作为一套系统选择，而不是每个组件临时发挥。
 3. **实现** — 用项目现有技术栈构建页面或工件；改版时保留既有业务逻辑。
-4. **验证** — 在真实浏览器里检查：快速感知截图对比（dHash）→ Vision LLM 评分；结构/DOM 层可选；不通过就修完再交付。
+4. **验证** — 先用一个离线小检查器扫一遍智能体写出的文件，再在真实浏览器里检查：快速感知截图对比（dHash）→ Vision LLM 评分；结构/DOM 层可选；不通过就修完再交付。
+
+## 你的简报优先
+
+`ui-design` 有自己的审美，但不允许压过你。当你、你的品牌规范、现有设计系统或项目自己的设计变量（DESIGN.md 文件、tokens.css 文件、Tailwind 主题）已经规定了字体、颜色、圆角、动效或布局，智能体就原样使用，包括这个技能平时会避开的字体和渐变，也不会去「改进」一个已经指定的品牌。只有两条无障碍底线是简报也不能豁免的：每个可交互元素都有可见的键盘焦点，动效必须有减少动效的回退。
+
+技能自带一个检查脚本，离线运行，不需要额外依赖。它检查五类问题：去掉了焦点轮廓又没有可见的替代、动效没有减少动效回退、紫蓝渐变、页面只用了默认字体（Inter、Roboto、Arial、Helvetica、Space Grotesk 或系统字体栈）、大量元素使用「所有属性」过渡。它只做文本模式匹配，所以一条结果是「请回头看看」的提示而不是判决，零结果也不代表设计好。
 
 ## 54 套设计系统
 
@@ -55,6 +61,10 @@ Myrm 提供的是一套**设计能力栈**，不是一段提示词：真实品�
 - 组件模式与响应式行为
 
 用户点名某个品牌风格时用它；如果页面还需要独特概念与反 slop 审查，再配合 `ui-design`。
+
+## 按需追加更多设计技能
+
+[技能发现](/zh/guides/skill-discovery) 里的 **精选推荐** 货架列了两个第三方设计技能：`ui-ux-pro-max`（可检索的界面风格、配色、字体搭配与体验准则知识库）和 `emil-design-eng`（专注交互细节与动画取舍的设计工程技能）。它们只在你要装时才安装，固定在审阅过的版本上，不属于内置设计能力栈。
 
 ## 441 种信息图组合
 
@@ -83,6 +93,7 @@ Myrm 原生内联渲染：code、document、HTML、image、video、audio、SVG�
 
 ## 诚实边界
 
+- **是五条规则的检查器，不是设计评审。** 自带的检查器判断不了构图、层级与品味。
 - **是 54 套，不是 84 套设计系统。** 模板库是精选的；继续加模板是内容工作，不是新引擎。
 - **没有一键 3D 科学解释器。** `blender-mcp` 能驱动本地 Blender，3D 资产 roadmap 覆盖生成与查看，但神经元式 3D 数据大屏还不是一句话打包的流程。
 - **参考动效 → 可编辑代码尚未交付。** Remake Mode / reference-to-motion 在 roadmap 上。
@@ -94,6 +105,9 @@ Myrm 原生内联渲染：code、document、HTML、image、video、audio、SVG�
 | 如果你之前用… | 在 Myrm 里从…开始 |
 |---|---|
 | Awesome DESIGN.md | `popular-web-designs` + `ui-design` |
+| UI UX Pro Max | **精选推荐** 货架里的 `ui-ux-pro-max`，要品牌设计系统则用 `popular-web-designs` |
+| Emil Kowalski 的设计工程技能 | **精选推荐** 货架里的 `emil-design-eng` |
+| Impeccable | `ui-design`（反 slop 审查加离线检查器）；Impeccable 更大的命令集和规则检测器没有对应物 |
 | Hallmark | `ui-design`（反 slop + 浏览器验证） |
 | Huashu Design | `infographic` + `ppt-outline-quality-gate` + `ui-design` |
 | video-shotcraft | `video-production-pipeline`（生成式视频）；代码渲染视频在 roadmap |

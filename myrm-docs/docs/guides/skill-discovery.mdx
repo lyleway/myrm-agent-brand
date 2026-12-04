@@ -35,6 +35,24 @@ description: Search ClawHub-compatible registries, switch China/international mi
   **Explicit allowlist**: If an agent uses a non-empty skill allowlist, Discover install automatically adds the new skill to that allowlist so it is available in chat on the next message. Set `mount_to_agent: false` on the install API to skip catalog enable and allowlist adoption.
 </Note>
 
+## Recommended skills
+
+With the search box empty, **Discover** shows a short **Recommended skills** shelf: third-party skills from the open-source community, which Myrm does not officially maintain. Each card shows its author and license.
+
+- **Nothing is turned on for you.** A recommended skill installs only when you click **Install**, and no built-in agent depends on one.
+- **One fixed version.** Each recommendation names one folder of one GitHub repository at one exact commit. The install fetches that commit and checks that it received it, so a later change by the author never reaches you unannounced.
+- **The same checks as any install.** The download goes through the preview, the security scan and the quarantine like every other skill: a package that scores under 50 is refused, and you confirm anything else the scan flags.
+
+A pin moves only when we move it by hand, so the shelf can trail an author's newest version. To follow an author's latest instead, install from the repository's GitHub address.
+
+## Installing from a GitHub repository
+
+Give Myrm a repository address and it installs what you name, nothing more:
+
+- **One skill out of many.** When a repository holds several skills, name the one you want by its folder or its skill name. If nothing matches, or several do, the install stops and lists what the repository holds, instead of installing a neighbour.
+- **A branch, a tag or an exact commit.** A full 40-character commit installs that commit and no other; a shorter commit id is read as a branch name, not as a commit.
+- **A record of where it came from.** The repository, folder and commit are stored with the skill.
+
 ## Configure skill environment variables
 
 Skills that call external services declare their secrets via `primary_env` / `requires.env` (e.g. `GOOGLE_API_KEY`). To fill them in:

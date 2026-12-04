@@ -17,7 +17,7 @@ Myrm ships a **design stack**, not a prompt pack: real brand design systems, an 
     Choose from 21 layouts × 21 styles = 441 combinations, with image or interactive HTML output. Good for data summaries, explainers, and social cards.
   </Card>
   <Card title="Frontend UI" icon="code">
-    `ui-design` handles taste and composition; `frontend-development` handles component architecture, responsive layout, accessibility, and performance. The two skills are designed to be used together.
+    `ui-design` handles taste and composition; `frontend-development` handles component architecture, responsive layout, accessibility, and performance. The two skills are designed to be used together, and the **UI Design Expert** agent template turns both on, with `popular-web-designs` and the browser.
   </Card>
   <Card title="Editable artifacts" icon="layer-group">
     HTML, SVG, Mermaid, React, images, video, audio, PDF, spreadsheets, presentations, Word documents, architecture graphs, and more render inline with theme sync, version history, and click-to-edit.
@@ -40,10 +40,16 @@ Build a responsive dashboard for our support queue. Keep the existing brand colo
 
 ## How the design loop works
 
-1. **Design intent** — the agent states the surface type, audience, and a deliberate aesthetic direction before writing code.
+1. **Design intent** — the agent states the surface type, audience, and a deliberate aesthetic direction before writing code. Your brief comes first (see below): the aesthetic direction covers only what it leaves open.
 2. **Visual system** — typography, palette, spacing rhythm, and motion language are chosen as a system, not improvised per component.
 3. **Implement** — the page or artifact is built with the project's stack; existing business logic is preserved during restyles.
-4. **Verify** — the result is checked in a real browser: DOM/structure presence, a fast perceptual screenshot diff, then a Vision LLM score. A failed check goes back for repair before delivery.
+4. **Verify** — a small offline checker runs over the files the agent wrote, then the result is checked in a real browser: DOM/structure presence, a fast perceptual screenshot diff, then a Vision LLM score. A failed check goes back for repair before delivery.
+
+## Your brief comes first
+
+`ui-design` has taste, but it is not allowed to override you. When you, your brand guidelines, an existing design system or the project's own design tokens (a DESIGN.md file, a tokens.css file, a Tailwind theme) fix a typeface, colour, radius, motion or layout, the agent uses exactly that, including the typefaces and gradients the skill would otherwise steer away from, and it does not "improve" a specified brand. Two accessibility minimums are the one thing a brief cannot waive: every interactive element shows visible keyboard focus, and motion has a reduced-motion fallback.
+
+A checker script ships with the skill and runs offline with no extra dependencies. It flags five patterns: a focus outline removed with no visible replacement, motion with no reduced-motion fallback, a purple-blue gradient, a page whose only fonts are defaults (Inter, Roboto, Arial, Helvetica, Space Grotesk or the system stack), and an all-properties transition on many elements. It matches text patterns, so a finding is a prompt to look rather than a verdict, and a clean run does not mean the design is good.
 
 ## 54 design systems
 
@@ -55,6 +61,10 @@ Build a responsive dashboard for our support queue. Keep the existing brand colo
 - component patterns and responsive behavior
 
 Use it when the user asks for a specific brand feel. Pair it with `ui-design` when the page also needs a distinct concept and anti-slop review.
+
+## More design skills on request
+
+The **Recommended skills** shelf in [Skill discovery](/guides/skill-discovery) lists two third-party design skills: `ui-ux-pro-max`, a searchable knowledge base of interface styles, palettes, font pairings and UX guidelines, and `emil-design-eng`, a design-engineering craft focused on interaction details and animation choices. They install only when you ask, are pinned to a reviewed version, and are not part of the built-in design stack.
 
 ## 441 infographic combinations
 
@@ -83,6 +93,7 @@ Myrm renders these artifact types inline: code, document, HTML, image, video, au
 
 ## Honest boundaries
 
+- **A five-rule checker, not a design review.** The bundled checker cannot judge composition, hierarchy or taste.
 - **54, not 84, design systems.** The library is curated; adding more templates is content work, not a new engine.
 - **No one-click 3D scientific explainer.** `blender-mcp` can drive a local Blender instance and the 3D asset roadmap covers generation and viewing, but a neuron-style 3D dashboard is not a packaged one-prompt workflow yet.
 - **No frame-perfect reference-motion → editable code yet.** The Remake Mode / reference-to-motion pipeline is on the roadmap, not shipped.
@@ -94,6 +105,9 @@ Myrm renders these artifact types inline: code, document, HTML, image, video, au
 | If you used… | In Myrm, start with… |
 |---|---|
 | Awesome DESIGN.md | `popular-web-designs` + `ui-design` |
+| UI UX Pro Max | The **Recommended skills** shelf (`ui-ux-pro-max`), or `popular-web-designs` for brand design systems |
+| Emil Kowalski's design-engineering skill | The **Recommended skills** shelf (`emil-design-eng`) |
+| Impeccable | `ui-design` (anti-slop review plus an offline checker); Impeccable's larger command set and rule-based detector have no counterpart |
 | Hallmark | `ui-design` (anti-slop + browser verification) |
 | Huashu Design | `infographic` + `ppt-outline-quality-gate` + `ui-design` |
 | video-shotcraft | `video-production-pipeline` (generative video); code-rendered video is on the roadmap |
