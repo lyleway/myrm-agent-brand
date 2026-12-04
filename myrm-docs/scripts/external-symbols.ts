@@ -66,6 +66,7 @@ export const EXTERNAL_SYMBOLS: ReadonlyMap<string, string> = new Map<string, str
     'generateImages',
     'generate_image',
     'generate_video',
+    'ghost_snapshot',
     'htmlToMarkdown',
     'image_generate',
     'include_only',

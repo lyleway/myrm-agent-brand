@@ -5,7 +5,7 @@ description: Automatic file snapshots with selective rollback, external effect d
 
 # File Checkpoints & Rollback
 
-Myrm automatically captures a **Shadow Git snapshot** of your workspace once for every Agent turn, so the files the turn changes (by file edits, shell commands or Python runs) can be restored. You can view changes, selectively restore files, and the Agent automatically adapts to your rollbacks.
+Myrm automatically takes a **snapshot** of your workspace once for every Agent turn (a **Shadow Git** repository when the `git` program is installed, plain file copies when it is not), so the files the turn changes (by file edits, shell commands or Python runs) can be restored. You can view changes, selectively restore files, and the Agent automatically adapts to your rollbacks.
 
 ## Batch Atomic Edits
 
@@ -25,10 +25,10 @@ This avoids the classic multi-call failure mode where edit 3 fails but edits 1�
     As each turn starts, the system transparently snapshots the working folder, apart from what a snapshot leaves out (see What a Snapshot Covers), using an isolated Shadow Git repository — completely separate from your project's `.git`. The snapshot runs in the background while the model's first request is in flight, and the turn's first shell command, Python run, file write or file delete waits at most 3 seconds for it. A workspace that has not changed since the last snapshot reuses it.
   </Step>
   <Step title="Visual Timeline">
-    Open the History panel to see a chronological timeline of all snapshots. Each card shows which files changed, with line-level statistics (+X/-Y lines).
+    Open the History panel to see a chronological timeline of all snapshots. Each card shows which files changed; with git each file carries line-level statistics (+X/-Y lines), and with the file-copy fallback it shows its size.
   </Step>
   <Step title="Selective Restore">
-    Choose specific files to roll back while keeping other changes. Or restore everything at once with a confirmation dialog.
+    Choose specific files to roll back while keeping other changes. Or restore everything at once with a confirmation dialog. A restore writes back the files that were in the snapshot. Files created after it stay on disk (Turn Undo and Rewind, below, remove them), and your own later edits inside a restored file are overwritten, so tick only the files you want back; the snapshot Myrm takes just before a restore (when the folder can be snapshotted) still holds those edits.
   </Step>
   <Step title="Agent Auto-Awareness">
     After you restore files, the Agent automatically detects the rollback on its next turn and re-reads the affected files — no manual intervention needed.
@@ -55,7 +55,7 @@ When a command involves irreversible side effects beyond the file system, Myrm f
 | **Network** | `curl -d`, `http POST`, `wget --post` | HTTP writes already sent to remote servers |
 | **Container/Cloud** | `docker rm`, `kubectl delete`, `terraform apply` | Infrastructure changes persist externally |
 
-When restoring a snapshot that included these operations, the UI shows a clear warning:
+The effects a turn's actions reported are recorded on that turn's snapshot (the newest 1,000 snapshots keep theirs), so the snapshot card lists them before you restore and the Agent is told which of them a restore does not undo. When restoring a snapshot that included these operations, the UI shows a clear warning:
 
 > "Files will be restored, but database/network/container changes made during this command cannot be reversed."
 
@@ -66,17 +66,17 @@ File checkpoints work out of the box:
 - **No setup required** — enabled by default on all deployment modes
 - **No git pollution** — Shadow Git is completely isolated from your project
 - **No performance impact** — async snapshots with 3-second timeout
-- **Storage management** — with git, snapshots of a folder that no longer exists are removed automatically, and **Cleanup Old** in the snapshot list keeps the newest 20 snapshots of a folder; the file-copy fallback keeps the newest 20 per folder on its own
+- **Storage management** — with git, snapshots of a folder that no longer exists are removed automatically, and **Cleanup Old** in the snapshot list keeps the newest 20 snapshots of a folder; the file-copy fallback keeps the newest 20 per folder on its own. Space freed by **Cleanup Old** returns to the disk at the next garbage collection (see Storage Architecture)
 
 ## What a Snapshot Covers
 
 A snapshot holds the files of the turn's working folder, whether or not it is a git repository. Myrm stores snapshots with the git program on the machine and falls back to plain file copies when there is none; the second bullet applies to git only:
 
-- **Left out** — credential files (`.env*`, keys and certificates, `config.json`), database files (`.db`, `.sqlite`, `.sqlite3`), files over 10 MB, version-control data, and dependency, build and cache folders (`.git`, `node_modules`, `dist` and the like)
-- **Also left out with git** — every file your project's `.gitignore` lists; editor folders (`.vscode`, `.idea`), logs, compiled bytecode, archives and video files; the files of a git repository nested inside the folder, which is recorded as a pointer only
+- **Left out** — credential files (`.env*`, keys and certificates, `config.json`), files over 10 MB, version-control data, and dependency, build, cache and editor folders (`.git`, `node_modules`, `dist`, `.vscode`, `.idea` and the like)
+- **Also left out with git** — every file your project's `.gitignore` lists; database files (`.db`, `.sqlite`, `.sqlite3`), logs, compiled bytecode, archives and video files; the files of a git repository nested inside the folder, which is recorded as a pointer at most (one without commits is skipped), and a restore does not touch it
 - **Links** — a symbolic link is never followed: a snapshot does not copy what it points to, and a restore never writes through it. With the file-copy fallback this holds even for a link that appears while the files are being copied (Linux and macOS; Windows checks each file just before it is used)
 - **Restored files** — with the file-copy fallback a restored file is a new file that keeps the recorded permissions and times on Linux and macOS; a file that was hard-linked to another name stops sharing its content with it, and extended attributes are not restored
-- **Not snapshotted** — a folder of more than 50,000 files (`node_modules` does not count), your home directory and the filesystem root; a turn there runs without a restore point
+- **Not snapshotted** — a folder that does not exist, your home directory and the filesystem root, and a folder of more than 50,000 files (`node_modules` and the other left-out folders do not count; with git, the names of credential files and of files over 10 MB do); a turn there runs without a restore point, and a snapshot you create by hand in the History panel says which of these it was
 
 ## Storage Architecture
 
@@ -85,6 +85,16 @@ The Shadow Git system uses a shared bare repository with per-project refs:
 - **Content deduplication** — identical files across projects stored only once
 - **Orphan cleanup** — snapshots of a folder that no longer exists are pruned automatically, checked at most once a day
 - **Global gc** — git garbage collection runs when the shared store passes 2 GB, checked at most once a day
+- **Cleanup Old** — keeps the newest snapshots of a folder (20 by default); the older ones leave its history at once, and the data only they held is freed by the next garbage collection
+
+## Known Limits
+
+- **One snapshot per turn** — it is taken before the turn's first change, so the middle of a turn cannot be restored
+- **Large folders** — the turn's first action waits up to 3 seconds for the snapshot; if it is not done, the action runs and the snapshot finishes in the background, so it can contain what that first action wrote
+- **Without git** — every snapshot is a full copy of the folder, and the newest 20 are kept
+- **Beyond the files** — what a snapshot leaves out cannot be restored, and actions outside the file system (a database change, a network write, a container or cloud operation) are listed, never rolled back
+- **Turn Undo** — it skips a file over 2 MB and keeps at most 50 MB of baselines; the panel names the reason beside each skipped file
+- **No redo** — messages deleted by a Rewind do not come back, and a restore is undone only by restoring the snapshot taken just before it
 
 ## Crash Recovery
 

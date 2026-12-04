@@ -1173,9 +1173,9 @@
         },
         "reversibleFileChanges": {
           "feature": "Revertible file changes · automatic snapshots",
-          "hermes": "/rollback lists or restores filesystem checkpoints",
+          "hermes": "Filesystem checkpoints are opt-in (off by default; turn them on in the config or start with --checkpoints): a snapshot is taken before a file-tool change and before a terminal command on its destructive-command list; /rollback lists, previews and restores them, keeping files you edited by hand unless you pass --all; by reading the code, a command outside that list, such as running a script, takes no snapshot",
           "openclaw": "Rewind repoints a session to before a message but keeps the managed workspace and its accepted edits; forks neither clone the workspace nor undo file effects; no automatic file snapshots found",
-          "myrmAgent": "Every turn is snapshotted before its first write, delete, patch or command; rewind the conversation or the conversation and the files together; any project folder of up to 50,000 files, no git repository required, nothing to enable"
+          "myrmAgent": "**On by default, nothing to enable**: a restore point is taken before the first write, delete, patch, command or Python run of every turn, on every route that changes your files, so scripts and builds are covered without a list of dangerous commands · any project folder of up to 50,000 files, no git repository required · tick just the files you want back, with the added and removed lines per file when git is present · the agent is told what you restored and rereads it instead of writing the old content back · the confirmation lists what a file restore cannot undo: a database change, a network write, a container or cloud action · rewind the conversation, or the conversation and the files together (files first; if that fails, the chat is left untouched)"
         },
         "taskWorkspaceRow": {
           "feature": "Where the task runs · one folder row under the composer",
@@ -1760,12 +1760,12 @@
         "rewindUndo": {
           "label": "Rewind & undo, survives refresh",
           "title": "Rewind conversations and file changes — even after refresh",
-          "desc": "Every agent turn snapshots the files it touches, and every message keeps a rewind point. Delete the messages after a wrong turn, or restore just the files that turn modified — pick individual files, not everything. The best part: rewind survives a page refresh. Message IDs, snapshot ownership and sandbox paths are wired so your undo button keeps working after reload, in parallel chats, and on cloud sandboxes.",
+          "desc": "A restore point is taken by default before the first change of every turn, whichever way the files change: file tools, patches, commands or Python. There is no setting to find and no git repository to set up. After a wrong turn, delete the messages after it, or restore just the files that turn modified — tick individual files, not everything — and the agent is told what you restored, so it rereads them instead of writing the old content back. The confirmation lists what a file restore cannot undo: a database change, a network write, a cloud action. And it survives a page refresh: message IDs, snapshot ownership and sandbox paths are wired so your undo button keeps working after reload, in parallel chats, and on cloud sandboxes.",
           "stat": "3",
           "statLabel": "granularity levels: message · file · session",
           "tag1": "Undo a message, revert files, or roll back a whole session",
           "tag2": "File diffs + selective per-file restore with confirm",
-          "tag3": "Survives refresh · works in cloud sandboxes"
+          "tag3": "On by default, no git needed · survives refresh"
         },
         "threeCeilingRead": {
           "label": "Compiler-grade file reads",
