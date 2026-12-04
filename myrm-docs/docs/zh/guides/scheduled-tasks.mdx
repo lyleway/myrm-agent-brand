@@ -302,8 +302,7 @@ Daily 模式零额外存储（复用已有执行记录），不影响 Prompt Cac
 外部系统可通过 HTTP 上报结构化事件到你的 Agent — 无需保持长连接，无需 SDK：
 
 ```bash
-curl -X POST https://your-myrm.example/api/v1/remote-access/node/events \
-  -H "Authorization: Bearer <pair_token>" \
+curl -X POST http://localhost:8080/api/v1/remote-access/node/events \
   -H "Content-Type: application/json" \
   -d '{"source": "ios_shortcuts", "event_type": "location_arrived", "payload": {"location": "home"}}'
 ```
@@ -314,12 +313,11 @@ curl -X POST https://your-myrm.example/api/v1/remote-access/node/events \
 | `event_type` | 事件名称（如 `location_arrived`、`wifi_connected`、`battery_low`） |
 | `payload` | 任意 JSON 上下文，传递给被触发的 Agent 任务 |
 
-**认证方式：** 需要有效的 `pair_token`（hub_list 范围，通过扫码配对签发），或活跃的 WebUI 会话。
+**认证方式：** 与 `/api/v1` 下其余 REST 接口相同（见[认证](/zh/api-reference/authentication)）：运行 Myrm 的本机无需令牌，远程 WebUI 需要已登录的会话，沙箱部署需要沙箱密钥。已配对手机的 `hub_list` 配对令牌同样被接受，但只在该手机的端到端加密会话里；普通 HTTP 客户端出示不了它，放在请求头或地址里都不行。
 
 **配置步骤：**
-1. 在设置 → 远程访问 → 二维码中配对移动设备
-2. 创建定时任务，触发类型选 **系统事件** — 设置 source 和 event_type 过滤条件
-3. 在 iOS Shortcuts / Android Tasker / Home Assistant 中配置 POST 请求到该端点
+1. 创建定时任务，触发类型选 **系统事件** — 设置 source 和 event_type 过滤条件
+2. 在 iOS Shortcuts / Android Tasker / Home Assistant 中配置 POST 请求到该端点，按上面的方式认证
 
 事件会自动与你配置的 SystemEventTrigger 规则匹配，触发绑定的 Agent 任务并将 payload 作为上下文注入。限流 60 次/分钟。
 

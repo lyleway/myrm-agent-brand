@@ -71,6 +71,21 @@ Myrm also includes a built-in **Cloudflare Quick Tunnel** for instant remote acc
 
 **Important**: Quick Tunnel generates a random URL each time. Use it for quick mobile access, not for permanent webhooks. For stable webhook URLs, use the self-hosted tools above.
 
+### What Quick Tunnel can and cannot see
+
+Quick Tunnel runs through Cloudflare, which terminates the HTTPS connection. The Mobile Hub opened from the QR code adds end-to-end encryption between your phone and your computer on top of that.
+
+**Cloudflare can see:**
+
+- Which addresses connect and when, and how much data moves
+- Request paths and query strings (they contain session ids), headers and status codes
+- Push-to-talk voice audio, which the encryption does not cover
+- The page itself and its scripts
+
+**Cloudflare cannot read** chat contents, approvals and every other API request and response, or the pairing code and the token your phone presents with every request: the code only appears after the `#` sign, and the token only travels inside the encrypted channel.
+
+Anything you open through the tunnel address outside the phone's paired link, such as the full WebUI in a desktop browser, is ordinary HTTPS that Cloudflare sees in the clear, including anything you type there. And because Cloudflare also serves the page's scripts, an operator who modified them could defeat the encryption: it protects against passive snooping, not against someone who rewrites the page. Use a tunnel you trust.
+
 ## Your own relay
 
 A relay is a small server you run yourself on any machine with a public HTTPS address; a cheap VPS is enough. Your computer dials out to the relay and keeps one connection open, your phone opens the relay's address, and the relay passes each request along. Nothing on your computer is exposed, no tunnel tool is needed, and the address stays the same.
@@ -110,7 +125,7 @@ If the relay restarts, your computer reconnects by itself.
 | The relay can see | The relay cannot see |
 | --- | --- |
 | Which addresses connect and when, and how much data moves | Chat contents, approvals and every other API request and response: they are end-to-end encrypted between your phone and your computer |
-| Request paths and query strings (they contain session ids), headers and status codes | The pairing code, which only appears after the `#` sign |
+| Request paths and query strings (they contain session ids), headers and status codes | The pairing code, which only appears after the `#` sign, and the token your phone then presents with every request, which only travels inside the encrypted channel |
 
 The relay also serves the mobile page's scripts, so whoever runs it could serve a modified page. Point Myrm only at a relay you run yourself or fully trust.
 
@@ -132,8 +147,8 @@ Once the tunnel is running or your relay is connected, the **Mobile Session Hub*
 
 Access is protected by **7 layers of security**:
 
-1. **E2EE** — Every mobile API request and response is end-to-end encrypted (Noise NK: X25519 + ChaCha20-Poly1305 + SHA-256). The phone checks your computer's key, which travels in the pairing link, so a tunnel or relay in between cannot read or change them. Push-to-talk voice input streams over a separate WebSocket that this encryption does not cover
-2. **HMAC pair tokens** — SHA-256 signed tokens with automatic TTL renewal and purpose-scoped authorization
+1. **E2EE** — Every mobile API request and response is end-to-end encrypted (Noise NK: X25519 + ChaCha20-Poly1305 + SHA-256). The phone checks your computer's key, which travels in the pairing link, so a tunnel or relay in between cannot read or change them. Push-to-talk voice input streams over a separate WebSocket that this encryption does not cover: its audio is visible to a tunnel, and the socket opens with a one-minute voice ticket that allows voice input only, never with your pair token
+2. **HMAC pair tokens** — SHA-256 signed tokens with automatic TTL renewal and purpose-scoped authorization; a token is accepted only from inside the encrypted channel, never in a header or in an address
 3. **Trust Zone** — 6 admission paths auto-classified into 3 trust levels; remote requests are `REMOTE_EXPOSED`
 4. **Tool restrictions** — Dangerous tools (shell, file_write, yolo_mode) automatically disabled for remote sessions
 5. **Chat-scoped binding** — Each pair token is bound to a specific chat session, preventing cross-session access

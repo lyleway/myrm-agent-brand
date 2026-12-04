@@ -302,8 +302,7 @@ In cloud deployments, the Control Plane ingress endpoint only enqueues messages.
 External systems can report structured events to your Agent via HTTP — no always-on connection, no SDK required:
 
 ```bash
-curl -X POST https://your-myrm.example/api/v1/remote-access/node/events \
-  -H "Authorization: Bearer <pair_token>" \
+curl -X POST http://localhost:8080/api/v1/remote-access/node/events \
   -H "Content-Type: application/json" \
   -d '{"source": "ios_shortcuts", "event_type": "location_arrived", "payload": {"location": "home"}}'
 ```
@@ -314,12 +313,11 @@ curl -X POST https://your-myrm.example/api/v1/remote-access/node/events \
 | `event_type` | The event name (e.g., `location_arrived`, `wifi_connected`, `battery_low`) |
 | `payload` | Arbitrary JSON context passed to the triggered Agent task |
 
-**Authentication:** Requires a valid `pair_token` (hub_list scope) issued via QR code pairing, or an active WebUI session.
+**Authentication:** the same as the rest of the REST API under `/api/v1` (see [Authentication](/api-reference/authentication)): no token on the machine running Myrm, a signed-in session on a remote WebUI, the sandbox key on a sandbox deployment. The `hub_list` pair token of a paired phone is accepted too, but only inside that phone's end-to-end encrypted session: a plain HTTP client cannot present one, in a header or in the address.
 
 **How to set up:**
-1. Pair your mobile device via Settings → Remote Access → QR Code
-2. Create a scheduled task with trigger type **System Event** — set source and event_type filters
-3. Configure iOS Shortcuts / Android Tasker / Home Assistant to POST events to the endpoint
+1. Create a scheduled task with trigger type **System Event** — set source and event_type filters
+2. Configure iOS Shortcuts / Android Tasker / Home Assistant to POST events to the endpoint, authenticated as above
 
 The event is automatically matched against your configured SystemEventTrigger rules and fires the bound Agent task with the payload injected as context. Rate-limited to 60 requests/minute.
 
