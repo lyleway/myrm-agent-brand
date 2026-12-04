@@ -40,7 +40,7 @@ TermiX-style agent marketplaces give agents an on-chain identity, a wallet, serv
 Myrm takes a different path: **identity stays local, the budget stays local, approvals stay local.**
 
 - **Identity**: each agent is a local profile you configure (name, model, tools, skills, memory); no `.agent` domain or on-chain wallet required.
-- **Spending**: set per-transaction and daily caps and a merchant allowlist in Settings → System → Spending Limit Gate, with one-click freeze and ledger reconciliation after a restart; none of "Always allow", YOLO mode or Smart Intent Guard can release a payment-like tool call, so in a chat you are watching every one waits for your approval.
+- **Spending**: set per-transaction and daily caps and a merchant allowlist in Settings → System → Spending Limit Gate, with one-click freeze and ledger reconciliation after a restart; none of "Always allow", YOLO mode or Smart Intent Guard can release a payment-like tool call, so in a chat you are watching every one waits for your approval. Today the caps are applied to reservations made through the REST API; the agent's own payment-like tool calls are not capped by them and go through the approval flow instead.
 - **Collaboration**: delegation goes to your own sub-agents and Kanban workers inside your workspace; there is no open marketplace of third-party agents.
 - **Delivery**: sandbox acceptance + artifact fingerprints + approvals + audit; settle after acceptance.
 
