@@ -131,7 +131,7 @@ There is no one-click import from Muse: Myrm cannot read its private memory or b
 Myrm treats channels as a product surface, not a bridge:
 
 - **20+ built-in channels** (Slack, Discord, Telegram, Feishu, WeChat, WeCom, DingTalk, WhatsApp, email, …) with the same memory, approvals, artifacts and task state. Discord has threads, forum channels, native reply chains and voice.
-- **Per-person controls**: paired roles (admin/member) and a daily message quota per sender; unpaired senders are downgraded to a restricted guest identity.
+- **Per-person controls**: paired roles (admin/member); unpaired senders are downgraded to a restricted guest identity.
 - **Runtime fence for untrusted turns**: shell, file writes, memory writes, desktop control, sub-agent spawning, cron and skill management are denied when the model calls them, for guests, unpaired senders and non-admin members.
 - **Visible long tasks**: after two minutes of silence a heartbeat is posted (three at most per reply) and, on channels that can edit messages, updated in place with the elapsed time.
 - **Approvals in the chat**: one-time confirmation tokens, no "allow forever" for socially irreversible actions.
