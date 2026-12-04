@@ -236,6 +236,13 @@ describe('retired claim patterns', () => {
     ['防工具 Schema 撑爆系统提示词，支持**延迟加载**：', 'MCP tools deferred one by one'],
     ['**Tool Search Prompt Cache Alignment**: Keeps tool schemas and prompt prefixes strictly stable', 'a tool search that exposes dynamic tools on demand'],
     ['**工具搜索与 Prompt 缓存对齐**：长会话动态工具按需暴露并保持前缀严格静态化', 'a tool search that exposes dynamic tools on demand'],
+    ['NVMe direct-to-VRAM sparse MoE streaming runs 100B+ models on 16GB laptops', 'streaming a large MoE model from NVMe'],
+    ['NVMe 直通显存的稀疏 MoE 流式推理，16GB 笔记本跑 100B+ 模型', 'streaming a large MoE model from NVMe'],
+    ['Exchange-side hard stop custody plus a 3% daily drawdown physical kill switch', 'exchange-side trading risk controls'],
+    ['交易所硬止损直接托管，叠加日回撤物理熔断与无前视回测沙箱', 'exchange-side trading risk controls'],
+    ['Four-tier cognitive hierarchy with an Ebbinghaus decay gate', 'a four-tier memory hierarchy'],
+    ['四层认知解耦：工作记忆、因果图谱剪枝与艾宾浩斯衰减闸', 'a four-tier memory hierarchy'],
+    ['Export everything as an open `.myrmpkg` bundle', 'the .myrmpkg portable package'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -340,6 +347,9 @@ describe('retired claim patterns', () => {
     'Settings > Tools > MCP lists the connected servers; credentials stay in the vault and an integrated search bar finds the tools',
     '系统支持 7 种记忆类型，存储于 SQLite + Qdrant',
     'Gmail label, Google Drive folder and RSS entries land in wiki raw on a schedule or on demand',
+    'New memories wait for your approval by default; pinned memories are never forgotten automatically',
+    'A whole-app backup is one file, checked and previewed before it replaces anything, with an undo',
+    'Bring your own keys for 28 built-in providers or any private endpoint',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });

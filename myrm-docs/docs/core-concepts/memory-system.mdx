@@ -369,6 +369,8 @@ The knowledge graph is featured prominently in the unified **Learning Journey** 
 
 With the **Wiki** builtin tool group enabled on an agent profile, the Agent automatically gets the ingest, query and apply tools; manual compile and vault maintenance run from Settings and the REST API. Write paths include file/URL ingest, Save to Wiki from chat, and post-compaction session-note archive. All paths use one unified wiki directory; Settings shows vault health badges (`vault ready` / `legacy migrated`). Consumption paths include wiki_query hybrid search, settings overview queries, and the 3D knowledge graph. The Brain page provides a full GUI for browsing concepts, editing content, hybrid search, reviewing pending edits, and exploring the graph. Each user gets an isolated wiki directory.
 
+**Duplicates are caught before they reach the wiki.** A scan after every import and source sync fingerprints the raw files in three tiers — exact copy, same text after normalization, and near-match — and groups them for review in Settings. Exact and normalized duplicates block compile until you resolve them. For each group you can trash a file (it moves to a recoverable trash folder), exclude it from compile, dismiss the pair, or decide later, and you can restore or undo any of these choices. A file written by a source connector waits for a scan to finish before it is compiled, so a duplicate does not slip in first.
+
 Need a visual summary? Ask the agent to generate mindmaps, timelines, flowcharts, or any of the 13+ Mermaid chart types directly in chat — rendered live with theme-adaptive styling. Myrm's agent generates any visualization on demand with zero pre-computation cost.
 
 ## Intelligent Forgetting & Incognito Mode

@@ -423,15 +423,15 @@
             "title": "Your data and skills come with you",
             "badge": "MIT open source",
             "pain": "Memory, knowledge bases, and workflows locked in a vendor's centralized cloud, fearing vendor shutdown or leakage; switching means starting over.",
-            "myrmMoat": "WebUI, API server, harness, and desktop are MIT; local, desktop, and 7x24 cloud sandboxes share one codebase; introducing the open .myrmpkg standard package for instant export, backup, and lossless cross-deployment restore.",
+            "myrmMoat": "WebUI, API server, harness, and desktop are MIT; local, desktop, and 7x24 cloud sandboxes share one codebase; one backup file holds chats, agents, skills, memory and settings, checked and previewed before it replaces anything, with an undo.",
             "userBenefit": "Data sovereignty is 100% yours with zero vendor lock-in. Keys, skills, MCP servers, rules, and memory can leave with you anytime to self-host."
           },
           "ptcEngine": {
-            "title": "Memory you can inspect, never degrading into nonsense",
-            "badge": "7 memory types",
-            "pain": "Memory is a blackbox that degrades into nonsense: flat vector stores cause stale preferences and new facts to collide, creating hallucinations and self-contradictory answers; users cannot see what was remembered, why, or how to delete it.",
-            "myrmMoat": "Four-tier cognitive hierarchy (working/causal/wiki/persona) + causal graph contradiction pruner + Ebbinghaus decay gate + 7 white-box memory types, fully inspectable, editable, and reversible.",
-            "userBenefit": "It precisely remembers your long-term habits and project context, staying razor-sharp after months of heavy use without cognitive drift; every fact can be inspected, corrected, or erased."
+            "title": "Memory you can inspect and correct",
+            "badge": "White-box memory",
+            "pain": "Memory is a black box: you cannot see what was remembered, why, or how to delete it, and a stale preference quietly collides with a new fact.",
+            "myrmMoat": "New memories wait for your approval by default, and you can rewrite one before accepting it. When a new fact contradicts an old one, both sides are kept as a conflict for you to decide; a memory you edited always wins, and pinned ones are never forgotten automatically.",
+            "userBenefit": "It remembers your preferences and project context, but every entry can be checked, corrected, or removed — no stale facts pretending to be current."
           },
           "orchestration": {
             "title": "One workspace, not five tools",
@@ -441,18 +441,18 @@
             "userBenefit": "Start in Slack, WeChat, or Telegram, continue in the WebUI or desktop app; tasks, artifacts, approvals, and memory stay in one place, waking up to complete deliverables."
           },
           "omnichannel": {
-            "title": "See it, approve it, undo it, guard it",
-            "badge": "Circuit Breaker",
-            "pain": "Unattended long-running agents face the risk that it never rests while you do: soft stops failing on disconnects, overnight macro spikes wiping accounts, and withdrawal keys drained by prompt injections.",
-            "myrmMoat": "Exchange-side hard stop custody (safe even on disconnect) + 3% daily drawdown physical kill switch + macro calendar pre-hedging + API permission reflection probe (hard withdrawal refusal) + no-lookahead backtest sandbox + incremental diff shadow snapshots with one-click rollback.",
-            "userBenefit": "Sleep soundly while your agent runs 24/7. High-risk operations, capital guardrails, and black swans are gated by deterministic code, not model moods. Every change is undoable, and your capital never crashes unbounded."
+            "title": "See it, approve it, undo it",
+            "badge": "Reversible",
+            "pain": "A yes/no prompt that does not show the change: one wrong approval and you rebuild from scratch.",
+            "myrmMoat": "The first version of a multi-step plan is shown before anything runs, file edits stream an incremental diff, and a shadow Git snapshot is taken before the action, isolated from your own repository, with a one-click undo on the approval card. Allow, ask and deny are decided by code, not by a model.",
+            "userBenefit": "See what will change before you approve, and undo it if you were wrong. High-risk actions are gated by deterministic code, not by the model's mood."
           },
           "security": {
-            "title": "Any model. Local powerhouse beyond physical limits.",
+            "title": "Any model. No lock-in.",
             "badge": "BYOK",
-            "pain": "Locked to proprietary credit bundles; running local frontier models hit hard VRAM walls on 16GB laptops; proprietary agents harbor self-serving censorship biases against their makers.",
-            "myrmMoat": "Full BYOK + NVMe direct-to-VRAM sparse MoE streaming (running 100B+ models on 16GB laptops) + adaptive heterogeneous kernels (Metal/sm120/ROCm) + strictly neutral sovereign guardrails.",
-            "userBenefit": "Ordinary consumer hardware runs top-tier frontier models beyond physical memory limits; sensitive business data stays strictly local with zero vendor bias or deplatforming risk."
+            "pain": "Locked to one vendor's credit bundle or one model: switching means rebuilding your agent and losing its memory.",
+            "myrmMoat": "Bring your own keys for 28 built-in providers or any private endpoint; models run through one built-in transport with failover, so switching the model does not reset memory, skills, approvals or the workspace.",
+            "userBenefit": "Pick the model per task, change your mind later, and keep your agent: memory, skills and approvals do not depend on the model."
           }
         },
         "painLabel": "Common pain",

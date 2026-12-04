@@ -185,75 +185,12 @@ What moves with you: model keys, `SKILL.md`, MCP servers, prompts, rules, and ex
 Commercial office agents (like Qwen Office, WorkBuddy, or Doubao Workspace) offer out-of-the-box convenience with pre-bundled proprietary credits. However, user reviews and practical benchmarks expose clear pain points:
 1. **Vendor Credit Monopoly vs. Full BYOK**: Users are locked into proprietary credit bundles and cannot bring their own API keys, private Ollama/vLLM endpoints, or customized model gateways.
 2. **Opaque "High/Low" Billing vs. Exact $/1M Transparency**: Users have no visibility into exact per-token consumption rates or prompt-caching discounts, leading to spend anxiety.
-3. **Manual Multi-Model Switching vs. Automated Relay Pipeline**: While commercial platforms advertise multi-model support, users must manually switch models up to 4 times per task (planning, coding, self-check, repair). If done manually, the planner and coder suffer from confirmation bias and blindspots.
-4. **Transient Containers vs. 7x24 Persistent Sandbox**: Closed suites spin up temporary session containers that terminate after idle timeouts, losing packages and background daemons.
+3. **Transient Containers vs. 7x24 Persistent Sandbox**: Closed suites spin up temporary session containers that terminate after idle timeouts, losing packages and background daemons.
 
 **Our Tangible Advantage**:
-- **Automated Heterogeneous Relay & Cross-Review**: A declarative pipeline — `Plan(Flagship)` ➔ `Execute(Fast)` ➔ `Audit(Architect)` ➔ `Fix(Independent Third-Party Reviewer)`. It eliminates single-model echo chambers and lowers token costs by running the execution stage on a cost-efficient fast model, automatically and without manual toggling.
+- **Independent Verification and Expert Cross-Review**: a worker's output can be checked by a separate adversarial verifier agent that sends it back for another attempt when it fails, and a council of experts can analyze one question in parallel, cross-review each other, and let a chair write the final answer — so one agent does not grade its own homework.
 - **100% BYOK Freedom & True Price Transparency**: Connect any model provider or local server with zero credit markup. The in-chat pricing popover shows exact $/1M input/output rates and Prompt Cache hit savings.
-- **Instant Secure Public Tunnel & QR Preview**: Full-stack web apps running in your sandbox (e.g. ports 3000/8000) get instant, temporary public preview URLs with mobile-friendly QR codes — turning code into testable deliverables on real phones in seconds.
-- **Universal Video & Audio Stream Transcript Extraction**: Stream-demux any online video/audio URL without heavy full-file downloads, transcribe with sandboxed Whisper ASR, and feed transcripts straight into copy generation — breaking proprietary data siloes.
+- **Your Phone Can Reach Your Agent**: a tunnel and a Mobile Hub QR link open your own Myrm on a phone; both stay off until password protection is on.
+- **YouTube Links Become Transcripts**: paste a YouTube link and the fetch tool reads the video's captions directly instead of scraping the page, falling back to a normal page fetch when captions are unavailable.
 
-
-## 8. Eliminating "Memory Drift": Four-Tier Cognitive Hierarchy & Causal Graph Pruning
-
-When an agent runs for weeks on a flat vector database, conflicting facts and stale statements pile up. Without temporal causality, the model suffers from cognitive drift, hallucinating wildly or acting like an "amnesic idiot" as users frequently complain.
-
-**Our Advantage**:
-Myrm introduces a **Four-Tier Cognitive Hierarchy**:
-- **Physical Decoupling**: Strictly isolates transient turn context, temporal causal chains, domain semantic Wiki knowledge, and immutable persona anchors.
-- **Active Contradiction Pruner**: Every fact carries cause-and-effect conditions; when user preferences change, stale legacy statements are automatically pruned.
-- **Ebbinghaus Decay Gate**: Low-frequency trivia naturally hibernates, while high-value anchor facts stay razor-sharp. Even after 500+ turns of continuous long-term collaboration, the Agent never degrades into nonsense.
-
-## 9. Running 100B+ Frontier MoE on a 16GB Laptop: NVMe-to-VRAM Direct Streaming
-
-Frontier open-source models are converging on ultra-sparse Mixture-of-Experts (MoE, e.g., Qwen 3.8 Flash Next with 180B total parameters but only ~3% active per token). Traditional inference engines force all weights into RAM/VRAM, instantly disqualifying ordinary 16GB/24GB consumer laptops with out-of-memory crashes.
-
-**Our Advantage**:
-- **DirectStorage / io_uring NVMe Direct Streaming**: Bypasses OS page cache to stream inactive expert shards directly from high-speed NVMe SSD to GPU VRAM at 7GB/s+ throughput.
-- **Lookahead Token Prefetching**: Predicts subsequent expert activations 1-2 layers ahead during autoregressive decoding, overlapping disk I/O seamlessly with matrix computation.
-- **Adaptive Heterogeneous Kernels**: Automatically detects Apple Metal, CUDA (sm80/89/120 for RTX 30/40/50), and AMD ROCm to bind optimal FlashAttention-3 / Basalt kernels, achieving screaming fast prefill speeds on everyday consumer hardware.
-
-## 10. Ultra-Lightweight Desktop Daemon & Instant Mobile Penetration
-
-Keeping a resource-hungry Python or Electron process running 24/7 on a laptop drains battery, overheats hardware, and leaves users disconnected once they step away from their desk.
-
-**Our Advantage**:
-- **Under 50 MB Resident Footprint**: In headless/tray mode, Myrm's native Tauri desktop shell consumes less than 50MB of RAM with near-zero CPU usage, running silently in the background of a 16GB MacBook Air.
-- **Secure Reverse IM Tunnel**: Requires zero public IP setup. Directly binds to your personal Telegram, WeChat, or Slack channels, allowing you to dispatch tasks to your home workstation right from your phone anytime, anywhere.
-
-## 11. Sovereign Commercial Anti-Deplatforming & Strictly Neutral Guardrails
-
-Relying on a single platform (e.g., Facebook or Amazon storefronts) creates fatal concentration risk — a single automated WAF misclassification can freeze business revenue instantly. Furthermore, proprietary vendor agents harbor self-serving censorship biases against their makers during legal disputes.
-
-**Our Advantage**:
-- **Decentralized Local Asset Mirror**: Real-time local SQLite mirroring of multi-channel customer contacts, chat leads, and catalog SKU data. If a channel is unexpectedly suspended, an instant failover card redirects traffic to your self-hosted site and customer email lists within seconds.
-- **Autonomous Forensic Packaging**: Mathematical quantification of business interruption damages ($75,000+ claim briefs) with automated drafting of FTC/regulatory complaints.
-- **Vendor Conflict Immunity**: 100% user-sovereign guardrails with automatic fallback to local open models if a proprietary cloud LLM issues a self-serving refusal.
-
-## 18. Unattended Long-Running Watchdog: It Never Rests, but You Must
-
-When an agent takes over 24/7 long-running workflows and external interactions, the greatest risk is never the strategy itself, but that "it never rests while you must sleep."
-
-**Our Advantages**:
-- **Exchange-Side Hard Stop Custody**: Every entry order is atomically accompanied by a conditional stop-loss hosted on the exchange server; your stop triggers safely even if your local network drops or your machine sleeps.
-- **3% Daily Drawdown Circuit Breaker & 3-Way Kill Switch**: Reaching the daily loss limit automatically freezes new entries until the next UTC day; desktop global shortcuts, Web UI, and Telegram bots provide instant one-click kill switches.
-- **Macro Calendar Event Pre-Hedging**: Actively tracks FRED and macro calendars (CPI, FOMC rate hikes), freezing sensitive entries 30 minutes before and 15 minutes after major releases.
-- **API Read-Only Permission Reflection & Hard Withdrawal Refusal**: Probes API key metadata at onboarding and strictly rejects keys with `Withdrawals` or `Transfer` permissions, neutralizing prompt injection theft at the root.
-- **No-Lookahead Sandbox & 30-Trade Paper Run Gate**: Steps through history with time-isolated bars to eliminate data leakage, incorporates full fee and slippage friction, and requires 30 live testnet paper trades before live deployment.
-- **Three-Phase Daily Pulse Rhythm**: Morning outlook (balance & events), midday silent check (alerts only), and evening close (PnL waterfall & learning loop), with a silent desktop tray breathing light.
-
-**Honest Boundary**: We never promise investment returns, make trading decisions for you, or custody private keys. We provide institutional-grade guardrails, backtest auditing, and execution fences; batch crypto payout settlement and custodial wallets are explicitly outside our product boundary.
-
-
-## 19. Ecosystem & Template Directory: Shipped-Run Rate Over Vanity Adds
-
-Agent marketplaces often celebrate vanity metrics like "7,000 adds on day one," yet users routinely suffer from "$20 nuked in 15 minutes" runaway token burn, fear adding mysterious black-box templates with hidden backdoors, and struggle to configure remote MCP endpoints that bloat prompt context.
-
-**Our Advantages**:
-- **Shipped-Run Rate & Active Retention Metric**: Replaces vanity add counts with objective effectiveness. The Harness evaluates acceptance criteria (merged PRs, clean reports, verified code) to measure the proportion of runs that truly ship artifacts, tracking 7-day retention with anti-sybil discrete signatures.
-- **Session-Level Token Circuit Breaker**: Hard budget cap envelopes with sliding-window consumption velocity monitoring. Automatically detects runaway loop deadlocks and triggers JIT context pruning, preventing accidental financial bankruptcies like burning a weekly quota in minutes.
-- **Template Security Nutrition Label**: AST static capability probing before installation clearly itemizes file paths, outbound domains, and high-risk tools. Users can strip sensitive privileges in one click and enforce sandbox isolation, inspecting the box before letting it run.
-- **One-Click Streamable MCP & JIT Schema Attachment**: Native zero-config handshake for Streamable SSE/HTTP MCP endpoints. For power bots with 50+ skills, two-tier intent-driven JIT schema slicing injects only the schemas a task needs, cutting prompt overhead while enabling graceful offline fallback.
-
-**Honest Boundary**: We do not maintain centralized telemetry or fake vanity leaderboards, nor do we guarantee third-party remote APIs stay online forever. We provide transparent evaluation criteria, impenetrable financial breakers, and auditable sandbox boundaries; final artifact acceptance remains under user control.
+**Honest boundary**: transcribing audio or video from other platforms and one-click publishing of a sandbox web app to a public address are not shipped yet (roadmap); do not count them as delivered.

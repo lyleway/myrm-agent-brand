@@ -434,6 +434,33 @@ export const RETIRED_CLAIM_PATTERNS: ReadonlyArray<RetiredClaim> = [
     reason:
       'Myrm has no tool search or tool catalog: every mounted tool is bound on the first turn, with the core tools first in a fixed order and external tools after them, so describe that ordering instead',
   },
+  {
+    pattern:
+      /NVMe[-\s]*(?:to|直(?:连|通))[-\s]*(?:VRAM|显存)|sparse[-\s]*MoE\s+streaming|稀疏\s*MoE\s*流式|(?:100B\+?|百亿)[^.。\n]{0,40}16\s*GB[^.。\n]{0,12}(?:laptop|笔记本)/i,
+    label: 'streaming a large MoE model from NVMe on a small laptop',
+    reason:
+      'Myrm has no local inference engine: it calls providers and private endpoints over their APIs, so describe bring-your-own-key and private endpoints instead',
+  },
+  {
+    pattern:
+      /exchange[-\s]*side\s+hard[-\s]*stop|交易所(?:端)?硬止损|daily\s+drawdown[^.。\n]{0,20}kill\s*switch|日回撤[^。\n]{0,12}(?:熔断|断路)|financial\s+circuit\s+breaker|财务断路器|no-lookahead\s+backtest|无前视回测/i,
+    label: 'exchange-side trading risk controls',
+    reason:
+      'Myrm ships no trading risk-control suite (exchange hard stops, drawdown kill switch, backtest sandbox); describe the approval, diff and rollback gates that exist instead',
+  },
+  {
+    pattern:
+      /four-tier\s+cognitive\s+hierarchy|四层认知(?:解耦|层级)|Ebbinghaus\s+decay\s+gate|艾宾浩斯[^。\n]{0,6}(?:门|闸)|causal\s+graph\s+(?:contradiction\s+)?prun|因果图(?:谱)?[^。\n]{0,4}剪枝/i,
+    label: 'a four-tier memory hierarchy with an Ebbinghaus decay gate and causal pruner',
+    reason:
+      'memory has three domains and nine categories, a retention score with protected entries and a conflict queue; there is no four-tier hierarchy, decay gate or causal pruner, so describe those mechanisms instead',
+  },
+  {
+    pattern: /\.myrmpkg/i,
+    label: 'the .myrmpkg portable package',
+    reason:
+      'there is no .myrmpkg format: the whole-app backup is one file that is checked and previewed before a restore, so describe that instead',
+  },
 ];
 
 export function appendRetiredClaimViolations(
