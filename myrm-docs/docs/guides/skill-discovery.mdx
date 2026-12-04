@@ -62,7 +62,7 @@ Give Myrm a repository address and it installs what you name, nothing more:
 
 - **One skill out of many.** When a repository holds several skills, name the one you want by its folder or its skill name. If nothing matches, or several do, the install stops and lists what the repository holds, instead of installing a neighbour.
 - **A branch, a tag or an exact commit.** A full 40-character commit installs that commit and no other; a shorter commit id is read as a branch name, not as a commit.
-- **A machine without `git`.** The Docker server image ships without it. There, a full 40-character commit of a public GitHub repository still installs: Myrm downloads GitHub's archive of that commit and checks that it is that commit, and the whole repository must stay within 4,096 files and 50 MiB unpacked and hold no executable binary. A branch, a tag, a shorter commit id, a private repository or another host needs `git`, and the install stops with a message that says so.
+- **A machine without `git`.** The Docker server image ships without it. There, a full 40-character commit of a public GitHub repository still installs: Myrm downloads GitHub's archive of that commit and checks that it is that commit. The whole repository is checked, not only the skill's folder: more than 4,096 files and folders, more than 50 MiB unpacked, an unusually high compression ratio or any executable binary stops the install. A branch, a tag, a shorter commit id, a private repository or another host needs `git`, and the install stops with a message that says so.
 - **A record of where it came from.** The repository, folder and commit are stored with the skill.
 
 ## Configure skill environment variables
