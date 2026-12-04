@@ -1,0 +1,109 @@
+/**
+ * [INPUT]
+ * - scripts/retired-claim-types.ts::RetiredClaim (POS: 已撤回宣称清单共用的类型与报错原因)
+ *
+ * [OUTPUT]
+ * - RETIRED_MEASUREMENT_CLAIMS: 未实测数字宣称的正则清单，报错原因缺省为「缺测量」
+ *
+ * [POS]
+ * 已撤回宣称中的数字类：没有可复现测量的百分比、倍数、token 数与延迟；由 retired-claim-patterns.ts 排在能力类之前拼成完整清单。
+ */
+
+import type { RetiredClaim } from './retired-claim-types';
+
+/**
+ * First-turn 86% fewer tokens, 97% cache hit and ~7x task throughput have no
+ * reproducible measurement behind them, and neither have the first-turn
+ * prompt-token counts quoted for Myrm, Hermes Agent and OpenClaw. Feature names
+ * (prompt caching, layered compression) are allowed; only these figures are
+ * rejected.
+ *
+ * `(?<![\d.%])` skips longer numbers such as 186% or 0.86%; the `x` form needs
+ * the tilde so range wording like "2×–7×" is not flagged. The token counts match
+ * as whole comma-grouped numbers, so 12,167 or 2,1678 do not trip them.
+ *
+ * The programmatic-tool-calling speed and token-saving percentages, the "about
+ * half the input tokens" saving of orchestrated execution and the savings range
+ * of a third-party engine (Tokenomics Lite) are not reproducible either; the
+ * mechanism wording is allowed, the figures are rejected. The percentage forms
+ * need the unit word right behind them, so 190% faster or 85%+ Reduction in
+ * another metric do not trip them.
+ *
+ * Prompt-cache hit and lock rates (95%+, 99%+, 100%, "90%+ hit rate"), the savings
+ * credited to them (80% of token bills, visual-token or debugging costs, 60%~80% of
+ * long-horizon task cost, 60% of retrieval tokens), the 4x token-economics
+ * advantage of Brain and Hands, the ~85% token-spend cut of the Frugal recipe, the
+ * 70%~90% pre-compaction ratio and the 98% client-side image compression are not
+ * measured either. The hit
+ * rate a session really got is shown in the chat context panel, so copy describes
+ * prefix stability and the rule the code applies (2048px, 4MB, WebP quality 0.82)
+ * instead of numbers. Provider-published discounts (90% on a cache hit) and
+ * thresholds (compaction starts at 50%, the safety net at 90%) are not covered: the
+ * hit-rate forms need a cache or hit-rate word in the same clause, and the saving
+ * forms need a bill, task-cost, token or cost noun right next to the figure.
+ *
+ * A literal "0ms" (instant restore, fast-fail) is never a measured latency; copy
+ * says "immediately" instead. The lookbehind skips 10ms, 100ms and 0.5ms.
+ */
+export const RETIRED_MEASUREMENT_CLAIMS: ReadonlyArray<RetiredClaim> = [
+  { pattern: /(?<![\d.%])86\s*[%％]/, label: '86% fewer tokens' },
+  { pattern: /(?<![\d.%])97\s*[%％]/, label: '97% cache hit or savings' },
+  { pattern: /~\s*7\s*[x×]/i, label: '~7x tasks' },
+  { pattern: /(?<![\d.%])7\s*倍/, label: '7x tasks, zh wording' },
+  {
+    pattern: /(?<![\d,.])(?:1,765|2,167|15,520|8,063)(?!\d|,\d)|~\s*18,000(?!\d|,\d)/,
+    label: 'first-turn prompt-token counts of Myrm, Hermes Agent or OpenClaw',
+  },
+  {
+    pattern:
+      /\b2\s*s\s+vs\.?\s+25\s*s\b|25\s*秒降至\s*2\s*秒|(?<![\d.])(?:85\s*[%％]\s*(?:token reduction|fewer tokens)|90\s*[%％]\s*faster)|耗时缩短\s*90\s*[%％]|Token\s*(?:消耗)?(?:降|节省)\s*85\s*[%％]/i,
+    label: 'PTC speed or token-saving percentages',
+  },
+  {
+    pattern: /about half the input tokens|再省约一半输入用量/i,
+    label: 'orchestrated execution saving about half of the input tokens',
+  },
+  {
+    pattern: /Tokenomics(?: Lite)?[^\n]{0,60}?\d+\s*(?:[–-]\s*\d+\s*)?[%％]/i,
+    label: 'Tokenomics Lite savings range',
+  },
+  {
+    pattern:
+      /(?<![\d.])(?:95|99|100)\s*[%％]\+?[^\n;；。]{0,28}?(?:cache|缓存)|(?:cache|缓存)[^\n;；。]{0,28}?(?<![\d.])(?:95|99|100)\s*[%％]/i,
+    label: 'prompt-cache hit or lock rate of 95%+, 99%+ or 100%',
+  },
+  {
+    pattern:
+      /(?:hit rates?|命中率)[^\n;；。]{0,20}?(?<![\d.])(?:80|90)\s*[%％]|(?<![\d.])(?:80|90)\s*[%％]\+?[^\n;；。]{0,28}?(?:hit rates?|命中率)|(?<![\d.])(?:80|90)\s*[%％]\+[^\n;；。]{0,24}?(?:cache|缓存)/i,
+    label: 'prompt-cache hit rate of 80%+ or 90%+',
+  },
+  {
+    pattern:
+      /(?:token bills?|task costs?|visual token costs?|vision token costs?|iteration costs?)\s[^\n;；。]{0,14}?(?<![\d.])(?:70|80)\s*[%％]|\b(?:saving|saves|cutting|cuts|reducing|reduces)\s(?:up to\s)?(?:60|70|80)\s*[%％]\+?\s[^\n;；。]{0,24}?tokens?\b|(?:降本|省下|立省|成本降低|成本暴降|成本压降|成本直降|支出直降|直降|暴降)[^\n;；。]{0,10}?(?<![\d.])(?:60|70|80)\s*[%％]/i,
+    label: 'token-bill or task-cost saving of 60%-80%',
+  },
+  {
+    pattern:
+      /(?:pre-?compact|预压缩|compress(?:es|ed|ing)?|压缩)[^\n;；。]{0,30}?(?<![\d.])70\s*[%％]\s*[~～–-]\s*90\s*[%％]/i,
+    label: 'pre-compaction ratio of 70%~90%',
+  },
+  {
+    pattern:
+      /(?:compress(?:es|ed|ion)?|压缩|速压)[^\n;；。]{0,16}?(?<![\d.])98\s*[%％]/i,
+    label: '98% client-side image compression',
+  },
+  {
+    pattern:
+      /(?:token bills?|token economic(?:s| advantage)?)[^\n;；。]{0,20}?(?<![\d.])4\s*[x×](?![\w])|(?<![\d.])4\s*[x×](?![\w])[^\n;；。]{0,16}?(?:token economic|经济学|经济优势|economic advantage)|Token\s*账单[^\n;；。]{0,10}?4\s*倍/i,
+    label: '4x token-economics advantage of Brain and Hands',
+  },
+  {
+    pattern:
+      /(?:cuts?|reduc(?:es?|ing)|lowers?|saves?)\s+(?:the\s+)?token\s+(?:spend|costs?|bills?)\s+by\s+(?:~|about\s+|up to\s+)?85\s*[%％]|Token\s*(?:账单|成本|费用)[^\n;；。，,]{0,6}?(?:立降|降低|直降)\s*~?\s*85\s*[%％]/i,
+    label: 'Frugal recipe token-spend cut of 85%',
+  },
+  {
+    pattern: /(?<![\d.,])0\s?(?:ms|毫秒)(?![a-z])/i,
+    label: 'literal 0ms latency',
+  },
+];

@@ -29,7 +29,7 @@ Type `/loop` (or aliases `/repeat`, `/cron`) directly into the chat input to spi
 
 ### Via Chat (Natural Language)
 
-Describe your schedule naturally in any conversation:
+With Cron switched on (see Cron Tool Mode below), describe your schedule naturally in any conversation:
 
 > "Every morning at 9 AM, scrape competitor prices and email me a comparison report"
 
@@ -37,14 +37,14 @@ The agent automatically detects scheduling intent. Recurring schedules are only 
 
 ### Cron Tool Mode (Agent Config)
 
-By default, cron management is **discoverable** — it does not occupy your Turn1 tool schema (~0 cron tokens). When you describe a schedule in chat, Myrm loads `cron_manage_tool` on demand.
+Cron management is **off by default**. While it is off, the agent has no `cron_manage_tool` and nothing for cron is added to your tool schema; create tasks from **Settings → Scheduled Tasks** instead. Once you switch it on, `cron_manage_tool` is mounted from the first turn of every conversation.
 
 | Setting | Turn1 tools | Best for |
 |---------|-------------|----------|
-| **Cron OFF** (default) | Discover on intent | Everyday chat — lean token footprint, prompt-cache friendly |
-| **Cron ON** in Agent built-in tools | Eager Turn1 (~2,100–2,300 tok) | Power users who want cron callable every turn without discovery |
+| **Cron OFF** (default) | No cron tool | Everyday chat — lean token footprint |
+| **Cron ON** in Agent built-in tools | `cron_manage_tool` from the first turn (about 2,000 tokens with English tool descriptions, about 2,300 with Chinese) | Power users who want the agent to create and manage tasks in chat |
 
-Enable or disable in **Agent config → Built-in tools → Scheduled tasks (Cron)**. On cloud/sandbox plans without cron entitlement, the toggle is disabled with an upgrade link — the same rule applies to GUI, REST API, and Agent paths.
+The token figures are the measured size of the tool definition (name, description and parameter schema). Enable or disable in **Agent config → Built-in Tools → Scheduled Tasks (Chat)**; once it is on, the **Context used per turn** meter lists it with its size for your language. On cloud/sandbox plans without cron entitlement, the toggle is disabled with an upgrade link — the same rule applies to GUI, REST API, and Agent paths.
 
 ### Via GUI
 
