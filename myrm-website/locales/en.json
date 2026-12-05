@@ -35,7 +35,7 @@
         "Deep memory · precise answers · steady execution — powerful, with everything under your control",
         "Zero setup, zero plugins — five office skills ready on install: read documents · analyze data · research online · create Word/PPT/Excel · export PDF"
       ],
-      "differentiator": "Open-source & self-hostable · 26 channels · 100+ models · multi-device remote access · polished GUI · cutting-edge capabilities",
+      "differentiator": "Open-source & self-hostable · 26 channels · 28 built-in providers · multi-device remote access · polished GUI · cutting-edge capabilities",
       "pathHint": "Native App · BYOK · your data stays local",
       "cloudPricingStrip": "MyrmAgent Cloud · $19–$149/mo",
       "cloudPricingStripA11y": "View MyrmAgent Cloud paid plans from $19 to $149 per month",
@@ -106,7 +106,7 @@
       "egg50": "You matter — thank you for being here"
     },
     "marquee": {
-      "models": "100+ Models",
+      "models": "28 Built-in Providers",
       "channels": "26 Messaging Platforms"
     },
     "deploy": {
@@ -382,7 +382,7 @@
           "name": "Rachel M.",
           "role": "Data analyst",
           "platform": "twitter",
-          "content": "100+ models by task — routing picks the right one, token spend stays noticeably lower."
+          "content": "Models switch by task — routing picks the right one, token spend stays noticeably lower."
         },
         {
           "name": "Tom Y.",

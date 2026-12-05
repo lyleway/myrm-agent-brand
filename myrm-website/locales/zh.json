@@ -35,7 +35,7 @@
         "记得深、答的准、跑的稳——强大又一切都在掌控之中",
         "0门槛、0折腾、0配置——装完就自带 5 个通用办公技能：读文档 · 数据分析 · 联网调研 · 生成 Word/PPT/Excel · 导出 PDF"
       ],
-      "differentiator": "开源自托管 · 26 渠道 · 100+全模型 · 多端远程访问 · 精美GUI可视化 · 前沿能力覆盖",
+      "differentiator": "开源自托管 · 26 渠道 · 28 内置供应商 · 多端远程访问 · 精美GUI可视化 · 前沿能力覆盖",
       "pathHint": "原生桌面 App · BYOK · 数据留在本机",
       "cloudPricingStrip": "MyrmAgent Cloud · $19–$149/月",
       "cloudPricingStripA11y": "查看 MyrmAgent Cloud 付费方案，$19–$149/月",
@@ -106,7 +106,7 @@
       "egg50": "你很重要，谢谢你在场"
     },
     "marquee": {
-      "models": "100+ 模型",
+      "models": "28 内置供应商",
       "channels": "26 消息平台"
     },
     "deploy": {
@@ -382,7 +382,7 @@
           "name": "Rachel M.",
           "role": "数据分析师",
           "platform": "twitter",
-          "content": "100+ 模型可按任务切换，复杂任务自动路由，Token 开销明显更低。"
+          "content": "模型可按任务切换，复杂任务自动路由，Token 开销明显更低。"
         },
         {
           "name": "Tom Y.",
