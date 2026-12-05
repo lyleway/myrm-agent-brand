@@ -740,9 +740,9 @@ When you permanently delete a chat from the Trash, Myrm automatically removes **
 
 **Why this matters:**
 
-- **True privacy:** Deleting a chat means the AI genuinely forgets what it learned there — no "ghost memories" influencing future responses
+- **Fewer ghost memories:** Deleting a chat also removes the memories Myrm derived from it, so they stop influencing future responses
 - **Clean testing:** Delete experimental chats without polluting your knowledge base with incorrect memories
-- **GDPR-aligned:** Implements the spirit of the Right to be Forgotten — deletion is thorough and verifiable
+- **Built with the Right to be Forgotten in mind:** deletion follows a chat to the memories built from it. The coverage table and the "Not covered" paragraph below spell out what is and is not removed; this is a design intent, not a compliance certification
 
 **Coverage:**
 
@@ -763,6 +763,8 @@ A memory you pinned or locked is removed with the rest: the cascade does not ski
 **Not covered:** profile facts you approved or typed in (your name, time zone and preferences belong to you, not to one chat; only the approval record of such a proposal goes with its chat), rules you added by hand, memories an MCP client saves, and memories or rules whose chat origin was never recorded carry no link to a chat, so deleting a chat does not remove them. A knowledge-graph claim worded from another chat's digest stays, and its evidence count still includes the deleted chat. A memory the agent saves with its own save tool inside a live chat does carry that chat. The Wiki is separate: deleting a chat does not delete Wiki pages or raw notes, including the digest of consolidation insights Myrm archives into the Wiki's raw folder when the Wiki is enabled; remove those with **Forget evidence** in the Wiki's raw tree.
 
 **Jobs still running when you delete a chat:** for 15 minutes after a deletion, Myrm refuses to save anything derived from that chat, so an extraction, consolidation or recurrence job that was still running cannot bring the purged memories back. This guard lives in the running server process: a save that passed the check at the very instant of the deletion is not stopped, and neither is a job in another server process.
+
+**If a cleanup step fails:** the chat is deleted first and its memories afterwards. If clearing the memories fails (for example, a store is unavailable), Myrm logs a warning; it does not retry automatically and does not bring the chat back. Memories that remain can be deleted by hand in the Memory Command Center.
 
 **Empty Trash and automatic purge:** "Empty Trash" and the automatic purge of chats that have sat in the Trash for 30 days run the same cascade for every chat they remove. Only the single-chat confirmation shows a memory count; these two do not.
 
