@@ -84,7 +84,7 @@ Quick Tunnel runs through Cloudflare, which terminates the HTTPS connection. The
 
 **Cloudflare cannot read** chat contents, approvals and every other API request and response, or the pairing code and the token your phone presents with every request: the code only appears after the `#` sign, and the token only travels inside the encrypted channel.
 
-Anything you open through the tunnel address outside the phone's paired link, such as the full WebUI in a desktop browser, is ordinary HTTPS that Cloudflare sees in the clear, including anything you type there. And because Cloudflare also serves the page's scripts, an operator who modified them could defeat the encryption: it protects against passive snooping, not against someone who rewrites the page. Use a tunnel you trust.
+Anything you open through the tunnel address outside the phone's paired link, such as the full WebUI in a desktop browser, is ordinary HTTPS that Cloudflare sees in the clear, including anything you type there. And because Cloudflare also serves the page's scripts, an operator who modified them could defeat the encryption: it protects against passive snooping, not against someone who rewrites the page. Use a tunnel you trust; if you need protection from the tunnel operator too, reach your computer over Tailscale instead, where your phone talks to it directly.
 
 ## Your own relay
 
