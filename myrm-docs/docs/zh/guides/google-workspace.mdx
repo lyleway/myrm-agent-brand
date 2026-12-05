@@ -21,7 +21,7 @@ description: 在设置页 OAuth 连接 Gmail、日历与 Drive，无需 CLI 粘�
 
 1. 打开 **设置 → 集成 → 凭证**
 2. 找到 **Google Workspace**，点击 **连接**
-3. 在浏览器中完成 Google OAuth
+3. 在打开的窗口里完成 Google OAuth；窗口最后会落在一个 Myrm 页面上，说明这次授权的结果
 4. 返回应用 — 状态显示 **已连接**
 5. 打开 **资料库 → 技能** — `google-workspace` 应可用（除非你曾手动禁用，否则会自动启用）
 
@@ -40,6 +40,7 @@ description: 在设置页 OAuth 连接 Gmail、日历与 Drive，无需 CLI 粘�
 | 技能显示不可用（黄色提示） | 在设置 → 凭证 中重新连接 Google |
 | 绑定了团队共享身份的群话题里没有该技能 | 属正常：共享话题使用的共享凭证不含你的个人凭证——请在私聊或 WebUI 中使用 |
 | OAuth 按钮不可用 | 请管理员在服务端配置 `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` |
+| 窗口停在 **授权已完成** 以外的页面 | 页面会写明下一步；各页面的含义见[授权窗口](/zh/guides/mcp-integration#授权窗口)，然后从 **连接** 重新发起 |
 | 日历为空 | 检查用户时区设置 — 日界按 `MYRM_USER_TIMEZONE` 计算 |
 
 ## 与 MCP Gmail/Calendar 的区别

@@ -21,7 +21,7 @@ Connect Google Workspace in **Settings → Integrations → Credentials**. After
 
 1. Open **Settings → Integrations → Credentials**
 2. Find **Google Workspace** and click **Connect**
-3. Complete Google OAuth in your browser
+3. Complete Google OAuth in the window that opens; it ends on a Myrm page that says how it went
 4. Return to the app — status shows **Connected**
 5. Open **Library → Skills** — `google-workspace` should be available (enabled automatically unless you previously disabled it)
 
@@ -40,6 +40,7 @@ The agent reads the prebuilt skill instructions and runs the bundled helper scri
 | Skill shows unavailable (amber badge) | Reconnect Google in Settings → Credentials |
 | Skill missing in a group topic bound to a shared team identity | Expected: shared topics run on shared credentials that never include your personal ones — use the skill in your direct chats or the WebUI |
 | OAuth button disabled | Ask your admin to configure `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` on the server |
+| The window ends on a page other than **Authorization complete** | Each page says what to do next; see [the authorization window](/guides/mcp-integration#the-authorization-window) for what they mean, then start again from **Connect** |
 | Empty calendar | Check timezone in user settings — day bounds follow `MYRM_USER_TIMEZONE` |
 
 ## vs MCP Gmail/Calendar entries

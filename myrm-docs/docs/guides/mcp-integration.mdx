@@ -598,6 +598,20 @@ When an MCP server's OAuth token expires (common with GitHub, Linear, Notion, Sl
 3. **One-click fix** — Click the button to jump directly to **Settings → Extensions** where you can re-authorize with OAuth
 4. **Token hot-update** — After re-authorization, the connection pool reconnects the server's active sessions on its own once their queued calls finish — no page reload or manual reconnect needed. The next tool call after that uses the new credentials
 
+### The Authorization Window
+
+Authorizing an MCP server, or re-authorizing one, opens the provider's sign-in page in a new window. When the provider sends you back, Myrm answers with a page that says how the attempt ended, in English and Chinese together. Connecting [Google Workspace](/guides/google-workspace) ends on the same pages.
+
+| Page | What happened | What to do |
+|------|---------------|------------|
+| **Authorization complete** | The provider accepted the authorization and Myrm has stored the token; the page appears only after both | Nothing: the window closes itself a moment later. If your browser keeps the tab open, close it |
+| **Authorization was not completed** | The provider ended the attempt, for example because you chose Cancel. Its own explanation, when it sends one, is shown under the instruction as plain text, cut at 300 characters | Start again from **Settings → Extensions** |
+| **This authorization has expired** | The attempt is older than ten minutes, or Myrm has no record of it | Start again |
+| **Couldn't finish connecting** | The provider's token service refused the authorization or answered with something Myrm could not use, Myrm could not save the token, or the redirect carried no authorization code | Try again; if it repeats, check the client ID, client secret and endpoints in that MCP server's OAuth settings |
+| **Couldn't reach the service** | Myrm could not reach the provider's token service | Check the network, then try again |
+
+Reloading the page, or a second redirect that arrives while the first is still being exchanged (it waits for that exchange), never connects twice: only the first redirect exchanges the code. Within ten minutes of a success the page shows **Authorization complete** again; after a failure it shows **This authorization has expired**, which also says to start again.
+
 ## Enterprise Private MCP Tunnel (Cloud Only)
 
 :::info Cloud deployment only
