@@ -742,7 +742,7 @@
         "tunnel": {
           "feature": "公网连通+企业私网MCP隧道+Tailscale零信任",
           "hermes": "文档/Skill",
-          "openclaw": "Gateway 保持回环监听：可自动配置 Tailscale Serve 或 Funnel（Funnel 需共享密码）；Cloudflare Tunnel 加 Access 单点登录有配置指南；远程客户端可走 SSH 隧道；实验功能 OpenClaw ID 中继隧道按设备自己的密钥放行（默认关闭，尚无生产服务地址）",
+          "openclaw": "Gateway 保持回环监听：可自动配置 Tailscale Serve 或 Funnel（Funnel 需共享密码）；Cloudflare Tunnel 加 Access 单点登录有配置指南；远程客户端可走 SSH 隧道；实验功能 OpenClaw ID 中继隧道按设备自己的密钥放行（默认关闭，文档写明服务地址尚无生产默认值）",
           "myrmAgent": "Ingress SSOT+渠道徽章+一键 Cloudflare 隧道+自托管出站加密中继（`myrm-agent-relay`，电脑零公网端口开放，`#` 段防泄露配对码让中继既看不到对话也拿不到令牌）+Mobile Hub 二维码+E2EE Noise NK 端到端加密+6级 TrustZone+公网与移动配对下交互式终端硬锁闭（HTTP 403 / WebSocket 4403，不暴露容器 Shell）+DNS 重绑定防护+**企业私网MCP反向隧道**（云Agent零公网暴露访问内网MCP）+**原生 Tailscale 零信任网络**（全链路 WireGuard 加密直连，零公网暴露；带主动探测与自适应双模降级，根治未开 serve 导致 ERR_CONNECTION_REFUSED 死路径，开箱即得 HTTPS Secure Context 麦克风与 PWA 访问）"
         },
         "mobileRemote": {
