@@ -79,6 +79,7 @@ export const EXTERNAL_SYMBOLS: ReadonlyMap<string, string> = new Map<string, str
     'registerWritableRoot',
     'sessions_spawn',
     'shell_environment_policy',
+    'smart_policy',
     'spawn_agent',
     'stale_ref',
     'text_to_speech',
