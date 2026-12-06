@@ -603,7 +603,7 @@ This approach is superior to domain-level risk tags because:
 An AI classifier (`TranscriptClassifier`) reviews tool calls to verify they align with the user's original intent:
 
 - **Reasoning-Blind**: Only sees user messages + tool call sequences (not agent reasoning), preventing self-justification attacks
-- **Deterministic**: `temperature=0` ensures identical inputs always produce identical verdicts
+- **Stable**: the reviewer model runs at `temperature=0`, so repeated reviews of one command vary as little as the provider allows
 - **Structured output**: Pydantic-enforced JSON with a `reason` field for audit traceability
 - **Fail-safe**: Errors or ambiguity fall back to HITL rather than auto-approving
 
@@ -659,7 +659,7 @@ When static analysis returns ASK (uncertain), an AI classifier provides semantic
 
 - **Reasoning-Blind design**: Only sees user messages and tool call sequences — never assistant reasoning or tool outputs, preventing the agent from rationalizing dangerous actions past the classifier
 - **Structured output**: the verdict must be a reply that validates against a Pydantic schema; a reply that does not is a failed review, never a keyword guess, which keeps the injection surface small
-- **Deterministic**: the server builds the reviewer model with `temperature=0` for reproducible decisions; the reviewer sets no output cap of its own
+- **Stable**: the server builds the reviewer model with `temperature=0`, so repeated reviews of one command vary as little as the provider allows; the reviewer sets no output cap of its own
 - **Fail-safe**: A missing reviewer, an error, an unusable reply or an answer later than the time limit (8 seconds by default) is an UNCERTAIN verdict at every step that consults the reviewer → a person decides (see [When the Reviewer Cannot Answer](#when-the-reviewer-cannot-answer))
 - **Context-aware**: Receives taint labels (EXTERNAL_NETWORK, SECRET) and trusted domains for nuanced judgment
 
@@ -1033,7 +1033,7 @@ Smart Intent Guard is **enabled by default** for all new users. An auxiliary LLM
 Fail-safe guarantees:
 - Classifier errors, timeouts and unusable replies → UNCERTAIN → HITL at every step that consults the reviewer (never auto-approve on failure)
 - Payment-like tool calls and irreversible outbound actions (channel notifications, publishing, `git push`) never reach the classifier: in a chat you are watching, they always wait for you
-- `temperature=0` for deterministic, reproducible decisions
+- `temperature=0`, so repeated reviews of one command vary as little as the provider allows
 - Pydantic-enforced structured output (a reply that does not validate is a failed review, not a verdict)
 - Taint labels injected for context-aware judgment
 
