@@ -839,7 +839,7 @@
           "feature": "视觉差异检测 · 一眼发现页面变化",
           "hermes": "未发现画面差异比对步骤；capture_screenshot() 把截图附在工具结果里，由支持视觉的模型自行查看",
           "openclaw": "_no",
-          "myrmAgent": "双模式视觉对比：dHash 感知哈希（零成本变化检测）+ Canvas 像素级分析（含抗锯齿的 YIQ 色彩空间 diff 图）· 截图自动遮蔽密码字段 · Retina 2x 高清截图 · verify_goal：给操作设定验收目标，3 层验收漏斗（DOM 存在性 → dHash → Vision LLM 1-5 分评判）检查结果 · **设计技能验收**：有浏览器时，ui-design、popular-web-designs、infographic 技能会让智能体在交付 HTML 前用 verify_goal 校验渲染结果（技能要求 4 分及以上）"
+          "myrmAgent": "双模式视觉对比：dHash 感知哈希（零成本变化检测）+ Canvas 像素级分析（含抗锯齿的 YIQ 色彩空间 diff 图）· 截图自动遮蔽密码字段 · Retina 2x 高清截图 · verify_goal：给操作设定验收目标，3 层验收漏斗（DOM 存在性 → dHash → Vision LLM 1-5 分评判）检查结果 · **设计技能验收**：有浏览器时，ui-design、popular-web-designs、infographic 技能会让智能体用 verify_goal 校验渲染结果，其中 ui-design 要求评分达到 4 分及以上才交付"
         },
         "toolSecurity": {
           "feature": "MCP+工具安全 · 三层纵深防御",

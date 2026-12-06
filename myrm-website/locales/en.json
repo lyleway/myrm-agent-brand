@@ -839,7 +839,7 @@
           "feature": "Visual diff · detect page changes instantly",
           "hermes": "No visual-diff step found; capture_screenshot() attaches the image to the tool result for a vision-capable model to inspect",
           "openclaw": "_no",
-          "myrmAgent": "Dual-mode visual diff: dHash perceptual comparison (zero-cost change detection) + Canvas pixel-level analysis (anti-aliased diff image with YIQ color space) · password fields auto-masked in all screenshots · Retina 2x DPR capture for fine-detail verification · verify_goal: set a goal on an action and a 3-layer QA funnel (DOM presence → dHash → Vision LLM scoring 1-5) checks the result · **Design skill verification**: when a browser is available, the ui-design, popular-web-designs and infographic skills have the agent check the rendered HTML with verify_goal before delivery (the skills ask for 4 or more out of 5)"
+          "myrmAgent": "Dual-mode visual diff: dHash perceptual comparison (zero-cost change detection) + Canvas pixel-level analysis (anti-aliased diff image with YIQ color space) · password fields auto-masked in all screenshots · Retina 2x DPR capture for fine-detail verification · verify_goal: set a goal on an action and a 3-layer QA funnel (DOM presence → dHash → Vision LLM scoring 1-5) checks the result · **Design skill verification**: when a browser is available, the ui-design, popular-web-designs and infographic skills have the agent check the rendered HTML with verify_goal, and ui-design asks for a score of 4 or more out of 5 before delivery"
         },
         "toolSecurity": {
           "feature": "MCP + tool security · triple-layer defense",

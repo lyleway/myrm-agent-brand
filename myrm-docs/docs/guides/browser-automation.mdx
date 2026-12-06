@@ -341,14 +341,13 @@ The agent uses `verify_goal="Cart count shows 2"`. After clicking, the system au
 
 ### Design Skill Integration
 
-Design-focused skills (`ui-design`, `popular-web-designs`, `infographic`) include `browser_navigate_tool` in their allowed tools, and each tells the agent to check the HTML artifact it produced before delivery when a browser is available:
+Design-focused skills (`ui-design`, `popular-web-designs`, `infographic`) include `browser_navigate_tool` in their allowed tools, and each tells the agent to check the HTML artifact it produced when a browser is available:
 
 1. Serve the file locally in the background
 2. Navigate with a `verify_goal` describing the expected visual output
 3. Receive 3-layer verification feedback (DOM + dHash + Vision LLM scoring)
-4. Fix rendering issues and re-verify until the score is 4 or more
 
-The check is a step the skill asks for, not one the system forces: it is skipped when browser tools are unavailable, and `ui-design` also skips it for a code component that is not a standalone HTML page. The score is a model's judgment of a screenshot against your description, not a guarantee of quality.
+`ui-design` and `infographic` then tell the agent to fix rendering issues before delivery, and `ui-design` also to re-verify until the score is 4 or more. The check is a step the skill asks for, not one the system forces: it is skipped when browser tools are unavailable, and `ui-design` also skips it for a code component that is not a standalone HTML page. The score is a model's judgment of a screenshot against your description, not a guarantee of quality.
 
 ### Privacy
 
