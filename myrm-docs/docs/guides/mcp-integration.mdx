@@ -133,7 +133,7 @@ Imported plugins never activate their bundled MCP servers without your consent �
 | **Active** | Green dot | The server is enabled; its tools are loaded at runtime |
 | **Disabled** | Amber dot | The server is off; the hint tooltip points to **MCP Settings** to enable it |
 
-- **Runtime filtering** — Only enabled servers are loaded during tool discovery. A disabled (or broken) server never enters the agent's tool set, so one bad server cannot take down the rest of the plugin or block agent startup.
+- **Runtime filtering** — Only enabled servers are loaded during tool discovery. A disabled (or broken) server never enters the agent's tool set, so one bad server cannot take down the rest of the plugin. A server that hangs instead of failing can delay the first agent build once; see "Servers That Hang or Fail Slowly" below.
 - **Per-server control** — Enable one server and leave another off, and flip any server on/off at any time without re-importing the plugin.
 
 ### Runtime: PLUGIN_ROOT / PLUGIN_DATA (spec §9)
@@ -289,6 +289,17 @@ Remote transports (SSE, streamable HTTP) sit behind load balancers and NAT that 
 - **Loop-aware** — Connections rebuild automatically on event-loop change
 - **TTL recycling** — Long-idle connections are closed and recreated on demand
 - **Last-resort rebuild** — The pool only rebuilds a connection when the actor's internal reconnect budget is fully exhausted
+
+### Servers That Hang or Fail Slowly
+
+A server can start its process and then never answer the handshake (an `npx` server stuck on the network is the usual case). Myrm makes such a server cost one agent build, not every new chat:
+
+- **The first build waits** — The first agent build that meets the hung server waits through its whole start budget, `(connect timeout + 0.3 s) × 3 + 5 s`: 9.7 to 9.9 s measured at a 1 s connect timeout, and about 51 s at the default 15 s (computed, not run). This wait is not removed
+- **Later builds go on at once** — A start that used its whole connect timeout is recorded as a slow failure. A later build that meets the record skips that server immediately and hands one retry to a background probe, at most one per server setup at a time; the cooldown after each failed retry (1 s, 5 s, 15 s, then 60 s at most) bounds how often the server is started. With one healthy and one hung server at a 1 s connect timeout, four builds took 9.86, 9.72, 9.70 and 9.69 s without this and 9.87, 0.00, 0.00 and 0.00 s with it
+- **A recovered server comes back** — When a retry connects, the server's tools join the next agent build. An agent's tool set is fixed once it is built, so the build that started the retry does not get them
+- **Quick failures are not deferred** — A refused connection, a missing command or rejected credentials fail in milliseconds, and the error is reported at once
+- **A cancelled start leaves nothing behind** — When a start is cancelled (you click out of the message box while the agent is being prepared in the background, or the pool stops), it returns within about 2 seconds and no server process is left behind (verified on macOS, not run on Windows)
+- **The record lives in the running process** — A backend restart, or a change to the server's setup, pays the first wait again
 
 ### Connection Reliability (Real Protocol Verification)
 
