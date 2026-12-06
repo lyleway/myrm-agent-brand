@@ -79,7 +79,7 @@ Layouts include bento grid, linear progression, dashboard, funnel, comparison, t
 
 ## Visual verification
 
-Design skills can use `browser_navigate_tool` with a `verify_goal`. The verification funnel is:
+When a browser is available, design skills have the agent check the rendered page against your brief. The check goes through these layers:
 
 1. **DOM / structure presence (optional)** — when a structural assertion is available, the expected sections and controls are checked first.
 2. **dHash screenshot comparison** — fast perceptual check for layout-level changes.
