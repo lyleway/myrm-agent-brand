@@ -88,6 +88,12 @@ import { NO_MECHANISM, type RetiredClaim } from './retired-claim-types';
  * Integration memory type, its Settings page and the wiki integration-mirror source are gone, and memory
  * has seven types. Copy that names the sync, the bridge or the page is retired; the entry is deleted in
  * the commit that ships such a sync.
+ *
+ * Recall has no reranking step: the cross-engine rerank gate, the reranker model setting and the Reranking
+ * switch are gone, Retrieval Enhancement configures the embedding model only, and results are ordered by
+ * fusion scores, signal boosts and MMR diversity. Copy that offers the gate, the switch or semantic search
+ * paired with reranking is retired, while MMR diversity reranking and competitor facts stay allowed; the
+ * entry is deleted in the commit that ships a reranking step.
  */
 export const RETIRED_CAPABILITY_CLAIMS: ReadonlyArray<RetiredClaim> = [
   {
@@ -371,5 +377,12 @@ export const RETIRED_CAPABILITY_CLAIMS: ReadonlyArray<RetiredClaim> = [
     label: 'accusing closed assistants of harvesting private data',
     reason:
       'Meta states that Muse conversations are not shared with its ad systems, so the data-path difference is who runs the agent and holds the keys, not an accusation we cannot prove',
+  },
+  {
+    pattern:
+      /cross-?engine\s+(?:semantic\s+)?rerank|跨引擎(?:语义)?精排|rerank(?:ing)?\s+gate|精排门|(?:semantic search|embedding)\s+(?:and|or)\s+rerank|(?:语义搜索|嵌入)\s*(?:与|和|或)\s*重排|(?:turn on|enable)\s+\**Reranking|(?:开启|启用)[「"“]?重排序/i,
+    label: 'a cross-engine rerank gate or a reranking setting',
+    reason:
+      'Myrm has no reranking step or reranker model: recall orders results by fusion scores, signal boosts and MMR diversity, and Retrieval Enhancement configures the embedding model only, so describe that instead',
   },
 ];

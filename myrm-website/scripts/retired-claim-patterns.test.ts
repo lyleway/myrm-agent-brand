@@ -262,6 +262,16 @@ describe('retired claim patterns', () => {
     ['a cheap model (saving $200+/month)', 'a $200 or $500 monthly price'],
     ['everything a Personal Agent should have without harvesting your private life', 'accusing closed assistants of harvesting private data'],
     ['没有每月订阅门槛，也不出卖你的个人隐私', 'accusing closed assistants of harvesting private data'],
+    ['27. **Cross-Engine Rerank Gate** — After fusion ranking, the top candidates go through cross-engine semantic rerank', 'a cross-engine rerank gate or a reranking setting'],
+    ['27. **跨引擎精排门（Cross-Engine Rerank Gate）** — 融合排序后对头部候选做跨引擎语义精排', 'a cross-engine rerank gate or a reranking setting'],
+    ['quick setup takes one provider and one API key shared by semantic search and reranking', 'a cross-engine rerank gate or a reranking setting'],
+    ['快速设置只需选一个提供商并填一次 API 密钥，语义搜索与重排序共用', 'a cross-engine rerank gate or a reranking setting'],
+    ['so neither sends page or result text to an embedding or reranking service', 'a cross-engine rerank gate or a reranking setting'],
+    ['所以两者都不会把页面或搜索结果的文本发给嵌入或重排序服务', 'a cross-engine rerank gate or a reranking setting'],
+    ['turn on **Reranking** in **Settings → Default Model → Retrieval Enhancement**', 'a cross-engine rerank gate or a reranking setting'],
+    ['在「设置 → 默认模型 → 检索增强」中开启「重排序」即可', 'a cross-engine rerank gate or a reranking setting'],
+    ['+ cross-engine rerank gate (Top-N semantic rerank puts truly relevant entries first)', 'a cross-engine rerank gate or a reranking setting'],
+    ['+ 跨引擎精排门(Top-N语义精排把真正相关的顶到最前)', 'a cross-engine rerank gate or a reranking setting'],
   ])('flags "%s"', (content, label) => {
     expect(violations(content)).toContain(label);
   });
@@ -377,6 +387,14 @@ describe('retired claim patterns', () => {
     'Muse has a free tier with $20 and $100 plans, and Dots comes with ChatGPT Plus at $20 a month',
     'Muse 有免费档，付费档为 $20 与 $100；Dots 已包含在 ChatGPT Plus（每月 $20）里',
     'we do not sell your data, and the data path stays in your own hands',
+    'MMR diversity reranking with source-session deduplication, correction-chain suppression',
+    'MMR 多样性重排（含跨会话源去重）、纠正链抑制',
+    '搜索结果自动按域名指数衰减重排序，防止单一网站刷屏',
+    'fresh-over-stale rerank in the wiki; Settings retrieval path trace',
+    '队列可重排，且每条消息自带附件与 Skill/MCP 范围',
+    'quick setup takes one provider (OpenAI, Jina AI, Cohere, Voyage AI or Silicon Flow) and one API key to turn on semantic search',
+    '快速设置只需选一个提供商并填一次 API 密钥即可启用语义搜索；**高级设置**可单独设置嵌入模型',
+    'so neither sends page or result text to an embedding service',
   ])('keeps "%s"', (content) => {
     expect(violations(content)).toBe('');
   });
