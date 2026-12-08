@@ -13,6 +13,15 @@ Myrm does **not** ship a built-in infinite whiteboard. For architecture sketches
 - **`structured_clarify`** — structured in-chat forms (choice buttons, multi-select, free text)
 - **HTML / SVG artifacts** — exportable, shareable documents
 
+## MCP Apps render their UI right in the chat
+
+MCP servers can ship more than text results. When a tool returns a **UI resource** (an MCP App), Myrm renders its interactive interface directly in the conversation — the whiteboard, diagram, or control panel lives in the chat stream, viewable and clickable, no separate tab.
+
+- **Theme & language sync** — the app's UI follows your light/dark theme and interface language automatically.
+- **Confirmed external links** — links inside an app open only after you confirm the destination.
+- **From demo to persistent app** — a useful interactive artifact can be installed as a persistent app with per-capability grants (notifications, network, AI calls), so it outlives the chat.
+- **Honest boundary** — Myrm speaks its own host bridge for MCP Apps today. Apps built on the Antigravity ext-apps SDK `ui/*` JSON-RPC bridge are not yet supported; standards-track compatibility is on the roadmap.
+
 ## Recommended MCP extensions
 
 | Use case | MCP | Notes |
