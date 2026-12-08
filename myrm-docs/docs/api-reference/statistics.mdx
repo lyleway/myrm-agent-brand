@@ -23,7 +23,7 @@ GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional&timezone=
 | `agent_id` | string | No | Only list sessions of this agent; approvals, cron runs, kanban events and the tool-call count always cover all agents |
 | `timezone` | string | No | IANA timezone name such as `Asia/Shanghai`. Falls back to the `X-Timezone` request header, then to UTC |
 
-The timezone only decides where the day starts and ends. Timestamps in the response stay in UTC, and an unrecognized timezone name is treated as UTC. The timezone that was applied is returned in `data.timezone`.
+The timezone only decides where the day starts and ends. Timestamps in the response stay in UTC and name their offset (`+00:00`), so a client reads each one as the same instant whatever its own timezone is. An unrecognized timezone name is treated as UTC. The timezone that was applied is returned in `data.timezone`.
 
 ### Response
 
@@ -55,7 +55,7 @@ The timezone only decides where the day starts and ends. Timestamps in the respo
         "action_mode": "fast",
         "source": "web",
         "agent_id": "builtin-general",
-        "started_at": "2026-05-31T09:15:00",
+        "started_at": "2026-05-31T09:15:00+00:00",
         "message_count": 14,
         "total_tokens": 12000,
         "total_usd": 0.1,
@@ -67,7 +67,7 @@ The timezone only decides where the day starts and ends. Timestamps in the respo
     "kanban_events": [],
     "timeline": [
       {
-        "time": "2026-05-31T09:15:00",
+        "time": "2026-05-31T09:15:00+00:00",
         "type": "session",
         "title": "Code review session",
         "detail": { "chat_id": "abc-123", "action_mode": "fast", "tokens": 12000 }
@@ -112,14 +112,19 @@ The journal aggregates data from 6 existing sources without any additional stora
 Get an AI-generated natural-language summary of a day's activity, including keywords and next-day suggestions. Results are cached in SQLite to minimize LLM costs.
 
 ```
-GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD
+GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD&timezone=optional
 ```
 
 ### Parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `date` | string | Yes | Date in `YYYY-MM-DD` format |
+| `date` | string | Yes | Date in `YYYY-MM-DD` format, interpreted in the resolved timezone |
+| `timezone` | string | No | IANA timezone name such as `Asia/Shanghai`. Falls back to the `X-Timezone` request header, then to UTC |
+
+The timezone only decides where the day starts and ends, the same day Daily Journal reads for the same request. An unrecognized timezone name is treated as UTC. `generated_at` is a UTC instant that names its offset (`+00:00`).
+
+A summary is cached once per `date`, not per timezone: a later request for the same date returns the cached summary whatever timezone it names, so a viewer who switches timezone keeps reading the summary written for the earlier one until it is regenerated.
 
 ### Response
 
@@ -132,7 +137,7 @@ GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD
     "summary": "Productive day focused on code review and bug fixes. Completed 5 sessions across web and Telegram channels.",
     "keywords": ["code review", "bug fix", "telegram"],
     "suggestions": ["Continue the refactoring started in session #3", "Review pending approvals"],
-    "generated_at": "2026-06-27T23:05:00",
+    "generated_at": "2026-06-27T23:05:00+00:00",
     "cached": true
   }
 }
@@ -143,10 +148,10 @@ GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD
 Force a fresh AI summary, bypassing the cache:
 
 ```
-POST /api/v1/statistics/daily-wrap/regenerate?date=YYYY-MM-DD
+POST /api/v1/statistics/daily-wrap/regenerate?date=YYYY-MM-DD&timezone=optional
 ```
 
-Returns the same response structure as the GET endpoint without the `cached` field. When a summary is generated, it replaces the cached one for that date.
+Takes the same `date` and `timezone` parameters as the GET endpoint, with the same `X-Timezone` fallback. Returns the same response structure as the GET endpoint without the `cached` field. When a summary is generated, it replaces the cached one for that date, whichever timezone wrote it.
 
 ### Requirements
 
@@ -157,10 +162,10 @@ Returns the same response structure as the GET endpoint without the `cached` fie
 
 ### How It Works
 
-1. Collects the day's sessions (with token and cost totals), approvals, cron runs and kanban events — the same records as Daily Journal except the tool-call count. The day is the UTC day: Daily Wrap has no `timezone` parameter
+1. Collects the day's sessions (with token and cost totals), approvals, cron runs and kanban events — the same records as Daily Journal except the tool-call count. The day is the one the resolved timezone names (UTC when none is given), the same as in Daily Journal
 2. Builds a structured prompt (counts, token and cost totals, up to 15 session titles and up to 5 entries each of approvals, cron runs and kanban events) and sends it to the configured Lite Model
 3. Parses the LLM response (supports JSON and plain-text fallback)
-4. Caches the result in a dedicated `daily_wrap_cache` SQLite table (one row per date)
+4. Caches the result in a dedicated `daily_wrap_cache` SQLite table (one row per date, whatever the timezone)
 
 ## Per-Agent Usage Analytics
 
@@ -266,7 +271,6 @@ GET /api/v1/statistics/session/{session_id}/trace
         "success": true,
         "error": null,
         "tool_call_id": "call_3f9ab21c",
-        "message_id": "msg-88",
         "input_data": { "path": "/src/module.py" },
         "output_summary": "Read 200 lines",
         "output_data": null,

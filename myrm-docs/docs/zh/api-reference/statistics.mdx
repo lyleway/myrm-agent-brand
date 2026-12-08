@@ -23,7 +23,7 @@ GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional&timezone=
 | `agent_id` | string | 否 | 只列出该 Agent 的会话；审批、定时任务、看板事件与工具调用次数始终覆盖所有 Agent |
 | `timezone` | string | 否 | IANA 时区名，如 `Asia/Shanghai`。缺省时依次回退到 `X-Timezone` 请求头、UTC |
 
-时区只决定一天从何时开始、何时结束。响应中的时间戳仍为 UTC，无法识别的时区名按 UTC 处理。实际采用的时区在 `data.timezone` 中返回。
+时区只决定一天从何时开始、何时结束。响应中的时间戳仍为 UTC 并带明确的偏移（`+00:00`），客户端无论自己身处哪个时区，读到的都是同一个时刻。无法识别的时区名按 UTC 处理。实际采用的时区在 `data.timezone` 中返回。
 
 ### 响应
 
@@ -55,7 +55,7 @@ GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional&timezone=
         "action_mode": "fast",
         "source": "web",
         "agent_id": "builtin-general",
-        "started_at": "2026-05-31T09:15:00",
+        "started_at": "2026-05-31T09:15:00+00:00",
         "message_count": 14,
         "total_tokens": 12000,
         "total_usd": 0.1,
@@ -67,7 +67,7 @@ GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional&timezone=
     "kanban_events": [],
     "timeline": [
       {
-        "time": "2026-05-31T09:15:00",
+        "time": "2026-05-31T09:15:00+00:00",
         "type": "session",
         "title": "Code review session",
         "detail": { "chat_id": "abc-123", "action_mode": "fast", "tokens": 12000 }
@@ -112,14 +112,19 @@ GET /api/v1/statistics/daily-journal?date=YYYY-MM-DD&agent_id=optional&timezone=
 获取 AI 生成的自然语言每日活动摘要，含关键词和明日建议。结果缓存于 SQLite 以降低 LLM 成本。
 
 ```
-GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD
+GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD&timezone=optional
 ```
 
 ### 参数
 
 | 参数 | 类型 | 必填 | 说明 |
 |-----------|------|----------|-------------|
-| `date` | string | 是 | `YYYY-MM-DD` 格式日期 |
+| `date` | string | 是 | `YYYY-MM-DD` 格式日期，按解析出的时区计算 |
+| `timezone` | string | 否 | IANA 时区名，如 `Asia/Shanghai`。缺省时依次回退到 `X-Timezone` 请求头、UTC |
+
+时区只决定一天从何时开始、何时结束，与同一请求下日报读取的是同一天。无法识别的时区名按 UTC 处理。`generated_at` 是带明确偏移（`+00:00`）的 UTC 时刻。
+
+摘要按 `date` 缓存一份，不按时区区分：之后对同一日期的请求，无论带哪个时区，都返回已缓存的摘要，所以切换过时区的查看者会一直读到按之前时区写下的那份，直到重新生成。
 
 ### 响应
 
@@ -132,7 +137,7 @@ GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD
     "summary": "高效的一天，聚焦代码审查和 Bug 修复。跨 Web 和 Telegram 渠道完成 5 个会话。",
     "keywords": ["代码审查", "Bug 修复", "Telegram"],
     "suggestions": ["继续会话 #3 中开始的重构", "处理待审批事项"],
-    "generated_at": "2026-06-27T23:05:00",
+    "generated_at": "2026-06-27T23:05:00+00:00",
     "cached": true
   }
 }
@@ -143,10 +148,10 @@ GET /api/v1/statistics/daily-wrap?date=YYYY-MM-DD
 强制重新生成，绕过缓存：
 
 ```
-POST /api/v1/statistics/daily-wrap/regenerate?date=YYYY-MM-DD
+POST /api/v1/statistics/daily-wrap/regenerate?date=YYYY-MM-DD&timezone=optional
 ```
 
-返回与 GET 相同的响应结构，但不含 `cached` 字段。生成成功后会替换该日期已缓存的摘要。
+参数与 GET 相同（`date`、`timezone`），`X-Timezone` 请求头的回退规则也相同。返回与 GET 相同的响应结构，但不含 `cached` 字段。生成成功后会替换该日期已缓存的摘要，无论原先是按哪个时区写下的。
 
 ### 前置条件
 
@@ -157,10 +162,10 @@ POST /api/v1/statistics/daily-wrap/regenerate?date=YYYY-MM-DD
 
 ### 工作原理
 
-1. 汇总当天的会话（含 Token 与成本合计）、审批、定时任务和看板事件——与日报相同的记录，但不含工具调用次数。日期按 UTC 日计算：每日战报没有 `timezone` 参数
+1. 汇总当天的会话（含 Token 与成本合计）、审批、定时任务和看板事件——与日报相同的记录，但不含工具调用次数。一天按解析出的时区计算（没有给出时区时按 UTC），与日报一致
 2. 构建结构化 Prompt（数量、Token 与成本合计、最多 15 条会话标题，以及审批、定时任务、看板事件各最多 5 条），发送给配置的轻量模型
 3. 解析 LLM 响应（支持 JSON 和纯文本回退）
-4. 将结果缓存到 `daily_wrap_cache` SQLite 表（每日一行）
+4. 将结果缓存到 `daily_wrap_cache` SQLite 表（每日一行，不区分时区）
 
 ## Per-Agent 用量分析
 
@@ -266,7 +271,6 @@ GET /api/v1/statistics/session/{session_id}/trace
         "success": true,
         "error": null,
         "tool_call_id": "call_3f9ab21c",
-        "message_id": "msg-88",
         "input_data": { "path": "/src/module.py" },
         "output_summary": "读取 200 行",
         "output_data": null,
