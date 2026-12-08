@@ -71,6 +71,7 @@ export const HIGHLIGHT_SLIDE_KEYS = [
   'factCheckArbitration',
   'xLiveSearch',
   'functionHooks',
+  'skillStepGate',
   'truthfulVerification',
   'officeFidelity',
   'desktopStateVisible',

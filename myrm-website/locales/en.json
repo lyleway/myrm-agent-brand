@@ -1980,12 +1980,22 @@
         "functionHooks": {
           "label": "Function hooks · Extensibility",
           "title": "Four hook primitives, one line of config to inject your logic",
-          "desc": "Myrm's function hooks offer four types—a native Python callable (in-process, zero subprocess overhead), a shell command, a webhook (SSRF-guarded with HMAC signing), or even a sentence of plain language (an LLM decides whether the condition passes). Mount them on any of 12+ lifecycle points (before/after tool calls, session start/end, subagent scheduling) with one YAML line in a skill file. Hooks can intercept and rewrite arguments, and rewritten arguments automatically re-enter the permission gate; command hooks run behind the same safety gate as agent shell—extensibility never trades away safety. Oversized hook output spills to disk instead of eating your context budget.",
+          "desc": "Myrm's function hooks offer four types—a native Python callable (in-process, zero subprocess overhead), a shell command, a webhook (SSRF-guarded with HMAC signing), or even a sentence of plain language (an LLM decides whether the condition passes). Mount them on any of 12+ lifecycle points (before/after tool calls, session start/end, subagent scheduling) with one YAML line in a skill file. Hooks can intercept and rewrite arguments — rewrites stay bounded by loop, budget and privacy guards, so only install rewrite hooks from sources you trust; command hooks run behind the same safety gate as agent shell—extensibility never trades away safety. Oversized hook output spills to disk instead of eating your context budget.",
           "stat": "12+ lifecycle hooks",
           "statLabel": "lifecycle hooks · pre/post tool, session, subagent, user turn, approval correction",
           "tag1": "Zero-code declarative hooks",
-          "tag2": "Rewrites re-enter permission gate",
+          "tag2": "Rewrites stay behind safety guards",
           "tag3": "Oversized output spills to disk"
+        },
+        "skillStepGate": {
+          "label": "Skill execution · No quiet skipping",
+          "title": "Your playbook runs every step — or the job doesn't count as done",
+          "desc": "Agents love shortcuts: the file that was never read still gets summarized, the check that never ran still gets reported. Myrm loads skills on demand instead of flooding the prompt, and when the agent says done, the finish is judged against the actual tool record — what was really read, run and produced. Missing evidence sends the work back with the gap named, instead of sliding through as a confident summary. You never wire up your own finish-line checker; it's built into every run.",
+          "stat": "Checked against the record",
+          "statLabel": "every finished run is judged by what the tools actually did, not by what the answer claims",
+          "tag1": "Progressive skill loading",
+          "tag2": "Missing evidence goes back",
+          "tag3": "Zero checker to wire up"
         },
         "truthfulVerification": {
           "label": "Verification · No fake green",
