@@ -983,7 +983,7 @@
           "feature": "任务分发看板 (Kanban) · 告别日志刷屏，多智能体进度清晰可见",
           "hermes": "控制台 Kanban 标签页（含 Review 列），另有 CLI 与斜杠命令",
           "openclaw": "Workboard 插件：卡片看板加会话看板，Agent 可用工具创建、认领、完成卡片",
-          "myrmAgent": "Worker 自治认领—Lead 只建任务、无需人肉分配 · DAG 完成自动解锁下游 · 每任务 Git Worktree 并行改码 · 共享工作区智能写串行（Per-Workspace Lock 规范化真实路径排队，心跳实时进度提示，彻底防止同目录并发覆盖）· 31 组件 GUI + 活动流实时 promoted/completed · Chat `kanban_add_task` 成功卡 +「在看板查看」深链过滤· Agent 挂附件后看板回形针徽标一点开 Drawer 即下载（SSRF 安全 kanban_attach）· 毫秒事件驱动（非 5s 轮询）· 架构级防谎（Worker/Orchestrator 工具面分离——Worker 无法谎称创建子任务）+ CompletionVerifier 双层质量闸 · 9 态生命周期 + IN_REVIEW 人工审批门（已验证任务须操作员 approve/reject 后才能完成——审批不可被 LLM 工具绕过）· 任务级技能配置闭环：GUI 技能选择器（与 agent 面板同源技能库，搜索多选）+ API 存在性校验（无效技能 id 400 + 可用技能提示，杜绝「配了不生效」静默失败）+ 运行中任务编辑「下次运行生效」提示 · Chrome E2E 通过"
+          "myrmAgent": "Worker 自治认领—Lead 只建任务、无需人肉分配 · DAG 完成自动解锁下游 · 每任务 Git Worktree 并行改码 · 共享工作区智能写串行（Per-Workspace Lock 规范化真实路径排队，心跳实时进度提示，彻底防止同目录并发覆盖）· 31 组件 GUI + 活动流实时 promoted/completed · Chat `kanban_add_task` 成功卡 +「在看板查看」深链过滤· Agent 挂附件后看板回形针徽标一点开 Drawer 即下载（SSRF 安全 kanban_attach）· 毫秒事件驱动（非 5s 轮询）· 架构级防谎（Worker/Orchestrator 工具面分离——Worker 无法谎称创建子任务）+ CompletionVerifier 双层质量闸 · 9 态生命周期 + IN_REVIEW 人工审批门（已验证任务须操作员 approve/reject 后才能完成——审批不可被 LLM 工具绕过）· 任务级技能配置闭环：GUI 技能选择器（与 agent 面板同源技能库，搜索多选）+ API 存在性校验（无效技能 id 400 + 可用技能提示，杜绝「配了不生效」静默失败）+ 运行中任务编辑「下次运行生效」提示 · **任务权限预授**：建任务时由人定档（安全子集免问/全放），并行任务的边界在创建时一次钉死，任务内不再逐次弹窗——对照官方帖 59.6 万浏览评论区实测的「每线程重新授权、每两秒弹一次」之痛 · Chrome E2E 通过"
         },
         "externalAgentChat": {
           "feature": "把一段聊天交给你已在用的编码 Agent · 它提出的每个请求仍先问你",
