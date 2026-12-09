@@ -75,6 +75,7 @@ export const HIGHLIGHT_SLIDE_KEYS = [
   'truthfulVerification',
   'officeFidelity',
   'desktopStateVisible',
+  'quotaResilience',
 ] as const;
 
 export type HighlightSlideKey = (typeof HIGHLIGHT_SLIDE_KEYS)[number];
@@ -198,6 +199,10 @@ export const COMPARE_ROW_KEYS = [
   'desktopStateVisibility',
   'approvalPayloadAudit',
   'installedApps',
+  'upgradeRollbackInsurance',
+  'unattendedGuardrails',
+  'marketingClaimIntegrity',
+  'pluginInstallSafety',
 ] as const;
 
 export type CompareRowKey = (typeof COMPARE_ROW_KEYS)[number];
@@ -233,7 +238,7 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'agentPluginMemory',
     'memoryEvolutionAudit',
   ],
-  security: ['groundedClaims', 'sandbox', 'securityLayers', 'toolSecurity', 'privateKeyMasking', 'approvalNoteToModel', 'approvalEditArgs', 'approvalDiffRollback', 'skillEffectAttribution', 'skillPermissionGate', 'credentialVault', 'groupAccountSafety', 'channelSendOnRequest', 'fileEditSafety', 'privacySafeShare', 'shareLink', 'cascadeDeletion', 'toolIntegration', 'toolProfileSsot', 'unifiedToolGateway', 'publishComplianceGate', 'approvalPayloadAudit', 'browserSiteLimits', 'outsideFolderAccess'],
+  security: ['groundedClaims', 'sandbox', 'securityLayers', 'toolSecurity', 'privateKeyMasking', 'approvalNoteToModel', 'approvalEditArgs', 'approvalDiffRollback', 'skillEffectAttribution', 'skillPermissionGate', 'credentialVault', 'groupAccountSafety', 'channelSendOnRequest', 'fileEditSafety', 'privacySafeShare', 'shareLink', 'cascadeDeletion', 'toolIntegration', 'toolProfileSsot', 'unifiedToolGateway', 'publishComplianceGate', 'approvalPayloadAudit', 'browserSiteLimits', 'outsideFolderAccess', 'pluginInstallSafety'],
   automation: [
     'subAgent',
     'kanbanUI',
@@ -262,6 +267,7 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'officialDocuments',
     'officeFidelity',
     'controlledSpend',
+    'unattendedGuardrails',
   ],
   reliability: [
     'tokenEfficiency',
@@ -292,8 +298,9 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'stopTransparency',
     'modelFailoverKeepsContext',
     'desktopStateVisibility',
+    'upgradeRollbackInsurance',
   ],
-  platform: ['gui', 'chatHistoryManagement', 'parallelSessionIsolation', 'desktopApp', 'smartDesktopDistribution', 'appshotFlowPad', 'configRuntime', 'harnessUpgradeContract', 'crossPlatformHandoff', 'configSync', 'taskResilience', 'steerToken', 'threeDGraph', 'chatOpsIM', 'serverless', 'smartCommandInput', 'agentPluginRuntime', 'taskWorkspaceRow', 'desktopNativeBridge', 'installedApps'],
+  platform: ['gui', 'chatHistoryManagement', 'parallelSessionIsolation', 'desktopApp', 'smartDesktopDistribution', 'appshotFlowPad', 'configRuntime', 'harnessUpgradeContract', 'crossPlatformHandoff', 'configSync', 'taskResilience', 'steerToken', 'threeDGraph', 'chatOpsIM', 'serverless', 'smartCommandInput', 'agentPluginRuntime', 'taskWorkspaceRow', 'desktopNativeBridge', 'installedApps', 'marketingClaimIntegrity'],
 };
 
 export function highlightSlideBasePath(slideKey: HighlightSlideKey): string {

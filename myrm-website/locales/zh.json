@@ -610,8 +610,8 @@
         "multimodel": {
           "feature": "多模型 · 不被供应商锁定 · 原生思考模型支持",
           "hermes": "200+ 经 OpenRouter 网关；自定义端点会探测模型列表，并把 /v1 加上或去掉再试一次",
-          "openclaw": "提供商文档 80 多篇（云端、网关、Ollama / vLLM / llama.cpp 等本地运行时）；自定义提供商向导依次探测 OpenAI chat、OpenAI Responses、Anthropic Messages 来确定协议，并改写 Azure 主机；先轮换认证档案，再切换备用模型",
-          "myrmAgent": "28 内置供应商统一走内置模型传输层（含预填 API URL + 国内/国际区域一键切换）· **订阅直连免 API Key**：xAI SuperGrok 设备码登录即用，凭证加密托管、自动续期+ **提供商给什么地址就粘贴什么**：API 根地址、完整的 /chat/completions 地址、Azure 门户的 Target URI、Google 的 OpenAI 兼容地址，都由同一条规则换成正确的请求地址，验证按钮、模型列表、测速与聊天共用它，验证通过的连接就是聊天实际使用的连接 + **四大模型编排经典范式全景指南（Model Orchestration Playbook）**：新对话（EmptyChat）与模型设置页内置一键呼出式可视化教学（Brain & Hands 大脑规划与敏捷双手分工、Dynamic Tier Routing 动态阶梯智能路由、Routing vs MoA 正交解耦、Specialist Slots 视觉与自进化专家槽位），告别参数黑盒与瞎选翻车 + **原生流式多级有序回退（Multi-Tier Resilient Fallback）**：主模型遭遇 429/503 或配额耗尽时，在流式生命周期内部无感按序降级切换（如 Claude 3.7 -> DeepSeek V3 -> GPT-4o），自动校验目标上下文并重建执行图，长任务永不掉线 + **SuperGrok / xAI OAuth 官方设备码鉴权与高优先级裁决**：原生支持 RFC 8628 设备码授权流，凭证组装严格执行 OAuth > API Key，确保订阅权益优先消耗 + 三种兼容协议(OpenAI/Gemini/Anthropic-like)无极接入自定义供应商 + models.dev 实时模型发现（自动填充参数）+ **受信任局域网与 Tailscale 私网分机免密直连（Split-Stack 架构）**：环境自适应白名单 + RFC1918/CGNAT/.local 零门槛直连 + 显式阻断 169.254 Link-Local 元数据，盘活闲置算力且安全防穿透 + 模型搜索+批量导入+能力标签(vision/tool/reasoning/audio/video) + 多密钥轮换 + 拖拽排序供应商优先级 + 2M Token 超大上下文全链路 + API 方言自动转换 + 思考深度按模型设置一次（「自动」让模型沿用自己的默认深度，或关闭，或 5 档）+ 思考面板 + 20+ 推理模型检测 + **推理模型智能预算（Thinking Headroom）**：自动检测 Claude/DeepSeek R1/OpenAI o系列/Gemini 2.5+ 等思考模型，按 5 级 effort 提升 max_tokens 到安全下限（8K~65K），防止思考 token 耗尽预算导致回复截断，配合 stream recovery 双层防线 + 逐模型超时底线（19 模型族自动适配，思考期间永不超时）+ 双层 Schema Normalizer（Myrm 通用层 + 按提供商的传输层转换）：Anthropic 约束-描述语义折叠 + Gemini OpenAPI 子集转换 + **模型 SSOT 保护**：工具栏临时切换仅为内存 Sticky，不自动写入数据库；只有在配置面板显式点击 Update 才持久化；刷新页面自动回退到 Agent 默认模型——随意切换模型，工具零 400 报错 + **切换压缩预检**（GUI 原生）：打开模型选择器，每个目标模型实时显示徽标——若当前对话的估算 Token 会在该模型窗口下立即触发上下文压缩，切换前就能看到（复用运行时同源压缩公式、按模型 Tier 推断阈值、长会话动态收紧、anti-thrash 防误报）。换模型不换工作流：记忆、技能、审批、工作区都留在原处。"
+          "openclaw": "提供商文档 80 多篇（云端、网关、Ollama / vLLM / llama.cpp 等本地运行时）；自定义提供商向导依次探测 OpenAI chat、OpenAI Responses、Anthropic Messages 来确定协议，并改写 Azure 主机；先轮换认证档案，再切换备用模型；2026-12 官宣接入 RequestyAI 聚合网关（单密钥通达数百模型）",
+          "myrmAgent": "28 内置供应商统一走内置模型传输层（含预填 API URL + 国内/国际区域一键切换）· **订阅直连免 API Key**：xAI SuperGrok 设备码登录即用，凭证加密托管、自动续期 + **提供商给什么地址就粘贴什么**：API 根地址、完整的 /chat/completions 地址、Azure 门户的 Target URI、Google 的 OpenAI 兼容地址，都由同一条规则换成正确的请求地址，验证按钮、模型列表、测速与聊天共用它，验证通过的连接就是聊天实际使用的连接 + **聚合网关双预置，任意 OpenAI 兼容网关粘贴即用**：OpenRouter 与 Vercel AI Gateway 一等公民预填（Vercel 控制台深链直达，发往双网关的请求自动携带官方归属头），Requesty / LiteLLM / one-api 等任何聚合器粘贴地址即以一把密钥通达数百模型；每个模型的用量与成本逐条入账，聚合接入不做黑盒 + **四大模型编排经典范式全景指南（Model Orchestration Playbook）**：新对话（EmptyChat）与模型设置页内置一键呼出式可视化教学（Brain & Hands 大脑规划与敏捷双手分工、Dynamic Tier Routing 动态阶梯智能路由、Routing vs MoA 正交解耦、Specialist Slots 视觉与自进化专家槽位），告别参数黑盒与瞎选翻车 + **原生流式多级有序回退（Multi-Tier Resilient Fallback）**：主模型遭遇 429/503 或配额耗尽时，在流式生命周期内部无感按序降级切换（如 Claude 3.7 -> DeepSeek V3 -> GPT-4o），自动校验目标上下文并重建执行图，长任务永不掉线 + **SuperGrok / xAI OAuth 官方设备码鉴权与高优先级裁决**：原生支持 RFC 8628 设备码授权流，凭证组装严格执行 OAuth > API Key，确保订阅权益优先消耗 + 三种兼容协议(OpenAI/Gemini/Anthropic-like)无极接入自定义供应商 + models.dev 实时模型发现（自动填充参数）+ **受信任局域网与 Tailscale 私网分机免密直连（Split-Stack 架构）**：环境自适应白名单 + RFC1918/CGNAT/.local 零门槛直连 + 显式阻断 169.254 Link-Local 元数据，盘活闲置算力且安全防穿透 + 模型搜索+批量导入+能力标签(vision/tool/reasoning/audio/video) + 多密钥轮换 + 拖拽排序供应商优先级 + 2M Token 超大上下文全链路 + API 方言自动转换 + 思考深度按模型设置一次（「自动」让模型沿用自己的默认深度，或关闭，或 5 档）+ 思考面板 + 20+ 推理模型检测 + **推理模型智能预算（Thinking Headroom）**：自动检测 Claude/DeepSeek R1/OpenAI o系列/Gemini 2.5+ 等思考模型，按 5 级 effort 提升 max_tokens 到安全下限（8K~65K），防止思考 token 耗尽预算导致回复截断，配合 stream recovery 双层防线 + 逐模型超时底线（19 模型族自动适配，思考期间永不超时）+ 双层 Schema Normalizer（Myrm 通用层 + 按提供商的传输层转换）：Anthropic 约束-描述语义折叠 + Gemini OpenAPI 子集转换 + **模型 SSOT 保护**：工具栏临时切换仅为内存 Sticky，不自动写入数据库；只有在配置面板显式点击 Update 才持久化；刷新页面自动回退到 Agent 默认模型——随意切换模型，工具零 400 报错 + **切换压缩预检**（GUI 原生）：打开模型选择器，每个目标模型实时显示徽标——若当前对话的估算 Token 会在该模型窗口下立即触发上下文压缩，切换前就能看到（复用运行时同源压缩公式、按模型 Tier 推断阈值、长会话动态收紧、anti-thrash 防误报）。换模型不换工作流：记忆、技能、审批、工作区都留在原处。"
         },
         "tokenEfficiency": {
           "feature": "Token 消耗 · 零 LLM 规则压缩",
@@ -983,7 +983,7 @@
           "feature": "任务分发看板 (Kanban) · 告别日志刷屏，多智能体进度清晰可见",
           "hermes": "控制台 Kanban 标签页（含 Review 列），另有 CLI 与斜杠命令",
           "openclaw": "Workboard 插件：卡片看板加会话看板，Agent 可用工具创建、认领、完成卡片",
-          "myrmAgent": "Worker 自治认领—Lead 只建任务、无需人肉分配 · DAG 完成自动解锁下游 · 每任务 Git Worktree 并行改码 · 共享工作区智能写串行（Per-Workspace Lock 规范化真实路径排队，心跳实时进度提示，彻底防止同目录并发覆盖）· 31 组件 GUI + 活动流实时 promoted/completed · Chat `kanban_add_task` 成功卡 +「在看板查看」深链过滤· Agent 挂附件后看板回形针徽标一点开 Drawer 即下载（SSRF 安全 kanban_attach）· 毫秒事件驱动（非 5s 轮询）· 架构级防谎（Worker/Orchestrator 工具面分离——Worker 无法谎称创建子任务）+ CompletionVerifier 双层质量闸 · 9 态生命周期 + IN_REVIEW 人工审批门（已验证任务须操作员 approve/reject 后才能完成——审批不可被 LLM 工具绕过）· 任务级技能配置闭环：GUI 技能选择器（与 agent 面板同源技能库，搜索多选）+ API 存在性校验（无效技能 id 400 + 可用技能提示，杜绝「配了不生效」静默失败）+ 运行中任务编辑「下次运行生效」提示 · Chrome E2E 通过"
+          "myrmAgent": "Worker 自治认领—Lead 只建任务、无需人肉分配 · DAG 完成自动解锁下游 · 每任务 Git Worktree 并行改码 · 共享工作区智能写串行（Per-Workspace Lock 规范化真实路径排队，心跳实时进度提示，彻底防止同目录并发覆盖）· 31 组件 GUI + 活动流实时 promoted/completed · Chat `kanban_add_task` 成功卡 +「在看板查看」深链过滤· Agent 挂附件后看板回形针徽标一点开 Drawer 即下载（SSRF 安全 kanban_attach）· 毫秒事件驱动（非 5s 轮询）· 架构级防谎（Worker/Orchestrator 工具面分离——Worker 无法谎称创建子任务）+ CompletionVerifier 双层质量闸 · 9 态生命周期 + IN_REVIEW 人工审批门（已验证任务须操作员 approve/reject 后才能完成——审批不可被 LLM 工具绕过）· 任务级技能配置闭环：GUI 技能选择器（与 agent 面板同源技能库，搜索多选）+ API 存在性校验（无效技能 id 400 + 可用技能提示，杜绝「配了不生效」静默失败）+ 运行中任务编辑「下次运行生效」提示 · **任务权限预授**：建任务时由人定档（安全子集免问/全放），并行任务的边界在创建时一次钉死，任务内不再逐次弹窗——对照官方帖 59.6 万浏览评论区实测的「每线程重新授权、每两秒弹一次」之痛 · Chrome E2E 通过"
         },
         "externalAgentChat": {
           "feature": "把一段聊天交给你已在用的编码 Agent · 它提出的每个请求仍先问你",
@@ -1025,7 +1025,7 @@
           "feature": "动态渲染 Artifacts · 实景发票与全交互数据看板",
           "hermes": "桌面端内联渲染 Mermaid 围栏，Artifacts 图库汇集生成的图片、文件与链接，HTML 在应用内浏览器预览并支持元素批注；核心中没有内联小组件工具",
           "openclaw": "show_widget 在控制台与原生聊天中内联渲染自包含的 HTML 小组件，并把数据报告（指标、表格、图表）固定到仪表盘；Mermaid 围栏在网页端与原生客户端中渲染为可缩放图表",
-          "myrmAgent": "动态工作区：Mermaid 13+ 种图表实时渲染（思维导图/时间线/流程图/序列图/甘特图/状态图等）+ 暗色/亮色主题自适应。**Inline-First 可视化预览**：HTML/SVG/Mermaid 三类工件在对话流中零点击自动展开渲染，基于 useRef 防重 fetch + 三渲染器路由。对话内 **Mermaid 工件** 覆盖大多数图表需求；可编辑白板通过可选 **Excalidraw/tldraw MCP** 接入（业界标准扩展，非核心内置）。**对话内结构化表单（`structured_clarify`）**：Agent 以选项按钮、多选复选框与开放文本提问，表单直接渲染在对话里，提交后同一个 run 携带答案续跑。默认开启——关闭后 Turn1 不下发 `ask_question_tool` schema，用不到的能力零 token 开销；后端 900 秒守护超时，用户未回复也会以 `no_answer` 自动续跑。**版本间 Diff View**：VS Code 同款 Monaco DiffEditor 一键查看 AI 修改了什么——逐行高亮差异，支持 Inline 单栏和 Side-by-side 双栏模式切换，移动端自适应，生成过程中也可实时查看变化。**大文件内联保护**：超过 1MB 的工件自动降级为精简卡片（文件大小提示 + 全屏查看按钮），零 OOM 风险，不会被误判为「任务失败」；ArtifactPortal 通过隔离 URL 模式安全渲染。**全链路交付 Bundle**：Goal 完成时自动收集 session 内所有交付物（Excel+PPT+Word+PDF 任意组合），前端聚合卡片一键 ZIP 打包下载或逐个预览。**你能得到什么**：告别复制 Markdown 表格再手动填表，大幅减少交互步骤；部署清单、审批表单、监控面板在对话内完成，操作即时回传 Agent；复杂办公任务一次对话交付全套文档套件。"
+          "myrmAgent": "动态工作区：Mermaid 13+ 种图表实时渲染（思维导图/时间线/流程图/序列图/甘特图/状态图等）+ 暗色/亮色主题自适应。**Inline-First 可视化预览**：HTML/SVG/Mermaid 三类工件在对话流中零点击自动展开渲染，基于 useRef 防重 fetch + 三渲染器路由。对话内 **Mermaid 工件** 覆盖大多数图表需求；可编辑白板通过可选 **Excalidraw/tldraw MCP** 接入（业界标准扩展，非核心内置）。**对话内结构化表单（`structured_clarify`）**：Agent 以选项按钮、多选复选框与开放文本提问，表单直接渲染在对话里，提交后同一个 run 携带答案续跑。默认开启——关闭后 Turn1 不下发 `ask_question_tool` schema，用不到的能力零 token 开销；后端 900 秒守护超时，用户未回复也会以 `no_answer` 自动续跑。**版本间 Diff View**：VS Code 同款 Monaco DiffEditor 一键查看 AI 修改了什么——逐行高亮差异，支持 Inline 单栏和 Side-by-side 双栏模式切换，移动端自适应，生成过程中也可实时查看变化。**大文件内联保护**：超过 1MB 的工件自动降级为精简卡片（文件大小提示 + 全屏查看按钮），零 OOM 风险，不会被误判为「任务失败」；ArtifactPortal 通过隔离 URL 模式安全渲染。**全链路交付 Bundle**：Goal 完成时自动收集 session 内所有交付物（Excel+PPT+Word+PDF 任意组合），前端聚合卡片一键 ZIP 打包下载或逐个预览。**MCP App 宿主渲染**：出交互界面的 MCP 工具（MCP App）的 UI 直接渲染在对话消息流里——白板、图表、控制面板长在聊天中，能看能点；界面自动跟随亮暗主题与界面语言，点击外链先经确认，好用的交互产物还能一键安装为常驻应用、逐项授权后长期复用。**你能得到什么**：告别复制 Markdown 表格再手动填表，大幅减少交互步骤；部署清单、审批表单、监控面板在对话内完成，操作即时回传 Agent；复杂办公任务一次对话交付全套文档套件。"
         },
         "officialDocuments": {
           "feature": "公文 & 学术论文国标排版 · 一键生成专业政务文档",
@@ -1188,6 +1188,30 @@
           "hermes": "HTML 工件在沙箱框架里预览；未见安装，也未见页面到宿主的桥",
           "openclaw": "Portals 展示运行中的开发服务器，Android 聊天有内嵌 Widget；未见应用页面的逐项授权",
           "myrmAgent": "一键把 HTML 工件安装为应用，桌面端有自己的窗口，无需账号。通知、联网与调用模型逐项授权；桌面端页面还能申请菜单栏图标、全局快捷键与浮在上方，各自单独授权，应用还能在系统里加启动器（macOS；Windows 与 Linux 已写出但尚未验证） · 联网请求经你的服务端发出，只到达页面声明过的网站，私网与回环地址一律拒绝 · 页面调用模型时由你的服务端用你自己的模型去跑，先过风控规则，每个应用每天有固定预算并计入你自己的预算；价格未知的模型会被拒绝 · 新版本要得更多会重新询问，收回权限会通知页面并清掉它设置的东西 · 每次调用留下应用、能力、结果与主机名的记录，不记内容 · 卸载即清授权、启动器与历史。暂无：独立 Dock 图标、页面调用工具"
+        },
+        "upgradeRollbackInsurance": {
+          "feature": "升级保险 · 升级前全量快照 + 一键恢复 + 任意版本可暂缓",
+          "hermes": "用户多次报告更新破坏既有配置：v0.23.6 一次升级弄坏了某用户留下的唯一理由（「新版没有像以前那样整理我的机器人聊天……这是我使用 hermes 的唯一原因，而新版本把这个功能弄坏了」），「几乎每次更新都会弄坏」是反复出现的抱怨",
+          "openclaw": "「openclaw 更新后还会坏吗？」是社区长期悬而未决的问题；更新器带数据库备份与配置快照，但未找到面向用户资产的应用内恢复路径",
+          "myrmAgent": "**更新弄不坏你的环境**：桌面端每次升级前自动做全量资产快照（默认开启）、升级失败一键恢复到升级前状态、任何新版本都可以暂缓——技能、智能体配置、定时任务、渠道设置跨版本存续"
+        },
+        "unattendedGuardrails": {
+          "feature": "无人值守安全闸 · 审批 + 紧急停止 + 连续失败自动阻塞",
+          "hermes": "v0.23.6 发布了无运行次数上限的 /loop --forever；发布帖评论区当场警告「无人值守的定时器会开始烧没人预算过的 token」「无上限的永久循环让我有点害怕」",
+          "openclaw": "默认自主的设置被安全研究者称为「等着出事」；核心中未找到紧急停止等价物",
+          "myrmAgent": "**失控前有三道闸**：不可逆动作必须等你批准、一个紧急停止开关可叫停一切、连续失败的任务会自动阻塞自己——刹车装在 harness 里，换任何模型都有效，不用每个模型重新训练"
+        },
+        "marketingClaimIntegrity": {
+          "feature": "可信宣称 · 页面承诺在 CI 里对照已发布代码核验",
+          "hermes": "文档与 CI 中未找到宣称核验管线；套餐营销靠人工审稿而非机器对账",
+          "openclaw": "文档与 CI 中未找到宣称核验管线",
+          "myrmAgent": "**页面说的就是构建交付的**：定价与套餐权益对照计费目录自动核验，部署前的宣称词表门禁拦截一切未交付的承诺——当竞品的「不限量」被实测为每天两小时、用户回以「unlimited my ass」时，这道门禁让这类落差在 Myrm 根本发不出去"
+        },
+        "pluginInstallSafety": {
+          "feature": "技能安装安全链路 · 展示 → 确认 → 扫描 → 审批，每次都走全",
+          "hermes": "技能安装走 CLI，未找到结构化的安装审视门禁；插件/技能以沙箱外的 shell 命令执行",
+          "openclaw": "插件安装支持从本地路径或 git 一步安装；hooks 与 monitors 是沙箱外的 shell 命令，文档自认插件能以你的用户权限跑任意代码",
+          "myrmAgent": "**「一键」不是我们的安装哲学**：每次技能安装都先展示要装什么、带来哪些工具，由你确认，过威胁模式安全扫描，再经权限引擎绑定——竞品 2026-12 的发布把一键安装当亮点，其用户追问「安装前是否展示插件新增的 hooks 与 MCP servers」无官方回答"
         }
       },
       "migration": {
@@ -2046,6 +2070,16 @@
           "tag1": "并发子代理泳道条可 steer",
           "tag2": "密钥类变量不继承给子进程",
           "tag3": "桌面行为不外溢到别处"
+        },
+        "quotaResilience": {
+          "label": "配额韧性",
+          "title": "充值永不过期 · 额度窗口只暂停任务，从不杀死任务",
+          "desc": "充值的工作单元（WU）没有过期日期，未用完的订阅额度按套餐上限自动滚入下个周期，余额条直接显示结转量——不存在「不用就作废」的日子。供应商额度窗口关闭时，运行中的目标自动挂起，面板按你的时区显示精确恢复时间，到点由唤醒守护自动续跑；定时任务自动改排到重置时刻、不计失败。云端形态下每条消息发送前都会先估算所需与剩余余额，余额偏低时常驻横幅支持一键切换备用模型。",
+          "stat": "永不过期",
+          "statLabel": "充值 WU · 无过期日期",
+          "tag1": "订阅额度按套餐上限结转",
+          "tag2": "到点唤醒 · 你的时区",
+          "tag3": "发送前费用预检"
         }
       }
     }
@@ -2118,7 +2152,7 @@
       "subtitle": "用量透明计费。本地自托管永久免费 BYOK。",
       "period": "/月",
       "recommended": "推荐",
-      "wuExplainer": "Work Units (WU) 是唯一的用量指标 —— LLM 推理、工具执行与沙箱活跃时间从同一月度余额中扣除。支持 BYOK。",
+      "wuExplainer": "Work Units (WU) 是唯一的用量指标 —— LLM 推理、工具执行与沙箱活跃时间从同一月度余额中扣除。充值永不过期，未用完的订阅额度按套餐上限自动滚入下个周期。支持 BYOK。",
       "billingNote": "订阅与账单请在 App 内管理。",
       "billingLink": "打开 App 账单",
       "plans": {
