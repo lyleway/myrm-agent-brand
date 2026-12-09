@@ -75,6 +75,7 @@ export const HIGHLIGHT_SLIDE_KEYS = [
   'truthfulVerification',
   'officeFidelity',
   'desktopStateVisible',
+  'quotaResilience',
 ] as const;
 
 export type HighlightSlideKey = (typeof HIGHLIGHT_SLIDE_KEYS)[number];

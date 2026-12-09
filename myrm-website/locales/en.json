@@ -2064,6 +2064,16 @@
           "tag1": "Swimlane strip for concurrent subagents",
           "tag2": "Credential-named variables not inherited by child processes",
           "tag3": "Desktop behaviour stays on the desktop"
+        },
+        "quotaResilience": {
+          "label": "Quota resilient",
+          "title": "Top-ups never expire · a quota window pauses work, it never kills it",
+          "desc": "Purchased Work Units have no expiry date, and unused subscription WU rolls into the next cycle (plan-capped) — the balance bar shows the rollover, so there is no use-it-or-lose-it day. When a provider's usage window closes mid-task, the goal parks itself, the panel shows the exact resume time in your timezone, and a wake daemon resumes it at reset; cron jobs re-schedule to the boundary without counting a failure. In cloud mode every message is pre-checked against estimated cost and remaining balance, and a low-balance banner switches you to a fallback model in one click.",
+          "stat": "Never expires",
+          "statLabel": "purchased WU · no expiry date",
+          "tag1": "Subscription rollover, plan-capped",
+          "tag2": "Wake at reset · your timezone",
+          "tag3": "Pre-send cost check"
         }
       }
     }
@@ -2136,7 +2146,7 @@
       "subtitle": "Transparent usage billing. Local self-host remains forever free BYOK.",
       "period": "/mo",
       "recommended": "Recommended",
-      "wuExplainer": "Work Units (WU) are your single usage meter — LLM inference, tool execution, and sandbox active time draw from the same monthly balance. BYOK is supported where applicable.",
+      "wuExplainer": "Work Units (WU) are your single usage meter — LLM inference, tool execution, and sandbox active time draw from the same monthly balance. Top-ups never expire, and unused subscription WU rolls over to the next cycle (plan-capped). BYOK is supported where applicable.",
       "billingNote": "Manage subscriptions and billing in the app.",
       "billingLink": "Open app billing",
       "plans": {
