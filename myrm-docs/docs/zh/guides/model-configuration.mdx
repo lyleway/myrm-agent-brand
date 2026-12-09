@@ -170,6 +170,7 @@ Myrm 将 Vercel AI Gateway 作为内置一等公民支持：
 - **零厂商前缀协议冲突**：聚合网关使用包含厂商名的高级模型 ID（如 `anthropic/claude-3-5-sonnet`）。Myrm 自动注入 `openai/` 协议包装层，确保底层以标准 OpenAI-compatible Wire Protocol 稳定通信，模型 ID 中的厂商名不会被误当作提供商路由。
 - **归属可观测性头自动注入**：针对 `ai-gateway.vercel.sh` 请求，传输层底层自动携带 `HTTP-Referer: https://myrmagent.ai`、`X-Title: Myrm Agent` 与标识版本客户端，确保在 Vercel 控制台中精确归属 Myrm 业务流量。
 - **官方控制台深度直达**：在模型服务卡片中，提供一键直达 Vercel AI Gateway 支出仪表盘的深链，实时掌握调用量与预算消耗。
+- **OpenRouter**：当端点为 openrouter.ai（内置预置或自行粘贴的地址）时，请求自动携带 OpenRouter 文档要求的应用归属头（`HTTP-Referer` 与 `X-OpenRouter-Title`），调用流量在 OpenRouter 侧正确归属到您的应用，合规参与应用排行与免费模型池。
 
 ## 本地模型
 
@@ -282,7 +283,7 @@ Myrm 在浏览器标签、桌面端与 SaaS 之间保持设置一致——**刷�
 
 **为什么重要：** MCP 工具来自第三方服务器，schema 质量参差不齐。没有规范化，切换模型时工具调用经常直接失败。Myrm 确保每个工具在每个模型上都能正常工作，对用户完全透明。
 
-**第三方网关与严格校验器：**如果您让 Myrm 经过自建网关或聚合器（如 LiteLLM 代理、one-api 或任何 OpenAI 兼容转发服务）而非直连提供商，Myrm 会自动适配：因 schema 形状被拒的请求会自动去掉可选约束重试一次，并按端点记住结论，后续直发；工具调用 id 与思考模型的推理过程原样回放。无需任何配置——不兼容的请求会自愈，而不是报出难懂的 400 错误。
+**第三方网关与严格校验器：**如果您让 Myrm 经过自建网关或聚合器（如 LiteLLM 代理、one-api、Requesty 或任何 OpenAI 兼容转发服务）而非直连提供商，Myrm 会自动适配：因 schema 形状被拒的请求会自动去掉可选约束重试一次，并按端点记住结论，后续直发；工具调用 id 与思考模型的推理过程原样回放。无需任何配置——不兼容的请求会自愈，而不是报出难懂的 400 错误。
 
 ## 容错
 
