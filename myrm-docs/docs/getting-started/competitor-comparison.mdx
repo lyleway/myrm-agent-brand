@@ -156,6 +156,8 @@ A recurring complaint about subsidized consumer agents is the cycle: heavy usage
 
 **Honest boundary:** platform WU plans can change; we cannot promise "never change". What we can promise is that the platform does not depend on "give it away, then nerf it" as a growth model, and that BYOK is always the exit.
 
+**December 2026 community evidence:** when a competitor launched a "free coding agent" advertised as *no $200/mo plan, unlimited usage*, users measured two hours a day in the US and answered in the thread: *"unlimited my ass"*. The gap between page claims and shipped behavior is a trust problem, and Myrm treats it as an engineering problem: pricing tables and plan benefits are validated against the billing catalog in CI, and an undelivered-words linter blocks marketing copy that promises what the build has not shipped. The page and the product cannot silently diverge.
+
 ## Team bots, data work, and why chat channels matter
 
 Teams usually want the agent where they already talk. Here is how Myrm handles that:
@@ -236,7 +238,11 @@ GBrain (Oct 2026) sells a hosted Postgres + pgvector memory that any agent can p
 
 OpenClaw's patch release is entirely about update failures: rollbacks that preserve local edits, recovery from stale indexes, and restarts that no longer leave the gateway stopped. Credit where due — that is the right priority.
 
-We are candid about where we stand: our **data layer is stronger** (page-level salvage, checksummed backups, reversible state swaps), while our source/CLI updater is still a plain git pull with no staged validation or rollback. Staged upgrades, a cross-version regression gate and a rollback entry point are on the roadmap; we do not claim them until they ship.
+**What Myrm ships today (desktop):** before every desktop update, the update panel takes a pre-update snapshot of your full assets (on by default); if the update fails or something regresses, you pick the snapshot and restore from the same panel; any new version can be deferred, so you upgrade on your schedule. A broken release should cost you a rollback, not your workflow.
+
+**December 2026 community evidence:** when a competitor shipped v0.23.6, one user's entire reason to stay — bot chats auto-organized into folders — broke in the upgrade and they went back to the old version. "This update broke my setup again, it does almost every update" is a recurring thread across agent tools. That failure mode is exactly what the pre-update snapshot plus one-click restore exists to prevent.
+
+We are candid about where we stand: our **data layer is stronger** (page-level salvage, checksummed backups, reversible state swaps) and **the desktop update path ships with snapshot + restore + defer**, while our source/CLI updater is still a plain git pull with no staged validation or rollback. Staged CLI upgrades, a cross-version regression gate and a rollback entry point are on the roadmap; we do not claim them until they ship.
 
 ## Personal Agent era: what Myrm optimizes for
 
