@@ -1188,6 +1188,24 @@
           "hermes": "HTML artifacts preview in a sandboxed frame; no install and no page-to-host bridge found",
           "openclaw": "Portals show a running dev server and Android chat has inline widgets; no per-capability grants for an app page found",
           "myrmAgent": "One click installs an HTML artifact as an app, in its own window on desktop and with no account. Notifications, network access and model calls are allowed one by one; on desktop a page can also ask for a menu bar item, global shortcuts and floating, each allowed separately, and the app can add a launcher to the system (macOS; Windows and Linux are written but not yet verified) · network calls go through your server and only reach the sites the page declared, with private and loopback addresses refused · a model call from the page runs on your own model through your server, passes your risk rules and has a fixed daily budget per app that also counts toward yours; a model with no known price is refused · a new version that asks for more asks you again, and taking a permission back tells the page and clears what it set up · every call leaves a record of the app, capability, result and host name, not the content · uninstalling clears grants, launcher and history. Not yet: its own Dock icon, calling your tools from the page"
+        },
+        "upgradeRollbackInsurance": {
+          "feature": "Upgrade insurance · pre-update snapshot, one-click restore, defer any version",
+          "hermes": "Users report updates breaking their setups: one v0.23.6 upgrade lost a user's sole reason to stay (\"the new version no longer organizes my bot chats... that was the only reason I used hermes\"), and \"this update broke my hindsight again, it does almost every update\" is a recurring complaint",
+          "openclaw": "\"is openclaw still breaking after an update?\" is a standing community question; the updater ships DB backups and config snapshots, but no in-app restore path for user assets was found",
+          "myrmAgent": "**Updates can't break your setup**: a full-asset snapshot runs before every desktop update (on by default), a failed update is restored with one click, and any new version can be deferred — skills, agent configs, cron jobs, and channel setups survive every release"
+        },
+        "unattendedGuardrails": {
+          "feature": "Unattended safety gates · approval + E-Stop + auto-block on repeat failures",
+          "hermes": "v0.23.6 shipped /loop --forever with no run cap; the launch thread itself pushed back — \"that is where an unattended timer starts spending tokens nobody budgeted\" and \"forever loop with no cap scares me a bit\"",
+          "openclaw": "Autonomous-by-default settings were called \"a breach waiting to happen\" by security researchers; no E-Stop equivalent found in core",
+          "myrmAgent": "**Three gates before anything runs away**: irreversible actions wait for your approval, an emergency stop halts everything from one switch, and a task that keeps failing blocks itself — brakes live in the harness, so they work with every model you plug in"
+        },
+        "marketingClaimIntegrity": {
+          "feature": "Claims you can trust · page promises are checked against shipped code in CI",
+          "hermes": "No claim-validation pipeline found in docs or CI; plan marketing is copy-reviewed, not machine-checked",
+          "openclaw": "No claim-validation pipeline found in docs or CI",
+          "myrmAgent": "**What the page says is what the build ships**: pricing and plan benefits are validated against the billing catalog, and a claim-word linter blocks undelivered promises before deploy — when a competitor's \"unlimited usage\" turned out to be two hours a day, users replied \"unlimited my ass\"; this gate makes that kind of gap impossible to publish"
         }
       },
       "migration": {
