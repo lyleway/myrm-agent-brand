@@ -238,6 +238,18 @@ OpenClaw's patch release is entirely about update failures: rollbacks that prese
 
 We are candid about where we stand: our **data layer is stronger** (page-level salvage, checksummed backups, reversible state swaps), while our source/CLI updater is still a plain git pull with no staged validation or rollback. Staged upgrades, a cross-version regression gate and a rollback entry point are on the roadmap; we do not claim them until they ship.
 
+## Myrm vs OpenClaw v2026.12.1: the three headlines, checked against shipped code
+
+OpenClaw's December release leads with three claims. Here is where Myrm already stands, verified against our own code:
+
+| OpenClaw v2026.12.1 headline | Myrm today | The honest gap |
+|---|---|---|
+| "Faster multi-step tasks — combines several actions and runs them together while keeping approvals" | **Already shipped**: engine-level parallel tool calls with per-call approval addressing (parallel interrupts each resume), plus sandbox-side multi-call merging where known steps run in one script and intermediate data never returns to the model. Steering while a command runs: a bounded queue injects your note at the next step boundary and hands back what the run never read — nothing is lost. | None on capability; their one-line marketing framing is worth learning from. |
+| "Faster chats as you connect more apps — the agent looks up only what it needs" | **Already shipped as the default**: every MCP server and OpenAPI service shares one 15,000-token first-turn budget; what fits is mounted whole, what does not becomes a searchable skill and runs through PTC. Two properties their docs do not offer: discovery keeps `tools[]` byte-constant within a session (your provider prompt cache survives), and function-level search speaks Chinese (315 synonyms, word-split matching). | Their integration-count narrative is louder; here the capability is the default, not an opt-in. |
+| "Ready-made agents with Templates — bundles instructions, skills, plugins and schedules, never your chats" | **The privacy half is already stricter**: expert packages export with mandatory redaction, and a per-field disposition table means a package never carries your security policy or personal fields — sharing an agent has never meant sharing your data here. | Schedule bundling with plain-language install disclosure is on our roadmap (tracked, not shipped yet). |
+
+One more from the same release: OpenClaw quietly shipped **Sign in with Google (AI Ultra)** — OAuth login that spends your existing Gemini subscription instead of an API key, still gated to testers while Google's review completes. Myrm's subscription vault is provider-generic — encrypted storage, refresh at config load and call time, tokens pinned to the issuing host, startup reconciliation — and **xAI SuperGrok sign-in is live today**; Google AI Ultra is the next issuer on our roadmap, and we will not advertise it until it ships.
+
 ## Personal Agent era: what Myrm optimizes for
 
 Closed Personal Agents (Meta Muse, Today, xAI GrokBot, Instinct, OpenAI Dots) are optimized for emotional polish and zero-config onboarding. Myrm is optimized for **ownership, control, and extensibility**. We are explicit about the trade-off: if you want the most polished consumer companion today, those products are ahead on 3D avatar, calm replies, message reactions, naming rituals, and single-assistant presentation. Those details are on our roadmap — we do not claim them as shipped.
