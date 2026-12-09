@@ -1206,6 +1206,12 @@
           "hermes": "No claim-validation pipeline found in docs or CI; plan marketing is copy-reviewed, not machine-checked",
           "openclaw": "No claim-validation pipeline found in docs or CI",
           "myrmAgent": "**What the page says is what the build ships**: pricing and plan benefits are validated against the billing catalog, and a claim-word linter blocks undelivered promises before deploy — when a competitor's \"unlimited usage\" turned out to be two hours a day, users replied \"unlimited my ass\"; this gate makes that kind of gap impossible to publish"
+        },
+        "pluginInstallSafety": {
+          "feature": "Skill install safety · review, confirm, scan, then approve — every time",
+          "hermes": "Skill installation runs through the CLI with no structured review gate found; plugins/skills execute shell commands outside the sandbox",
+          "openclaw": "Plugin install supports one-step setup from local paths or git; hooks and monitors run as shell commands outside the sandbox, and the docs acknowledge plugins can run arbitrary code with your privileges",
+          "myrmAgent": "**\"One-click\" is not our install philosophy**: every skill install is presented for review (what it adds, which tools it brings), confirmed by you, scanned against threat patterns, and bound through the permission engine — a competitor's 2026-12 release shipped one-step install while its own users asked \"does the install step show which hooks and MCP servers a plugin adds before it activates?\" and got no answer"
         }
       },
       "migration": {

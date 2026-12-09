@@ -202,6 +202,7 @@ export const COMPARE_ROW_KEYS = [
   'upgradeRollbackInsurance',
   'unattendedGuardrails',
   'marketingClaimIntegrity',
+  'pluginInstallSafety',
 ] as const;
 
 export type CompareRowKey = (typeof COMPARE_ROW_KEYS)[number];
@@ -237,7 +238,7 @@ export const COMPARE_TAB_ROWS: Record<CompareTabKey, readonly CompareRowKey[]> =
     'agentPluginMemory',
     'memoryEvolutionAudit',
   ],
-  security: ['groundedClaims', 'sandbox', 'securityLayers', 'toolSecurity', 'privateKeyMasking', 'approvalNoteToModel', 'approvalEditArgs', 'approvalDiffRollback', 'skillEffectAttribution', 'skillPermissionGate', 'credentialVault', 'groupAccountSafety', 'channelSendOnRequest', 'fileEditSafety', 'privacySafeShare', 'shareLink', 'cascadeDeletion', 'toolIntegration', 'toolProfileSsot', 'unifiedToolGateway', 'publishComplianceGate', 'approvalPayloadAudit', 'browserSiteLimits', 'outsideFolderAccess'],
+  security: ['groundedClaims', 'sandbox', 'securityLayers', 'toolSecurity', 'privateKeyMasking', 'approvalNoteToModel', 'approvalEditArgs', 'approvalDiffRollback', 'skillEffectAttribution', 'skillPermissionGate', 'credentialVault', 'groupAccountSafety', 'channelSendOnRequest', 'fileEditSafety', 'privacySafeShare', 'shareLink', 'cascadeDeletion', 'toolIntegration', 'toolProfileSsot', 'unifiedToolGateway', 'publishComplianceGate', 'approvalPayloadAudit', 'browserSiteLimits', 'outsideFolderAccess', 'pluginInstallSafety'],
   automation: [
     'subAgent',
     'kanbanUI',
