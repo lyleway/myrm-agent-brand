@@ -76,6 +76,7 @@ export const HIGHLIGHT_SLIDE_KEYS = [
   'officeFidelity',
   'desktopStateVisible',
   'quotaResilience',
+  'subscriptionFreedom',
 ] as const;
 
 export type HighlightSlideKey = (typeof HIGHLIGHT_SLIDE_KEYS)[number];

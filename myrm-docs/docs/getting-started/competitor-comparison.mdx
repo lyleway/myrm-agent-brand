@@ -395,6 +395,18 @@ MonkeyCode (open-sourced by Chaitin) is a desktop AI workspace tailored for ente
 | **Serious Office Deliverables: Document Reconciliation** | Outputs standard chat summaries; prone to hallucinations and missed conflicts in lengthy contracts | **Multi-Source Document Reconciliation Ledger**: Audits discrepancies across documents, generating structured checklists with exact quote highlights and page coordinates | **Zero Human Cleanup**: Every discrepancy is backed by verifiable code/text evidence, making contract and quote reviews completely safe |
 | **Continuous Learning: Knowledge Gap Discovery** | Logs passive session history without closing the feedback loop into organizational assets | **Bottleneck Diagnosis & Knowledge Gap Feedback Flywheel**: Automatically clusters high-frequency failures and generates actionable "Knowledge Ingestion Recommendations" for admins | **Self-Evolving Team Brain**: The AI points out exactly what SOPs or internal docs are missing, driving compounding team productivity |
 
+## Subscriptions and quota: no whitelist, no expiry cliff (2026-12 check)
+
+One December 2026 episode frames the difference plainly: a major provider opened its subscription plans to seven whitelisted third-party coding agents only, behind a 30-day pilot, with a warning that use in unlisted apps could permanently remove the feature. Within hours, one user burned a month's bonus pool in a single hour, another asked where the separate pool's balance could even be monitored, and compliant users reported suspensions. The whitelist model itself creates the anxiety.
+
+Myrm takes the opposite route, on shipped code:
+
+- **Bring your own key or subscription token.** Provider transports accept API keys and subscription tokens (for example the Anthropic subscription bearer), with automatic token renewal for long runs. There is no app whitelist to qualify for and no pilot deadline after which the access disappears — your credentials, your choice of client.
+- **Quota windows pause work; they don't kill it.** Provider limit windows are classified by the harness (including the exact reset time from provider headers), runs park and resume automatically, and you can set your own budget caps — see [Quota resilience](#) on the homepage and the token-economics ledger in the harness docs.
+- **Honest roadmap note:** per-pool grouped balance and burn-rate views (separate pools per subscription surface, hourly stacked charts) are tracked in our public roadmap (topic_07 #135, merged item F) and are **not** claimed as shipped here.
+
+If you are migrating because a whitelist pilot stranded your workflow, the migration table below is the fastest route back in.
+
 ## Migration path
 
 | From | How to migrate |

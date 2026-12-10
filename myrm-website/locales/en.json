@@ -2080,6 +2080,16 @@
           "tag1": "Subscription rollover, plan-capped",
           "tag2": "Wake at reset · your timezone",
           "tag3": "Pre-send cost check"
+        },
+        "subscriptionFreedom": {
+          "label": "Subscription freedom",
+          "title": "Bring your own subscription — no whitelist, no expiry cliff",
+          "desc": "Use subscriptions and API keys from any provider in one workspace: no app whitelist to qualify for, no pilot deadline that takes the feature away. When a provider quota window closes, work parks with the exact resume time and continues by itself, and you can set your own budget caps that guard every run.",
+          "stat": "0",
+          "statLabel": "whitelisted apps required",
+          "tag1": "Any provider · bring your own key",
+          "tag2": "Quota windows pause, never kill",
+          "tag3": "Budget caps you set yourself"
         }
       }
     }
