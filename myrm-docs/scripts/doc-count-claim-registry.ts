@@ -1,45 +1,29 @@
 /**
  * [INPUT]
+ * - doc-count-anchors.ts::SERVER, FRONTEND, HARNESS, HARNESS_TESTS (POS: 代码锚点的路径前缀)
  * - doc-count-claim-types.ts::CountClaim (POS: 注册表条目的形状)
- * - doc-count-counters.ts::CodeCounter (POS: 「代码里有几个」的取法)
+ * - doc-count-claims-design.ts::DESIGN_CLAIMS (POS: 设计与工件类宣称分册)
+ * - doc-count-claims-security.ts::SECURITY_CLAIMS (POS: 安全类宣称分册)
  *
  * [OUTPUT]
- * - COUNT_CLAIMS: 数量型宣称注册表（概念 → 代码取法 → 期望值 → 文档页与官网文案里的中英取数句式）
+ * - COUNT_CLAIMS: 数量型宣称注册表（概念 → 代码取法 → 期望值 → 文档页与官网文案里的中英取数句式）；平台类宣称写在本文件，设计类与安全类汇入自分册
  *
  * [POS]
- * check-doc-count-claims.ts 的数据面：新增或调整一条数量型宣称只改本文件，断言逻辑留在守门脚本里。
- * 只登记能从代码清单或字面量数组直接数出来的数；要读业务逻辑才能算出的数字不登记。
+ * check-doc-count-claims.ts 的数据面：新增或调整一条数量型宣称只改本文件或对应分册，断言逻辑留在守门脚本里。
+ * 只登记能从代码清单、字面量数组或内容库目录直接数出来的数；要读业务逻辑才能算出的数字不登记。
  * 句式要写到足以排除同处其它数字（竞品数字、示例数字），又不能窄到换个说法就失效：失效时守门会报「找不到句式」。
+ * 一个领域的宣称多到文件逼近行数上限时，拆成一册，不让注册表无限长。
  */
+import { FRONTEND, HARNESS, HARNESS_TESTS, SERVER } from './doc-count-anchors';
 import type { CountClaim } from './doc-count-claim-types';
-import type { CodeCounter } from './doc-count-counters';
-
-const SERVER = 'myrm-agent/myrm-agent-server/app';
-const FRONTEND = 'myrm-agent/myrm-agent-frontend/src';
-const HARNESS = 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness';
-const SKILLS = 'myrm-agent/myrm-agent-server/assets/prebuilt_skills';
+import { DESIGN_CLAIMS } from './doc-count-claims-design';
+import { SECURITY_CLAIMS } from './doc-count-claims-security';
 
 const CATALOG_DIR = `${SERVER}/core/integrations/catalog/data`;
 const SEARCH_MANIFEST = `${SERVER}/core/integrations/search_catalog/manifest.json`;
 const INTRODUCTION = 'getting-started/introduction.mdx';
 
-const ARTIFACT_TYPES: CodeCounter = {
-  kind: 'text',
-  file: `${FRONTEND}/store/chat/types/artifacts.ts`,
-  block: /^export const ARTIFACT_TYPES = \[/,
-  entry: /^\s+'[a-z_]+',$/gm,
-};
-
-// 设计系统模板、信息图的布局与风格都是「一个条目一个 .md」。
-const DESIGN_TEMPLATES: CodeCounter = {
-  kind: 'files',
-  dir: `${SKILLS}/popular-web-designs/templates`,
-  suffix: '.md',
-};
-const INFOGRAPHIC_LAYOUTS: CodeCounter = { kind: 'files', dir: `${SKILLS}/infographic/references/layouts`, suffix: '.md' };
-const INFOGRAPHIC_STYLES: CodeCounter = { kind: 'files', dir: `${SKILLS}/infographic/references/styles`, suffix: '.md' };
-
-export const COUNT_CLAIMS: readonly CountClaim[] = [
+const PLATFORM_CLAIMS: readonly CountClaim[] = [
   {
     id: 'catalogServices',
     expect: 36,
@@ -112,125 +96,6 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
         page: 'guides/web-search-and-fetch.mdx',
         en: [/\((\d+) on a server deployment/],
         zh: [/服务器部署为 (\d+) 个/],
-      },
-    ],
-  },
-  {
-    // 其中 binary 没有内联预览，只列出并可下载；页面正文单独说明这一点，总数仍按 18 种写。
-    id: 'artifactTypes',
-    expect: 18,
-    counter: ARTIFACT_TYPES,
-    sentences: [
-      {
-        page: 'guides/design-and-creative.mdx',
-        en: [/and (\d+) artifact types\./, /^## (\d+) artifact types/m],
-        zh: [/与 (\d+) 种工件。/, /^## (\d+) 种工件/m],
-      },
-    ],
-  },
-  {
-    // 官网写「N 种工件内联渲染」：全部类型减去渲染器里 `cannotPreview` 列出的类型（现为 binary）。
-    // 后一项取渲染器里那个数组的成员数（向后断言，数到 `[` 与 `]` 之间的引号串），不按名字硬排除。
-    id: 'inlineArtifactTypes',
-    expect: 17,
-    counter: {
-      kind: 'difference',
-      total: ARTIFACT_TYPES,
-      minus: {
-        kind: 'text',
-        file: `${FRONTEND}/components/features/artifacts/ArtifactRenderer.tsx`,
-        entry: /(?<=const cannotPreview = \[[^\]]*)'[a-z_]+'/g,
-      },
-    },
-    sentences: [
-      {
-        site: true,
-        en: [/(\d+) artifact types previewed inline/, /(\d+) artifact types render inline/, /"(\d+) artifact types inline"/],
-        zh: [/(\d+)种工件预览/, /(\d+) 种工件内联渲染，主题自动适配/, /"(\d+) 种工件内联渲染"/],
-      },
-    ],
-  },
-  {
-    // 竞品对比页另有「Hermes 带有同样的 54 套」这类竞品事实，不是我们的数，句式只取我们自己的那一句。
-    id: 'designSystems',
-    expect: 54,
-    counter: DESIGN_TEMPLATES,
-    sentences: [
-      {
-        page: 'guides/design-and-creative.mdx',
-        en: [
-          /(\d+) design systems, \d+ infographic combinations, frontend UI/,
-          /The (\d+) templates are full CSS token systems/,
-          /^## (\d+) design systems$/m,
-          /contains (\d+) real-world design systems/,
-          /\*\*(\d+), not \d+, design systems\.\*\*/,
-        ],
-        zh: [
-          /(\d+) 套设计系统、\d+ 种信息图组合、前端 UI/,
-          /等 (\d+) 个真实品牌的视觉语言/,
-          /^## (\d+) 套设计系统$/m,
-          /内置 (\d+) 套真实网站设计系统/,
-          /\*\*是 (\d+) 套，不是 \d+ 套设计系统。\*\*/,
-        ],
-      },
-      {
-        page: 'guides/agent-templates.mdx',
-        en: [/(\d+) brand design systems as CSS tokens/],
-        zh: [/(\d+) 套品牌设计系统以 CSS token 落地/],
-      },
-      {
-        page: 'getting-started/competitor-comparison.mdx',
-        en: [/popular-web-designs \((\d+) brand design systems as CSS tokens\)/],
-        zh: [/popular-web-designs（(\d+) 套品牌设计系统，以 CSS token 落地）/],
-      },
-      {
-        site: true,
-        en: [/"(\d+) design systems \+ \d+ infographic combinations/, /"(\d+) real brand design systems/, /Mermaid \+ (\d+) design systems/],
-        zh: [/"(\d+) 套设计系统 \+ \d+ 种信息图/, /内置 (\d+) 套真实品牌设计系统/, /Mermaid \+ (\d+) 设计系统/],
-      },
-    ],
-  },
-  {
-    id: 'infographicLayouts',
-    expect: 21,
-    counter: INFOGRAPHIC_LAYOUTS,
-    sentences: [
-      {
-        page: 'guides/design-and-creative.mdx',
-        en: [/Choose from (\d+) layouts ×/, /combines (\d+) layouts with/],
-        zh: [/(\d+) 种布局 × \d+ 种风格/, /把 (\d+) 种布局与/],
-      },
-      { site: true, en: [/(\d+)×\d+=\d+ infographic combinations/], zh: [/(\d+)×\d+=\d+ 种信息图组合/] },
-    ],
-  },
-  {
-    id: 'infographicStyles',
-    expect: 21,
-    counter: INFOGRAPHIC_STYLES,
-    sentences: [
-      {
-        page: 'guides/design-and-creative.mdx',
-        en: [/layouts × (\d+) styles/, /layouts with (\d+) visual styles/],
-        zh: [/× (\d+) 种风格/, /与 (\d+) 种视觉风格/],
-      },
-      { site: true, en: [/\d+×(\d+)=\d+ infographic combinations/], zh: [/\d+×(\d+)=\d+ 种信息图组合/] },
-    ],
-  },
-  {
-    // 布局数 × 风格数：两个因子各自登记，任何一个变了乘积跟着变。
-    id: 'infographicCombinations',
-    expect: 441,
-    counter: { kind: 'product', factors: [INFOGRAPHIC_LAYOUTS, INFOGRAPHIC_STYLES] },
-    sentences: [
-      {
-        page: 'guides/design-and-creative.mdx',
-        en: [/, (\d+) infographic combinations,/, /styles = (\d+) combinations/, /^## (\d+) infographic combinations$/m],
-        zh: [/、(\d+) 种信息图组合、/, /风格 = (\d+) 种组合/, /^## (\d+) 种信息图组合$/m],
-      },
-      {
-        site: true,
-        en: [/\+ (\d+) infographic combinations, rendered/, /×\d+=(\d+) infographic combinations/, /design systems \+ (\d+) infographics"/],
-        zh: [/\+ (\d+) 种信息图，结果直接/, /×\d+=(\d+) 种信息图组合/, /设计系统 \+ (\d+) 信息图"/],
       },
     ],
   },
@@ -326,7 +191,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
     ],
   },
   {
-    // 以下三项只守简介页：同样的数字在竞品对比等页面还有与竞品并列的写法，全站句式会误伤竞品数字。
+    // 渠道与内置提供商只守简介页：同样的数字在竞品对比等页面还有与竞品并列的写法，全站句式会误伤竞品数字。
     id: 'channels',
     expect: 26,
     counter: {
@@ -369,6 +234,51 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
         en: [/(\d+) memory types/],
         zh: [/(\d+) 种记忆类型/],
       },
+      {
+        page: 'core-concepts/memory-system.mdx',
+        en: [/\*\*(\d+) memory types\*\*/, /\| (\d+) types \+ 5-level scope/],
+        zh: [/\*\*(\d+) 种记忆类型\*\*/, /\| (\d+) 类型 \+ 5 级作用域/],
+      },
+      {
+        page: 'core-concepts/dialectic-profiling.mdx',
+        en: [/— (\d+) memory types, retrieval/],
+        zh: [/— (\d+) 种记忆类型、检索/],
+      },
+      {
+        // 官网标题常把数字拼写出来（Seven、七类），捕获组读得懂数词。
+        site: true,
+        en: [
+          /Memory · (\d+) types,/,
+          /"(\w+) memory types, personal knowledge base/,
+          /"(\w+) memory types & preference radar/,
+          /"(\w+) memory types retain your context/,
+        ],
+        zh: [
+          /记忆系统 · (\d+) 种类型/,
+          /"([一二三四五六七八九十]+)种记忆 \+ 个人知识库/,
+          /"([一二三四五六七八九十]+)类记忆与偏好雷达/,
+          /"([一二三四五六七八九十]+)类记忆跨会话/,
+        ],
+      },
+    ],
+  },
+  {
+    // 竞品对比页只写形态数、不写用例数：形态数是数据文件里的行数，用例数随提交变，不适合写进文案。
+    id: 'recordedAddressShapes',
+    expect: 40,
+    counter: {
+      kind: 'text',
+      file: `${HARNESS_TESTS}/toolkits/llms/transport/endpoint_shape_rows.py`,
+      entry: /^ {4}Shape\(/gm,
+    },
+    sentences: [
+      {
+        page: 'getting-started/competitor-comparison.mdx',
+        en: [/rests on (\d+) recorded address shapes/],
+        zh: [/建立在 (\d+) 种有记录的地址形态/],
+      },
     ],
   },
 ];
+
+export const COUNT_CLAIMS: readonly CountClaim[] = [...PLATFORM_CLAIMS, ...DESIGN_CLAIMS, ...SECURITY_CLAIMS];

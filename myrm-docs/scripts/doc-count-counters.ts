@@ -3,7 +3,7 @@
  * - node:fs（读取并列检出的 myrm-agent/ 里的代码锚点）
  *
  * [OUTPUT]
- * - CodeCounter: 「代码里有几个」的取法（源文件文本里按条目计数、JSON 清单里按条目计数、目录里的文件数、两个取法之差、若干取法之积）
+ * - CodeCounter: 「代码里有几个」的取法（源文件文本里按条目计数、目录下多个源文件里按条目累计、JSON 清单里按条目计数、目录里的文件数、若干清单的并集、两个取法之差、若干取法之积）
  * - countCode: 按取法对代码锚点计数；锚点缺失或形状变了就抛错，不返回猜测值
  * - globalCopy: 带 `g` 标志的正则副本（matchAll 要求），不改动调用方的正则
  * - blockAfter: 取起始行之后、缩进回到起始行同级之前的文本，把计数限定在一个字典、列表或枚举内
@@ -56,6 +56,17 @@ export interface FilesCounter {
 }
 
 /**
+ * 数目录里全部指定后缀文件的条目总数：一类规则分写在多个文件里（每个威胁类别一个规则文件）时，新增文件自动纳入。
+ * 文件范围同 FilesCounter（只读该目录直接下面的普通文件），条目按 `entry` 在每个文件的全文里逐个匹配。
+ */
+export interface DirTextCounter {
+  kind: 'dirText';
+  dir: string;
+  suffix: string;
+  entry: RegExp;
+}
+
+/**
  * 若干取法之积：宣称的数字由几个独立的数相乘得来时（布局数 × 风格数），把每个因子都登记成取法，
  * 任何一个因子变了乘积才会联动，而不是把乘积写死。
  */
@@ -64,7 +75,23 @@ export interface ProductCounter {
   factors: readonly CodeCounter[];
 }
 
-export type CodeCounter = TextCounter | JsonCounter | FilesCounter | DifferenceCounter | ProductCounter;
+/**
+ * 若干清单的并集：同一个名字出现在几处清单里只算一个，与代码里的集合并集（`a | b`）一致。
+ * 每一部分照 TextCounter 圈定范围并逐条匹配；条目的身份取第一个捕获组，没有捕获组时取整个匹配（去掉首尾空白）。
+ */
+export interface UnionCounter {
+  kind: 'union';
+  parts: readonly TextCounter[];
+}
+
+export type CodeCounter =
+  | TextCounter
+  | JsonCounter
+  | FilesCounter
+  | DirTextCounter
+  | UnionCounter
+  | DifferenceCounter
+  | ProductCounter;
 
 const indentOf = (line: string): number => line.length - line.trimStart().length;
 
@@ -88,10 +115,10 @@ export function blockAfter(text: string, start: RegExp): string {
   return body.join('\n');
 }
 
-function countText(counter: TextCounter, repoRoot: string): number {
+function textEntries(counter: TextCounter, repoRoot: string): string[] {
   const text = readFileSync(join(repoRoot, counter.file), 'utf8');
   const scope = counter.block ? blockAfter(text, counter.block) : text;
-  return [...scope.matchAll(globalCopy(counter.entry))].length;
+  return [...scope.matchAll(globalCopy(counter.entry))].map((match) => (match[1] ?? match[0]).trim());
 }
 
 type JsonEntry = Readonly<Record<string, unknown>>;
@@ -120,20 +147,33 @@ function countJson(counter: JsonCounter, repoRoot: string): number {
   return field === undefined ? kept.length : new Set(kept.map((entry) => entry[field])).size;
 }
 
-function countFiles(counter: FilesCounter, repoRoot: string): number {
-  return readdirSync(join(repoRoot, counter.dir), { withFileTypes: true }).filter(
-    (entry) => entry.isFile() && entry.name.endsWith(counter.suffix),
-  ).length;
+/** 目录直接下面、以 `suffix` 结尾的普通文件的绝对路径；目录不存在就抛错。 */
+function directFiles(dir: string, suffix: string): string[] {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(suffix))
+    .map((entry) => join(dir, entry.name));
+}
+
+function countDirText(counter: DirTextCounter, repoRoot: string): number {
+  const entry = globalCopy(counter.entry);
+  return directFiles(join(repoRoot, counter.dir), counter.suffix).reduce(
+    (total, file) => total + [...readFileSync(file, 'utf8').matchAll(entry)].length,
+    0,
+  );
 }
 
 export function countCode(counter: CodeCounter, repoRoot: string): number {
   switch (counter.kind) {
     case 'text':
-      return countText(counter, repoRoot);
+      return textEntries(counter, repoRoot).length;
     case 'json':
       return countJson(counter, repoRoot);
     case 'files':
-      return countFiles(counter, repoRoot);
+      return directFiles(join(repoRoot, counter.dir), counter.suffix).length;
+    case 'dirText':
+      return countDirText(counter, repoRoot);
+    case 'union':
+      return new Set(counter.parts.flatMap((part) => textEntries(part, repoRoot))).size;
     case 'difference':
       return countCode(counter.total, repoRoot) - countCode(counter.minus, repoRoot);
     case 'product':

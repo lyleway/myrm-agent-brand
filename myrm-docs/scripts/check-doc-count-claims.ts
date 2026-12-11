@@ -3,6 +3,7 @@
  * - scripts/doc-count-claim-registry.ts::COUNT_CLAIMS (POS: 数量型宣称注册表，概念 → 代码取法 → 期望值 → 句式)
  * - scripts/doc-count-claim-types.ts::CountClaim, PageSentence (POS: 注册表条目的形状)
  * - scripts/doc-count-counters.ts::countCode, globalCopy (POS: 对代码锚点计数)
+ * - scripts/doc-count-numerals.ts::parseCount (POS: 把文案里的数字或数词读成整数)
  * - myrm-docs/docs/ 与 myrm-docs/docs/zh/ 的页面、myrm-website/locales/{en,zh}.json（被守门的宣称）
  * - 并列检出的 myrm-agent/ 代码锚点（数量的 SSOT）
  *
@@ -23,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import type { CountClaim, PageSentence } from './doc-count-claim-types';
 import { COUNT_CLAIMS } from './doc-count-claim-registry';
 import { countCode, globalCopy } from './doc-count-counters';
+import { parseCount } from './doc-count-numerals';
 
 const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 
@@ -53,9 +55,9 @@ function locate(roots: ClaimRoots, sentence: PageSentence, locale: Locale): { fi
   return { file: join(roots.docsDir, sentence.page), label: sentence.page };
 }
 
-/** 文本里命中句式的每一处数字（第一个捕获组）。 */
-function capturedNumbers(text: string, pattern: RegExp): number[] {
-  return [...text.matchAll(globalCopy(pattern))].map((match) => Number(match[1]));
+/** 文本里命中句式的每一处写法（第一个捕获组）：可以是阿拉伯数字，也可以是拼写出来的数词。 */
+function capturedWords(text: string, pattern: RegExp): string[] {
+  return [...text.matchAll(globalCopy(pattern))].map((match) => match[1] ?? '');
 }
 
 /** 运行时把非 ASCII 字符的 `source` 报成 `\uXXXX`；报错里还原成原文，中文句式才读得懂。 */
@@ -74,13 +76,16 @@ function sentenceViolations(claim: CountClaim, roots: ClaimRoots): string[] {
       }
       const text = readFileSync(file, 'utf8');
       for (const pattern of sentence[locale]) {
-        const numbers = capturedNumbers(text, pattern);
-        if (numbers.length === 0) {
+        const words = capturedWords(text, pattern);
+        if (words.length === 0) {
           errors.push(`[${claim.id}] ${label} 里找不到已登记的句式 ${readableSource(pattern)}（措辞改了？请同步注册表）`);
         }
-        for (const value of numbers) {
-          if (value !== claim.expect) {
-            errors.push(`[${claim.id}] ${label} 写的是 ${value}，代码里是 ${claim.expect}（${readableSource(pattern)}）`);
+        for (const word of words) {
+          const value = parseCount(word);
+          if (value === undefined) {
+            errors.push(`[${claim.id}] ${label} 的句式 ${readableSource(pattern)} 捕获到「${word}」，读不成数字（句式捕获错了？）`);
+          } else if (value !== claim.expect) {
+            errors.push(`[${claim.id}] ${label} 写的是 ${word}，代码里是 ${claim.expect}（${readableSource(pattern)}）`);
           }
         }
       }

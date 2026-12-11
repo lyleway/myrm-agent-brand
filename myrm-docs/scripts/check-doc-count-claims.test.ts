@@ -1,183 +1,13 @@
 import { afterAll, describe, expect, test } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { claimRootsFrom, collectCountClaimViolations } from './check-doc-count-claims';
 import type { CountClaim, PageSentence } from './doc-count-claim-types';
 import { COUNT_CLAIMS } from './doc-count-claim-registry';
-import { blockAfter, countCode, type CodeCounter } from './doc-count-counters';
+import { layout, removeLayouts } from './doc-count-test-layout';
 
-const scratch: string[] = [];
-
-/** 在临时目录里搭一个 monorepo 布局：键是相对根的路径。 */
-function layout(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), 'doc-count-claims-'));
-  scratch.push(root);
-  for (const [path, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), text);
-  }
-  return root;
-}
-
-afterAll(() => {
-  for (const dir of scratch) rmSync(dir, { recursive: true, force: true });
-});
-
-const VOICES_PY = `_DEFAULT_BASE_URLS: dict[str, str] = {
-    "a": "x",
-    "b": "y",
-}
-
-_DEFAULT_VOICES: dict[str, str] = {
-    "a": "1",
-    "b": "2",
-    "c": "3",
-}
-`;
-
-const PROBES_PY = `def discover():
-    probes = [
-        discover_a,
-        discover_b,
-    ]
-    for probe in probes:
-        discover_c(probe)
-`;
-
-const ENUMS_PY = `class MemoryType(StrEnum):
-    A = "a"
-
-    B = "b"
-
-
-class Other(StrEnum):
-    C = "c"
-`;
-
-const RENDERER_TSX = `export function render(type: string) {
-  const cannotPreview = ['binary', 'archive'].includes(type);
-  if (type === 'pdf' || type === 'svg') return null;
-  return cannotPreview;
-}
-`;
-
-describe('blockAfter', () => {
-  test('stops at the closing bracket of the block, so a sibling dict is not counted', () => {
-    const block = blockAfter(VOICES_PY, /^_DEFAULT_VOICES\b/);
-    expect(block).toContain('"c": "3"');
-    expect(block).not.toContain('"x"');
-  });
-
-  test('an indented list ends at the bracket of the same indentation', () => {
-    const block = blockAfter(PROBES_PY, /^ {4}probes = \[/);
-    expect(block).toContain('discover_b');
-    expect(block).not.toContain('discover_c');
-  });
-
-  test('a class body ends at the next definition of the same level, blank lines inside do not end it', () => {
-    const block = blockAfter(ENUMS_PY, /^class MemoryType\(/);
-    expect(block).toContain('B = "b"');
-    expect(block).not.toContain('C = "c"');
-  });
-
-  test('a missing start line throws instead of counting the whole file', () => {
-    expect(() => blockAfter(VOICES_PY, /^_NOT_THERE\b/)).toThrow('起始行不存在');
-  });
-
-  test('a start pattern carrying the g flag still matches line by line', () => {
-    expect(blockAfter(VOICES_PY, /^_DEFAULT_VOICES\b/g)).toContain('"a": "1"');
-  });
-});
-
-describe('countCode', () => {
-  const root = layout({
-    'voices.py': VOICES_PY,
-    'probes.py': PROBES_PY,
-    'enums.py': ENUMS_PY,
-    'renderer.tsx': RENDERER_TSX,
-    'catalog/a.json': JSON.stringify([{ category: 'x' }, { category: 'y' }]),
-    'catalog/b.json': JSON.stringify([{ category: 'x' }]),
-    'catalog/notes.txt': 'not a catalog file',
-    'manifest.json': JSON.stringify([
-      { slug: 'one' },
-      { slug: 'two', acceptsNewConfig: false },
-      { slug: 'three', deploymentScope: 'local_tauri_only' },
-      { slug: 'four', acceptsNewConfig: true },
-    ]),
-    'object.json': JSON.stringify({ not: 'an array' }),
-    'templates/a.md': '# a',
-    'templates/b.md': '# b',
-    'templates/notes.txt': 'not a template',
-    'templates/nested/c.md': '# c',
-    'templates/archive.md/old.md': '# old',
-  });
-
-  const count = (counter: CodeCounter): number => countCode(counter, root);
-
-  test('text entries are counted inside the block only', () => {
-    expect(count({ kind: 'text', file: 'voices.py', block: /^_DEFAULT_VOICES\b/, entry: /^ {4}"[a-z]+": /gm })).toBe(3);
-    expect(count({ kind: 'text', file: 'voices.py', entry: /^ {4}"[a-z]+": /gm })).toBe(5);
-  });
-
-  test('an entry pattern without the g flag counts every match', () => {
-    expect(count({ kind: 'text', file: 'probes.py', block: /^ {4}probes = \[/, entry: /^ {8}discover_[a-z]+,$/m })).toBe(2);
-  });
-
-  test('class members are counted without the next class', () => {
-    expect(count({ kind: 'text', file: 'enums.py', block: /^class MemoryType\(/, entry: /^ {4}[A-Z] = "/gm })).toBe(2);
-  });
-
-  test('a directory of JSON arrays is summed and non-JSON files are ignored', () => {
-    expect(count({ kind: 'json', path: 'catalog' })).toBe(3);
-  });
-
-  test('distinct counts the values of one field', () => {
-    expect(count({ kind: 'json', path: 'catalog', distinct: 'category' })).toBe(2);
-  });
-
-  test('exclude drops an entry that matches any listed field', () => {
-    expect(count({ kind: 'json', path: 'manifest.json' })).toBe(4);
-    expect(count({ kind: 'json', path: 'manifest.json', exclude: { acceptsNewConfig: false } })).toBe(3);
-    expect(
-      count({ kind: 'json', path: 'manifest.json', exclude: { acceptsNewConfig: false, deploymentScope: 'local_tauri_only' } }),
-    ).toBe(2);
-  });
-
-  test('a JSON file that is not an array and a missing file both throw', () => {
-    expect(() => count({ kind: 'json', path: 'object.json' })).toThrow('不是 JSON 数组');
-    expect(() => count({ kind: 'json', path: 'absent.json' })).toThrow();
-  });
-
-  test('a difference subtracts the members of one array literal and ignores quoted strings elsewhere in the file', () => {
-    const total: CodeCounter = { kind: 'text', file: 'voices.py', block: /^_DEFAULT_VOICES\b/, entry: /^ {4}"[a-z]+": /gm };
-    const minus: CodeCounter = { kind: 'text', file: 'renderer.tsx', entry: /(?<=const cannotPreview = \[[^\]]*)'[a-z_]+'/g };
-    expect(count(minus)).toBe(2);
-    expect(count({ kind: 'difference', total, minus })).toBe(1);
-  });
-
-  test('a difference fails loudly when either side cannot be read', () => {
-    const total: CodeCounter = { kind: 'json', path: 'catalog' };
-    expect(() => count({ kind: 'difference', total, minus: { kind: 'json', path: 'absent.json' } })).toThrow();
-  });
-
-  test('files counts the regular files of one directory with the suffix, not subdirectories or their contents', () => {
-    expect(count({ kind: 'files', dir: 'templates', suffix: '.md' })).toBe(2);
-    expect(count({ kind: 'files', dir: 'templates', suffix: '.txt' })).toBe(1);
-  });
-
-  test('files throws on a missing directory instead of counting zero', () => {
-    expect(() => count({ kind: 'files', dir: 'absent', suffix: '.md' })).toThrow();
-  });
-
-  test('a product multiplies its factors and fails loudly when one of them cannot be read', () => {
-    const templates: CodeCounter = { kind: 'files', dir: 'templates', suffix: '.md' };
-    const catalog: CodeCounter = { kind: 'json', path: 'catalog' };
-    expect(count({ kind: 'product', factors: [templates, catalog] })).toBe(6);
-    expect(() => count({ kind: 'product', factors: [templates, { kind: 'files', dir: 'absent', suffix: '.md' }] })).toThrow();
-  });
-});
+afterAll(removeLayouts);
 
 const WIDGETS: CountClaim = {
   id: 'widgets',
@@ -268,6 +98,34 @@ describe('collectCountClaimViolations', () => {
     };
     expect(violations(files, claim)).toEqual([]);
     expect(violations({ ...files, [`${DOCS}/guides/widgets.mdx`]: 'intro\n\n## 9 widgets\n' }, claim)).toHaveLength(1);
+  });
+
+  describe('when the copy spells the number out', () => {
+    const spelled: CountClaim = {
+      ...WIDGETS,
+      sentences: [{ page: 'guides/widgets.mdx', en: [/ships (\w+) widgets/], zh: [/内置(\S+?)个组件/] }],
+    };
+    const pages = (en: string, zh: string): Record<string, string> => ({
+      [`${DOCS}/guides/widgets.mdx`]: en,
+      [`${DOCS}/zh/guides/widgets.mdx`]: zh,
+    });
+
+    test('an English or Chinese number word equal to the code count passes', () => {
+      expect(violations(pages('Myrm ships three widgets.\n', 'Myrm 内置三个组件。\n'), spelled)).toEqual([]);
+    });
+
+    test('a number word that differs is reported as written, in either language', () => {
+      const errors = violations(pages('Myrm ships four widgets.\n', 'Myrm 内置两个组件。\n'), spelled);
+      expect(errors).toHaveLength(2);
+      expect(errors[0]).toContain('写的是 four，代码里是 3');
+      expect(errors[1]).toContain('写的是 两，代码里是 3');
+    });
+
+    test('a capture that is not a number is reported as a wrong sentence pattern, not read as zero', () => {
+      const errors = violations(pages('Myrm ships many widgets.\n', 'Myrm 内置三个组件。\n'), spelled);
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toContain('捕获到「many」，读不成数字');
+    });
   });
 });
 
