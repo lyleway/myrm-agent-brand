@@ -14,7 +14,7 @@
 
 | 文件 | 触发 | 职责 |
 |------|------|------|
-| `brand-check.yml` | PR → `main` 与推送 `main`（`myrm-website/**`、`myrm-docs/**`、`.github/**`、根目录 `*.md`）；每周一定时 | 单 job 依次运行 website 侧 `lint` + `validate:locales` + `validate:docs-slugs` + `validate:claims` + `test` 与 docs 侧 `lint` + `validate:fractal-docs` + `validate:private-refs` + `validate:mdx` + `validate:doc-refs` + `validate:links` + `validate:product-links` + `validate:symbols` + `test`；只校验、不部署 |
+| `brand-check.yml` | PR → `main` 与推送 `main`（`myrm-website/**`、`myrm-docs/**`、`.github/**`、根目录 `*.md`）；每周一定时 | 单 job 依次运行 website 侧 `lint` + `validate:locales` + `validate:docs-slugs` + `validate:claims` + `test` 与 docs 侧 `lint` + `validate:fractal-docs` + `validate:private-refs` + `validate:mdx` + `validate:doc-refs` + `validate:links` + `validate:product-links` + `validate:symbols` + `validate:count-claims` + `test`；只校验、不部署 |
 | `website-release.yml` | `website-v*` tag push | preflight → assert `origin/main == tag` → POST `CF_PAGES_DEPLOY_HOOK` → smoke |
 
 详情见 [workflows/_ARCH.md](workflows/_ARCH.md)。
@@ -23,4 +23,4 @@
 
 - [myrm-website/scripts/_ARCH.md](../myrm-website/scripts/_ARCH.md) — 构建/校验/分形门禁脚本
 - [ARCHITECTURE.md](../ARCHITECTURE.md) — Cloudflare Pages 发布 SSOT
-- 公开仓库 `lyleway/myrm-agent` — `brand-check.yml` 把它浅克隆到检出目录旁，`validate:claims`、`validate:symbols` 与 `validate:product-links` 据此对照代码
+- 公开仓库 `lyleway/myrm-agent` — `brand-check.yml` 把它浅克隆到检出目录旁，`validate:claims`、`validate:symbols`、`validate:count-claims` 与 `validate:product-links` 据此对照代码

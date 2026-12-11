@@ -13,6 +13,7 @@
     "validate:product-links": "bun run scripts/check-product-doc-links.ts",
     "validate:doc-refs": "bun run scripts/check-doc-references.ts",
     "validate:symbols": "bun run scripts/check-docs-symbols.ts",
+    "validate:count-claims": "bun run scripts/check-doc-count-claims.ts",
     "test": "bun test scripts/"
   },
   "devDependencies": {

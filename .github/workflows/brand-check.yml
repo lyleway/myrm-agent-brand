@@ -43,7 +43,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # The claims, symbol, and product-link gates read code anchors from a sibling myrm-agent/ directory.
+      # The claims, symbol, product-link, and count gates read code anchors from a sibling myrm-agent/ directory.
       - name: Check out the public code the copy cites
         working-directory: ${{ github.workspace }}
         run: git clone --quiet --depth 1 https://github.com/lyleway/myrm-agent.git ../myrm-agent
@@ -114,6 +114,10 @@ jobs:
       - name: Validate code symbols and anchors
         working-directory: myrm-docs
         run: bun run validate:symbols
+
+      - name: Validate documentation count claims
+        working-directory: myrm-docs
+        run: bun run validate:count-claims
 
       - name: Run docs script tests
         working-directory: myrm-docs

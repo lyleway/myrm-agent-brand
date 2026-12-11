@@ -37,6 +37,7 @@ bun run validate:links
 bun run validate:product-links  # needs myrm-agent/ checked out next to this repo (CI does that for you)
 bun run validate:doc-refs
 bun run validate:symbols  # needs myrm-agent/ checked out next to this repo (CI does that for you)
+bun run validate:count-claims  # needs myrm-agent/ checked out next to this repo (CI does that for you)
 bun run test
 mint dev
 ```
@@ -48,6 +49,7 @@ Pull requests and pushes to `main` that touch `myrm-website/`, `myrm-docs/`, `.g
 - **Single README at repo root** — module details live in `_ARCH.md` files (see `ARCHITECTURE.md`).
 - **Localized copy** — the website and the docs ship only Chinese and English: `myrm-website/locales/{zh,en}.json` are both complete; docs: `docs/` (en) and `docs/zh/` mirrors every en page.
 - **Cite code by symbol, not line number** — docs and marketing copy name code as `` `symbol` in `path` ``; line numbers go stale on every edit, and `bun run validate:symbols` checks that the symbol exists in that file.
+- **Counts that code can answer are registered** — a docs sentence such as "26 channels" or "18 artifact types" is bound to the code in `myrm-docs/scripts/doc-count-claim-registry.ts` (how to count it, the expected number, the sentence in both languages). When a count changes or a sentence is reworded, `bun run validate:count-claims` names the pages to update.
 - **No build artifacts in git** — `out/`, `.next/`, `public/desktop-release.json`, `public/build-info.json` are generated locally or in CI.
 - **Release** — production deploy: push `website-v*` tag → GHA → CF Deploy Hook; local emergency: `bun run release:website`. See [README.md](README.md).
 
