@@ -43,9 +43,9 @@ description: 在设置页 OAuth 连接 Gmail、日历与 Drive，无需 CLI 粘�
 | 窗口停在 **授权已完成** 以外的页面 | 页面会写明下一步；各页面的含义见[授权窗口](/zh/guides/mcp-integration#授权窗口)，然后从 **连接** 重新发起 |
 | 日历为空 | 检查用户时区设置 — 日界按 `MYRM_USER_TIMEZONE` 计算 |
 
-## 与 MCP Gmail/Calendar 的区别
+## 为什么不在服务目录里
 
-服务目录中也提供 Gmail、Google Calendar 的 MCP 条目。对桌面端和本地部署用户，更推荐使用原生 **google-workspace** 技能：
+[服务目录](/guides/mcp-integration)里没有 Gmail、Google Calendar、Google Drive 条目。Google Workspace 在这里通过原生 **google-workspace** 技能连接，原因是：
 
 - 一次 OAuth 覆盖 Gmail、日历与 Drive
 - 无需单独维护 MCP 进程

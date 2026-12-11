@@ -43,9 +43,9 @@ The agent reads the prebuilt skill instructions and runs the bundled helper scri
 | The window ends on a page other than **Authorization complete** | Each page says what to do next; see [the authorization window](/guides/mcp-integration#the-authorization-window) for what they mean, then start again from **Connect** |
 | Empty calendar | Check timezone in user settings — day bounds follow `MYRM_USER_TIMEZONE` |
 
-## vs MCP Gmail/Calendar entries
+## Why it is not in the Service Catalog
 
-The Service Catalog also lists Gmail and Google Calendar as MCP servers. The native **google-workspace** skill is recommended for desktop and local users because:
+The [Service Catalog](/guides/mcp-integration) has no Gmail, Google Calendar or Google Drive entry. Google Workspace is connected here, through the native **google-workspace** skill, because:
 
 - One OAuth connection covers Gmail, Calendar, and Drive
 - No separate MCP process to manage

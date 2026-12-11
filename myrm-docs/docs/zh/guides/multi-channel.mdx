@@ -15,14 +15,16 @@ description: 将 Agent 连接到 26 消息平台，输出自动适配渠道。
 | 中国生态 | 微信、企业微信、企微 AI Bot、钉钉、飞书、QQ、OneBot、微信公众号 | 8 |
 | 开发者 | GitHub（Issue / PR 评论） | 1 |
 | 企业 | Microsoft Teams、Google Chat | 2 |
-| 语音 | Discord Voice（含 DAVE E2E 加密） | 1 |
+| 语音 | Twilio 电话通话（ConversationRelay） | 1 |
 | 其他 | Email、SMS、iMessage、Webhook、Zalo | 5 |
+
+Discord 语音频道（含 DAVE 端到端加密）是 Discord 渠道自带的功能，不单独算一个渠道，详见[语音交互](/guides/voice-interaction)。
 
 ## 设置
 
 在 GUI **设置 > 渠道** 连接平台。各渠道独立配置面板与连接状态指示。
 
-对于需要 API 凭证的渠道（钉钉、Slack、Discord、企微等），配置表单下方会显示**开发者平台快捷链接**——点击可直接跳转到对应平台的开发者控制台，在那里创建 Bot/应用并获取凭证。12 个渠道提供直链，另有 4 个渠道提供文字引导。
+对于需要 API 凭证的渠道（钉钉、Slack、Discord、企微等），配置表单下方会显示**开发者平台快捷链接**——点击可直接跳转到对应平台的开发者控制台，在那里创建 Bot/应用并获取凭证。13 个渠道提供直链，另有 4 个渠道提供文字引导。
 
 ### 微信（通过 iLink）
 
@@ -339,7 +341,7 @@ Agent 在线程中回复后，**GroupFollowUpTracker** 自动激活该线程（T
 | 层 | 作用 |
 |----|------|
 | **消息去重** | 基于 TTL 的 `channel:message_id` 去重，防止 Webhook 重试导致重复处理 |
-| **斜杠命令** | 21 个系统指令 + 动态 Skill 绑定 + Agent 路由，O(1) 注册表查找 |
+| **斜杠命令** | 25 个系统指令 + 动态 Skill 绑定 + Agent 路由，O(1) 注册表查找 |
 | **风控拦截** | 编译正则引擎 block/warn 双动作，ReDoS 安全，审计持久化 |
 | **FAQ 语义缓存** | embedding 相似度 + score/gap 双校验，命中直接返回模板答案，不调用 LLM |
 | **策略 + 会话门控** | DM/Group 策略分层 + 消息防抖（300ms）+ 合并 + 并发控制 |

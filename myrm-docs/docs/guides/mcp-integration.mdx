@@ -25,19 +25,22 @@ Servers inside the budget keep first-class JSON function tools, one round trip p
 
 ## Service Catalog (One-Click Connect)
 
-The fastest way to connect popular services. Navigate to **Settings > Integrations > Service Catalog** to browse 37 prebuilt integrations across 9 categories:
+The fastest way to connect popular services. Navigate to **Settings > Integrations > Service Catalog** to browse 36 prebuilt integrations across 10 categories:
 
 | Category | Services |
 |----------|----------|
 | **API Tools** | Postman, QiChaCha |
 | **Browser** | Playwright, Browserbase |
-| **Communication** | Gmail, Slack, Feishu, DingTalk, QQ Mail |
-| **Data Storage** | PostgreSQL, Local File System, Google Drive, Supabase |
+| **Communication** | Slack, Feishu / Lark, DingTalk, QQ Mail |
+| **Data & Storage** | PostgreSQL, File System, Supabase |
 | **Design** | Figma, Unreal Engine, Blender |
-| **Dev Tools** | GitHub, GitLab, Gitee, Gitee Enterprise, Sentry, Code Review Graph, CodeGraph |
-| **Docs** | Context7, Microsoft Learn, AWS Documentation |
-| **Productivity** | Notion, Todoist, Google Calendar, Linear, Tencent Docs, WPS Docs |
-| **Web Search** | Firecrawl (Keyless free tier), Exa, Brave Search |
+| **Development** | GitHub, GitLab, Gitee, Gitee Enterprise, Sentry, Code Review Graph, CodeGraph |
+| **Documentation** | Context7, Microsoft Learn, AWS Documentation |
+| **Productivity** | Notion, Todoist, Linear, Microsoft To Do, Tencent Docs, WPS Docs, HubSpot, Salesforce |
+| **Social Media** | Postiz |
+| **Web & Search** | Firecrawl (Keyless free tier), Exa, Brave Search |
+
+Gmail, Google Calendar and Google Drive are not catalog entries; connect them through [Google Workspace](/guides/google-workspace).
 
 Each entry includes:
 - **Pre-configured connection details** (command, args, URL)
@@ -54,7 +57,7 @@ Myrm provides 6 paths to sync and export files to any cloud storage service — 
 
 | Path | Coverage | Example |
 |------|----------|---------|
-| **Built-in MCP** | Google Drive, Notion (one-click connect via Catalog) | "Save this to my Google Drive" |
+| **Built-in MCP** | Notion (one-click connect via Catalog) | "Save this to my Notion" |
 | **Code Execution Sandbox** | Any cloud SDK (boto3, dropbox, onedrive-sdk) | "Upload report.pdf to my S3 bucket" |
 | **Browser Automation** | Web-based storage with no API (Baidu Netdisk, etc.) | "Save this to my Baidu Netdisk" |
 | **MCP Marketplace** | Community MCP servers for Dropbox, OneDrive, etc. | Install from Registry with one click |

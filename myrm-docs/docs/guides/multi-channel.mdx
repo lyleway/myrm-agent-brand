@@ -15,8 +15,10 @@ Access your agent from any messaging platform — 26 channels with automatic for
 | China Ecosystem | WeChat, WeCom, WeCom AIBot, DingTalk, Feishu, QQ, OneBot, WeChat Official | 8 |
 | Developer | GitHub (Issue / PR Comment) | 1 |
 | Enterprise | Microsoft Teams, Google Chat | 2 |
-| Voice | Discord Voice (with DAVE E2E encryption) | 1 |
+| Voice | Twilio phone calls (ConversationRelay) | 1 |
 | Other | Email, SMS, iMessage, Webhook, Zalo | 5 |
+
+Discord voice channels, including DAVE end-to-end encrypted ones, are a feature of the Discord channel rather than a channel of their own; see [Voice Interaction](/guides/voice-interaction).
 
 ## iMessage Deep Integration
 
@@ -48,7 +50,7 @@ When the BlueBubbles Private API or its helper process is unavailable, all featu
 
 Navigate to **Settings > Channels** in the GUI to connect a platform. Each channel has its own configuration panel with connection status indicators.
 
-For channels that require API credentials (DingTalk, Slack, Discord, WeCom, etc.), a **developer portal link** is displayed below the configuration form — click it to jump directly to the platform's developer console where you create your bot/app and obtain credentials. 12 channels have direct links; 4 additional channels show text guidance.
+For channels that require API credentials (DingTalk, Slack, Discord, WeCom, etc.), a **developer portal link** is displayed below the configuration form — click it to jump directly to the platform's developer console where you create your bot/app and obtain credentials. 13 channels have direct links; 4 additional channels show text guidance.
 
 ### Public Ingress Guidance
 
@@ -400,7 +402,7 @@ Every inbound message passes through 5 layers of zero-LLM-cost processing before
 | Layer | What it does |
 |-------|-------------|
 | **Message Dedup** | TTL-based deduplication (`channel:message_id`) prevents Webhook retries from triggering duplicate processing |
-| **Slash Commands** | 21 system commands + dynamic Skill bindings + Agent routing — O(1) registry lookup |
+| **Slash Commands** | 25 system commands + dynamic Skill bindings + Agent routing — O(1) registry lookup |
 | **Risk Detection** | Compiled regex engine blocks or warns on sensitive content; ReDoS-safe with audit trail |
 | **FAQ Semantic Cache** | Embedding similarity + score/gap dual verification — cache hits return template answers without calling the LLM |
 | **Policy + Session Gate** | DM/Group policy enforcement, message debouncing (300ms), merge, and concurrency control |

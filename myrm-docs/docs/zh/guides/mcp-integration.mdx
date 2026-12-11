@@ -25,19 +25,22 @@ MCP 是开放标准，让 AI Agent 通过统一协议连接外部数据源与工
 
 ## 服务目录（一键连接）
 
-连接主流服务的最快方式。进入 **设置 > 通信与集成 > 服务目录**，浏览 9 大类别 37 项预配置集成：
+连接主流服务的最快方式。进入 **设置 > 通信与集成 > 服务目录**，浏览 10 大类别 36 项预配置集成：
 
 | 类别 | 服务 |
 |------|------|
 | **API 工具** | Postman, 企查查 |
 | **浏览器** | Playwright, Browserbase |
-| **通信协作** | Gmail, Slack, 飞书, 钉钉, QQ 邮箱 |
-| **数据存储** | PostgreSQL, 本地文件系统, Google Drive, Supabase |
+| **通信协作** | Slack, 飞书, 钉钉, QQ 邮箱 |
+| **数据存储** | PostgreSQL, 本地文件系统, Supabase |
 | **设计** | Figma, Unreal Engine, Blender |
 | **开发工具** | GitHub, GitLab, Gitee, Gitee 企业版, Sentry, 代码审查图谱, CodeGraph |
 | **文档** | Context7, Microsoft Learn, AWS 文档 |
-| **效率工具** | Notion, Todoist, Google 日历, Linear, 腾讯文档, WPS 文档 |
+| **效率工具** | Notion, Todoist, Linear, Microsoft To Do, 腾讯文档, WPS 文档, HubSpot, Salesforce |
+| **社交媒体** | Postiz |
 | **网页搜索** | Firecrawl（Keyless 免费层一键连接）, Exa, Brave Search |
+
+Gmail、Google 日历与 Google Drive 不在服务目录里，请通过 [Google Workspace](/guides/google-workspace) 连接。
 
 每个服务包含：
 - **预配置的连接信息**（命令、参数、URL）
@@ -54,7 +57,7 @@ Myrm 通过 6 条路径覆盖任意云盘的文件同步与导出需求，无需
 
 | 路径 | 覆盖范围 | 使用示例 |
 |------|----------|----------|
-| **内置 MCP** | Google Drive、Notion（一键连接） | "帮我把这篇文章存到 Google Drive" |
+| **内置 MCP** | Notion（一键连接） | "帮我把这篇文章存到 Notion" |
 | **代码执行沙箱** | 任意云盘 SDK（boto3/dropbox/onedrive-sdk） | "上传 report.pdf 到我的 S3 桶" |
 | **浏览器自动化** | 无 API 的国内云盘（百度网盘等） | "帮我存到百度网盘" |
 | **MCP 市场** | 社区 MCP Server（Dropbox/OneDrive 等） | 从注册中心一键安装 |
