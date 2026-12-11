@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { claimRootsFrom, collectCountClaimViolations } from './check-doc-count-claims';
-import { COUNT_CLAIMS, type CountClaim, type PageSentence } from './doc-count-claim-registry';
+import type { CountClaim, PageSentence } from './doc-count-claim-types';
+import { COUNT_CLAIMS } from './doc-count-claim-registry';
 import { blockAfter, countCode, type CodeCounter } from './doc-count-counters';
 
 const scratch: string[] = [];
@@ -106,6 +107,11 @@ describe('countCode', () => {
       { slug: 'four', acceptsNewConfig: true },
     ]),
     'object.json': JSON.stringify({ not: 'an array' }),
+    'templates/a.md': '# a',
+    'templates/b.md': '# b',
+    'templates/notes.txt': 'not a template',
+    'templates/nested/c.md': '# c',
+    'templates/archive.md/old.md': '# old',
   });
 
   const count = (counter: CodeCounter): number => countCode(counter, root);
@@ -154,6 +160,22 @@ describe('countCode', () => {
   test('a difference fails loudly when either side cannot be read', () => {
     const total: CodeCounter = { kind: 'json', path: 'catalog' };
     expect(() => count({ kind: 'difference', total, minus: { kind: 'json', path: 'absent.json' } })).toThrow();
+  });
+
+  test('files counts the regular files of one directory with the suffix, not subdirectories or their contents', () => {
+    expect(count({ kind: 'files', dir: 'templates', suffix: '.md' })).toBe(2);
+    expect(count({ kind: 'files', dir: 'templates', suffix: '.txt' })).toBe(1);
+  });
+
+  test('files throws on a missing directory instead of counting zero', () => {
+    expect(() => count({ kind: 'files', dir: 'absent', suffix: '.md' })).toThrow();
+  });
+
+  test('a product multiplies its factors and fails loudly when one of them cannot be read', () => {
+    const templates: CodeCounter = { kind: 'files', dir: 'templates', suffix: '.md' };
+    const catalog: CodeCounter = { kind: 'json', path: 'catalog' };
+    expect(count({ kind: 'product', factors: [templates, catalog] })).toBe(6);
+    expect(() => count({ kind: 'product', factors: [templates, { kind: 'files', dir: 'absent', suffix: '.md' }] })).toThrow();
   });
 });
 

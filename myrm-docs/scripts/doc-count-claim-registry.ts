@@ -1,47 +1,23 @@
 /**
  * [INPUT]
+ * - doc-count-claim-types.ts::CountClaim (POS: 注册表条目的形状)
  * - doc-count-counters.ts::CodeCounter (POS: 「代码里有几个」的取法)
  *
  * [OUTPUT]
  * - COUNT_CLAIMS: 数量型宣称注册表（概念 → 代码取法 → 期望值 → 文档页与官网文案里的中英取数句式）
- * - CountClaim, PageSentence, DocsSentence, SiteSentence: 注册表的条目类型
  *
  * [POS]
  * check-doc-count-claims.ts 的数据面：新增或调整一条数量型宣称只改本文件，断言逻辑留在守门脚本里。
  * 只登记能从代码清单或字面量数组直接数出来的数；要读业务逻辑才能算出的数字不登记。
  * 句式要写到足以排除同处其它数字（竞品数字、示例数字），又不能窄到换个说法就失效：失效时守门会报「找不到句式」。
  */
+import type { CountClaim } from './doc-count-claim-types';
 import type { CodeCounter } from './doc-count-counters';
-
-interface SentencePatterns {
-  /** 英文侧的句式：恰好一个捕获组（取数字），该处每一处命中都必须等于期望值，且至少命中一处。 */
-  en: readonly RegExp[];
-  zh: readonly RegExp[];
-}
-
-/** 文档页里的句式：英文页路径相对 `docs/`，中文页取 `docs/zh/` 下的同名页。 */
-export interface DocsSentence extends SentencePatterns {
-  page: string;
-}
-
-/** 官网文案里的句式：英文取 `myrm-website/locales/en.json`，中文取同目录的 `zh.json`。 */
-export interface SiteSentence extends SentencePatterns {
-  site: true;
-}
-
-export type PageSentence = DocsSentence | SiteSentence;
-
-export interface CountClaim {
-  id: string;
-  /** 代码里数出来的值；代码变了而没同步这里，守门先报「代码里数出 N ≠ 期望值」。 */
-  expect: number;
-  counter: CodeCounter;
-  sentences: readonly PageSentence[];
-}
 
 const SERVER = 'myrm-agent/myrm-agent-server/app';
 const FRONTEND = 'myrm-agent/myrm-agent-frontend/src';
 const HARNESS = 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness';
+const SKILLS = 'myrm-agent/myrm-agent-server/assets/prebuilt_skills';
 
 const CATALOG_DIR = `${SERVER}/core/integrations/catalog/data`;
 const SEARCH_MANIFEST = `${SERVER}/core/integrations/search_catalog/manifest.json`;
@@ -53,6 +29,15 @@ const ARTIFACT_TYPES: CodeCounter = {
   block: /^export const ARTIFACT_TYPES = \[/,
   entry: /^\s+'[a-z_]+',$/gm,
 };
+
+// 设计系统模板、信息图的布局与风格都是「一个条目一个 .md」。
+const DESIGN_TEMPLATES: CodeCounter = {
+  kind: 'files',
+  dir: `${SKILLS}/popular-web-designs/templates`,
+  suffix: '.md',
+};
+const INFOGRAPHIC_LAYOUTS: CodeCounter = { kind: 'files', dir: `${SKILLS}/infographic/references/layouts`, suffix: '.md' };
+const INFOGRAPHIC_STYLES: CodeCounter = { kind: 'files', dir: `${SKILLS}/infographic/references/styles`, suffix: '.md' };
 
 export const COUNT_CLAIMS: readonly CountClaim[] = [
   {
@@ -162,6 +147,90 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
         site: true,
         en: [/(\d+) artifact types previewed inline/, /(\d+) artifact types render inline/, /"(\d+) artifact types inline"/],
         zh: [/(\d+)种工件预览/, /(\d+) 种工件内联渲染，主题自动适配/, /"(\d+) 种工件内联渲染"/],
+      },
+    ],
+  },
+  {
+    // 竞品对比页另有「Hermes 带有同样的 54 套」这类竞品事实，不是我们的数，句式只取我们自己的那一句。
+    id: 'designSystems',
+    expect: 54,
+    counter: DESIGN_TEMPLATES,
+    sentences: [
+      {
+        page: 'guides/design-and-creative.mdx',
+        en: [
+          /(\d+) design systems, \d+ infographic combinations, frontend UI/,
+          /The (\d+) templates are full CSS token systems/,
+          /^## (\d+) design systems$/m,
+          /contains (\d+) real-world design systems/,
+          /\*\*(\d+), not \d+, design systems\.\*\*/,
+        ],
+        zh: [
+          /(\d+) 套设计系统、\d+ 种信息图组合、前端 UI/,
+          /等 (\d+) 个真实品牌的视觉语言/,
+          /^## (\d+) 套设计系统$/m,
+          /内置 (\d+) 套真实网站设计系统/,
+          /\*\*是 (\d+) 套，不是 \d+ 套设计系统。\*\*/,
+        ],
+      },
+      {
+        page: 'guides/agent-templates.mdx',
+        en: [/(\d+) brand design systems as CSS tokens/],
+        zh: [/(\d+) 套品牌设计系统以 CSS token 落地/],
+      },
+      {
+        page: 'getting-started/competitor-comparison.mdx',
+        en: [/popular-web-designs \((\d+) brand design systems as CSS tokens\)/],
+        zh: [/popular-web-designs（(\d+) 套品牌设计系统，以 CSS token 落地）/],
+      },
+      {
+        site: true,
+        en: [/"(\d+) design systems \+ \d+ infographic combinations/, /"(\d+) real brand design systems/, /Mermaid \+ (\d+) design systems/],
+        zh: [/"(\d+) 套设计系统 \+ \d+ 种信息图/, /内置 (\d+) 套真实品牌设计系统/, /Mermaid \+ (\d+) 设计系统/],
+      },
+    ],
+  },
+  {
+    id: 'infographicLayouts',
+    expect: 21,
+    counter: INFOGRAPHIC_LAYOUTS,
+    sentences: [
+      {
+        page: 'guides/design-and-creative.mdx',
+        en: [/Choose from (\d+) layouts ×/, /combines (\d+) layouts with/],
+        zh: [/(\d+) 种布局 × \d+ 种风格/, /把 (\d+) 种布局与/],
+      },
+      { site: true, en: [/(\d+)×\d+=\d+ infographic combinations/], zh: [/(\d+)×\d+=\d+ 种信息图组合/] },
+    ],
+  },
+  {
+    id: 'infographicStyles',
+    expect: 21,
+    counter: INFOGRAPHIC_STYLES,
+    sentences: [
+      {
+        page: 'guides/design-and-creative.mdx',
+        en: [/layouts × (\d+) styles/, /layouts with (\d+) visual styles/],
+        zh: [/× (\d+) 种风格/, /与 (\d+) 种视觉风格/],
+      },
+      { site: true, en: [/\d+×(\d+)=\d+ infographic combinations/], zh: [/\d+×(\d+)=\d+ 种信息图组合/] },
+    ],
+  },
+  {
+    // 布局数 × 风格数：两个因子各自登记，任何一个变了乘积跟着变。
+    id: 'infographicCombinations',
+    expect: 441,
+    counter: { kind: 'product', factors: [INFOGRAPHIC_LAYOUTS, INFOGRAPHIC_STYLES] },
+    sentences: [
+      {
+        page: 'guides/design-and-creative.mdx',
+        en: [/, (\d+) infographic combinations,/, /styles = (\d+) combinations/, /^## (\d+) infographic combinations$/m],
+        zh: [/、(\d+) 种信息图组合、/, /风格 = (\d+) 种组合/, /^## (\d+) 种信息图组合$/m],
+      },
+      {
+        site: true,
+        en: [/\+ (\d+) infographic combinations, rendered/, /×\d+=(\d+) infographic combinations/, /design systems \+ (\d+) infographics"/],
+        zh: [/\+ (\d+) 种信息图，结果直接/, /×\d+=(\d+) 种信息图组合/, /设计系统 \+ (\d+) 信息图"/],
       },
     ],
   },

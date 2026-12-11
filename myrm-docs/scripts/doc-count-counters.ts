@@ -3,7 +3,7 @@
  * - node:fs（读取并列检出的 myrm-agent/ 里的代码锚点）
  *
  * [OUTPUT]
- * - CodeCounter: 「代码里有几个」的取法（源文件文本里按条目计数、JSON 清单里按条目计数、两个取法之差）
+ * - CodeCounter: 「代码里有几个」的取法（源文件文本里按条目计数、JSON 清单里按条目计数、目录里的文件数、两个取法之差、若干取法之积）
  * - countCode: 按取法对代码锚点计数；锚点缺失或形状变了就抛错，不返回猜测值
  * - globalCopy: 带 `g` 标志的正则副本（matchAll 要求），不改动调用方的正则
  * - blockAfter: 取起始行之后、缩进回到起始行同级之前的文本，把计数限定在一个字典、列表或枚举内
@@ -45,7 +45,26 @@ export interface DifferenceCounter {
   minus: CodeCounter;
 }
 
-export type CodeCounter = TextCounter | JsonCounter | DifferenceCounter;
+/**
+ * 数目录里的文件：内容库「一个条目一个文件」的写法（设计系统模板、信息图的布局与风格各占一个 `.md`）。
+ * 只数该目录直接下面、以 `suffix` 结尾的普通文件；子目录与其他后缀的文件不算。
+ */
+export interface FilesCounter {
+  kind: 'files';
+  dir: string;
+  suffix: string;
+}
+
+/**
+ * 若干取法之积：宣称的数字由几个独立的数相乘得来时（布局数 × 风格数），把每个因子都登记成取法，
+ * 任何一个因子变了乘积才会联动，而不是把乘积写死。
+ */
+export interface ProductCounter {
+  kind: 'product';
+  factors: readonly CodeCounter[];
+}
+
+export type CodeCounter = TextCounter | JsonCounter | FilesCounter | DifferenceCounter | ProductCounter;
 
 const indentOf = (line: string): number => line.length - line.trimStart().length;
 
@@ -101,13 +120,23 @@ function countJson(counter: JsonCounter, repoRoot: string): number {
   return field === undefined ? kept.length : new Set(kept.map((entry) => entry[field])).size;
 }
 
+function countFiles(counter: FilesCounter, repoRoot: string): number {
+  return readdirSync(join(repoRoot, counter.dir), { withFileTypes: true }).filter(
+    (entry) => entry.isFile() && entry.name.endsWith(counter.suffix),
+  ).length;
+}
+
 export function countCode(counter: CodeCounter, repoRoot: string): number {
   switch (counter.kind) {
     case 'text':
       return countText(counter, repoRoot);
     case 'json':
       return countJson(counter, repoRoot);
+    case 'files':
+      return countFiles(counter, repoRoot);
     case 'difference':
       return countCode(counter.total, repoRoot) - countCode(counter.minus, repoRoot);
+    case 'product':
+      return counter.factors.reduce((product, factor) => product * countCode(factor, repoRoot), 1);
   }
 }

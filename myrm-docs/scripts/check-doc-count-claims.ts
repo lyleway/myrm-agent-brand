@@ -1,6 +1,7 @@
 /**
  * [INPUT]
  * - scripts/doc-count-claim-registry.ts::COUNT_CLAIMS (POS: 数量型宣称注册表，概念 → 代码取法 → 期望值 → 句式)
+ * - scripts/doc-count-claim-types.ts::CountClaim, PageSentence (POS: 注册表条目的形状)
  * - scripts/doc-count-counters.ts::countCode, globalCopy (POS: 对代码锚点计数)
  * - myrm-docs/docs/ 与 myrm-docs/docs/zh/ 的页面、myrm-website/locales/{en,zh}.json（被守门的宣称）
  * - 并列检出的 myrm-agent/ 代码锚点（数量的 SSOT）
@@ -19,7 +20,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COUNT_CLAIMS, type CountClaim, type PageSentence } from './doc-count-claim-registry';
+import type { CountClaim, PageSentence } from './doc-count-claim-types';
+import { COUNT_CLAIMS } from './doc-count-claim-registry';
 import { countCode, globalCopy } from './doc-count-counters';
 
 const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
