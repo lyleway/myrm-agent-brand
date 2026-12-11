@@ -1664,7 +1664,7 @@
         "memoryDoctor": {
           "label": "Memory Doctor",
           "title": "Know when memory breaks — and when it gets slower",
-          "desc": "Part of Memory Labs (off by default). One click runs a real memory check-up: your agent actually writes and re-reads 20 scenarios across 10 memory types, then scores recall quality and retrieval latency. Every result is archived, and the trend panel plots recall and P50/P95/P99 latency over time — so “the agent feels slower” becomes a curve you can see, and the exact memory category regressing shows up immediately.",
+          "desc": "Part of Memory Labs (off by default). One click runs a real memory check-up: your agent actually writes and re-reads 20 scenarios across 10 memory categories, then scores recall quality and retrieval latency. Every result is archived, and the trend panel plots recall and P50/P95/P99 latency over time — so “the agent feels slower” becomes a curve you can see, and the exact memory category regressing shows up immediately.",
           "stat": "Real I/O",
           "statLabel": "real write-read scenarios per run",
           "tag1": "Recall quality + latency trends in one panel",

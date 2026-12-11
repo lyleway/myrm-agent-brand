@@ -3,31 +3,40 @@
  * - doc-count-counters.ts::CodeCounter (POS: 「代码里有几个」的取法)
  *
  * [OUTPUT]
- * - COUNT_CLAIMS: 文档数量型宣称注册表（概念 → 代码取法 → 期望值 → 中英文档页里的取数句式）
- * - CountClaim, DocSentence: 注册表的条目类型
+ * - COUNT_CLAIMS: 数量型宣称注册表（概念 → 代码取法 → 期望值 → 文档页与官网文案里的中英取数句式）
+ * - CountClaim, PageSentence, DocsSentence, SiteSentence: 注册表的条目类型
  *
  * [POS]
  * check-doc-count-claims.ts 的数据面：新增或调整一条数量型宣称只改本文件，断言逻辑留在守门脚本里。
  * 只登记能从代码清单或字面量数组直接数出来的数；要读业务逻辑才能算出的数字不登记。
- * 句式要写到足以排除同页其它数字（竞品数字、示例数字），又不能窄到换个说法就失效：失效时守门会报「找不到句式」。
+ * 句式要写到足以排除同处其它数字（竞品数字、示例数字），又不能窄到换个说法就失效：失效时守门会报「找不到句式」。
  */
 import type { CodeCounter } from './doc-count-counters';
 
-/** 一个页面里的取数句式。 */
-export interface DocSentence {
-  /** 英文页路径（相对 `docs/`）；中文页取 `docs/zh/` 下的同名页。 */
-  page: string;
-  /** 英文页里的句式：恰好一个捕获组（取数字），页内每一处命中都必须等于期望值，且至少命中一处。 */
+interface SentencePatterns {
+  /** 英文侧的句式：恰好一个捕获组（取数字），该处每一处命中都必须等于期望值，且至少命中一处。 */
   en: readonly RegExp[];
   zh: readonly RegExp[];
 }
+
+/** 文档页里的句式：英文页路径相对 `docs/`，中文页取 `docs/zh/` 下的同名页。 */
+export interface DocsSentence extends SentencePatterns {
+  page: string;
+}
+
+/** 官网文案里的句式：英文取 `myrm-website/locales/en.json`，中文取同目录的 `zh.json`。 */
+export interface SiteSentence extends SentencePatterns {
+  site: true;
+}
+
+export type PageSentence = DocsSentence | SiteSentence;
 
 export interface CountClaim {
   id: string;
   /** 代码里数出来的值；代码变了而没同步这里，守门先报「代码里数出 N ≠ 期望值」。 */
   expect: number;
   counter: CodeCounter;
-  docs: readonly DocSentence[];
+  sentences: readonly PageSentence[];
 }
 
 const SERVER = 'myrm-agent/myrm-agent-server/app';
@@ -38,16 +47,29 @@ const CATALOG_DIR = `${SERVER}/core/integrations/catalog/data`;
 const SEARCH_MANIFEST = `${SERVER}/core/integrations/search_catalog/manifest.json`;
 const INTRODUCTION = 'getting-started/introduction.mdx';
 
+const ARTIFACT_TYPES: CodeCounter = {
+  kind: 'text',
+  file: `${FRONTEND}/store/chat/types/artifacts.ts`,
+  block: /^export const ARTIFACT_TYPES = \[/,
+  entry: /^\s+'[a-z_]+',$/gm,
+};
+
 export const COUNT_CLAIMS: readonly CountClaim[] = [
   {
     id: 'catalogServices',
     expect: 36,
     counter: { kind: 'json', path: CATALOG_DIR },
-    docs: [
+    sentences: [
       {
         page: 'guides/mcp-integration.mdx',
         en: [/browse (\d+) prebuilt integrations across/],
         zh: [/浏览 \d+ 大类别 (\d+) 项预配置集成/],
+      },
+      {
+        // 同一个文件里每一处写法单独登记：其中一处被改了措辞，也会报「找不到句式」而不是悄悄失去保护。
+        site: true,
+        en: [/(\d+) prebuilt services/, /(\d+)-service catalog/],
+        zh: [/(\d+) 项预配置服务 \//, /(\d+)项预配置服务目录/],
       },
     ],
   },
@@ -55,11 +77,16 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
     id: 'catalogCategories',
     expect: 10,
     counter: { kind: 'json', path: CATALOG_DIR, distinct: 'category' },
-    docs: [
+    sentences: [
       {
         page: 'guides/mcp-integration.mdx',
         en: [/prebuilt integrations across (\d+) categories/],
         zh: [/浏览 (\d+) 大类别 \d+ 项预配置集成/],
+      },
+      {
+        site: true,
+        en: [/prebuilt services \/ (\d+) categories/],
+        zh: [/项预配置服务 \/ (\d+) 大类别/],
       },
     ],
   },
@@ -68,7 +95,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
     id: 'searchProviders',
     expect: 10,
     counter: { kind: 'json', path: SEARCH_MANIFEST, exclude: { acceptsNewConfig: false } },
-    docs: [
+    sentences: [
       {
         page: 'guides/web-search-and-fetch.mdx',
         en: [/offers \*\*(\d+) providers\*\*/],
@@ -95,7 +122,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
       path: SEARCH_MANIFEST,
       exclude: { acceptsNewConfig: false, deploymentScope: 'local_tauri_only' },
     },
-    docs: [
+    sentences: [
       {
         page: 'guides/web-search-and-fetch.mdx',
         en: [/\((\d+) on a server deployment/],
@@ -107,17 +134,34 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
     // 其中 binary 没有内联预览，只列出并可下载；页面正文单独说明这一点，总数仍按 18 种写。
     id: 'artifactTypes',
     expect: 18,
-    counter: {
-      kind: 'text',
-      file: `${FRONTEND}/store/chat/types/artifacts.ts`,
-      block: /^export const ARTIFACT_TYPES = \[/,
-      entry: /^\s+'[a-z_]+',$/gm,
-    },
-    docs: [
+    counter: ARTIFACT_TYPES,
+    sentences: [
       {
         page: 'guides/design-and-creative.mdx',
         en: [/and (\d+) artifact types\./, /^## (\d+) artifact types/m],
         zh: [/与 (\d+) 种工件。/, /^## (\d+) 种工件/m],
+      },
+    ],
+  },
+  {
+    // 官网写「N 种工件内联渲染」：全部类型减去渲染器里 `cannotPreview` 列出的类型（现为 binary）。
+    // 后一项取渲染器里那个数组的成员数（向后断言，数到 `[` 与 `]` 之间的引号串），不按名字硬排除。
+    id: 'inlineArtifactTypes',
+    expect: 17,
+    counter: {
+      kind: 'difference',
+      total: ARTIFACT_TYPES,
+      minus: {
+        kind: 'text',
+        file: `${FRONTEND}/components/features/artifacts/ArtifactRenderer.tsx`,
+        entry: /(?<=const cannotPreview = \[[^\]]*)'[a-z_]+'/g,
+      },
+    },
+    sentences: [
+      {
+        site: true,
+        en: [/(\d+) artifact types previewed inline/, /(\d+) artifact types render inline/, /"(\d+) artifact types inline"/],
+        zh: [/(\d+)种工件预览/, /(\d+) 种工件内联渲染，主题自动适配/, /"(\d+) 种工件内联渲染"/],
       },
     ],
   },
@@ -130,7 +174,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
       block: /^_DEFAULT_VOICES\b/,
       entry: /^ {4}"[a-z_]+": /gm,
     },
-    docs: [
+    sentences: [
       {
         page: 'guides/voice-interaction.mdx',
         en: [/^(\d+) TTS engines available/m],
@@ -152,7 +196,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
       block: /^SYSTEM_COMMANDS\b/,
       entry: /^ {4}CommandDef\(/gm,
     },
-    docs: [
+    sentences: [
       {
         page: 'guides/multi-channel.mdx',
         en: [/(\d+) system commands \+ dynamic Skill bindings/],
@@ -169,7 +213,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
       block: /^const DEVELOPER_PORTAL_URLS\b/,
       entry: /^ {2}[a-z_]+:/gm,
     },
-    docs: [
+    sentences: [
       {
         page: 'guides/multi-channel.mdx',
         en: [/(\d+) channels have direct links/],
@@ -186,7 +230,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
       block: /^ {4}probes = \[/,
       entry: /^ {8}discover_[a-z]+,$/gm,
     },
-    docs: [
+    sentences: [
       {
         page: 'guides/data-migration.mdx',
         en: [/(\d+) auto-discovered local sources/],
@@ -204,7 +248,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
       block: /^ {8}sources: list\[SkillSource\] = \[/,
       entry: /^ {12}\w+Source\(/gm,
     },
-    docs: [
+    sentences: [
       {
         page: 'core-concepts/skill-evolution.mdx',
         en: [/prebuilt library plus (\d+) external sources/],
@@ -221,7 +265,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
       file: `${SERVER}/channels/providers/registry.py`,
       entry: /^\s{4}"[a-z_]+":\s*ChannelSpec\(/gm,
     },
-    docs: [
+    sentences: [
       {
         page: INTRODUCTION,
         en: [/(\d+) messaging channels/, /\*\*(\d+) Channels\*\*/],
@@ -233,7 +277,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
     id: 'builtinProviders',
     expect: 28,
     counter: { kind: 'text', file: `${FRONTEND}/store/config/providerCatalog.ts`, entry: /^\s{4}isBuiltIn: true,$/gm },
-    docs: [
+    sentences: [
       {
         page: INTRODUCTION,
         en: [/(\d+) built-in model providers/, /^\s+(\d+) built-in providers —/m],
@@ -250,7 +294,7 @@ export const COUNT_CLAIMS: readonly CountClaim[] = [
       block: /^class MemoryType\(/,
       entry: /^ {4}[A-Z_]+ = "/gm,
     },
-    docs: [
+    sentences: [
       {
         page: INTRODUCTION,
         en: [/(\d+) memory types/],

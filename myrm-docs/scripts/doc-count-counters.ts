@@ -3,7 +3,7 @@
  * - node:fs（读取并列检出的 myrm-agent/ 里的代码锚点）
  *
  * [OUTPUT]
- * - CodeCounter: 「代码里有几个」的取法（源文件文本里按条目计数、JSON 清单里按条目计数）
+ * - CodeCounter: 「代码里有几个」的取法（源文件文本里按条目计数、JSON 清单里按条目计数、两个取法之差）
  * - countCode: 按取法对代码锚点计数；锚点缺失或形状变了就抛错，不返回猜测值
  * - globalCopy: 带 `g` 标志的正则副本（matchAll 要求），不改动调用方的正则
  * - blockAfter: 取起始行之后、缩进回到起始行同级之前的文本，把计数限定在一个字典、列表或枚举内
@@ -14,7 +14,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** 在源文件文本里数条目：`block` 圈定范围（缺省为整个文件），`entry` 逐个匹配，须带 `g` 标志。 */
+/** 在源文件文本里数条目：`block` 圈定范围（缺省为整个文件），`entry` 逐个匹配（`g` 标志可省）。 */
 export interface TextCounter {
   kind: 'text';
   /** 相对 monorepo 根的文件路径。 */
@@ -35,7 +35,17 @@ export interface JsonCounter {
   exclude?: Readonly<Record<string, string | boolean>>;
 }
 
-export type CodeCounter = TextCounter | JsonCounter;
+/**
+ * 两个取法之差：总数减去其中不算的部分。宣称的数字是「全部 N 种里去掉不满足某条件的」时，
+ * 把条件的代码判定也登记成取法，条件变了数字才会联动，而不是按名字硬排除。
+ */
+export interface DifferenceCounter {
+  kind: 'difference';
+  total: CodeCounter;
+  minus: CodeCounter;
+}
+
+export type CodeCounter = TextCounter | JsonCounter | DifferenceCounter;
 
 const indentOf = (line: string): number => line.length - line.trimStart().length;
 
@@ -92,5 +102,12 @@ function countJson(counter: JsonCounter, repoRoot: string): number {
 }
 
 export function countCode(counter: CodeCounter, repoRoot: string): number {
-  return counter.kind === 'text' ? countText(counter, repoRoot) : countJson(counter, repoRoot);
+  switch (counter.kind) {
+    case 'text':
+      return countText(counter, repoRoot);
+    case 'json':
+      return countJson(counter, repoRoot);
+    case 'difference':
+      return countCode(counter.total, repoRoot) - countCode(counter.minus, repoRoot);
+  }
 }

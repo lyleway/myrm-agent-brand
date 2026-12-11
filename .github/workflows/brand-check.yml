@@ -115,7 +115,7 @@ jobs:
         working-directory: myrm-docs
         run: bun run validate:symbols
 
-      - name: Validate documentation count claims
+      - name: Validate documented count claims (docs pages and website copy)
         working-directory: myrm-docs
         run: bun run validate:count-claims
 

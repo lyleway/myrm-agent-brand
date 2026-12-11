@@ -22,10 +22,10 @@ Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 `brand-
 | `check-docs-symbols.ts` | 核心 | 符号门禁：文档与官网文案里每个行内代码标识符（函数、类、工具、环境变量、指标、配置键，含 `*` 通配）、以及「符号 + 代码文件」锚点，必须在并列的 `myrm-agent/` 代码、配置或文档文件名中存在，或在 `external-symbols.ts` 登记 | ✅ |
 | `external-symbols.ts` | 数据 | 不属于 `myrm-agent/` 的标识符白名单（闭源控制面部署项、发行 compose 变量、竞品、第三方 API、示例取值），每一项登记原因 | — |
 | `check-docs-symbols.test.ts` | 测试 | 标识符提取与解析、锚点提取、路径后缀解析、符号整词匹配、白名单理由单测；monorepo 布局下对真实文案做全量核对 | — |
-| `check-doc-count-claims.ts` | 核心 | 数量门禁：文档里「N 个渠道 / 提供商 / 工件类型…」这类数量型宣称按 `doc-count-claim-registry.ts` 逐项断言——代码里数出的值等于期望值，中英两套页面里每一处已登记句式都命中且数字等于期望值；代码变了而注册表没跟、页面措辞改了而句式没跟，都会失败 | ✅ |
-| `doc-count-claim-registry.ts` | 数据 | 数量型宣称注册表（概念 → 代码取法 → 期望值 → 中英页面句式）；新增或调整宣称只改这里 | ✅ |
-| `doc-count-counters.ts` | 核心 | 代码取法的实现：在源文件里按块（字典、列表、枚举）数条目，或数 JSON 清单（可去重、可排除）；锚点缺失或形状变了就抛错，不返回猜测值 | ✅ |
-| `check-doc-count-claims.test.ts` | 测试 | 块截断（兄弟字典、缩进列表、含空行的枚举）、JSON 取法、各类违规的判定、注册表自洽（id 唯一，每个句式中英都有且恰一个捕获组）（临时目录夹具）；monorepo 布局下对真实页面做全量核对 | — |
+| `check-doc-count-claims.ts` | 核心 | 数量门禁：文档页与官网文案里「N 个渠道 / 提供商 / 工件类型…」这类数量型宣称按 `doc-count-claim-registry.ts` 逐项断言——代码里数出的值等于期望值，中英两套文档页与官网 `locales/{en,zh}.json` 里每一处已登记句式都命中且数字等于期望值；代码变了而注册表没跟、措辞改了而句式没跟，都会失败 | ✅ |
+| `doc-count-claim-registry.ts` | 数据 | 数量型宣称注册表（概念 → 代码取法 → 期望值 → 文档页与官网文案里的中英句式）；新增或调整宣称只改这里 | ✅ |
+| `doc-count-counters.ts` | 核心 | 代码取法的实现：在源文件里按块（字典、列表、枚举）数条目，或数 JSON 清单（可去重、可排除），或取两个取法之差（「全部 N 种」减去满足某条件的）；锚点缺失或形状变了就抛错，不返回猜测值 | ✅ |
+| `check-doc-count-claims.test.ts` | 测试 | 块截断（兄弟字典、缩进列表、含空行的枚举）、JSON 取法、差值取法、文档页与官网文案各类违规的判定、注册表自洽（id 唯一，每个句式中英都有且恰一个捕获组）（临时目录夹具）；monorepo 布局下对真实页面与官网文案做全量核对 | — |
 | `build-zh-navigation.ts` | 辅助 | 从 EN 导航生成 zh 页面路径列表 | — |
 
 ## 运行方式
@@ -66,11 +66,11 @@ bun run build-zh-nav             # 新增 EN 页面后同步 zh 路径
 - `符号` 与 `路径` 紧邻（连接词见 `check-docs-symbols.ts` 头部，至多隔一个空格）就会被当作锚点；只是并列提到两者时用顿号或逗号隔开
 - 产品代码里 `getDocsUrl` 的第一个实参写字面量页面路径（不带 `/docs` 与语言前缀，不是根路径），英文页与 `zh/` 页都必须存在；改名、移动或删除文档页时，`validate:product-links` 会指出仍指向旧路径的产品代码
 - 行内代码里的标识符都会被当作对代码的断言：写在围栏代码块外的 snake_case、UPPER_SNAKE、CamelCase、camelCase 名字必须能在 `myrm-agent/` 里找到；确属闭源控制面、发行 compose、竞品或第三方 API 的名字，在 `external-symbols.ts` 按类别登记原因；登记项不再被任何文案使用时门禁报错，须删除该项
-- 文档里能从代码数出来的数字（渠道、提供商、工件类型、系统指令、条目清单这类「N 个…」），在 `doc-count-claim-registry.ts` 登记：代码取法 + 期望值 + 中英页面句式；新增条目或改了措辞时，`validate:count-claims` 指出要同步的页面。只登记从清单或字面量数组直接数出的数；句式要写到排除同页的竞品数字与示例数字，每个句式恰好一个捕获组（只取一个数字），页内每一处命中都必须等于期望值
+- 文档页与官网文案里能从代码数出来的数字（渠道、提供商、工件类型、系统指令、条目清单这类「N 个…」），在 `doc-count-claim-registry.ts` 登记：代码取法 + 期望值 + 中英句式（文档页，或官网 `locales/{en,zh}.json`）；新增条目或改了措辞时，`validate:count-claims` 指出要同步的位置。只登记从清单或字面量数组直接数出的数；宣称是「全部 N 种里去掉不满足某条件的」时，用差值取法把条件的代码判定也登记进去，不按名字硬排除；句式要写到排除同处的竞品数字与示例数字，每个句式恰好一个捕获组（只取一个数字），该处每一处命中都必须等于期望值。官网文案里的同类数字若已在 `myrm-website` 的 `marketing-claim-registry.ts` 登记，不在这里重复登记
 
 ## 模块依赖
 
 - `docs.json`（POS: Mintlify 站点配置与导航 SSOT）
 - `myrm-website/scripts/validate-docs-slugs.ts`（orphan MDX、legacy URL、已撤回宣称、未实测百分比 / 耗时 / 倍数门禁，以及竞品对比页的路线图条目号门禁）
-- `myrm-website/package.json`（`check-doc-references.ts` 用其 scripts 核对文档里的脚本名）与 `myrm-website/locales/*.json`（`check-docs-symbols.ts` 读取官网文案）
+- `myrm-website/package.json`（`check-doc-references.ts` 用其 scripts 核对文档里的脚本名）与 `myrm-website/locales/*.json`（`check-docs-symbols.ts` 读取官网文案；`check-doc-count-claims.ts` 核对其中已登记的数量句式）
 - `myrm-agent/` 的 server / frontend / harness 源码、配置与文档文件名（`check-docs-symbols.ts` 由它建成标识符词表；`check-product-doc-links.ts` 只读前端生产代码里的 `getDocsUrl` 调用；`check-doc-count-claims.ts` 只读注册表登记的那些锚点（清单 JSON、字面量数组、字典、枚举）；本地 monorepo 或 docs-check 的浅克隆）

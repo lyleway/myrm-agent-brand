@@ -27,4 +27,4 @@ Mintlify 文档站源码；导航与主题由 `docs.json` 定义。对外域名 
 - 脚本类型检查：`scripts/tsconfig.json`（`bun run lint`）；`scripts/` 下的门禁与单测都在类型检查之内
 - 私有引用门禁：`scripts/check-private-references.ts`（`bun run validate:private-refs`）
 - 站内链接门禁：`scripts/check-docs-links.ts`（`validate:links`）；产品文档链接门禁：`scripts/check-product-doc-links.ts`（`validate:product-links`，需 `myrm-agent/` 与本仓库并列；产品代码里 `getDocsUrl` 的页面路径在英文与中文两套页面里都必须存在）
-- 架构文档引用门禁：`scripts/check-doc-references.ts`（`validate:doc-refs`）；文档 ↔ 代码符号锚点门禁：`scripts/check-docs-symbols.ts`（`validate:symbols`，需 `myrm-agent/` 与本仓库并列；`brand-check.yml` 自动并列检出公开仓库）；文档 ↔ 代码数量门禁：`scripts/check-doc-count-claims.ts`（`validate:count-claims`，同样需要并列的 `myrm-agent/`）——「N 个渠道 / 提供商 / 工件类型…」这类数量型宣称按 `scripts/doc-count-claim-registry.ts` 在中英页面里逐项对照代码数出的数
+- 架构文档引用门禁：`scripts/check-doc-references.ts`（`validate:doc-refs`）；文档 ↔ 代码符号锚点门禁：`scripts/check-docs-symbols.ts`（`validate:symbols`，需 `myrm-agent/` 与本仓库并列；`brand-check.yml` 自动并列检出公开仓库）；文档 ↔ 代码数量门禁：`scripts/check-doc-count-claims.ts`（`validate:count-claims`，同样需要并列的 `myrm-agent/`）——「N 个渠道 / 提供商 / 工件类型…」这类数量型宣称按 `scripts/doc-count-claim-registry.ts` 在中英文档页与官网文案里逐项对照代码数出的数

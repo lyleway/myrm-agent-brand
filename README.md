@@ -35,7 +35,7 @@ bun run validate:links           # 站内链接可达
 bun run validate:product-links   # 产品代码里的文档链接指向真实页面，英文页与中文页都在（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
 bun run validate:doc-refs        # 架构文档里的文件路径、脚本名、目录登记与仓库一致
 bun run validate:symbols         # 文档引用的指标 / 工具 / 符号锚点存在于代码（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
-bun run validate:count-claims    # 文档里「N 个渠道 / 提供商 / 工件类型…」的数量与代码里数出的一致，中英两套页面都查（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
+bun run validate:count-claims    # 文档页与官网文案里「N 个渠道 / 提供商 / 工件类型…」的数量与代码里数出的一致，中英两套都查（需 myrm-agent/ 与本仓库并列检出；brand-check.yml 会自动并列检出）
 bun run validate:fractal-docs    # 分形 _ARCH + 导航页 + 分区门禁
 bun run test                     # 校验脚本单测（自动发现 myrm-docs/scripts 下的测试文件，对应关系见 myrm-docs/scripts/_ARCH.md）
 ```
