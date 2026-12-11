@@ -26,7 +26,7 @@ const COMPETITOR_PAGE = 'getting-started/competitor-comparison.mdx';
 
 export const SECURITY_CLAIMS: readonly CountClaim[] = [
   {
-    // CORE 策略保留的系统与工具链变量名。
+    // CORE 策略保留的系统与工具链变量名。数的是名单条目：小写代理变量（`http_proxy` 等）与大写写法各占一条。
     id: 'childEnvSafeNames',
     expect: 88,
     counter: { kind: 'text', file: NAME_TABLES, block: /^DEFAULT_CHILD_SAFE_ENV_KEYS\b/, entry: /^ {8}"[^"]+",$/gm },
@@ -90,6 +90,7 @@ export const SECURITY_CLAIMS: readonly CountClaim[] = [
   },
   {
     // MCP 静态预检拒绝的具名变量：加载器与注入名集合并上重定向名集合（代码里的 `a | b`），同名只算一个。
+    // 数的是名单条目：小写代理变量（`http_proxy` 等）与大写写法各占一条；预检比对前把名字转大写，所以忽略大小写的不同名字比条目数少。
     id: 'mcpDangerousEnvNames',
     expect: 65,
     counter: {
