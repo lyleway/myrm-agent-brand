@@ -884,7 +884,7 @@ Clip any web page into your agent's Wiki **raw** corpus without leaving the brow
 | **Success** | New clip in raw; notification opens Wiki Settings |
 | **Duplicate** | No overwrite; notification links to Duplicate Review |
 | **Security block** | Credentials/injection blocked; notification links to Security dialog |
-| **Not saved** | The page has no readable content yet, or is mostly navigation links; nothing is written and the notification says why. Retry once the page has loaded, or select the content and use **Clip selection to Wiki** |
+| **Not saved** | The page has no readable content yet, or is mostly navigation links; nothing is written and the notification says why. Retry once the page has loaded, or select the content and use **Clip selection to Wiki**. The navigation check covers full-page clips of up to 750,000 bytes of HTML; a larger page, and any selection, is refused only when it is empty |
 
 <Note>
 Per-agent vault is selected in Settings → Integration → Extension Bridge. Clipping the same page again replaces its earlier copy under the same `raw/clips/{YYYY-MM}/` folder and records the replacement in `wiki/log.md`; a new month starts a new copy. A re-clip that is refused (see **Not saved**) leaves the earlier copy as it was. **Duplicate** means a different page already occupies the target file name; nothing is overwritten.
