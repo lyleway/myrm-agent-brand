@@ -868,7 +868,7 @@ Side Panel 与 Extension Bridge 共用同一个扩展，一次安装同时获得
 
 1. **连接** — 与 Extension Bridge 同一扩展；在 popup 配置服务器 URL 与 token（设置 → 集成 可查看连接状态与**按智能体选库**）。
 2. **剪藏** — 右键页面或选中文字 → **Clip to Wiki**。扩展取页面的 article（否则 main，否则 body）或你的选区、解析 **srcset** 最高清图片，并 POST 至 `POST /api/v1/wiki/clip`。
-3. **入库** — 服务端 harness `publish_clip_ingress`：先拒绝没有可读正文或主要是导航链接的页面（不写入任何内容），再做安全扫描、可选图片本地化（Track B 服务端拉取）、去重指纹，写入 `raw/clips/{YYYY-MM}/`。默认**零 LLM**（`queue_compile=false`）；可在 Settings 中再触发编译。
+3. **入库** — 服务端 harness `publish_clip_ingress`：先拒绝没有可读正文或主要是导航链接的页面（不写入任何内容，连图片也不存），再做图片本地化（可选，Track B 服务端拉取），经 raw 闸门写入 `raw/clips/{YYYY-MM}/`（安全扫描在闸门里），最后排一次去重扫描。默认**零 LLM**（`queue_compile=false`）；可在 Settings 中再触发编译。
 4. **反馈** — Chrome 系统通知（成功 / 重复 / 安全拦截 / 页面未保存），按适用情形深链至 Settings（Wiki / 重复审核 / 安全对话框）。
 
 | 结果 | 行为 |

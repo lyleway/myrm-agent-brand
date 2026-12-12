@@ -876,7 +876,7 @@ Clip any web page into your agent's Wiki **raw** corpus without leaving the brow
 
 1. **Connect** — Same extension as Extension Bridge; configure server URL and token in the popup (Settings → Integration shows connection status and per-agent vault).
 2. **Clip** — Right-click the page or a selection → **Clip to Wiki**. The extension captures the page's article (else main, else body) or your selection, resolves **srcset** images to the highest resolution, and POSTs to `POST /api/v1/wiki/clip`.
-3. **Ingest** — Server runs harness `publish_clip_ingress`: it first refuses a page that has no readable content or is mostly navigation links (nothing is stored), then runs the security scan, optional image localization (Track B server-side fetch), dedup fingerprint, and writes under `raw/clips/{YYYY-MM}/`. **Zero LLM** by default (`queue_compile=false`); compile from Settings when ready.
+3. **Ingest** — Server runs harness `publish_clip_ingress`: it first refuses a page that has no readable content or is mostly navigation links (nothing is stored, not even images), then localizes images (optional, Track B server-side fetch), writes under `raw/clips/{YYYY-MM}/` through the raw gate, which runs the security scan, and finally schedules a dedup scan. **Zero LLM** by default (`queue_compile=false`); compile from Settings when ready.
 4. **Feedback** — Chrome system notification on success, duplicate, security block, or a page that was not saved, with deep links to Settings (Wiki / Duplicate Review / Security) where they apply.
 
 | Outcome | What happens |
