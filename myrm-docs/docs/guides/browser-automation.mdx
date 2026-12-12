@@ -875,15 +875,16 @@ The Side Panel and Extension Bridge share the same extension. You get both capab
 Clip any web page into your agent's Wiki **raw** corpus without leaving the browser:
 
 1. **Connect** — Same extension as Extension Bridge; configure server URL and token in the popup (Settings → Integration shows connection status and per-agent vault).
-2. **Clip** — Right-click the page or a selection → **Clip to Wiki**. The extension extracts readable content (Readability), resolves **srcset** images to the highest resolution, and POSTs to `POST /api/v1/wiki/clip`.
-3. **Ingest** — Server runs harness `publish_clip_ingress`: security scan, optional image localization (Track B server-side fetch), dedup fingerprint, and writes under `raw/clips/{YYYY-MM}/`. **Zero LLM** by default (`queue_compile=false`); compile from Settings when ready.
-4. **Feedback** — Chrome system notification on success, duplicate, or security block, with deep links to Settings (Wiki / Duplicate Review / Security).
+2. **Clip** — Right-click the page or a selection → **Clip to Wiki**. The extension captures the page's article (else main, else body) or your selection, resolves **srcset** images to the highest resolution, and POSTs to `POST /api/v1/wiki/clip`.
+3. **Ingest** — Server runs harness `publish_clip_ingress`: it first refuses a page that has no readable content or is mostly navigation links (nothing is stored), then runs the security scan, optional image localization (Track B server-side fetch), dedup fingerprint, and writes under `raw/clips/{YYYY-MM}/`. **Zero LLM** by default (`queue_compile=false`); compile from Settings when ready.
+4. **Feedback** — Chrome system notification on success, duplicate, security block, or a page that was not saved, with deep links to Settings (Wiki / Duplicate Review / Security) where they apply.
 
 | Outcome | What happens |
 | --- | --- |
 | **Success** | New clip in raw; notification opens Wiki Settings |
 | **Duplicate** | No overwrite; notification links to Duplicate Review |
 | **Security block** | Credentials/injection blocked; notification links to Security dialog |
+| **Not saved** | The page has no readable content yet, or is mostly navigation links; nothing is written and the notification says why. Retry once the page has loaded, or select the content and use **Clip selection to Wiki** |
 
 <Note>
 Per-agent vault is selected in Settings → Integration → Extension Bridge. Re-clipping the same URL is a **conflict** (not silent overwrite) — align with raw publication gate (#7).

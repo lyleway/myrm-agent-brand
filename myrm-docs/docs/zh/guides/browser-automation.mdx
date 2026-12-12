@@ -867,15 +867,16 @@ Side Panel 与 Extension Bridge 共用同一个扩展，一次安装同时获得
 在浏览器内将任意网页剪藏进智能体 Wiki **raw** 语料，无需打开 WebUI：
 
 1. **连接** — 与 Extension Bridge 同一扩展；在 popup 配置服务器 URL 与 token（设置 → 集成 可查看连接状态与**按智能体选库**）。
-2. **剪藏** — 右键页面或选中文字 → **Clip to Wiki**。扩展提取正文（Readability）、解析 **srcset** 最高清图片，并 POST 至 `POST /api/v1/wiki/clip`。
-3. **入库** — 服务端 harness `publish_clip_ingress`：安全扫描、可选图片本地化（Track B 服务端拉取）、去重指纹，写入 `raw/clips/{YYYY-MM}/`。默认**零 LLM**（`queue_compile=false`）；可在 Settings 中再触发编译。
-4. **反馈** — Chrome 系统通知（成功 / 重复 / 安全拦截），深链至 Settings（Wiki / 重复审核 / 安全对话框）。
+2. **剪藏** — 右键页面或选中文字 → **Clip to Wiki**。扩展取页面的 article（否则 main，否则 body）或你的选区、解析 **srcset** 最高清图片，并 POST 至 `POST /api/v1/wiki/clip`。
+3. **入库** — 服务端 harness `publish_clip_ingress`：先拒绝没有可读正文或主要是导航链接的页面（不写入任何内容），再做安全扫描、可选图片本地化（Track B 服务端拉取）、去重指纹，写入 `raw/clips/{YYYY-MM}/`。默认**零 LLM**（`queue_compile=false`）；可在 Settings 中再触发编译。
+4. **反馈** — Chrome 系统通知（成功 / 重复 / 安全拦截 / 页面未保存），按适用情形深链至 Settings（Wiki / 重复审核 / 安全对话框）。
 
 | 结果 | 行为 |
 | --- | --- |
 | **成功** | raw 新增剪藏；通知可打开 Wiki 设置 |
 | **重复** | 不覆盖；通知链至 Duplicate Review |
 | **安全拦截** | 凭证/注入被拒；通知链至 Security 对话框 |
+| **未保存** | 页面暂无可读正文，或主要是导航链接；不写入任何内容，通知会说明原因。等页面加载完成后重试，或选中正文后使用「剪藏选中内容到 Wiki」 |
 
 <Note>
 按智能体选库在 设置 → 集成 → Extension Bridge。同一 URL 再次剪藏为**冲突**（非静默覆盖），与 raw 发布闸门（#7）一致。
