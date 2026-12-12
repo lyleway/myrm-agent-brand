@@ -30,11 +30,13 @@ Most migrations are not "move a chat history". They are a chance to replace five
 
 ## Field reports (December 2026): one assistant, portable memory, checkable numbers
 
-Three December threads, read in full (posts and comments) and checked against the current codebase, point to the same conclusion: the pain users describe is fragmentation — memory lost on switch, status you cannot verify, five subscriptions in five tabs. What Myrm already gives you against each:
+Four December threads, read in full (posts and comments) and checked against the current codebase, point to the same conclusion: the pain users describe is fragmentation — memory lost on switch, status you cannot verify, five subscriptions in five tabs. What Myrm already gives you against each:
 
 - **One assistant for the day.** Chat, files, browser, code, Kanban and scheduled work share one session, permission and memory model, reachable from 26 channels. A daily rhythm — inbox scan, an important-mail heads-up, a morning brief — is a scheduled task away, not a new subscription.
 - **Memory you can carry and inspect.** Cross-session memory is white-box: new memories wait for approval, conflicts stay visible for you to adjudicate, and ChatGPT/Gemini/Hermes/OpenClaw histories import through preview-then-confirm adapters with whole-batch rollback. Backups are complete-or-nothing; the full-archive channel carries your conversations across instances. Honest boundary: a closed assistant's private memory has no public export, so that part is rebuilt — we say so before you migrate, not after.
 - **Numbers you can check.** Our routing layer already separates rate-limit, overload and timeout failures and keeps attempt/success/failure counters; several statistics surfaces already publish success rates with their counting rules. A per-model success-rate card (typed counts, counting definitions on the same screen, worst-window and latency tail) is next on our roadmap — we list it as planned, not shipped.
+
+- **Persistent runs that finish whole pieces.** A December test had a persistent-mode agent finish a 40-second video, rendering included, in under an hour — while commenters still could not learn the tool stack or the prompt that produced it. In Myrm, finished work drafts reusable skills for your review, completion is checked item by item rather than claimed, and code-driven video synthesis (deterministic timeline, budgeted per-shot retries) is the pipeline we are executing — we would rather show you that pipeline honestly than sell you a black box.
 
 None of this requires giving up the coding depth you already use: Claude Code, Codex, Gemini CLI, Qwen Code or any ACP agent runs inside your chat under the same approval cards (see the handing-off rows below).
 
