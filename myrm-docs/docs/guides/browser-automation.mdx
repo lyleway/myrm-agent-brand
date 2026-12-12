@@ -887,7 +887,7 @@ Clip any web page into your agent's Wiki **raw** corpus without leaving the brow
 | **Not saved** | The page has no readable content yet, or is mostly navigation links; nothing is written and the notification says why. Retry once the page has loaded, or select the content and use **Clip selection to Wiki** |
 
 <Note>
-Per-agent vault is selected in Settings → Integration → Extension Bridge. Re-clipping the same URL is a **conflict** (not silent overwrite) — align with raw publication gate (#7).
+Per-agent vault is selected in Settings → Integration → Extension Bridge. Clipping the same page again replaces its earlier copy under the same `raw/clips/{YYYY-MM}/` folder and records the replacement in `wiki/log.md`; a new month starts a new copy. A re-clip that is refused (see **Not saved**) leaves the earlier copy as it was. **Duplicate** means a different page already occupies the target file name; nothing is overwritten.
 </Note>
 
 ## Per-Agent Browser Configuration (3-Axis Control)
