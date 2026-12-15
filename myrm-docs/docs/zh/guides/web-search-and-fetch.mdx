@@ -187,7 +187,7 @@ Agent 可通过 `web_search_tool` 的 `time_range` 显式限制结果时间窗�
 | L1 HTTP | `curl_cffi`（直连、有界传输 + `CURLOPT_RESOLVE` 连接固定） | 静态页、API、PDF/Office、YouTube/B站/微信/X 快路径 |
 | L4 远程兜底（可选） | Jina Reader / Firecrawl v2（云端或自托管） | 本地 HTTP 读取失败后的按需兜底（默认关闭） |
 
-被站点明确拦截的响应（HTTP 403/429、`cf-mitigated: challenge`、`x-amzn-waf-action: challenge`、HTTP 202 WAF 脚本壳）会归类为 `blocked` 并给出明确停止指示，不再尝试用隐身浏览器或代理绕过；需要交互或登录态的页面由独立的[浏览器自动化](/zh/guides/browser-automation)工具承担。
+被站点明确拦截的响应（HTTP 403/429、`cf-mitigated: challenge`、`x-amzn-waf-action: challenge`、HTTP 202 WAF 脚本壳，以及以 HTTP 200 返回的机器人验证页，如“Client Challenge”“Checking your browser”和 Anubis 关卡）会归类为 `blocked` 并给出明确停止指示，不再尝试用隐身浏览器或代理绕过；需要交互或登录态的页面由独立的[浏览器自动化](/zh/guides/browser-automation)工具承担。
 
 ### 可选 L4 远程兜底（默认关闭）
 

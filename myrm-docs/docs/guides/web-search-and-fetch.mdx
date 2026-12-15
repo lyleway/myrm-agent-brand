@@ -187,7 +187,7 @@ Beyond generic web search, Myrm ships a built-in **x-live-search** skill wired d
 | L1 HTTP | `curl_cffi` (direct, bounded transfer + `CURLOPT_RESOLVE` pinning) | Static pages, APIs, PDFs/Office, YouTube/Bilibili/WeChat/X fast-paths |
 | L4 Remote Fallback (opt-in) | Jina Reader / Firecrawl v2 (cloud or self-hosted) | Pages that fail local HTTP fetch (default OFF) |
 
-Explicit site blocks (HTTP 403/429, `cf-mitigated: challenge`, `x-amzn-waf-action: challenge`, HTTP 202 WAF script shells) are classified as `blocked` and emit explicit stop guidance rather than retrying via stealth browsers or proxies. Interactive or login-required browser workflows live in the separate [Browser Automation](/guides/browser-automation) tool.
+Explicit site blocks (HTTP 403/429, `cf-mitigated: challenge`, `x-amzn-waf-action: challenge`, HTTP 202 WAF script shells, and bot-verification pages that answer HTTP 200, such as "Client Challenge", "Checking your browser" and the Anubis gate) are classified as `blocked` and emit explicit stop guidance rather than retrying via stealth browsers or proxies. Interactive or login-required browser workflows live in the separate [Browser Automation](/guides/browser-automation) tool.
 
 ### Optional L4 Remote Fallback (Default OFF)
 
