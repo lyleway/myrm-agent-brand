@@ -52,6 +52,7 @@ export const HIGHLIGHT_SLIDE_KEYS = [
   'pdfSmartReading',
   'mcpEcosystem',
   'planDiffRollback',
+  'keyAndMoneyGuard',
   'skillEffectAttribution',
   'permissionUsageStats',
   'governanceGate',

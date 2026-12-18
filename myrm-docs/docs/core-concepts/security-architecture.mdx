@@ -790,6 +790,10 @@ Long command output keeps its head and tail only. When the cut falls inside a ke
 **Limits:** This is pattern matching on the markers a key carries, checked on synthetic keys and not on a measured sample of real files. It does not mask a key body whose `BEGIN` and `END` markers were both cut away, the lines above an `END` marker that shares its line with other text, or a JSON Web Key's private fields; a lone `BEGIN` line also masks the prose after it; and a reply is masked only once it is finished, not while it streams. The results of MCP calls and fetched web pages were not part of this check. This describes the open-source `main` branch as of 2026-12-04; an installer or image published before 2026-12-02 does not have all of it.
 </Note>
 
+<Note>
+**Wallet keys and money-moving tools:** The always-on mask matches key shapes (PEM/PGP, PuTTY, age, kubeconfig); a bare 12–24-word seed phrase carries none of those markers, and the leak detector matches one by shape only when it follows a `mnemonic`, `seed` or `recovery` label. Do not paste a wallet seed phrase into a chat. A tool call recognized as a payment or transfer is never released by "Always allow", YOLO mode or Smart Intent Guard: in a chat you are watching each one waits for your approval, and a scheduled run cannot approve one; the spending caps apply to reservations made through the REST API, while the agent's own payment-like calls go through the approval flow. Myrm does not ship a built-in crypto wallet; on-chain transaction simulation and safety checks are on the roadmap, not shipped.
+</Note>
+
 ### PII Redaction & Privacy-Aware Routing
 
 Myrm provides 8-layer PII defense with 57+ detection capabilities:

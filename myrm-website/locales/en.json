@@ -2045,6 +2045,16 @@
           "tag2": "Incremental diffs stream live",
           "tag3": "Shadow snapshot, one-click undo"
         },
+        "keyAndMoneyGuard": {
+          "label": "Keys and money guard",
+          "title": "Private keys stay out of the model; YOLO cannot release a payment-like call",
+          "desc": "A private key in command output or a file view is masked before the model reads it: PEM/PGP, PuTTY, age and kubeconfig shapes are always on, and the body becomes ...redacted.... A tool call recognized as a payment or transfer still waits for your approval under YOLO, Always allow and Smart Intent Guard, and a scheduled run cannot approve one. The spending gate keeps integer-cent accounting, a merchant allowlist, per-action and daily caps, and one-click freeze. Honest boundary: its caps cover REST reservations, while the agent's own payment-like calls go through the approval flow; there is no built-in crypto wallet, and on-chain transaction simulation and safety checks are on the roadmap.",
+          "stat": "Per call",
+          "statLabel": "Payment-like calls · not released by YOLO or Always allow",
+          "tag1": "Keys masked before the model",
+          "tag2": "Payment-like calls need your approval",
+          "tag3": "Spend caps · merchant allowlist · one-click freeze"
+        },
         "skillEffectAttribution": {
           "label": "Skill effect attribution",
           "title": "It says it used the skill — we can show what it actually produced",
