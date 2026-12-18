@@ -18,6 +18,12 @@ Myrm ships as **two product layers** plus optional cloud control plane. Understa
 
 **Plain language:** the frontend is what you click; the server is the door into your workspace; the harness is the brain and hands inside the sandbox.
 
+## What the two open layers give you (vs a subscription stack)
+
+- **Product layer — `myrm-agent-frontend` + `myrm-agent-server` (MIT):** what a user runs every day — WebUI, REST/SSE API, 26 channels, Kanban, scheduled tasks, approval cards, memory governance, migration wizard and settings. This is the layer that replaces overlapping assistant subscriptions: chat, files, browser, code, Office artifacts, scheduled work and channels share one session, permission and memory model.
+- **Harness layer — `myrm-agent-harness` (MIT):** what does the work — agent loop, tool execution, memory, browser, sub-agents, context compression and model transport. It is an embeddable framework through `myrm_agent_harness.api`: a developer can build or extend a server on the harness without adopting the whole WebUI, while the server's architecture CI keeps integrations on the public API instead of internal modules.
+- **What stays outside:** the optional SaaS control plane is proprietary; specialist data, lead-generation and audience-growth subscriptions are not bundled; and vendor coding CLI subscriptions (Claude Code, Codex, Gemini CLI, Qwen Code, ACP) can keep their own login while their edits pass through the same approval cards. If a specialist service earns its fee, keep it — Myrm replaces overlapping assistant and orchestration subscriptions, not every paid tool in a stack. Subscription-account pooling is on the roadmap, listed as planned, not shipped.
+
 ## Harness public API (integration contract)
 
 Open-source **server** code must integrate through `myrm_agent_harness.api` — not deep imports into internal harness modules.

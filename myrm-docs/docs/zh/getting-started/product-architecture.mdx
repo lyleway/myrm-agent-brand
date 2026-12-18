@@ -18,6 +18,12 @@ Myrm 由**两层产品**加可选云端控制平面组成。理解这一划分�
 
 **通俗说法：** 前端是你点击的界面；服务端是进入工作空间的门；Harness 是沙箱内的「大脑与双手」。
 
+## 开源两层各给你什么（对照多订阅工具栈）
+
+- **产品层——`myrm-agent-frontend` + `myrm-agent-server`（MIT）：** 用户每天打开的部分——WebUI、REST/SSE API、26 渠道、Kanban、定时任务、审批卡、记忆治理、迁移向导与设置。这一层替代的是重叠的助手订阅：对话、文件、浏览器、代码、Office 工件、定时工作与渠道共用同一套会话、权限与记忆模型。
+- **Harness 层——`myrm-agent-harness`（MIT）：** 负责真正干活的部分——Agent 循环、工具执行、记忆、浏览器、子 Agent、上下文压缩与模型传输。它可通过 `myrm_agent_harness.api` 作为框架嵌入：开发者可以在 Harness 上构建或扩展自己的服务端，而不必连整个 WebUI 一起采用；服务端的架构 CI 把集成锁在公开 API，而不是内部模块。
+- **不在开源两层里的部分：** 可选 SaaS 控制平面为专有；专业数据、线索与受众增长订阅不内置；Claude Code、Codex、Gemini CLI、Qwen Code、ACP 等编码 CLI 订阅可以保留自己的登录，它们提出的改动仍走同一套审批卡。专业服务觉得值就保留——Myrm 替代的是重叠的助手与编排订阅，不是工具栈里的每一份付费工具。订阅多账号合规池在路线图，标为规划中、未上线。
+
 ## Harness 公开 API（集成契约）
 
 开源 **Server** 只能通过 `myrm_agent_harness.api` 集成 Harness，**禁止**深 import 内部模块。
