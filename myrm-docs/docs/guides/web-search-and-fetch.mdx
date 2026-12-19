@@ -189,6 +189,8 @@ Beyond generic web search, Myrm ships a built-in **x-live-search** skill wired d
 
 Explicit site blocks (HTTP 403/429, `cf-mitigated: challenge`, `x-amzn-waf-action: challenge`, HTTP 202 WAF script shells, and bot-verification pages that answer HTTP 200, such as "Client Challenge", "Checking your browser" and the Anubis gate) are classified as `blocked` and emit explicit stop guidance rather than retrying via stealth browsers or proxies. Interactive or login-required browser workflows live in the separate [Browser Automation](/guides/browser-automation) tool.
 
+A page that only shows a sign-in screen is not read as an article. A redirect that lands on a sign-in path (`login`, `signin`, `sign-in`, `wp-login` and similar, as a whole path segment, when the address you asked for was not one) and an HTTP 401 end the fetch with the reason `needs_login`: no remote-fallback attempt is made, nothing is counted against the site's failure record, and the agent is told the page requires signing in (without a promise that signing in would work), so it can ask you instead of summarizing a login form. A knowledge-base URL import of such a page fails with "the page requires signing in" and queues nothing, and the IMA web sync marks the row failed for the same reason. Only a sign-in that shows in the address path is recognized: a JavaScript or `<meta>` redirect, a separate sign-in subdomain and a single-sign-on hop whose path has no such word are not.
+
 ### Optional L4 Remote Fallback (Default OFF)
 
 When local HTTP fetch fails, you can **opt in** to a remote reader fallback (Settings → Search → **Remote Web Fetch Fallback**). Enabling remote fallback sends the target URL to the configured remote provider (URLs leave your local machine):
@@ -239,9 +241,11 @@ Before text enters the Agent context:
 1. **DOM pruning** — removes nav, ads, footer, sidebar, and multi-language switcher link walls (preserving translation-index pages), using iterative traversal so deeply nested pages never hit recursion limits; a page that shows plenty of text but is mostly links (a directory, an index or a front page) and that pruning would leave nearly empty is delivered whole, so it is not mistaken for an empty shell
 2. **HTML → Markdown** — runs off the main event loop on a dedicated conversion thread, fails closed on conversion errors (never leaking error text as page content), and reuses raw Markdown for long L1 static pages
 3. **Full-content delivery** — pages share one character budget and long pages are cut head and tail; the complete text is saved so the omitted parts can be read back by line range, and a page whose source hit the fetch size limit is named at the end of the result
-4. **Binary routing** — PDFs parsed separately (no garbled HTML)
-5. **YouTube fast-path** — auto-detects YouTube URLs, extracts timestamped subtitles directly via API; falls back to HTML fetcher if transcript unavailable
-6. **Bilibili fast-path** — auto-detects Bilibili video URLs, extracts timestamped subtitles via public API (view + player); supports AI-generated subtitles with SessionVault cookies; falls back to HTTP/L4 fetch if unavailable
+4. **Feeds** — an RSS or Atom response is delivered as a heading and one line per entry (title, link, date; up to 200 entries, the rest named in the heading) instead of raw XML cut into a head and a tail, and a page whose `<head>` declares feeds ends its result with a `Feeds:` line naming up to three of them, so the agent finds the address instead of guessing paths. It is a one-time read: `web_fetch` does not remember which entries it already showed (for new items only, add the feed as a knowledge-base RSS source or use a scheduled task)
+5. **Merged table cells** — `rowspan` and `colspan` are laid out the way a browser places the cells, so each value stays under its own column header (a covered position that has later cells to its right is filled with an empty cell); a table whose spans would need an extreme number of extra positions is written as before
+6. **Binary routing** — PDFs parsed separately (no garbled HTML)
+7. **YouTube fast-path** — auto-detects YouTube URLs, extracts timestamped subtitles directly via API; falls back to HTML fetcher if transcript unavailable
+8. **Bilibili fast-path** — auto-detects Bilibili video URLs, extracts timestamped subtitles via public API (view + player); supports AI-generated subtitles with SessionVault cookies; falls back to HTTP/L4 fetch if unavailable
 
 ### Caching
 
