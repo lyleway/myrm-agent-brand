@@ -525,7 +525,7 @@
           "feature": "Artifact & Chat Share Links · Instant external delivery without accounts",
           "hermes": "No share link found; sessions export to HTML, Markdown or JSON, and trace export can upload to your own Hugging Face dataset",
           "openclaw": "Chat threads: read-only public link plus QR; turning it off shows an unavailable page, turning it on again reopens the same URL",
-          "myrmAgent": "One-click read-only share links — recipients view in any browser with zero signup or installs. Optional password gate · 1–30 day auto-expiry · immutable version lock (shared snapshot never drifts) · multi-file bundles auto-collect HTML/CSS/JS/images with nested assets · PDFs & documents render with correct media types · one-click revoke → instant 404, revoked tokens never resurrect · stateless HMAC: the link is the credential"
+          "myrmAgent": "One-click read-only share links — recipients view in any browser with zero signup or installs. Optional password gate · 1–30 day auto-expiry · artifact shares lock to a specific version so content never drifts (chat shares are live: later messages appear on the same link) · multi-file bundles auto-collect HTML/CSS/JS/images with nested assets · PDFs & documents render with correct media types · one-click revoke → instant 404, revoked tokens never resurrect · stateless HMAC: the link is the credential"
         },
         "cascadeDeletion": {
           "feature": "Right to be Forgotten · Delete a chat, delete the memories built from it",

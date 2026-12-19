@@ -73,11 +73,11 @@ Share links are fully manageable and **revocable at any time** — for both arti
 
 ## Deployment Modes
 
-Artifact sharing works identically across all three deployment modes — the shared bundle is served from **your own sandbox**, so data never leaves your instance:
+The shared bundle is always served from **your own sandbox**, so data never leaves your instance. Where a link can be opened from depends on how your instance is reachable:
 
 - **Local WebUI** — self-hosted, links served from your machine
 - **Tauri Desktop** — served from your desktop instance
-- **Cloud-hosted** — served from your dedicated sandbox via the control plane
+- **Cloud-hosted** — served from your dedicated sandbox via the control plane; whether visitors without an account can open a share link on a cloud-hosted instance has not been verified online yet (see Honest Boundaries)
 
 ## Honest Boundaries
 
@@ -85,3 +85,4 @@ Artifact sharing works identically across all three deployment modes — the sha
 - **Revocation is final, not live-collaborative** — `noindex`/`no-store` stop indexing at the source, but copies already downloaded by recipients cannot be recalled
 - **Password gate is single-factor** — it prevents accidental leakage, not enterprise-grade access control
 - **Password-protected links require a new password after re-sharing** — passwords are never stored (HMAC-derived), so after revoking, a fresh share needs a new password; this is deliberate so old passwords cannot rebuild old links
+- **Anonymous access on cloud-hosted instances is not verified yet** — share links point at the control-plane domain, and whether visitors without an account can open them there still needs an online check; until then, do not rely on it as the channel for external recipients. Opening a link through a real tunnel or your own domain has not been tested end to end either
