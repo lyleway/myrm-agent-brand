@@ -254,7 +254,7 @@ The caching below spans calls only in cloud-hosted deployments. The desktop app,
 - Request coalescing (concurrent same-URL = one fetch)
 - 15-minute freshness window (expired entries synchronously revalidate or refetch; `Cache-Control: no-store` responses are never cached)
 - ETag / Last-Modified conditional requests
-- Known tracking parameters (`utm_*`, `fbclid`, `gclid` and more) stripped from URLs
+- Known tracking parameters (the five `utm_` parameters, `fbclid`, `gclid` and others) are ignored when looking up the cache, so one page is one entry; the request itself still carries them
 
 ### Research Studio (Three-Column Workbench)
 

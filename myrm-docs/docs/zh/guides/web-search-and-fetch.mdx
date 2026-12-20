@@ -254,7 +254,7 @@ Myrm 坚持 **本地优先**，云端仅作显式、可封顶的最后手段。
 - 请求合并（并发同 URL 只抓一次）
 - 15 分钟新鲜期（过期后同步条件重验证或重取；遵守 `Cache-Control: no-store` 不入缓存）
 - ETag / Last-Modified 条件请求
-- 剥离 URL 中已知的跟踪参数（`utm_*`、`fbclid`、`gclid` 等）
+- 查缓存时忽略已知的跟踪参数（5 个 `utm_` 参数、`fbclid`、`gclid` 等），同一页面只占一条缓存；发出的请求本身仍带着这些参数
 
 ### Research Studio（三栏研究工作台）
 
