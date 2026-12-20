@@ -330,7 +330,11 @@ Design-focused skills (`ui-design`, `popular-web-designs`, `infographic`) includ
 
 ### Privacy
 
-Password fields are **automatically masked** in screenshots — the Vision LLM never sees sensitive credentials. Two pictures are not masked because they are shown to you and never to a model: the one on the takeover card when the agent asks you to take over, and the step pictures in the Recording Panel.
+Password fields are **masked in every picture the model reads**, in the page itself and in every frame inside it (same-origin, cross-site and nested iframes), so the Vision LLM never sees what is typed into one. Only password fields are masked: a password typed into an ordinary text box is not. Two pictures are not masked because they are shown to you and never to a model: the one on the takeover card when the agent asks you to take over, and the step pictures in the Recording Panel.
+
+### Pictures Have a Time Limit
+
+A page with a stuck frame can leave a screenshot unanswered for minutes, so every picture has a time limit, and a page that cannot be photographed is not closed because of it. A picture that rides along with an action (the live view, the before and after pictures of a verification, the action recording) waits at most 3 seconds; when it does not arrive, the action still runs and returns its result, and a verification reports that it could not take the picture. A picture the agent asks for (reading a page by vision) waits at most 10 seconds and then fails with a message that says a frame may be stuck and points to reading the page as text. While a stalled picture is unanswered, later pictures of that page are refused at once instead of queueing behind it.
 
 ## Computer Use
 
