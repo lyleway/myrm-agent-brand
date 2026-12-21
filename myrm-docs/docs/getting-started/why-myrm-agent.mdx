@@ -30,7 +30,7 @@ Equipping an Agent with a massive number of skills usually causes the context wi
 Keeping a resident sandbox instance running for every user is expensive on a cloud deployment, and sharing instances trades away performance or privacy isolation.
 
 **Our Advantage**:
-The control plane natively supports idle hibernation and wake-on-demand for sandbox environments. When a user is offline, the state of their 100% physically isolated exclusive sandbox is persisted and put to sleep. Upon receiving a new message or a cron trigger, it wakes up instantly. This guarantees absolute privacy while drastically reducing cloud idle costs, making it a true enterprise-grade architecture for large-scale commercialization.
+The control plane natively supports idle hibernation and wake-on-demand for sandbox environments. When a user is offline, their per-user sandbox state is persisted and put to sleep. Upon receiving a new message or a cron trigger, it wakes up. Per-user sandboxes keep each user's workspace separate while reducing cloud idle costs at scale.
 
 ## 4. Diagrams Without Bloat
 
@@ -168,7 +168,7 @@ The model is a swappable brain, while the computer, logins, memory, and routines
 - **28 providers, one workflow**: models are called through one built-in model transport with routing and failover; switching the model does not reset memory, skills, approvals, or the workspace.
 - **Data stays where you choose**: local WebUI, Tauri desktop, or a per-user cloud sandbox; BYOK; provider data-use disclosures are visible in settings.
 - **Approvals survive model changes**: risk tiers, dry-run previews, and irreversible-action gates are computed by the harness, not by the model's mood.
-- **No subscription lock**: MIT-licensed, self-hostable, no region lock. The brain can change; your agent does not.
+- **No subscription lock**: MIT-licensed and self-hostable; local and desktop builds are not gated by our platform by region. Your chosen model provider's own regional and account policies still apply. The brain can change; your agent does not.
 - **Two open layers, one owned stack**: the MIT harness is the agent runtime, and the MIT frontend + server is the workspace you actually open — WebUI, REST/SSE API, 26 channels, Kanban, scheduled work, approvals and migration. Open source covers both layers; only the optional cloud control plane is proprietary.
 
 **The $100/month stack test**: a public December builder stack put chat, coding, data endpoints and audience growth in four subscriptions. The overlap is the assistant workspace layer. Myrm ships that layer as MIT frontend + server and harness, with BYOK; the specialist services stay optional — we do not claim to replace every tool in a stack.
@@ -197,3 +197,13 @@ Commercial office agents (like Qwen Office, WorkBuddy, or Doubao Workspace) offe
 - **YouTube Links Become Transcripts**: paste a YouTube link and the fetch tool reads the video's captions directly instead of scraping the page, falling back to a normal page fetch when captions are unavailable.
 
 **Honest boundary**: transcribing audio or video from other platforms and one-click publishing of a sandbox web app to a public address are not shipped yet (roadmap); do not count them as delivered.
+
+## 20. If You Are Coming from Grok Bot or Meta Muse: Free Tiers, Referral Codes, and What You Own
+
+Consumer Personal Agents are adding real growth loops. As of December 2026, Meta Muse has a free tier (weekly allowance unpublished) and paid plans at $20 and $100 a month, plus invite codes that grant extra usage. Grok Bot launched an official referral program on 20 December 2026: a friend gets two weeks of Grok Bot free, and the inviter earns $25 in credits for each friend who signs up and connects a valid email, capped at $500 a month; eligibility is US-only and stated in the official replies and terms. A widely shared Muse setup tutorial tells users to use a VPN, change time zones and register a new Gmail account to get past regional availability. We do not recommend or implement those workarounds, and your chosen model provider's regional and account terms still apply.
+
+**What ships in Myrm today**: the MIT-licensed local and desktop builds need no invite code, waitlist or platform subscription — bring your own API key or local model (28 built-in providers plus compatible endpoints). Product layer (`myrm-agent-frontend` + `myrm-agent-server`) and `myrm-agent-harness` are MIT; only the optional cloud control plane is proprietary. You keep white-box memory, 26 channels, approvals, rollback and migration paths. External coding CLIs (Claude Code, Codex, Gemini CLI, Qwen Code, ACP) can join in local/desktop deployments under the same approval cards.
+
+**What is not shipped (do not treat as supported)**: Myrm has no live referral-code, reward-ledger, invite-status or gift-subscription flow; the old unmounted prototype was removed and the cloud control plane has no referral or gift-subscription data model. Those capabilities, including invitee first-day Routine activation and paid gift passes, are roadmap items only. Native iOS/Android apps, consumer emotional polish and the same regional rollout as Muse are also not shipped. We do not count any of these as delivered.
+
+**What moves with you**: model keys, `SKILL.md` skills, MCP servers, prompts, rules and exported memory you already have; vendor-private memory, bot relationships and subscription compute must be rebuilt. See the [Competitor Comparison & Migration Guide](/getting-started/competitor-comparison) and [Product Architecture](/getting-started/product-architecture) for the layer split and the full keep/rebuild list.

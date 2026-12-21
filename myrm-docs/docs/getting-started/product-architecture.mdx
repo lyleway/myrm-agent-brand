@@ -40,6 +40,20 @@ Architecture CI in `myrm-agent-server` blocks `from myrm_agent_harness.*._*` imp
 
 **Why it matters for SaaS:** the control plane rolls a new **runtime Docker image tag** per user sandbox (server + harness bundled in the image). Server glue imports only `api.hooks` / `api.skills`, so the glue layer stays stable across image rolls.
 
+## Two ways to use the open layers
+
+- **Use the product layer**: run `myrm-agent` (local WebUI) or the Tauri desktop build, then configure models, skills, channels and memory in the GUI. See [Quick Start](/getting-started/quickstart); local and desktop builds need no invite code or platform subscription, while your chosen model provider's own regional and account policies still apply.
+- **Embed the harness layer**: build or extend your own server on `myrm_agent_harness.api` without adopting the WebUI. The public entry point exports the runtime spec, model config and agent factory:
+
+```python
+from myrm_agent_harness.api import AgentRuntimeSpec, LLMConfig, create_skill_agent
+
+spec = AgentRuntimeSpec(agent_id=None, name="assistant", system_prompt=None)
+agent = await create_skill_agent(spec, llm_config=LLMConfig(model="gpt-4", api_key="sk-..."))
+```
+
+The harness supplies the agent loop, tools, memory, browser, sub-agents, context compression and model transport; the product layer supplies the persistent workspace, REST/SSE API, channels, Kanban, scheduled tasks, approval cards and migration wizard. Only the optional cloud control plane is proprietary.
+
 ## Request flow (typical chat)
 
 1. User sends a message in **frontend** (or an IM channel via server).
@@ -65,6 +79,8 @@ Architecture CI in `myrm-agent-server` blocks `from myrm_agent_harness.*._*` imp
 | **Tauri desktop** | Daily driver on Mac/Win/Linux | App icon in dock, deep links, no browser tab clutter |
 | **SaaS** | Teams without ops burden | Managed sandboxes, Work Units, optional tool gateway |
 | **PWA** | Mobile add-to-home | Install from browser after building `myrm-agent-frontend` (see [Development Setup](/contributing/development-setup)) |
+
+Local and desktop builds are not gated by Myrm's platform by region, and require no invite code or platform subscription. Your chosen model provider's own regional and account policies still apply; we do not advise VPN, timezone or new-account workarounds to bypass them.
 
 ## Device & hardware layer: what works today, what does not
 
