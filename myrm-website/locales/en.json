@@ -619,8 +619,8 @@
         },
         "tokenEfficiency": {
           "feature": "Token cost · zero-LLM rule compression",
-          "hermes": "Compressor first prunes old tool results with no LLM call, then summarizes; opt-in Tool Search loads MCP and plugin tool schemas on demand through three bridge tools",
-          "openclaw": "Cache-TTL session pruning trims old tool results (on by default for Anthropic auth, off for other providers); Code Mode hides tool schemas behind exec and wait (experimental)",
+          "hermes": "Compressor first prunes old tool results with no LLM call, then summarizes; Tool Search (on by default) swaps cold built-in, plugin and MCP tool schemas for three bridge tools loaded on demand",
+          "openclaw": "Cache-TTL session pruning trims old tool results (on by default for Anthropic auth, off for other providers); Tool Search (the default for embedded runs) defers tool schemas behind search, describe and call controls; Code Mode hides tool schemas behind exec and wait (experimental)",
           "myrmAgent": "**zero-LLM rule engine** (session dedup + semantic output compression (graded by content type) + image/data-URI strip + checkpoint archive); Turn1 built-in tools + one 15,000-token schema budget shared by MCP and OpenAPI services (a service that does not fit moves whole into a bounded skill catalog loaded on demand through skill_select); **real-time token observability** (dedup savings + cached_tokens + CacheBreakDetector attribution) + model-switch compression preflight + transparent SaaS tier multipliers · **Stable tool order for the prompt cache**: core tools always come first in a fixed order and MCP or OpenAPI tools after them, so a change in connected servers leaves the core tool prefix untouched."
         },
         "costRouting": {
