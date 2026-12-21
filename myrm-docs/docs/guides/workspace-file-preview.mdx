@@ -35,6 +35,10 @@ Download responses protect against header injection (CR/LF stripped) and encode 
 
 Artifact renderers are reused across the chat and the workspace browser: PDF, document, spreadsheet, image, video, audio, SVG, and interactive UI previews all share one rendering pipeline. The workspace path adds the binary streaming and safe-header behavior on top.
 
+## Cite a file or folder in your message
+
+Right-click a file or folder and choose **Reference this file in your message** (**Reference this folder in your message** for a folder), or press the **@** button in the preview header. The item joins your message as a reference, and the Agent is told its path inside the workspace, such as `src/utils.py`, so two files with the same name in different folders stay apart. The Agent reads the saved file when you send, so unsaved edits in the editor are not included; Myrm tells you when that applies.
+
 ## Related
 
 - [Workspace Auto-Organize](./workspace-organize)

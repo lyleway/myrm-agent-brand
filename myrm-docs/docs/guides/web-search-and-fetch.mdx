@@ -232,7 +232,7 @@ A site on your blocklist (**Settings → Security**, or per agent under **Agent 
 
 ### Links You @-Mention
 
-Write `@url:https://…` in a message and the agent is told which page you mean and is pointed at `web_fetch`; the page is not read while your message is built. It is read afterwards by the same guarded tool as any other page, so your site blocklist applies and the page text arrives marked as untrusted content instead of sitting inside your own message. An agent that has `web_fetch` turned off gets a reference saying the page was not read and is told to say so rather than answer as if it had read it.
+Write `@https://…` or `@url:https://…` in a message, or drag a link from your browser onto the input box (up to 10 links at a time, `http` and `https` only), and the agent is told which page you mean and is pointed at `web_fetch`; the page is not read while your message is built. It is read afterwards by the same guarded tool as any other page, so your site blocklist applies and the page text arrives marked as untrusted content instead of sitting inside your own message. An agent that has `web_fetch` turned off gets a reference saying the page was not read and is told to say so rather than answer as if it had read it.
 
 ### Content Cleaning
 
