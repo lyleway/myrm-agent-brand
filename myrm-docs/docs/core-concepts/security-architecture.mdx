@@ -395,7 +395,7 @@ An assistant is more than a prompt: it owns a memory namespace, a browser login 
 | Layer | What is isolated | Where to verify |
 |---|---|---|
 | Memory | `agent:{agent_id}` namespace; preferences, facts and rules do not mix | Agent settings → Memory |
-| Browser logins | Encrypted per-agent session vault; two assistants can sign in to the same site without overwriting each other | Settings → System → Saved Sessions (list / delete / clean up expired) |
+| Browser logins | Encrypted per-agent session vault; two assistants can sign in to the same site without overwriting each other | Settings → System → Saved Sessions (lists and deletes the default assistant's logins; cleans up expired sessions for every assistant) |
 | Tools & MCP | Per-agent tool allowlist plus MCP server/tool allowlist; an assistant with an empty MCP server list inherits every configured server | Agent settings → Tools / MCP |
 | Outbound actions | Allow / ask / deny plus approvals; cron runs fail closed on payment-like calls, Google Workspace write commands, web requests after a credential file was read (web fetches and browser navigation to sites on the URL Domain Allowlist excepted) and paths outside the job's directories; detection is pattern-based | Settings → Approvals / Security |
 | Schedule | Every cron job is bound to an assistant (or the default assistant) | Settings → Cron |
@@ -403,12 +403,12 @@ An assistant is more than a prompt: it owns a memory namespace, a browser login 
 **A 5-minute access audit you can run today**
 
 1. Open each assistant and list its tools/MCP servers; remove anything the job does not need.
-2. Open Settings → System → Saved Sessions; delete logins you no longer use and clean up expired sessions.
+2. Open Settings → System → Saved Sessions; delete the default assistant's logins you no longer use and clean up expired sessions (the logins a custom assistant saved are not listed there yet).
 3. Check the assistant's workspace/path policy: it should only read the project folders it needs.
 4. Review Approvals and long-lived grants; revoke anything you do not remember granting.
 5. Review the assistant's cron jobs; delete paused or duplicate routines.
 
-**Current boundary.** Deleting an assistant removes its profile and cascades skills, channel bindings and Kanban/Cron references, but it does not yet purge workspace files, saved browser sessions or vault credentials. Review Saved Sessions and the workspace before deleting. A unified per-assistant access-audit report with one-click revocation is on the roadmap, not shipped yet.
+**Current boundary.** Deleting an assistant removes its profile and cascades skills, channel bindings and Kanban/Cron references, but it does not yet purge workspace files, saved browser sessions or vault credentials. Review the workspace before deleting; Saved Sessions does not list the logins a custom assistant saved yet. A unified per-assistant access-audit report with one-click revocation is on the roadmap, not shipped yet.
 
 ## Skill Installation Security
 
