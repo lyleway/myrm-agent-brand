@@ -245,7 +245,7 @@ Before text enters the Agent context:
 5. **Merged table cells** — `rowspan` and `colspan` are laid out the way a browser places the cells, so each value stays under its own column header (a covered position that has later cells to its right is filled with an empty cell); a table whose spans would need an extreme number of extra positions is written as before
 6. **Binary routing** — PDFs parsed separately (no garbled HTML)
 7. **YouTube fast-path** — auto-detects YouTube URLs, extracts timestamped subtitles directly via API; falls back to HTML fetcher if transcript unavailable
-8. **Bilibili fast-path** — auto-detects Bilibili video URLs, extracts timestamped subtitles via public API (view + player); supports AI-generated subtitles with SessionVault cookies; falls back to HTTP/L4 fetch if unavailable
+8. **Bilibili fast-path** — auto-detects Bilibili video URLs and extracts timestamped subtitles via the public API (view + player), without a login, so only subtitles Bilibili hands to anonymous callers are read; Bilibili asks for a login to read most subtitles (AI-generated ones included), and then the fetch falls back to the HTTP/L4 page read, which returns the title and description but no subtitles
 
 ### Caching
 
