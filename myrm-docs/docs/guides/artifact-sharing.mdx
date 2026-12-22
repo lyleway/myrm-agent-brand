@@ -14,7 +14,7 @@ From the artifact card, click **Share** to generate a public link instantly:
 - **Zero signup for recipients** — the link opens directly in any browser
 - **Read-only by design** — recipients can view, not edit; editing happens inside Myrm
 - **Optional password gate** — protect sensitive content (weekly reports, contract drafts) behind a password
-- **TTL auto-expiry** — links live from 1 to 30 days (configurable) and then stop working automatically
+- **TTL auto-expiry** — links live from 1 to 30 days (configurable) and then stop working automatically; a link sent through a quick tunnel is a temporary address, see Honest Boundaries below
 
 ## Immutable Version Snapshots
 
@@ -85,4 +85,5 @@ The shared bundle is always served from **your own sandbox**, so data never leav
 - **Revocation is final, not live-collaborative** — `noindex`/`no-store` stop indexing at the source, but copies already downloaded by recipients cannot be recalled
 - **Password gate is single-factor** — it prevents accidental leakage, not enterprise-grade access control
 - **Password-protected links require a new password after re-sharing** — passwords are never stored (HMAC-derived), so after revoking, a fresh share needs a new password; this is deliberate so old passwords cannot rebuild old links
-- **Anonymous access on cloud-hosted instances is not verified yet** — share links point at the control-plane domain, and whether visitors without an account can open them there still needs an online check; until then, do not rely on it as the channel for external recipients. Opening a link through a real tunnel or your own domain has not been tested end to end either
+- **Links sent through a quick tunnel are temporary addresses** — a link created while "One-click external access" (a Cloudflare quick tunnel, with addresses like `*.trycloudflare.com`) is on only opens while that tunnel runs: it does not open while this computer is off or asleep, and turning the tunnel off and on again gives it a new address, so links sent earlier stop working (recipients see a Cloudflare error page). The share list and the conversation share dialog show the same share under the new address, so copy the link again and resend it. A newly started address takes a moment before everyone can reach it (1.1 to 19.9 seconds in eight measured runs). The expiry you pick is an upper bound, not a guarantee; the share dialog and the artifact card say so when a link sits on such an address
+- **Anonymous access on cloud-hosted instances is not verified yet** — share links point at the control-plane domain, and whether visitors without an account can open them there still needs an online check; until then, do not rely on it as the channel for external recipients. Opening a link through your own domain has not been tested end to end either
