@@ -455,8 +455,8 @@
             "title": "Any model. No lock-in.",
             "badge": "BYOK",
             "pain": "Locked to one vendor's credit bundle or one model: switching means rebuilding your agent and losing its memory.",
-            "myrmMoat": "Bring your own keys for 28 built-in providers or any private endpoint; models run through one built-in transport with failover, so switching the model does not reset memory, skills, approvals or the workspace.",
-            "userBenefit": "Pick the model per task, change your mind later, and keep your agent: memory, skills and approvals do not depend on the model."
+            "myrmMoat": "Bring your own keys for 28 built-in providers or any private endpoint; models run through one built-in transport with failover, so switching the model does not reset memory, skills, approvals or the workspace. When a provider quota window closes, the task parks with the exact resume time, resumes automatically at reset, and budget caps stay yours to set.",
+            "userBenefit": "Pick the model per task, change your mind later, and keep your agent: memory, skills and approvals do not depend on the model — and a usage limit pauses the task instead of killing it, with the reset time and budget in view."
           }
         },
         "painLabel": "Common pain",
