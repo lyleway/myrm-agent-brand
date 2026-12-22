@@ -182,6 +182,15 @@ A background job can finish while something it started — a dev server, a file 
 
 Tracking is by process group, so a process that moves itself into a new session or group is outside it, and what a finished job left running is remembered in memory only, so after a crash the next start does not list it. Without a POSIX process table (Windows) no list is shown and a stop ends the leader's process tree.
 
+### Asking About a Job That Is No Longer Listed
+
+A finished background job drops off the live list a few minutes after it ends, and a restart empties the list. The model can still ask about it by process id, and the answer is no longer a bare "not found":
+
+- **How it ended**: the reply comes from the job ledger and says the job finished (with its exit code), was terminated before it finished, or has an unknown result. A result is unknown when the ledger cannot confirm what became of the job, for example because the server restarted while it ran, so the reply never claims the job stopped. A process id this chat never started, another chat's included, gets the plain "no background process" answer
+- **Where its output is**: every job that printed anything leaves its output in a log file in the chat's workspace (`.context/<chat>/evicted/`), including a job that ends within seconds, and the reply names that file for `file_read_tool`. The receipt of a command that finishes or auto-yields with lines left out names the same file (`[Earlier N lines not shown. Full output: …]`), so the model can read the rest instead of running the command again
+
+The log is a plain file that holds the output as the program printed it, up to 2,000,000 characters (a marker ends a file that hit the cap). Masking of host paths and credentials is applied when the process tool returns output, not when the log is written. A job that a restart interrupts keeps only the part of its output that had already been written.
+
 ## Loop Detection
 
 7 independent detectors identify different types of agent loops:
