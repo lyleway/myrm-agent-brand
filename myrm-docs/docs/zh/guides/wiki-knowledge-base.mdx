@@ -72,6 +72,7 @@ Myrm 在设置页的 Wiki 词条管理中直接内置了桌面级、媲美 Typor
 | **冷启动延迟提交与无痕隔离** | 新会话（草稿页）预选知识库在发送首条消息时自动向后端补齐持久化；无痕模式下绑定只保存在内存 Store 中、不写入后端 | 保证时序零竞态；无痕会话不会在服务端留下知识库绑定记录 |
 | **SQLite ATTACH 原生跨库联邦检索** | 底层进程内 `ATTACH DATABASE ? AS pub_{idx}` 联邦只读挂载，配合 FTS5 与 0.9 衰减乘子 RRF 排序 | 零额外进程间通讯（Zero-IPC） |
 | **秒级 Quick Lane 零 LLM 极速直出** | `knowledge_query_service.py` 透传联邦信源并在首个 Token 返回前渲染 `SourceSnippet` | 规避繁重的大模型多轮 Tool Call，秒级呈现权威检索结果 |
+| **快车道未读页说明** | `source_citations.py::format_unread_pages_note` 接在快车道答案之后，点名检索到却没有读入答案的页；保存到 Wiki 时由 `normalize_assistant_content` 剥掉这段说明 | 答案交代自己基于哪些页、没基于哪些页，不会悄悄只依据其中几页作答；不统计整个知识库的页数 |
 
 ## 知识库全生命周期治理工作台（WikiGovernanceWorkbench）
 

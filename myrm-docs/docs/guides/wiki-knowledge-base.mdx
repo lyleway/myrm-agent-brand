@@ -82,6 +82,7 @@ In addition to statically configuring an agent's dedicated knowledge base in Set
 | **Deferred binding & incognito isolation** | Draft sessions defer backend persistence until the first message is sent; incognito mode keeps bindings in memory only and never writes them to the backend | Eliminates race conditions; an incognito session leaves no knowledge-base binding records on the server |
 | **Native SQLite ATTACH federated search** | In-process `ATTACH DATABASE ? AS pub_{idx}` read-only federation with FTS5 BM25 and 0.9 decay RRF rank fusion | Zero IPC overhead for cross-source hybrid search |
 | **Instant zero-LLM Quick Lane streaming** | `knowledge_query_service.py` streams `SourceSnippet` citations before model inference begins | Instant authoritative verification without waiting for expensive multi-turn LLM tool calls |
+| **Unread-pages note on Quick Lane answers** | `source_citations.py::format_unread_pages_note` appends a note after the Quick Lane answer naming the retrieved pages the answer did not read; saving the answer to the Wiki strips the note (`normalize_assistant_content`) | The answer says which retrieved pages it was not built from, instead of silently answering from the pages it read; it does not count the pages in the whole vault |
 
 ## Knowledge Lifecycle Governance Workbench (WikiGovernanceWorkbench)
 
