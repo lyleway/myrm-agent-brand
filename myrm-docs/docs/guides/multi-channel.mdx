@@ -999,7 +999,7 @@ Managing token usage, rate limits, and member permissions across messaging chann
    - Consumes **0 LLM Tokens**, eliminates API network latency, and preserves Prompt Cache prefix hit rates;
 2. **Group RBAC & Bypass White-listing**:
    - Decouples sender privileges (Admin, Member, Guest) to prevent Confused Deputy exploits;
-   - Read-only diagnostic commands (`/status`, `/quota`, `/help`) are explicitly white-listed, ensuring that even when a member's daily quota is exhausted, they can still inspect their remaining allocation and countdown without being deadlocked;
+   - Read-only diagnostic commands (`/status`, `/quota`, `/help`) are explicitly white-listed, ensuring that even when a member's daily quota is exhausted (the limit itself is not enforced in the current release, see the note above), they can still inspect their remaining allocation and countdown without being deadlocked;
 3. **High-Signal Visual Progress & Dual-Time Display**:
    - Renders standard 10-char ASCII progress bars (`[████████░░] 80%`) for consistent cross-channel rendering;
    - Displays UTC reset time alongside dynamic relative countdown (`Resets at: 00:00 UTC (in ~X hours Y minutes)`);
