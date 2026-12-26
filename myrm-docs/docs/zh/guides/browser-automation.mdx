@@ -517,8 +517,6 @@ Myrm **不会**读取 Chrome/Edge 的 `History.db`、书签数据库或其他 OS
 ### 架构亮点
 
 - **AES-256-GCM 加密** — Session 数据落盘加密，绝不以明文存储。
-- **O(1) LRU 内存缓存** — 热点 Session 直接从内存读取，无磁盘 I/O。
-- **Singleflight 去重** — 并发请求同一域名时合并为一次解密操作。
 - **TTL 自动过期** — 过期 Session 被自动垃圾回收。
 - **智能体级物理隔离** — 每个智能体的会话存储在独立的 `agent_id` 子目录中。智能体 A 保存的登录态对智能体 B 完全不可见，即使在同一服务器实例上。
 - **全场景覆盖** — Web 对话、Channel 渠道、Cron 定时任务、Eval 评测均支持。
@@ -531,19 +529,6 @@ Myrm **不会**读取 Chrome/Edge 的 `History.db`、书签数据库或其他 OS
 | 频繁访问需认证的网站 | 添加到 `auto_restore_domains` |
 | Agent 工作流中途需要登录 | Agent 调用 `save_session` / `restore_session` |
 | 多 Agent 共享凭证 | 每个 Agent 独立配置域名列表 |
-
-### Session–Memory Bridge（零成本会话感知）
-
-当记忆系统启用时，已保存的浏览器会话**自动出现在 Agent 上下文中**——无需额外工具调用。
-
-- **工作原理：** 每次保存或删除 session 时，`SessionMemoryBridge` 自动更新 Agent 的 `active_browser_sessions` Profile 属性。该属性通过 memory context middleware 注入到每轮 LLM 上下文中。
-- **效果：** 当用户说"帮我发推文"时，Agent 已知道 `twitter.com` 可用——直接调用 `restore_session("twitter.com")`，**跳过 `list_sessions` 步骤，节省 1 次 LLM 推理**。
-- **Prompt Cache 安全：** Profile 属性仅在 save/delete 时变更（极低频），不影响缓存命中率。
-
-| 无 Bridge | 有 Bridge |
-|-----------|----------|
-| 用户："帮我发推文" → Agent 调用 `list_sessions` → 发现 twitter.com → 调用 `restore_session` | 用户："帮我发推文" → Agent 上下文已有 twitter.com → 直接调用 `restore_session` |
-| 2 次工具调用 + 2 次 LLM 推理 | 1 次工具调用 + 1 次 LLM 推理 |
 
 ## OAuth 弹窗自动捕获
 
@@ -564,38 +549,9 @@ Myrm **不会**读取 Chrome/Edge 的 `History.db`、书签数据库或其他 OS
 | 网页表单包含 `target=_blank` 链接 | 新标签被捕获为子 Tab → Agent 在新页面继续 → 关闭后回到表单 |
 | 会话保险箱 + OAuth | 首次：弹窗捕获，登录完成，会话保存。下次：自动恢复跳过 OAuth |
 
-## 站点经验库 — 越用越聪明的域名级智能
-
-Agent 每次浏览网站都在学习。**站点经验库**自动捕获域名级知识，并在后续访问中复用——让重复交互更快、更可靠。
-
-### 学到了什么
-
-| 维度 | 示例 |
-|------|------|
-| **平台特征** | "该站有无限滚动"、"支持 GraphQL API" |
-| **URL 模式** | `/user/{id}/posts`、`/search?q={query}&page={n}` |
-| **已知陷阱** | "滚动3次后弹登录框"、"首次访问有 Cookie 同意墙" |
-| **成功流程** | "搜索 → 按日期筛选 → 排序 → 提取结果" |
-
-### 工作原理
-
-1. **导航时自动注入** — 当 Agent 访问已知域名时，相关陷阱和成功流程会自动注入浏览器快照。Agent 一上来就"有经验"，而非盲目探索。
-2. **交叉验证** — 当域名近期失败率飙升（24小时内≥3次失败）时，经验自动标记为过期，避免过时知识导致错误。
-3. **Agent 自主管理** — Agent 可通过 `browser_manage` 工具保存、列出和删除经验（`save_site_experience`、`list_site_experience`、`delete_site_experience`）。
-
-### 效果对比
-
-| 没有站点经验 | 有站点经验 |
-|------------|-----------|
-| 每次从零探索网站 | 已知陷阱自动规避，成功流程直接复用 |
-| 复杂站点多花 3-10 次 LLM 调用 | 重复访问减少探索步骤 |
-| 相同错误跨会话反复犯 | 错误自动记忆并规避 |
-
-配合**引擎亲和记忆**（记住哪些站需要隐身浏览）和**会话保险箱**（保持登录状态），Agent 构建了一套完整的域名级记忆体系，越用越强。
-
 ## 域名可执行技能 — 网站级可复用自动化
 
-在提示词层知识（站点经验库）之上，Myrm 支持**可执行域名技能**——自动加载的 Python 自动化脚本，Agent 访问匹配域名时自动可用。
+Myrm 支持**可执行域名技能**——自动加载的 Python 自动化脚本，Agent 访问匹配域名时自动可用。
 
 ### 工作原理
 

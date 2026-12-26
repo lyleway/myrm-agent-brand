@@ -513,8 +513,6 @@ While sessions are ephemeral by default, you can configure **auto-restore domain
 ### Architecture
 
 - **AES-256-GCM encryption** — Session data is encrypted at rest, never stored in plaintext.
-- **O(1) LRU memory cache** — Hot sessions served from memory; no disk I/O on repeated access.
-- **Singleflight dedup** — Concurrent requests for the same domain are coalesced into one decrypt operation.
 - **TTL auto-expiry** — Stale sessions are garbage-collected automatically.
 - **Full execution coverage** — Works across Web, Channel, Cron, and Eval execution contexts.
 - **Per-agent physical isolation** — Each agent stores sessions in its own `agent_id` subdirectory. Agent A's saved logins are completely invisible to Agent B, even on the same server instance.
@@ -527,19 +525,6 @@ While sessions are ephemeral by default, you can configure **auto-restore domain
 | Repeated access to authenticated sites | Add to `auto_restore_domains` |
 | Agent workflow needs login mid-task | Agent calls `save_session` / `restore_session` |
 | Shared credentials across agents | Each agent configures its own domain list independently |
-
-### Session–Memory Bridge (Zero-Cost Awareness)
-
-When the memory system is enabled, saved browser sessions are **automatically visible** in the agent's context — no extra tool call needed.
-
-- **How it works:** Every time a session is saved or deleted, a `SessionMemoryBridge` updates the agent's `active_browser_sessions` profile attribute. This attribute is injected into every LLM turn via the memory context middleware.
-- **Result:** When a user says "post a tweet", the agent already knows `twitter.com` is available — it calls `restore_session("twitter.com")` directly, **skipping the `list_sessions` step** and saving one LLM inference round.
-- **Prompt cache safe:** The profile attribute only changes on save/delete (very infrequent), so prompt prefix caching is unaffected.
-
-| Without Bridge | With Bridge |
-|---------------|-------------|
-| User: "Post a tweet" → Agent calls `list_sessions` → sees twitter.com → calls `restore_session` | User: "Post a tweet" → Agent sees twitter.com in context → calls `restore_session` directly |
-| 2 tool calls + 2 LLM inferences | 1 tool call + 1 LLM inference |
 
 ## OAuth Popup Auto-Capture
 
@@ -560,38 +545,9 @@ When the agent clicks "Sign in with Google", "Login with GitHub", or any link th
 | Web form with `target=_blank` link | New tab captured as child → agent continues on new page → closes it → returns to form |
 | Session Vault + OAuth | First time: popup captured, login completed, session saved. Next time: auto-restore skips OAuth entirely |
 
-## Site Experience Store — Domain Intelligence That Grows With Use
-
-Every time the agent browses a website, it learns. The **Site Experience Store** captures domain-level knowledge and reuses it on future visits — making repeat interactions faster and more reliable.
-
-### What Gets Learned
-
-| Dimension | Example |
-|-----------|---------|
-| **Platform Features** | "This site has infinite scroll", "Supports GraphQL API" |
-| **URL Patterns** | `/user/{id}/posts`, `/search?q={query}&page={n}` |
-| **Known Traps** | "Login popup after 3 scrolls", "Cookie consent wall on first visit" |
-| **Successful Flows** | "Search → Filter by date → Sort → Extract results" |
-
-### How It Works
-
-1. **Auto-injection on navigation** — When the agent navigates to a previously visited domain, relevant traps and proven flows are injected into the browser snapshot. The agent starts informed instead of exploring blindly.
-2. **Cross-validation** — Experiences are automatically invalidated when a domain's recent failure rate spikes (≥3 failures in 24 hours), preventing outdated knowledge from causing errors.
-3. **Agent-managed** — The agent can save, list, and delete experiences via `browser_manage` tool actions (`save_site_experience`, `list_site_experience`, `delete_site_experience`).
-
-### Impact
-
-| Without Site Experience | With Site Experience |
-|------------------------|---------------------|
-| Agent explores every site from scratch | Known traps avoided, proven flows reused |
-| 3-10 extra LLM calls per complex site | Fewer exploration steps on repeat visits |
-| Same mistakes repeated across sessions | Mistakes remembered and avoided automatically |
-
-Combined with the **Engine Affinity Store** (remembers which sites need stealth browsing) and **Session Vault** (preserves login state), the agent builds a comprehensive per-domain memory that improves with every interaction.
-
 ## Domain Executable Skills — Reusable Automation Per Website
 
-Beyond prompt-level knowledge (Site Experience Store), Myrm supports **executable domain skills** — Python automation scripts that are automatically loaded and available as tools when the agent visits a matching domain.
+Myrm supports **executable domain skills** — Python automation scripts that are automatically loaded and available as tools when the agent visits a matching domain.
 
 ### How It Works
 
