@@ -196,20 +196,33 @@ Agent 的说话风格就是它系统提示词里的普通文本，任何语气�
 
 ## 迭代预算（每 Agent 独立设置）
 
-每个 Agent 都能独立控制自己的**工具调用轮数**（`max_iterations`，5–500）——长任务 Agent 给足轮数跑完，轻量助手限住轮数省资源，不再被一个全局值"一锅烩"。
+每个 Agent 都能独立控制自己的**模型往返轮数预算**（`max_iterations`，5–500）——长任务 Agent 给足轮数跑完，轻量助手限住轮数省资源，不再被一个全局值"一锅烩"。
 
 在 **Agent 设置 → 能力（Capabilities）→ 最大迭代次数** 可视化配置（WebUI / 桌面端 / API 均可）。
 
 | 能力 | Myrm |
 |------|------|
 | 每 Agent 独立迭代预算 | ✅ 每个 Agent（内置搜索/自建/子代理）独立配置（5–500），GUI 可编辑 |
-| 预算语义 | **真实生效**——内部将 `max_iterations × 2` 映射到 LangGraph 的 model+tools 双节点，配 100 轮就是真实 100 轮（绝不静默减半） |
-| 子代理独立 | 子代理预算仅由 `max_turns × 2` 决定——父 Agent 的低配置不误伤深度子任务 |
-| 达到上限 | **优雅总结**——自动生成收尾总结、保留已完成工作、展示 `ITERATION_LIMIT_REACHED` 徽章 |
+| 预算语义 | **真实生效**——`effective_round_budget` 按模型往返轮数计数（单次响应无论并行调用几个工具均计 1 轮），编译后的图安全丝 `graph_recursion_limit` 按每轮真实节点数加 `CLOSING_FUSE_EXTRA_ROUNDS` 余量推导（配 100 轮就是真实 100 轮，绝不静默减半） |
+| 子代理独立 | 子代理预算仅由 `max_turns` 独立决定——父 Agent 的低配置不误伤深度子任务 |
+| 达到上限 | **主动无工具收尾 + 安全丝兜底**——`IterationClosingMiddleware` 发起最终无工具收尾轮（设置 `tool_choice="none"` 且不改写已绑定工具列表，保护 Prompt Cache 与签名思考块）；若模型仍强行输出工具调用，在执行前拦截并输出双语兜底答复（不产生幽灵 `tool_start` 进度）；图安全丝仍保留 grace-call 兜底 |
+| 进度、取消与目标边界 | 幂等展示 `ITERATION_LIMIT_REACHED` 与精确的 `rounds_used` / `round_budget` 双语进度；用户取消优先于上限上报；Goal 模式下标记 `segment_round_capped`，保证 `SecurityGuardrailMiddleware` 输出脱敏照常执行，同时 `CompletionGuard` 放行收尾答复交回 Goal 续跑循环 |
 | 边界校验 | 前端 5–500 实时钳制 + 后端越界拒绝（422） |
 | 清空字段 | 清空输入一键恢复系统默认（DB `NULL`） |
 
-运行时由 harness 递归上限强制执行，失控 Agent 永远不会烧穿配置的天花板。
+### 竞品对比
+
+下表基于 2026-12-26 阅读的六家参考项目源码整理。
+
+| | Myrm | Hermes | OpenClaw | Codex | DeepSeek-Harness | Pi | OpenCode |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **每 Agent 独立轮数预算（GUI）** | ✅ WebUI/桌面端/API 按 Agent 独立配置 5–500，子代理 `max_turns` 独立 | ⚠️ 配置档全局 agent.max_turns 与 delegation.max_iterations（默认均不限；委派调用方传入的上限会被忽略） | ❌ 未发现每 Agent 轮数预算；靠墙钟超时、并发上限、子代理派生深度（默认 5）、群聊轮数与重复循环守卫约束 | ❌ 无每 Agent 轮数上限；改用跨线程树共享的 rollout Token/预算单位上限 | ❌ 核心循环无每 Agent 步数上限；依赖重复工具提醒、单工具超时、子代理深度/并发上限，以及 Goal 可选最大续跑轮数 | ❌ 核心循环持续运行至模型停止、用户中止或自定义扩展钩子结束回合 | ⚠️ 支持在配置文件按 Agent 设置可选 steps 上限（默认不限，无 GUI 编辑器） |
+| **主动无工具收尾与缓存保护** | ✅ 图内 `IterationClosingMiddleware` 设 `tool_choice="none"` 且保持工具列表不变以保 Prompt Cache，外加图安全丝 grace-call 兜底 | ✅ 配置了有限上限并触达后，在循环外追加一次摘要调用；非 Codex 路线保留工具列表保缓存、丢弃摘要里的工具调用，空摘要自动重试一次 | ❌ 依赖重复调用检测与墙钟超时 | ⚠️ 在新工作启动前通过共享 rollout 预算闸门拦停，而非轮数上限收尾调用 | ⚠️ Goal 终态（完成/阻塞）注入纯提示收尾指令；常规回合无轮数上限收尾调用 | ❌ 核心无内置收尾轮 | ⚠️ 最后一步追加纯文本收尾提示，但请求仍保留工具权限，由执行期拒绝工具调用 |
+| **越界工具拦截与进度准确度** | ✅ 执行前拦截（无幽灵 `tool_start` 步骤）、双语兜底、取消优先且 `ITERATION_LIMIT_REACHED` 仅发一次并带 `rounds_used`/`round_budget` | ⚠️ 摘要调用里若模型输出工具调用则丢弃并记告警日志；CLI 诊断提示 | ❌ 无轮数上限收尾拦截 | ❌ 不适用（Token/预算单位闸门） | ❌ Goal 收尾为纯提示词约束 | ❌ 不适用 | ⚠️ 流式发布工具调用事件后在执行层报错拒绝，回合仍可正常收束 |
+
+**Myrm 补上的环节**：WebUI/桌面端/API 按 Agent 独立设置 5–500 轮预算且子代理不受父级压低；图内主动无工具收尾（`tool_choice="none"` 不动工具 schema 以保 Prompt Cache）；执行前静默拦截越界工具调用且不留幽灵进度条；取消优先的幂等 `ITERATION_LIMIT_REACHED` 双语轮数进度，以及兼顾输出安全脱敏与 Goal 续跑交接的清晰边界。
+
+**其他项目更强之处**：Hermes 会退还程序化代码执行（PTC）消耗的迭代额度，并在摘要为空时自动重试一次；Codex 以共享 rollout Token/预算单位统一计量整棵多线程树而非单 Agent 轮次；OpenCode 在声明式 Agent 配置文件里对单 Agent 步数上限的支持简洁直接。
 
 ## 子 Agent 编排
 

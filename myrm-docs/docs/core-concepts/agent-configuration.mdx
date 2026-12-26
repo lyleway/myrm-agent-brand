@@ -196,20 +196,33 @@ An agent's voice is plain text in its system prompt, so any tone, role, or house
 
 ## Iteration Budget (Per-Agent Max Iterations)
 
-Each agent controls its own **tool-call budget** (`max_iterations`, 5–500) independently — a long-running agent can be given enough rounds to finish, while a lightweight assistant is capped to save tokens. No single global value applies to every agent.
+Each agent controls its own **model-round budget** (`max_iterations`, 5–500) independently — a long-running agent can be given enough rounds to finish, while a lightweight assistant is capped to save tokens. No single global value applies to every agent.
 
 Configure it visually in **Agent Settings → Capabilities → Max Iterations** (WebUI, desktop, and API).
 
 | Capability | Myrm |
 |------------|------|
 | Per-agent iteration budget | Yes — every agent (built-in search/custom/sub-agent) configures its own (5–500), GUI-editable |
-| Budget semantics | Honored literally — internally maps `max_iterations × 2` to LangGraph's model+tools node pair, so 100 rounds = real 100 rounds (never silently halved) |
-| Sub-agent independence | Sub-agent budgets derive from `max_turns × 2` alone — a parent's low limit never throttles a deep sub-task |
-| Hitting the cap | **Graceful summary** — auto-generates a wrap-up, keeps completed work, and surfaces an `ITERATION_LIMIT_REACHED` badge |
+| Budget semantics | Honored literally — `effective_round_budget` counts real model round-trips (one model response per round, regardless of parallel tool calls), while the compiled graph safety fuse (`graph_recursion_limit`) derives from actual nodes per round plus `CLOSING_FUSE_EXTRA_ROUNDS` headroom (never silently halved) |
+| Sub-agent independence | Sub-agent budgets derive from `max_turns` alone — a parent's low limit never throttles a deep sub-task |
+| Hitting the cap | **Proactive toolless closing + safety backstop** — `IterationClosingMiddleware` requests one final closing round with `tool_choice="none"` while keeping the bound tool list intact (preserving prompt cache and signed thinking blocks), intercepts any defiant tool calls before execution (no ghost `tool_start` progress steps) with a bilingual fallback, and keeps a graph-fuse grace-call backstop |
+| Status, cancellation & goals | Surfaces `ITERATION_LIMIT_REACHED` once with accurate `rounds_used` / `round_budget` in bilingual copy; user cancellation takes priority over limit reporting; in Goal mode marks `segment_round_capped` so `SecurityGuardrailMiddleware` output scrubbing still runs while `CompletionGuard` hands off to the Goal continuation loop |
 | Boundary validation | UI clamps 5–500 live + backend rejects out-of-range values (422) |
 | Clearing the field | Empty input resets to the system default (DB `NULL`) — one click to restore |
 
-The budget is enforced at runtime by the harness recursion limit, so a runaway agent can never burn tokens past the configured ceiling.
+### How It Compares
+
+The table below reflects the six reference harnesses read on 2026-12-26.
+
+| | Myrm | Hermes | OpenClaw | Codex | DeepSeek-Harness | Pi | OpenCode |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Per-agent iteration budget (GUI)** | ✅ Per-agent 5–500 in WebUI/desktop/API, independent sub-agent `max_turns` | ⚠️ Profile-global agent.max_turns and delegation.max_iterations (both unlimited by default; per-call delegation cap ignored) | ❌ No per-agent round budget; bounds runs by timeoutSeconds, concurrency, subagent spawn depth (default 5), group maxTurns, and repeat-loop guard | ❌ No per-agent round cap; uses shared rollout token/budget-unit limits across thread trees | ❌ Core loop has no per-agent step cap; repeat-tool reminder, per-tool timeout, subagent depth/concurrency, and optional Goal continuation max rounds | ❌ Core loop runs until model stops, abort, or custom extension hook ends the turn | ⚠️ Optional per-agent steps limit in config files (unlimited by default, no GUI editor) |
+| **Proactive toolless closing & cache safety** | ✅ In-graph `IterationClosingMiddleware` with `tool_choice="none"` keeping bound tools intact for prompt cache, plus graph-fuse grace-call backstop | ✅ Post-loop summary call when finite cap hit; keeps tools intact on non-Codex routes for cache, discards emitted tool calls, retries once on empty summary | ❌ Relies on repeat-loop detection and wall-clock timeout | ⚠️ Enforces shared rollout budget gate before starting new work rather than a round-cap closing call | ⚠️ Goal terminal updates inject a closing wrap-up prompt; regular turns have no round-cap closing call | ❌ No built-in closing round | ⚠️ Last step appends a text-only wrap-up prompt; tools stay enabled on the request and are rejected at execution time |
+| **Defiant tool calls & progress accuracy** | ✅ Intercepted pre-execution (no ghost `tool_start`), bilingual fallback, cancel-first single `ITERATION_LIMIT_REACHED` with `rounds_used`/`round_budget` | ⚠️ Discards tool calls emitted in the post-loop summary and logs a warning; CLI/diagnostic notice | ❌ No iteration-cap closing interception | ❌ N/A (token/unit budget gate) | ❌ Prompt-only instruction on Goal wrap-up | ❌ N/A | ⚠️ Rejects late tool calls after publishing the tool-call stream event with an error result; turn still ends cleanly |
+
+**What Myrm adds**: visual per-agent 5–500 round budgets with independent sub-agent limits, an in-graph proactive toolless closing round (`tool_choice="none"` without mutating tool schemas so prompt cache stays warm), pre-execution suppression of defiant tool calls with zero ghost progress steps, cancel-first idempotent `ITERATION_LIMIT_REACHED` progress (`rounds_used`/`round_budget`), and Goal-segment handoff that preserves output guardrails.
+
+**Where others lead**: Hermes refunds programmatic code-execution turns from its iteration budget and automatically retries an empty summary once; Codex tracks a shared rollout token/budget-unit allowance across an entire multi-thread tree rather than counting rounds per agent; OpenCode supports per-agent step caps cleanly in declarative agent config files.
 
 ## Sub-Agent Orchestration
 

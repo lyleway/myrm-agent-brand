@@ -39,7 +39,7 @@ When the server process crashes mid-turn, Myrm does not leave you guessing:
 | **L11** | Thinking Signature Recovery | Model thinking mode signature errors — disables thinking mode and retries |
 | **L12** | Long Context Tier Switch | Context exceeds standard window — auto-switches to long-context model variant |
 | **L13** | Empty Response Recovery | Model returns blank — retries with adjusted parameters |
-| **L14** | Grace-Call Summary | Iteration limit reached — one final toolless LLM call generates a structured summary, ensuring users never see a blank response |
+| **L14** | Proactive Closing & Grace-Call Backstop | Iteration limit reached — `IterationClosingMiddleware` runs a final toolless closing round (`tool_choice="none"`, keeping bound tools intact for prompt cache) and intercepts defiant tool calls before execution; the graph fuse keeps a grace-call summary backstop so users never see a blank response |
 
 ## Circuit Breaker
 
@@ -228,15 +228,15 @@ This architectural design fundamentally eliminates "post-compaction memory loss"
 
 ## Iteration Budget
 
-Agents have configurable iteration limits (default: 50) with dynamically computed thresholds based on the graph recursion limit:
+Agents have configurable round budgets (default: 50 model round-trips via `effective_round_budget`, 5–500 per agent) with progressive warnings and proactive closing:
 
 | Threshold | Action |
 |-----------|--------|
-| ~70% budget | First warning: "Review your original goal and prioritize" |
-| ~90% budget | Critical warning: "Finalize your work immediately" |
-| 100% budget | ToolStuckException → Hard stop with grace summary |
+| ~70% budget | First warning (`LoopGuard`): "Review your original goal and prioritize" |
+| ~90% budget | Critical warning (`LoopGuard`): "Finalize your work immediately" |
+| 100% budget | Proactive toolless closing (`IterationClosingMiddleware`, `tool_choice="none"`) → evidence-grounded wrap-up; graph fuse (`graph_recursion_limit` + `CLOSING_FUSE_EXTRA_ROUNDS`) retains a grace-call backstop |
 
-The thresholds are automatically derived from `graph_recursion_limit` and converted to tool-call counts, ensuring the budget scales correctly regardless of configuration. The grace summary provides a structured wrap-up of completed work, remaining tasks, and suggestions for continuation.
+Thresholds derive directly from `round_budget` (counting model responses, not individual parallel tool calls), so the budget scales accurately regardless of configuration. `LoopGuard` issues the warning nudges while `IterationClosingMiddleware` closes the turn cleanly, intercepts any defiant tool calls without ghost `tool_start` steps, and emits `ITERATION_LIMIT_REACHED` with `rounds_used` / `round_budget` (cancellation always takes priority).
 
 ## Silent Tool Retry
 
@@ -371,7 +371,7 @@ Myrm actively prevents runaway retry loops and protects your API budget:
 |-------|-------------|----------|
 | **LoopGuard** | Detects 7 loop patterns (repetition, ping-pong, no-progress, divergence, diminishing output, consecutive-failures, cross-tool error-signature) | WARN → BREAK |
 | **MultidimensionalBudgetGuard** | Per-session, daily, and per-call USD limits | OK → WARNING → FINALIZATION → EXCEEDED |
-| **Iteration Budget** | Dynamic tool-call budget derived from recursion limit | 70% warn → 90% critical → 100% ToolStuckException |
+| **Iteration Budget** | Per-agent model-round budget (`effective_round_budget`) with `LoopGuard` nudges + `IterationClosingMiddleware` | ~70% warn → ~90% critical → 100% proactive toolless closing (+ graph-fuse grace-call backstop) |
 
 This is **active truncation** (immediately stop execution), not passive monitoring (just log and alert). When a retry storm is detected, the agent is forced to stop and provide its best answer with whatever results it has — protecting both cloud compute costs and local API key balance.
 

@@ -39,7 +39,7 @@ Myrm 错误恢复确保 Agent 在网络故障、模型宕机、限流与意外�
 | **L11** | 思考签名恢复 | 思考模式签名错误 — 关闭思考模式重试 |
 | **L12** | 长上下文档切换 | 超标准窗口 — 自动切长上下文模型变体 |
 | **L13** | 空响应恢复 | 模型返回空白 — 调参重试 |
-| **L14** | Grace-Call 摘要 | 达迭代上限 — 最后一次无工具 LLM 调用生成结构化摘要，用户不见空白 |
+| **L14** | 主动无工具收尾 + Grace-Call 兜底 | 达迭代上限 — `IterationClosingMiddleware` 发起最终无工具收尾轮（`tool_choice="none"` 且保持绑定工具不变以保缓存）并在执行前拦截越界工具调用；图安全丝保留 grace-call 摘要兜底，用户不见空白 |
 
 ## 熔断器
 
@@ -228,15 +228,15 @@ Myrm 为每个会话维护一个**长驻 bash Shell**，在 macOS 与 Linux 上�
 
 ## 迭代预算
 
-Agent 有可配置迭代上限（默认 50），阈值基于图递归限制动态计算：
+Agent 拥有可配置的模型轮数预算（默认 50 轮，经 `effective_round_budget` 按每 Agent 5–500 独立配置），配套渐进提醒与主动收尾：
 
 | 阈值 | 动作 |
 |-----------|--------|
-| ~70% 预算 | 首次警告：「审视原始目标，优先处理关键任务」 |
-| ~90% 预算 | 严重警告：「立即收尾工作」 |
-| 100% 预算 | ToolStuckException → 硬停 + grace 摘要 |
+| ~70% 预算 | 首次警告（`LoopGuard`）：「审视原始目标，优先处理关键任务」 |
+| ~90% 预算 | 严重警告（`LoopGuard`）：「立即收尾工作」 |
+| 100% 预算 | 主动无工具收尾（`IterationClosingMiddleware`，`tool_choice="none"`）→ 基于已有证据作答；图安全丝（`graph_recursion_limit` + `CLOSING_FUSE_EXTRA_ROUNDS`）保留 grace-call 兜底 |
 
-阈值根据 `graph_recursion_limit` 自动推导并转换为工具调用次数，确保预算在任何配置下都能正确缩放。grace 摘要结构化总结已完成工作、剩余任务与继续建议。
+阈值直接按 `round_budget`（模型响应轮数，而非单轮内的并行工具调用条数）推导，在任意配置下都能准确缩放。`LoopGuard` 负责 70%/90% 渐进提醒，`IterationClosingMiddleware` 负责用满预算后的无工具收尾与越界工具拦截（不产生幽灵 `tool_start` 步骤），并按 `rounds_used` / `round_budget` 幂等上报 `ITERATION_LIMIT_REACHED`（用户取消始终优先）。
 
 ## 静默工具重试
 
@@ -371,7 +371,7 @@ Myrm 主动防止失控重试循环并保护 API 预算：
 |------|------|------|
 | **LoopGuard** | 检测 7 类循环模式（重复/乒乓/无进展/发散/输出递减/连续失败/跨工具错误签名） | WARN → BREAK |
 | **MultidimensionalBudgetGuard** | 会话/日/单次调用 3 维 USD 预算限制 | OK → WARNING → FINALIZATION → EXCEEDED |
-| **迭代预算** | 基于递归限制动态计算工具调用预算 | 70% 告警 → 90% 严重 → 100% ToolStuckException |
+| **迭代预算** | 每 Agent 模型轮数预算（`effective_round_budget`），`LoopGuard` 提醒 + `IterationClosingMiddleware` 收尾 | ~70% 告警 → ~90% 严重 → 100% 主动无工具收尾（+ 图安全丝 grace-call 兜底） |
 
 这是**主动截断**（立即停止执行），不是被动监控（仅记录和告警）。检测到重试风暴时，Agent 被强制停止并输出当前最佳结果 — 同时保护云托管算力成本和本地 API Key 余额。
 

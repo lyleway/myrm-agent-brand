@@ -1075,9 +1075,9 @@
         },
         "perAgentIterationBudget": {
           "feature": "Per-Agent Iteration Budget · set each agent's workload separately",
-          "hermes": "agent.max_turns (unlimited by default) and delegation.max_iterations (default 250) are global per profile and apply to every subagent; not a per-call parameter",
-          "openclaw": "Global depth/step limits",
-          "myrmAgent": "Every agent (built-in search/custom/sub-agent) gets its **own tool-call budget (5-500)**, configured visually in the WebUI · deep tasks get enough rounds to finish, simple tasks are capped to save tokens · **budget is honored literally** (set 100 rounds → real 100 rounds, never silently halved) · sub-agent budgets are independent (parent config never throttles a deep sub-task) · hitting the cap triggers an **automatic graceful summary that keeps completed work**, never a hard stop that loses progress"
+          "hermes": "agent.max_turns and delegation.max_iterations are profile-wide (both unlimited by default; per-call delegation limits are ignored); hitting a finite cap triggers a post-loop summary call",
+          "openclaw": "No per-agent round budget found; bounds runs by wall-clock timeoutSeconds, concurrency, subagent spawn depth (default 5), group-thread maxTurns, and tool repeat-loop detection",
+          "myrmAgent": "Every agent (built-in search/custom/sub-agent) gets its **own model-round budget (5–500)**, configured visually in the WebUI/desktop/API · deep tasks get enough rounds to finish, simple tasks are capped to save tokens · **budget is honored literally** (counts real model round-trips, with graph fuse headroom so 100 rounds = real 100 rounds, never silently halved) · sub-agent budgets derive independently from `max_turns` (parent limits never throttle deep sub-tasks) · hitting the cap runs an **in-graph proactive toolless closing round** (`tool_choice=\"none\"` without stripping bound tools, keeping prompt cache and signed thinking intact), **intercepts defiant tool calls before execution** with no ghost progress steps, surfaces bilingual round progress (`rounds_used`/`round_budget`) with cancel priority, and retains a grace-call backstop so completed work is never lost"
         },
         "agentPluginMemory": {
           "feature": "Agent Plugins memory bundle · one portable plugin for every IDE / coding agent",
