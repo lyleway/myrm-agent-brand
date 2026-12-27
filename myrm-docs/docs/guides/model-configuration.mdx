@@ -189,6 +189,14 @@ Myrm works with a local Ollama for a low-friction local AI experience:
 
 **Adaptive Stall Detection for Local Endpoints:** When your API URL points to a local address (localhost, 192.168.x.x, 10.x.x.x, or any private network), Myrm automatically relaxes internal timeout thresholds. Large local models (70B+) can take minutes for initial token generation with big contexts — cloud-optimized 60-second timeouts would kill these requests prematurely, triggering futile retry loops. Myrm detects local endpoints via RFC1918/IPv6 address analysis and extends timeouts to 5–30 minutes, ensuring your local inference completes successfully. Remote API behavior remains unchanged. No configuration needed — it just works.
 
+## Context Windows, Discovery & Custom Pricing
+
+Myrm keeps each model's context window and pricing honest across built-in cloud providers, aggregators, and local endpoints:
+
+- **Layered window metadata** — Your manual override in **Settings > Models** always takes precedence over endpoint-discovered metadata (`/v1/models` and Ollama `/api/show`), so refreshing a provider never overwrites your manual settings, while changing an endpoint clears stale discovered values. For Ollama, Myrm reads the Modelfile runtime `num_ctx` first and falls back to the model's trained context length, so a locally capped model is never reported as larger than what Ollama actually allocates.
+- **Three-state context indicator** — Myrm distinguishes confirmed windows (`declared`), built-in cloud catalog inference (`catalog_inferred`), and unknown custom models (`unknown`). When a private or self-hosted endpoint reports no verified window, the chat indicator displays token count without fabricating a percentage ring; runtime guards fall back to a safe 128K ceiling and immediately clamp down for that active run if the provider rejects a prompt with a lower limit.
+- **Stateless call-scoped pricing** — Pricing travels with each resolved model identity rather than a shared global table. Custom rates and `$0/$0` free variants (including `:free` aggregator routes) stay exactly as configured and are never overwritten by paid catalog rates or another provider sharing the same model name.
+
 ## Config Auto-Healing
 
 All model configuration values are automatically sanitized on save, preventing common copy-paste errors from causing connection failures:

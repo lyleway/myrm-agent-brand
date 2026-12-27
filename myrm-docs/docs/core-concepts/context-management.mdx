@@ -282,9 +282,13 @@ To stay stable even during massive context accumulations and multimodal autonomo
 
 Before requests even reach the Agent Harness, the Control Plane gateway scans the payload size. Massive malicious or malformed payloads (>120K tokens) are instantly intercepted with a `400 Bad Request`. This prevents LLM compute nodes from suffering Out-Of-Memory (OOM) crashes and system halts.
 
-### 2. Auxiliary Ratio Shield (Graceful Degradation)
+### 2. Dual-Window Sliced Summarization & Runtime Overflow Clamp
 
-When the main model (e.g., 200K window) is nearing its limit, context is compressed using an auxiliary model. If the user configured an overly small auxiliary model (e.g., 8K window), passing 100K tokens to it would cause a fatal crash and loss of conversation history. Myrm dynamically checks this ratio; if the auxiliary model is too small, it silently degrades and uses the main model for summarization, issuing a warning but keeping the session alive.
+When a large-window main model (e.g., 200K–1M) is paired with a smaller, lower-cost auxiliary summarizer (e.g., 16K–32K), Myrm keeps the auxiliary model working instead of silently falling back to the main model:
+
+- **Turn-safe sliced summarization** — Oversized history is grouped into atomic turns (never splitting a tool call from its result) and split into slices inside a ceiling aligned with the downstream auxiliary guard. Each slice is summarized cleanly, followed by one full-history finalization pass so pinned context, exact anchors, and dropped-turn records survive intact across the entire conversation.
+- **Small-window preflight reserve** — Before each model call, the pressure gate merges main, auxiliary, and active runtime windows field by field and uses a proportional output reserve on smaller windows (such as 8K–16K local models) instead of a fixed reserve that would starve prompt space.
+- **Run-scoped, route-isolated overflow clamp** — When a provider returns a context-overflow error that states its real token limit, Myrm clamps only the active run and active route (keeping local and cloud privacy routes as well as failover targets separate), immediately re-budgeting compaction and the chat context indicator without overwriting your saved provider settings. Recovery stops cleanly if a pass frees zero tokens.
 
 ### 3. Multimodal Image Payload Management & Quantum Offload
 
@@ -377,7 +381,7 @@ When the context window is truly exhausted (e.g., a model returns `CONTEXT_OVERF
 
 ## Auxiliary Model Guard
 
-When using a smaller LLM for summarization, Myrm dynamically detects the aux model's context window and truncates messages before sending. This prevents small models from crashing during compression — they gracefully handle any input size.
+When using a smaller LLM for summarization, Myrm resolves the auxiliary model's effective context window and slices oversized history into turn-safe chunks within an input ceiling aligned to the downstream guard, with per-consumer budgets across auxiliary tasks. If a single turn still exceeds the ceiling, the guard trims safely before the request is sent so the small model compresses cleanly instead of failing on oversized input.
 
 ## Human Anchor Protection
 
