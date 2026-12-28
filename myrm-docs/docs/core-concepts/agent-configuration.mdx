@@ -58,7 +58,7 @@ This is the combination Myrm focuses on: **agent-scoped MCP runtime enforcement 
 
 ## Built-in Agent Localization
 
-All 27 built-in agents ship with **localized names and descriptions in English and Simplified Chinese**. Localization covers the entire UI surface — chat, kanban, memory panels, settings, and every dropdown, picker and `@mention` — so a localized interface never mixes in a raw English agent name.
+All 26 built-in agents ship with **localized names and descriptions in English and Simplified Chinese**. Localization covers the entire UI surface — chat, kanban, memory panels, settings, and every dropdown, picker and `@mention` — so a localized interface never mixes in a raw English agent name.
 
 It also covers **runtime messages the server writes**, not just static UI: delivery-failure notices in the notification center are stored as catalog keys plus parameters and rendered in the reader's language, and in-chat copy (budget-exhausted pause, privacy and safety-gate block reports, execution phase labels) follows the conversation's language. Chinese readers see Chinese wording and English readers see English — never a half-translated conversation.
 
@@ -301,7 +301,7 @@ When an agent has too many skills loaded, the LLM may invoke irrelevant ones —
 ### Built-in Tools SSOT
 
 - **17 canonical IDs** — **15 UI-togglable** IDs plus **agent baseline** `file_ops` / `code_execute` (always Turn1 eager, no panel toggle).
-- **27 preset agent matrices** — the initializer syncs every spec on startup; the Agent indicator menu and the settings agent list show only the built-ins exposed in the product (hidden ones are not listed).
+- **26 preset agent matrices** — the initializer syncs every spec on startup; the Agent indicator menu and the settings agent list show only the built-ins exposed in the product (hidden ones are not listed).
 - **Single write path** — `persist_enabled_builtin_tools` validates before DB writes; legacy IDs return 422 instead of silent failure.
 - **Default profile** — UI defaults to `web_search` + `memory` + **`structured_clarify`** (structured multi-question forms); file/shell capabilities are always on via agent baseline. Form payload uses **`requires_confirmation: bool`**; when `true`, WebUI renders an amber risk-confirmation emphasis.
 - **User switch ON → Turn1 direct use** — default or manually enabled builtins (including **cron** when opted in, **structured_clarify**, computer_use, x_search, invoke_acp_agent_tool) and bound-skill tools appear in the first-turn LLM schema without calling `discover_capability` first. **Cron default is OFF** — only users who enable it pay about 2,000 tokens of eager schema with English tool descriptions and about 2,300 with Chinese (the measured size of the tool definition). **`structured_clarify` OFF → zero `ask_question_tool` schema.** Harness **`ClarificationGuardMiddleware`** enforces at most one `ask_question_tool` per turn and blocks parallel tools.

@@ -381,7 +381,7 @@ Myrm 在所有部署模式下提供全面的预算控制：
 
 - **MultidimensionalBudgetGuard**：会话/日/单次调用 3 维 USD 限制，4 级渐进响应（OK → WARNING → FINALIZATION → EXCEEDED）
 - **动态预算提示**：当预算降至 WARNING 或 FINALIZATION 时，自动将真实剩余 USD 金额注入 LLM 提示词 — AI 精确知道还能花多少钱并自动调整行为
-- **BudgetBadge**：聊天输入区实时预算徽章，显示使用百分比和颜色编码状态
+- **ComposerTelemetryPill**：聊天输入区的会话遥测胶囊；预算状态非 OK 时显示用量百分比，eco 模式下变为琥珀色
 - **BudgetExceededDialog**：预算超限弹窗，一键充值或升级套餐
 - **ChannelBudget**：每个 IM 渠道（Telegram、微信等）独立预算限额
 - **BudgetPolicySection**：完整的预算策略配置 UI，支持 finalization reserve

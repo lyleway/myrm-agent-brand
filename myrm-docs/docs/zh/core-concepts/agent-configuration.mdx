@@ -58,7 +58,7 @@ Myrm 强调的是组合能力：**Agent 级 MCP 运行时门禁 + server 侧技�
 
 ## 内置智能体本地化
 
-27 个内置智能体的名称与职责描述全部本地化为 **中英双语**（简体中文 / English）。本地化覆盖全链路界面——聊天、看板、记忆面板、设置以及每个下拉框、选择器与 `@mention`，本地化界面中绝不混入生硬的英文内置智能体名。
+26 个内置智能体的名称与职责描述全部本地化为 **中英双语**（简体中文 / English）。本地化覆盖全链路界面——聊天、看板、记忆面板、设置以及每个下拉框、选择器与 `@mention`，本地化界面中绝不混入生硬的英文内置智能体名。
 
 本地化也覆盖**服务端写入的运行时消息**，而不只是静态界面：通知中心里的投递失败通知以「目录键 + 参数」存储，按读者的语言渲染；聊天流内的文案（预算耗尽暂停、隐私与安全门禁拦截报告、执行阶段步骤标签）同样跟随会话语言。中文读者看到中文措辞，英文读者看到英文措辞——不会出现「半句中文半句英文」的对话。
 
@@ -301,7 +301,7 @@ GUI 配置编辑器提供 5 个独立面板（技能 / MCP / 内置工具 / 子�
 ### Built-in Tools SSOT
 
 - **17 canonical IDs**：`web_search`、`memory`、**`structured_clarify`** 等 **15 项**在 UI 可切换；`file_ops`、`code_execute` 为 **Agent 基线**（服务端强制 Turn1 eager，面板不展示开关）。
-- **27 预置 Agent 工具矩阵**：服务启动时 initializer 幂等同步全部规格；Agent 指示器菜单与设置页智能体列表仅展示产品开放的 built-in（隐藏的不列出）。
+- **26 预置 Agent 工具矩阵**：服务启动时 initializer 幂等同步全部规格；Agent 指示器菜单与设置页智能体列表仅展示产品开放的 built-in（隐藏的不列出）。
 - **写路径单入口**：`persist_enabled_builtin_tools` 校验后再落库；legacy ID 返回 422，避免 silent 失效。
 - **默认 profile**：UI 默认开启 `web_search` + `memory` + **`structured_clarify`（结构化多题澄清表单）**；**文件/代码执行能力始终可用**（Agent 基线，无需用户勾选）。表单 payload 使用 **`requires_confirmation: bool`**；`true` 时 WebUI 以琥珀色强调风险确认。
 - **用户开关 ON → Turn1 直接可用**：默认或手动开启的内置工具（含 **cron（需手动开启）**、**structured_clarify**、computer_use、x_search、invoke_acp_agent_tool 等）、已绑定 skill 对应工具，首轮即出现在 LLM schema，无需先调 `discover_capability`。**Cron 默认关闭**——仅开启的用户承担 eager schema：英文工具描述约 2,000 token，中文约 2,300 token（工具定义的实测大小）。**`structured_clarify` 关闭时不暴露 `ask_question_tool` schema**。Harness **`ClarificationGuardMiddleware`** 保证每轮至多一次 `ask_question_tool`，且与并行工具互斥。

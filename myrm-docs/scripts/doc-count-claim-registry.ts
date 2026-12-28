@@ -62,7 +62,7 @@ const PLATFORM_CLAIMS: readonly CountClaim[] = [
   {
     // 设置页只向新配置提供 acceptsNewConfig 不为 false 的提供商；已在使用的旧配置不受影响。
     id: 'searchProviders',
-    expect: 10,
+    expect: 11,
     counter: { kind: 'json', path: SEARCH_MANIFEST, exclude: { acceptsNewConfig: false } },
     sentences: [
       {
@@ -85,7 +85,7 @@ const PLATFORM_CLAIMS: readonly CountClaim[] = [
   {
     // 服务器部署不列出仅限本地的提供商（SearXNG）。
     id: 'searchProvidersOnServer',
-    expect: 9,
+    expect: 10,
     counter: {
       kind: 'json',
       path: SEARCH_MANIFEST,

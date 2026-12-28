@@ -288,7 +288,7 @@ Complete token economics visualization pipeline from backend to frontend:
 | Per-message | Token usage and cost per message | TokenUsageDisplay, cache savings water-drop animation |
 | Per-session | Session diagnostics + execution trace replay | SessionAnalyticsDialog, ExecutionTraceTimeline |
 | Dashboard | 7/30/365-day multi-dimensional usage stats | UsageStatisticsSection, routing analytics panel |
-| Budget control | MultidimensionalBudgetGuard (per-session/daily/per-call) + 4-stage progressive response (OK → WARNING eco-compress → FINALIZATION forced output → EXCEEDED hard block) + budget_boundary_middleware auto-intercept + SSE real-time push | BudgetPolicySection, BudgetBadge, BudgetDialog, channel budget management |
+| Budget control | MultidimensionalBudgetGuard (per-session/daily/per-call) + 4-stage progressive response (OK → WARNING eco-compress → FINALIZATION forced output → EXCEEDED hard block) + budget_boundary_middleware auto-intercept + SSE real-time push | BudgetPolicySection, ComposerTelemetryPill, BudgetExceededDialog, channel budget management |
 | Cloud quota | Work Unit quota pre-check before execution | useQuotaGuard hook |
 | Usage ledger | Per-provider per-model token/cost full accounting | UsageLedger, cost_engine (5 providers, vision/reasoning multipliers) |
 | Enterprise | Org usage overview + daily charts + model breakdown + user quota table + budget settings + audit logs | EnterpriseUsageTab |

@@ -31,7 +31,7 @@ OK → WARNING（80%）→ FINALIZATION（85%）→ EXCEEDED（100%）
 2. **FINALIZATION** — Agent 被指示立即输出最终结果；模型输出中的工具调用会被剥离
 3. **EXCEEDED** — 硬阻断，预算重置或扩容前不再发起 LLM 调用
 
-预算状态通过 SSE 实时推送到前端 `BudgetBadge` 与 Goal 状态卡片。
+预算状态通过 SSE 实时推送到前端，聊天输入区的 `ComposerTelemetryPill` 显示当前状态；每个预算事件弹出提示，其中工作单元耗尽时改为打开 `BudgetExceededDialog`。
 
 ## 智能体经济：预算制，而不是把钱包交给链上
 

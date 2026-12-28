@@ -31,7 +31,7 @@ OK → WARNING (80%) → FINALIZATION (85%) → EXCEEDED (100%)
 2. **FINALIZATION** — Agent is instructed to output final results immediately. Tool calls are stripped from model output
 3. **EXCEEDED** — Hard block. No further LLM calls until budget is reset or expanded
 
-Budget status is displayed in real-time via SSE push to the frontend `BudgetBadge` and Goal status card.
+Budget status is pushed to the frontend in real time over SSE and shown by the `ComposerTelemetryPill` in the chat input; each budget event raises a toast, and exhausted work units open the `BudgetExceededDialog` instead.
 
 ## The Agent Economy: Budgeted Spending, Not an On-Chain Wallet
 

@@ -14,8 +14,8 @@ export const COUNT_CLAIMS = [
   {
     id: 'builtinAgents',
     anchor: 'myrm-agent/myrm-agent-server/app/services/agent/builtin_agent_specs.py',
-    expect: 27,
-    literal: '27 built-in agent specs',
+    expect: 26,
+    literal: '26 built-in agent specs',
     slide: 'i18nLocalization',
     locales: {
       zh: [/(\d+)\s*个内置智能体/],
