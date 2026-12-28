@@ -195,7 +195,7 @@
         },
         "ghostError": {
           "question": "Why do long-running tasks error out or randomly lose data on cloud agents? How does Myrm prevent this?",
-          "answer": "In a stateless cloud container the provider can silently restart it in the background, so tasks 'fake run' for days while workspace data is silently wiped, or burn tokens overnight because tasks lack explicit stopping conditions.\n\nMyrm eliminates these flaws at the infrastructure level:\n- **Per-User Dedicated Persistent Volumes & Zero-LLM Scripted Backups**: Your sandbox is backed by persistent NVMe storage. GFS tiered retention (daily/weekly/monthly) runs strictly via deterministic low-level scripts without model interference; automated headless sandbox test-restores continuously verify disaster recovery readiness — only verified backups count;\n- **Pre-Cleanup Atomic Snapshots & Memory Diff**: Nightly pruning strictly creates new versions and outputs clean color-coded diff cards, allowing instant one-click rollbacks and preventing models from silently rewriting historical facts;\n- **Physical Completion Gates & Anti-Runaway Breakers**: Completion is evaluated against tangible output artifacts rather than model self-praise. Built-in 7-layer loop detectors trip a hard circuit breaker when repetitive calls yield no progress, preventing token-burning overnight loops;\n- **Native Browser Doctor & Process Guards**: Completely prevents zombie processes and code-sign memory leaks; SQLite WAL with connection pooling ensures multi-day tasks never leak handles or freeze."
+          "answer": "Long tasks on cloud agents can fail in two ways: if workspace data lives only in a stateless container, a background restart can wipe it; and an agent without stop rules can spin in a loop and burn tokens overnight.\n\nMyrm is built around both failure modes:\n- **A persistent volume per sandbox**: each sandbox gets its own container and volume, and backups can sync to S3-compatible storage;\n- **Restorable file snapshots**: workspace files are snapshotted in a shadow Git repository before actions run, so they can be restored;\n- **Completion needs evidence, and unattended loops stop**: a completion claim must match a tool call from the same run, because the model's own statement is not evidence. Unattended runs trip a circuit breaker on runaway loops and stop."
         },
         "captcha": {
           "question": "What happens when a website throws a CAPTCHA or forces app redirects? Will my task get stuck?",
@@ -211,7 +211,7 @@
         },
         "openSource": {
           "question": "Will it turn paid after being open source? What happens when I hit weekly quotas?",
-          "answer": "No, and it completely eliminates business downtime and the absurdity of paying for cloud agents while burning local GPUs as free labor. With BYOK, no platform quota sits between you and your model provider:\n- **Permanent Free BYOK, 24/7 Unbroken Business**: `myrm-agent` and `myrm-agent-harness` are **MIT licensed** and open source. The local WebUI and desktop apps are free forever with BYOK (Bring Your Own Key) to 28 built-in providers or any compatible endpoint. Extra usage costs pennies directly to providers — your business never shuts down;\n- **Fail-Closed Free Model Suffix Locks & Probes**: Matches models.dev and OpenRouter free directories, automatically enforcing `:free` suffix locks to prevent silent paid fallbacks, eliminating surprise billing; live Function Call probes ensure real tool support before routing;\n- **Deterministic Pre-compact Compression**: Automatically compresses long-running sessions before they reach the thresholds, preventing exponential token burn where single sessions over 200k double costs every round; prompt-cache prefix locking keeps token bills down;\n- **Transparent Per-Task Usage Meters**: Full context panels break down exact token spend across messages, system prompts, MCP, skills, and memory in real time — zero surprise billing.\n\n**No bait-and-switch.** BYOK means your model provider bills you directly — the platform does not subsidize tokens and then cut you off. Platform plans show budgets and limits up front; if they change, we give notice and keep BYOK as the exit. We do not promise \"unlimited forever\" without a date."
+          "answer": "No. The local WebUI and desktop app are free and open source: `myrm-agent` and `myrm-agent-harness` are **MIT licensed**, and you connect your own API keys to 28 built-in providers or any compatible endpoint.\n- **Weekly quota**: with BYOK, the limits you hit are your provider's limits on your own key;\n- **Free-model names are kept intact**: when model names are normalized, the `:free` variant is preserved, so the model you select is the free variant itself;\n- **Pre-compact compression**: long sessions are compressed before they reach the context limit, and prompt-cache prefix locking keeps the cached prefix stable;\n- **Context panel**: see where the current session's tokens go.\n\n**Pricing stays explicit.** Platform plans show their budgets and limits up front. If they change, we give notice, and BYOK stays available as the exit. We do not promise \"unlimited forever\" without a date."
         },
         "deviceHardware": {
           "question": "Can my old phone, smartwatch or ESP32 act as a Myrm device?",
@@ -1596,14 +1596,14 @@
           "tag3": "CI poisoning gate"
         },
         "memoryStorageResilience": {
-          "label": "Memory resilience",
-          "title": "No matter how full, slow or fragile the disk gets, memory never breaks",
-          "desc": "Memory persists in a local embedded vector store—zero Docker dependency. When disk capacity runs low or permissions tighten, memory automatically switches to in-memory mode—no interruption, returning to persistence once the disk recovers. Retrieval never hangs with graceful timeouts: failed searches are honestly reported rather than hallucinating facts. Every path is a process-wide singleton, eliminating lock collisions. Ephemeral eval volumes are burned after use with zero leaked handles. The Memory Command Center reveals real-time storage states (persistent / in-memory / unavailable). Critical state files persist via crash-consistent atomic writes (temp file → fsync → atomic rename), so crashes never leave corrupted files. Full-state verifiable backup encrypts entire sandboxes (DB, vector memory, cron states, MCP configs) to Cloudflare R2 / S3; automated post-backup recovery drills in isolated sandboxes verify survival probes before certification, so restoring a backup is never a blind bet.",
-          "stat": "0",
-          "statLabel": "memory lost on disk failure — zero leaks",
-          "tag1": "Auto-degrade keeps memory running on disk failure",
-          "tag2": "Per-path singleton prevents lock conflicts",
-          "tag3": "Isolated volumes burned after use, zero residue"
+          "label": "Memory safety",
+          "title": "Memory stays in your sandbox, and deletions can be undone",
+          "desc": "Memory is stored in the sandbox or local instance you own. Deleting a memory moves it to a trash you can restore from. Event-log state is written through a durable atomic writer that calls fsync, which guards against half-written files after a crash. Sandbox backups can sync to S3-compatible storage.",
+          "stat": "Local",
+          "statLabel": "memory stays in the sandbox or instance you own",
+          "tag1": "Deleted memories go to a restorable trash",
+          "tag2": "Event log uses durable atomic writes (fsync)",
+          "tag3": "Sandbox backups sync to S3-compatible storage"
         },
         "desktopComputerUse": {
           "label": "Silent Desktop Agent",
