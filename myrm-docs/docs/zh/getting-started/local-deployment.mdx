@@ -23,7 +23,7 @@ irm https://myrmagent.ai/install.ps1 | iex
 myrm start
 ```
 
-打开 **http://localhost:3000**，在设置中添加 LLM API Key。Harness 来自 PyPI；自托管无需单独的 harness 仓库。
+打开 **http://localhost:3000**，在设置中添加 LLM API Key。Harness 位于 `myrm-agent` 仓库内（`myrm-agent-harness/`），自托管无需单独的 harness 仓库。
 
 ## 克隆并开发（开源仓库）
 
@@ -105,15 +105,15 @@ curl http://localhost:3000/api/v1/health
 
 ## 模块化引擎打包（二次开发者）
 
-Harness 核心仅 **24 项运行时依赖**，另有 **11 组可选 Extras**（浏览器、检索、ACP、可观测性等）。通过 `install.sh`、Docker 或 Tauri 安装的最终用户会自动获得 server 所需的完整组合——**无需手动选 Extras**。
+Harness 核心依赖保持精简，较重的功能放在可选 Extras 中（浏览器、检索、ACP、可观测性等）。通过 `install.sh`、Docker 或 Tauri 安装的最终用户会自动获得 server 所需的完整组合——**无需手动选 Extras**。
 
-若你在自有 Python 服务中嵌入引擎，可按需安装：
+若你在自有 Python 服务中嵌入引擎，可按需安装。Harness 为预发布版（`pyproject.toml` 中为 `0.1.0rc6`），PyPI 上的最新版本可能落后于仓库，请在 `myrm-agent` 仓库根目录从源码树安装：
 
 ```bash
-pip install 'myrm-agent-harness[fastapi,web,compiled-core]==0.1.0'
+uv pip install "./myrm-agent-harness[fastapi,web,compiled-core]"
 ```
 
-缺少 Extra 时会在调用点给出明确安装提示，而非对话中途静默崩溃。架构测试锁定核心依赖列表，防止 silent 膨胀。
+部分可选功能在使用时会提示缺失的包及其安装命令。架构测试锁定了一组不得进入核心依赖的包。
 
 ## 依赖自动管理
 

@@ -23,7 +23,7 @@ irm https://myrmagent.ai/install.ps1 | iex
 myrm start
 ```
 
-Open **http://localhost:3000** and add your LLM API key in Settings. Harness comes from PyPI; no separate harness repo required for self-host.
+Open **http://localhost:3000** and add your LLM API key in Settings. The harness lives in the `myrm-agent` repository (`myrm-agent-harness/`), so self-hosting needs no separate harness repository.
 
 ## Clone and develop (OSS repo)
 
@@ -106,15 +106,15 @@ See the harness distribution guide in the monorepo: `myrm-agent/myrm-agent-harne
 
 ## Modular engine packaging (embedders)
 
-The harness ships as **24 lean runtime dependencies** plus **11 optional Extras** (browser, retrieval, ACP, observability, etc.). End users installing via `install.sh`, Docker, or Tauri get the full server bundle automatically—no manual extra selection.
+The harness keeps its core dependency list small and puts heavier features behind optional Extras (browser, retrieval, ACP, observability, and others). End users installing via `install.sh`, Docker, or Tauri get the full server bundle automatically—no manual extra selection.
 
-If you embed the engine in your own Python service, install only what you need:
+If you embed the engine in your own Python service, install only what you need. The harness is pre-release (`0.1.0rc6` in `pyproject.toml`), and the latest version on PyPI can lag the repository, so install from the source tree, from the `myrm-agent` repository root:
 
 ```bash
-pip install 'myrm-agent-harness[fastapi,web,compiled-core]==0.1.0'
+uv pip install "./myrm-agent-harness[fastapi,web,compiled-core]"
 ```
 
-Missing an Extra surfaces a clear install hint at call time (not a silent mid-conversation crash). Architecture tests lock the core list to prevent dependency creep.
+Several optional features report the missing package and its install command at the point of use. An architecture test locks a set of packages out of the core dependency list.
 
 ## Automatic Dependency Management
 

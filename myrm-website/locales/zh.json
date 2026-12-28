@@ -448,7 +448,7 @@
             "title": "看得见，批得准，退得回",
             "badge": "可回退",
             "pain": "只问一句是或否、不展示改动：批错一次，只能推倒重来。",
-            "myrmMoat": "多步任务先把第一版计划给你审；文件改动以增量 diff 流式展示；动作执行前先打一个与你自己仓库物理隔离的影子 Git 快照，审批卡片上一键撤回；放行、询问、拒绝由代码判定，不由模型判定。",
+            "myrmMoat": "多步任务先把第一版计划给你审；文件改动以增量 diff 流式展示；动作执行前先打一个与你自己仓库物理隔离的影子 Git 快照，审批卡片上一键撤回；放行、询问、拒绝由代码判定，不由模型判定。智能体声称测试通过或构建成功时，完成校验不会在缺少它本次会话里真实运行过的对应命令时放行；它自己的话不构成证据。",
             "userBenefit": "批之前看清要改什么，批错了还能退回；高危动作由确定性代码把关，不看模型心情。"
           },
           "security": {
@@ -537,7 +537,7 @@
           "feature": "沙箱隔离 · 危险操作不影响本机",
           "hermes": "Docker iron-proxy（CLI · MITM CA · 仅 bearer）",
           "openclaw": "Docker / Podman / SSH / OpenShell / Crabbox 沙箱后端 · 默认关闭",
-          "myrmAgent": "全平台原生 OS 级沙箱隔离（macOS Seatbelt / Linux bubblewrap / Windows AppContainer），无需 Docker 即可获得进程级安全隔离。内置 SandboxMountSecurityGate 8 重安全门禁，彻底阻断路径遍历、软链接跳跃与设备劫持逃逸。云端：HMAC 虚拟密钥 + LLM Relay，真 API Key 永不进沙箱（无 MITM CA 攻击面）。Cloud/Sandbox Loopback Guard 保存前拦截 localhost MCP。Serverless 挂起与按需唤醒。内置回收站软删除。 · **本地私有化出站遥测物理隔离**：本地单机与受限沙箱模式下框架层强制阻断外部遥测出站，即便环境变量注入了 Tracing Key 也绝对禁止向外回传元数据，代码与业务数据绝不出局域网"
+          "myrmAgent": "原生 OS 级沙箱隔离（macOS Seatbelt / Linux bubblewrap / Windows AppContainer），平台工具存在时默认启用，无需 Docker 即可获得进程级安全隔离；工具缺失时代码与命令会无沙箱运行并记告警，要求强制沙箱的部署则直接报错、不静默降级。挂载校验（SandboxMountSecurityGate，7 项检查，失败即拒绝）拒绝路径遍历、软链接逃逸与被阻止的设备路径。云端沙箱只持有虚拟密钥，真实模型供应商密钥留在控制平面，经 LLM Relay 转发。Loopback Guard：云端沙箱拒绝连接仅限本机的 MCP 服务。沙箱可休眠与唤醒。已删记忆进入回收站，可还原。 · **本地追踪锁定**：设置 `MYRM_LOCAL_TRACE_ONLY` 后，远程追踪导出被拒绝，追踪记录只保存在本地。"
         },
         "subAgent": {
           "feature": "多 Agent 协作 · 多模式编排 · 对抗式验证 · 结构化证据交接",

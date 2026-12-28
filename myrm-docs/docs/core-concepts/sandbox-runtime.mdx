@@ -58,11 +58,11 @@ For local and desktop deployments, Myrm provides **native OS-level process isola
 
 | Platform | Mechanism | How It Works |
 |----------|-----------|--------------|
-| macOS | Seatbelt (sandbox-exec) | Dynamically generates SBPL profile; Zero-Trust mounts only allow explicit paths |
-| Linux | bubblewrap (bwrap) | Kernel namespace isolation with PID/network unshare + session separation |
+| macOS | Seatbelt (sandbox-exec) | Dynamically generates an SBPL profile; writes are limited to explicit paths; reads are not restricted |
+| Linux | bubblewrap (bwrap) | Empty read-only root with system directories only; user and PID namespaces always, network namespace when networking is disabled by policy |
 | Windows | AppContainer | Win32 native security token with per-path ACL enforcement |
 
-The sandbox provider is auto-detected at startup — no configuration needed. If the preferred provider is unavailable, the system gracefully falls back with a clear warning.
+The sandbox provider is auto-detected at startup, with no configuration needed. In the default AUTO mode, if the platform tool is missing, code and shell commands run without an OS sandbox and a warning is logged. The open-source harness's `enable` mode treats the same situation as an error instead; see the [harness library guide](/getting-started/harness-library).
 
 **Key advantages over Docker-based approaches:**
 - No Docker Desktop dependency (reduces install friction on Windows/macOS)

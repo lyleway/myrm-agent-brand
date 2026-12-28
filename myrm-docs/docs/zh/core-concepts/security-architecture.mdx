@@ -1150,8 +1150,8 @@ MyRM 实施 5 层隔离防护：
 
 针对第三方恶意依赖包与沙箱逃逸隐患：
 
-1. **Agent-in-Sandbox 内核物理隔离（Linux Bubblewrap & macOS Seatbelt）**：所有代码执行强制运行于操作系统的专属命名空间中（`--unshare-user`, `--unshare-pid`, `--unshare-net`）。核心系统目录默认以只读挂载（`--ro-bind /usr`），宿主个人凭证（`~/.ssh`, `~/.aws`）物理未映射（`ENOENT`）。
-2. **默认物理断网边界**：沙箱代码执行默认处于完全断网状态（`--unshare-net`），从物理底层切断反弹 Shell、命令注入或漏洞利用导致的数据外发路径。
+1. **Agent-in-Sandbox 内核隔离（Linux Bubblewrap & macOS Seatbelt）**：平台工具存在时，代码执行运行在内核级沙箱中。Linux 上 bubblewrap 从只读的空根目录起步，只挂载 `/usr` 等系统目录，始终建立用户与 PID 命名空间，策略禁网时再加网络命名空间；宿主凭证目录（`~/.ssh`、`~/.aws`）不映射进沙箱（`ENOENT`）。macOS 上 Seatbelt 限制写入并可阻断网络，但不限制读取，这些文件对智能体运行的代码仍可读。工具缺失时，默认的 AUTO 模式会无沙箱运行并记录告警；在开源 harness 中把模式设为 `enable`，同样的情况会直接报错。
+2. **默认物理断网边界**：代码执行默认关闭网络（`allow_network` 默认为 `False`）。沙箱生效时，Linux 加 `--unshare-net`，macOS 的 Seatbelt 拒绝远程连接（回环地址保留），沙箱内代码没有可用于反弹 Shell 或外发数据的远程通道。沙箱不可用、AUTO 回退为无沙箱执行时，此边界不生效。
 3. **运行时供应链健康探针**：系统健康快照会逐一审计运行时已安装的 Python 包，对照离线受感染依赖特征库（`security_advisories.py`）与 Google OSV.dev 批量查询（`osv_scanner.py`），命中恶意或被投毒的包即判为严重失败；技能安装时另行审计包生命周期脚本（`package_audit.py`）。
 
 ## 企业级出网代理策略与本地回环绝对防护 (Enterprise Outbound Proxy & Loopback Hardlock)

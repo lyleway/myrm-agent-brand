@@ -43,7 +43,7 @@ Architecture CI in `myrm-agent-server` blocks `from myrm_agent_harness.*._*` imp
 ## Two ways to use the open layers
 
 - **Use the product layer**: run `myrm-agent` (local WebUI) or the Tauri desktop build, then configure models, skills, channels and memory in the GUI. See [Quick Start](/getting-started/quickstart); local and desktop builds need no invite code or platform subscription, while your chosen model provider's own regional and account policies still apply.
-- **Embed the harness layer**: build or extend your own server on `myrm_agent_harness.api` without adopting the WebUI. The public entry point exports the runtime spec, model config and agent factory:
+- **Embed the harness layer**: build or extend your own server on `myrm_agent_harness.api` without adopting the WebUI. The full tutorial is in the [Harness library guide](/getting-started/harness-library). The public entry point exports the runtime spec, model config and agent factory:
 
 ```python
 from myrm_agent_harness.api import AgentRuntimeSpec, LLMConfig, create_skill_agent

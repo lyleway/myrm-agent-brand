@@ -55,11 +55,11 @@ Myrm 采用 **每用户独立持久化沙箱卷（Persistent Volume）**：
 
 | 平台 | 隔离机制 | 工作原理 |
 |------|----------|----------|
-| macOS | Seatbelt (sandbox-exec) | 动态生成 SBPL 策略；零信任挂载，仅允许明确指定路径 |
-| Linux | bubblewrap (bwrap) | 内核命名空间隔离 + PID/网络 unshare + 会话隔离 |
+| macOS | Seatbelt (sandbox-exec) | 动态生成 SBPL 策略；写入仅允许明确指定的路径，读取不作限制 |
+| Linux | bubblewrap (bwrap) | 只读空根目录，仅挂载系统目录；始终隔离用户与 PID 命名空间，策略禁网时再加网络命名空间 |
 | Windows | AppContainer | Win32 原生安全令牌 + 逐路径 ACL 权限控制 |
 
-沙箱 Provider 启动时自动检测，无需配置。若首选 Provider 不可用，系统优雅降级并给出明确警告。
+沙箱 Provider 启动时自动检测，无需配置。默认的 AUTO 模式下，若平台工具缺失，代码与 shell 命令会无沙箱运行并记录告警；开源 harness 的 `enable` 模式则把同样的情况视为错误，见 [Harness 框架库指南](/zh/getting-started/harness-library)。
 
 **相比 Docker 方案的优势：**
 - 无需安装 Docker Desktop（降低 Windows/macOS 安装门槛）

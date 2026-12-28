@@ -1,0 +1,135 @@
+---
+title: Harness Library
+description: Embed the open-source agent harness (myrm_agent_harness) in your own Python service, with a minimal agent, the runtime spec, per-user isolation and the sandbox boundary.
+---
+
+# Harness Library
+
+The harness is the MIT-licensed agent runtime under the WebUI and server: the agent loop, tools, skills, MCP, memory, sub-agents, approvals and the code sandbox. You can embed it in your own Python service without adopting our WebUI.
+
+Use this layer when you want the runtime and will build your own product shell. If you want a ready-made app, use the [product layer](/getting-started/quickstart) instead.
+
+> The harness is a framework layer. It has no user identity, no tenant management and no web UI. Those belong to your service.
+
+## Install
+
+You need Python 3.13 or newer. From a checkout of the open-source repository ([lyleway/myrm-agent](https://github.com/lyleway/myrm-agent)):
+
+```bash
+uv pip install ./myrm-agent-harness
+```
+
+Optional capability groups are declared in `myrm-agent-harness/pyproject.toml`, for example browser, retrieval, web and file parsers:
+
+```bash
+uv pip install "./myrm-agent-harness[browser,retrieval,web,file-parsers]"
+```
+
+Tagged releases (`harness-v*`) are built by the repository's publish workflow. The version of record is the `version` field in `pyproject.toml`. The harness is still a pre-release: versions on PyPI are pre-releases too, so `pip` needs the `--pre` flag, and the repository can be ahead of PyPI. Installing from the checkout is the reliable path.
+
+## Quick start
+
+```python
+import asyncio
+
+from myrm_agent_harness.api import AgentRuntimeSpec, LLMConfig, create_skill_agent
+
+
+async def main() -> None:
+    spec = AgentRuntimeSpec(agent_id=None, name="assistant", system_prompt="You are a helpful assistant.")
+    agent = await create_skill_agent(
+        spec,
+        llm_config=LLMConfig(model="gpt-4", api_key="sk-..."),
+    )
+    async for event in agent.run("Hello, how are you?"):
+        print(event)
+
+
+asyncio.run(main())
+```
+
+`create_skill_agent` raises `ValueError` unless you pass `llm_config` or an `llm` instance.
+
+## Configure the model from the environment
+
+`LLMConfig.from_env()` is a helper you call explicitly. It reads:
+
+- `MYRM_MODEL_NAME` (required)
+- `MYRM_API_KEY` (required)
+- optional `MYRM_MAX_CONTEXT_TOKENS`, `MYRM_TEMPERATURE` and `MYRM_REASONING_EFFORT`
+- an egress proxy from `MYRM_EGRESS_PROXY`, `MYRM_LLM_PROXY` or `ALL_PROXY`
+
+```python
+llm_config = LLMConfig.from_env()
+agent = await create_skill_agent(spec, llm_config=llm_config)
+```
+
+## The runtime spec
+
+`AgentRuntimeSpec` describes one agent. `agent_id` (which may be `None`), `name` and `system_prompt` must always be passed. The optional fields you will use most:
+
+| Field | Purpose |
+|---|---|
+| `allowed_tools`, `tool_groups` | Limit which tools the agent may call |
+| `skill_ids`, `skill_configs` | Enable skills and give each one its settings |
+| `mcp_servers` | Attach MCP servers |
+| `workspace_binding` | Bind the agent to a workspace folder |
+| `max_iterations` | Cap on loop iterations per run (default 50) |
+| `security_config` | Per-agent security policy |
+
+## Infrastructure arguments
+
+`create_skill_agent` takes infrastructure as keyword arguments. The main ones are `storage_backend`, `memory_manager`, `executor`, `tools`, `middlewares`, `fallback_llm` / `fallback_llms`, `event_log_backend` and `checkpointer`. Leave them out to use the built-in defaults, or pass your own implementation to replace one.
+
+## One agent instance per user
+
+A harness agent serves one user. Running one instance for two users mixes their memory, sessions and files:
+
+```python
+# Wrong: one instance answers two users
+agent = await create_skill_agent(spec, llm_config=llm_config)
+async for event in agent.run(user_a_message):
+    ...
+async for event in agent.run(user_b_message):
+    ...
+```
+
+Create one instance per user, and give each one its own storage backend:
+
+```python
+agent_a = await create_skill_agent(spec, llm_config=llm_config, storage_backend=storage_a)
+agent_b = await create_skill_agent(spec, llm_config=llm_config, storage_backend=storage_b)
+```
+
+Scale by running more instances (processes or containers), not by sharing one.
+
+## Sandbox boundary
+
+Code execution runs through `LocalExecutor`, the executor built into the harness. It runs commands on the host inside an OS sandbox when one is available:
+
+| Platform | OS sandbox | What it restricts |
+|---|---|---|
+| macOS | Seatbelt | Writes only to explicit paths; can block network. Reads are not restricted. |
+| Linux | bubblewrap | Empty read-only root with system directories only; user and PID namespaces always; network namespace when the policy disables networking |
+| Windows | AppContainer | See [Sandbox runtime](/core-concepts/sandbox-runtime) |
+
+The `sandbox_mode` field of the code-execution session config (`SessionConfig`) takes one of three values:
+
+- `auto` (default): use the OS sandbox when the platform tool is present. Inside a container, the container is the sandbox and no OS sandbox is added. If the tool is missing, commands run without an OS sandbox and a warning is logged.
+- `enable`: the same, except that a missing tool raises an error instead of falling back.
+- `disable`: no OS sandbox.
+
+Hosted multi-sandbox pools (Docker, Docker with gVisor, Fly.io) are provided by the control plane, not by this library.
+
+## Built-in guardrails and their limits
+
+- **Completion claims.** When the agent claims tests passed or a build succeeded, the completion check does not accept that claim without a matching command the agent actually ran in the same session. The agent's own statement is not evidence. The record shows that an action happened, not that its result is correct.
+- **Human-only approvals.** Writes to persona and rule files such as `AGENTS.md`, `CLAUDE.md` and `SOUL.md`, and writes to git hooks and config, need a person's approval. YOLO mode does not skip them.
+- **Untrusted workspaces.** A folder whose trust is unknown or restricted does not get its repo-declared skills scanned, its workspace MCP servers started, or its formatters run.
+
+## Next steps
+
+- [Product architecture](/getting-started/product-architecture): how the harness and the product layer fit together.
+- [Sandbox runtime](/core-concepts/sandbox-runtime) and [Security architecture](/core-concepts/security-architecture): the full boundaries.
+- [Layered verification playbook](/guides/layered-verification-playbook): how to test agent work in layers.
+- [Local deployment](/getting-started/local-deployment): run the open-source WebUI and server (the product layer).

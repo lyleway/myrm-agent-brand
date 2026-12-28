@@ -27,6 +27,7 @@
                 "pages": [
                   "docs/getting-started/introduction",
                   "docs/getting-started/product-architecture",
+                  "docs/getting-started/harness-library",
                   "docs/getting-started/quickstart",
                   "docs/getting-started/builtin-skills",
                   "docs/getting-started/saas-cloud",
@@ -239,6 +240,7 @@
                 "pages": [
                   "docs/zh/getting-started/introduction",
                   "docs/zh/getting-started/product-architecture",
+                  "docs/zh/getting-started/harness-library",
                   "docs/zh/getting-started/quickstart",
                   "docs/zh/getting-started/builtin-skills",
                   "docs/zh/getting-started/saas-cloud",

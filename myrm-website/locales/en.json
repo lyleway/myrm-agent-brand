@@ -448,7 +448,7 @@
             "title": "See it, approve it, undo it",
             "badge": "Reversible",
             "pain": "A yes/no prompt that does not show the change: one wrong approval and you rebuild from scratch.",
-            "myrmMoat": "The first version of a multi-step plan is shown before anything runs, file edits stream an incremental diff, and a shadow Git snapshot is taken before the action, isolated from your own repository, with a one-click undo on the approval card. Allow, ask and deny are decided by code, not by a model.",
+            "myrmMoat": "The first version of a multi-step plan is shown before anything runs, file edits stream an incremental diff, and a shadow Git snapshot is taken before the action, isolated from your own repository, with a one-click undo on the approval card. Allow, ask and deny are decided by code, not by a model. When the agent claims tests passed or a build succeeded, the completion check will not accept that claim without a matching command it actually ran in this session; its own statement is not evidence.",
             "userBenefit": "See what will change before you approve, and undo it if you were wrong. High-risk actions are gated by deterministic code, not by the model's mood."
           },
           "security": {
@@ -537,7 +537,7 @@
           "feature": "Sandbox · Risky work stays isolated",
           "hermes": "Docker iron-proxy (CLI · MITM CA · bearer-only)",
           "openclaw": "Docker / Podman / SSH / OpenShell / Crabbox sandbox backends · off by default",
-          "myrmAgent": "Native OS-level sandbox on all platforms (macOS Seatbelt / Linux bubblewrap / Windows AppContainer) — no Docker required for process-level isolation. Built-in SandboxMountSecurityGate 8-layer validation completely shuts down path traversal, symlink escapes, and device injection. Cloud: HMAC virtual keys + LLM Relay — real API keys never enter the sandbox (no MITM CA attack surface). Cloud/Sandbox Loopback Guard blocks localhost MCP before save. Serverless hibernate and wake-on-demand. Built-in trash soft-delete. · **Local Telemetry Egress Isolation**: Enforces physical outbound telemetry blocking in local standalone and sandbox modes, preventing code or prompt leakage to external clouds."
+          "myrmAgent": "Native OS-level sandbox on macOS (Seatbelt), Linux (bubblewrap) and Windows (AppContainer), on by default wherever the platform tool is present, with no Docker required for process-level isolation. Where the tool is missing, execution runs unsandboxed with a warning; a deployment that requires the sandbox gets an error instead of a silent fallback. Mount validation (SandboxMountSecurityGate, seven fail-closed checks) rejects path traversal, symlink escapes and blocked device paths. Cloud sandboxes hold only virtual keys, and real provider keys stay on the control plane behind an LLM relay. Loopback Guard: cloud sandboxes refuse local-only MCP servers. Sandboxes can be put to sleep and woken. Deleted memories go to a trash you can restore from. · **Local trace lock**: with `MYRM_LOCAL_TRACE_ONLY` set, remote trace export is refused and traces stay in local storage."
         },
         "subAgent": {
           "feature": "Multi-agent · multi-mode orchestration · adversarial verification",

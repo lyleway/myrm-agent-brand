@@ -1,0 +1,135 @@
+---
+title: Harness 框架库
+description: 把开源的 Agent Harness（myrm_agent_harness）嵌入你自己的 Python 服务：最小智能体、运行时规格、按用户隔离与沙箱边界。
+---
+
+# Harness 框架库
+
+Harness 是 WebUI 与服务端底下的 MIT 开源 Agent 运行时，包括智能体循环、工具、技能、MCP、记忆、子智能体、审批与代码沙箱。你可以把它嵌入自己的 Python 服务，而不必采用我们的 WebUI。
+
+如果你要的是现成的应用，请使用[产品层](/zh/getting-started/quickstart)；如果你要的是运行时，并打算自己做产品外壳，就用本篇这一层。
+
+> Harness 是框架层，没有用户身份、多租户管理和 Web 界面，这些由你的服务负责。
+
+## 安装
+
+需要 Python 3.13 或更高版本。在开源仓库（[lyleway/myrm-agent](https://github.com/lyleway/myrm-agent)）的检出目录中执行：
+
+```bash
+uv pip install ./myrm-agent-harness
+```
+
+可选能力分组声明在 `myrm-agent-harness/pyproject.toml` 中，例如浏览器、检索、网页抓取与文件解析：
+
+```bash
+uv pip install "./myrm-agent-harness[browser,retrieval,web,file-parsers]"
+```
+
+打 `harness-v*` 标签的版本由仓库的发布工作流构建。版本号以 `pyproject.toml` 中的 `version` 字段为准。Harness 仍是预发布版。PyPI 上的版本同样是预发布版，因此 `pip` 需要加 `--pre` 参数；仓库可能领先于 PyPI，从检出目录安装是更可靠的方式。
+
+## 快速开始
+
+```python
+import asyncio
+
+from myrm_agent_harness.api import AgentRuntimeSpec, LLMConfig, create_skill_agent
+
+
+async def main() -> None:
+    spec = AgentRuntimeSpec(agent_id=None, name="assistant", system_prompt="You are a helpful assistant.")
+    agent = await create_skill_agent(
+        spec,
+        llm_config=LLMConfig(model="gpt-4", api_key="sk-..."),
+    )
+    async for event in agent.run("Hello, how are you?"):
+        print(event)
+
+
+asyncio.run(main())
+```
+
+若既不传 `llm_config` 也不传 `llm` 实例，`create_skill_agent` 会抛出 `ValueError`。
+
+## 从环境变量配置模型
+
+`LLMConfig.from_env()` 是由你显式调用的辅助方法，读取以下变量：
+
+- `MYRM_MODEL_NAME`（必填）
+- `MYRM_API_KEY`（必填）
+- 可选的 `MYRM_MAX_CONTEXT_TOKENS`、`MYRM_TEMPERATURE` 与 `MYRM_REASONING_EFFORT`
+- 出站代理来自 `MYRM_EGRESS_PROXY`、`MYRM_LLM_PROXY` 或 `ALL_PROXY`
+
+```python
+llm_config = LLMConfig.from_env()
+agent = await create_skill_agent(spec, llm_config=llm_config)
+```
+
+## 运行时规格
+
+`AgentRuntimeSpec` 描述一个智能体。`agent_id`（可以为 `None`）、`name` 与 `system_prompt` 必须始终传入。最常用的可选字段如下：
+
+| 字段 | 用途 |
+|---|---|
+| `allowed_tools`、`tool_groups` | 限制智能体可以调用的工具 |
+| `skill_ids`、`skill_configs` | 启用技能，并为每个技能提供其配置 |
+| `mcp_servers` | 挂载 MCP 服务 |
+| `workspace_binding` | 把智能体绑定到一个工作区目录 |
+| `max_iterations` | 每次运行的循环迭代上限（默认 50） |
+| `security_config` | 单个智能体的安全策略 |
+
+## 基础设施参数
+
+`create_skill_agent` 通过关键字参数接收基础设施，主要包括 `storage_backend`、`memory_manager`、`executor`、`tools`、`middlewares`、`fallback_llm` / `fallback_llms`、`event_log_backend` 与 `checkpointer`。不传则使用内置默认实现；传入你自己的实现即可替换其中任意一项。
+
+## 每个用户一个智能体实例
+
+一个 Harness 智能体只服务一个用户。让同一个实例服务两个用户，会把他们的记忆、会话与文件混在一起：
+
+```python
+# 错误：一个实例服务两个用户
+agent = await create_skill_agent(spec, llm_config=llm_config)
+async for event in agent.run(user_a_message):
+    ...
+async for event in agent.run(user_b_message):
+    ...
+```
+
+应当为每个用户各创建一个实例，并为每个实例配置各自的存储后端：
+
+```python
+agent_a = await create_skill_agent(spec, llm_config=llm_config, storage_backend=storage_a)
+agent_b = await create_skill_agent(spec, llm_config=llm_config, storage_backend=storage_b)
+```
+
+扩容靠增加实例（进程或容器），而不是让一个实例共享给多个用户。
+
+## 沙箱边界
+
+代码执行通过 `LocalExecutor` 完成，这是 Harness 内置的执行器。平台工具可用时，命令在宿主机上、OS 沙箱之内运行：
+
+| 平台 | OS 沙箱 | 限制范围 |
+|---|---|---|
+| macOS | Seatbelt | 写入仅允许明确指定的路径；可阻断网络。读取不作限制。 |
+| Linux | bubblewrap | 只读的空根目录，仅挂载系统目录；始终隔离用户与 PID 命名空间；策略禁网时再加网络命名空间 |
+| Windows | AppContainer | 参见[沙箱运行时](/zh/core-concepts/sandbox-runtime) |
+
+代码执行会话配置（`SessionConfig`）中的 `sandbox_mode` 字段取以下三个值之一：
+
+- `auto`（默认）：平台工具存在时使用 OS 沙箱。在容器内，容器本身就是沙箱，不再额外套一层 OS 沙箱。若工具缺失，命令会无沙箱运行，并记录告警。
+- `enable`：与 `auto` 相同，但工具缺失时直接报错，不降级。
+- `disable`：不使用 OS 沙箱。
+
+托管的多沙箱池（Docker、Docker 加 gVisor、Fly.io）由控制平面提供，不属于本库的范围。
+
+## 内置护栏及其边界
+
+- **完成声明。** 智能体声称测试通过或构建成功时，完成校验不会在缺少它同一会话中真实运行过的对应命令时接受该声明；智能体自己的陈述不构成证据。这份记录只能证明动作发生过，不能证明结果正确。
+- **仅限人工的审批。** 写入 `AGENTS.md`、`CLAUDE.md`、`SOUL.md` 等人设与规则文件，以及写入 git 钩子与配置，需要人工批准。YOLO 模式不会跳过这些审批。
+- **未信任的工作区。** 信任状态未知或受限的文件夹，不会扫描其仓库声明的技能，不会启动其工作区内的 MCP 服务，也不会执行其格式化器。
+
+## 下一步
+
+- [产品架构](/zh/getting-started/product-architecture)：Harness 与产品层如何配合。
+- [沙箱运行时](/zh/core-concepts/sandbox-runtime)与[安全架构](/zh/core-concepts/security-architecture)：完整边界。
+- [分层验证手册](/zh/guides/layered-verification-playbook)：如何分层测试智能体的工作。
+- [本地部署](/zh/getting-started/local-deployment)：运行开源的 WebUI 与服务端（产品层）。
