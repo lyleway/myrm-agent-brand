@@ -126,7 +126,7 @@ The mail server's certificate is verified like any other connection: it must com
 **Your Own Mailbox & System Commands**:
 
 - **Your mailbox, your sender address**: The channel reads and sends through the IMAP and SMTP account you configure, so the sender address, its domain and its SPF/DKIM setup are those of your mail provider. Myrm does not issue per-agent addresses, aliases or sending domains; you can connect any mailbox, including one you created just for the agent.
-- **Zero-Token System Commands**: `/quota` and `/status` are answered from the local database without a model call.
+- **Zero-Token System Commands**: `/quota` and `/status` are answered from the local database without a model call. In groups, `/status`, `/quota` and `/help` stay available to a paired member who has used up the daily quota.
 
 **Reply-Loop Defense & Draft Review**:
 
