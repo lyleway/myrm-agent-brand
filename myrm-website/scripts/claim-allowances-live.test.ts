@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { PERCENT_CLAIM_ALLOWANCES, findRawPercentClaims } from './unmeasured-percent-claims';
 import { PERFORMANCE_CLAIM_ALLOWANCES, findRawPerformanceClaims } from './unmeasured-performance-claims';
 import { UNNAMED_COMPETITOR_ALLOWANCES, findRawUnnamedCompetitorClaims } from './unnamed-competitor-claims';
+import { resolveMonorepoRoot } from './monorepo-root';
 
 /**
  * An allowance excuses one figure or sentence in shipped copy. Once the sentence is reworded or removed, a leftover
@@ -18,7 +19,7 @@ import { UNNAMED_COMPETITOR_ALLOWANCES, findRawUnnamedCompetitorClaims } from '.
 const BRAND_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const DOCS_DIR = join(BRAND_ROOT, 'myrm-docs', 'docs');
 const SITE_LOCALES_DIR = join(BRAND_ROOT, 'myrm-website', 'locales');
-const APP_LOCALES_DIR = join(BRAND_ROOT, '..', 'myrm-agent', 'myrm-agent-frontend', 'locales');
+const APP_LOCALES_DIR = join(resolveMonorepoRoot(BRAND_ROOT), 'myrm-agent', 'myrm-agent-frontend', 'locales');
 
 type ClaimSpan = { readonly start: number; readonly end: number };
 

@@ -25,8 +25,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { appendCopyViolations } from './copy-gates';
 import { COUNT_CLAIMS } from './marketing-claim-registry';
+import { resolveMonorepoRoot } from './monorepo-root';
 
-const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
+const BRAND_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
 /** 轮播磁贴的 stat 不得是百分比：百分数读起来就是实测结论，磁贴只放计数、规格或机制短语。 */
 const STAT_PERCENT = /^\s*\d+(?:\.\d+)?\s?[%％]\+?\s*$/;
@@ -41,11 +42,19 @@ interface ClaimRoots {
   ossLocalesDir: string;
 }
 
-/** 三处目录都按 monorepo 布局从根推出：默认是本仓所在的根，命令行参数把整套布局指向别处。 */
-function claimRootsFrom(repoRoot: string = REPO_ROOT): ClaimRoots {
+/** 默认用当前检出自身的官网目录并自动定位并列 `myrm-agent/`（支持单仓兄弟 worktree）；显式传入根路径时按完整 monorepo 布局解析。 */
+function claimRootsFrom(explicitRepoRoot?: string): ClaimRoots {
+  if (explicitRepoRoot !== undefined) {
+    return {
+      repoRoot: explicitRepoRoot,
+      websiteRoot: join(explicitRepoRoot, 'myrm-agent-brand', 'myrm-website'),
+      ossLocalesDir: join(explicitRepoRoot, 'myrm-agent', 'myrm-agent-frontend', 'locales'),
+    };
+  }
+  const repoRoot = resolveMonorepoRoot(BRAND_ROOT);
   return {
     repoRoot,
-    websiteRoot: join(repoRoot, 'myrm-agent-brand', 'myrm-website'),
+    websiteRoot: join(BRAND_ROOT, 'myrm-website'),
     ossLocalesDir: join(repoRoot, 'myrm-agent', 'myrm-agent-frontend', 'locales'),
   };
 }

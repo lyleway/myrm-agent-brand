@@ -16,8 +16,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CLOUD_PLAN_KEYS } from '../src/components/marketing/cloud/cloud-marketing-keys';
 import { LOCALES, ROOT, getAt, loadCloud } from './locale-files';
+import { resolveMonorepoRoot } from './monorepo-root';
 
-const CP_BILLING_ROOT = join(ROOT, '../../myrm-control-plane/src/myrm_control_plane/billing');
+const BRAND_ROOT = join(ROOT, '..');
+const CP_BILLING_ROOT = join(
+  resolveMonorepoRoot(BRAND_ROOT, 'myrm-control-plane'),
+  'myrm-control-plane',
+  'src',
+  'myrm_control_plane',
+  'billing',
+);
 const CP_BILLING_CONTRACT_PATH = join(import.meta.dir, 'cp-billing-contract.json');
 const CP_CATALOG_PATH = join(CP_BILLING_ROOT, 'catalog.py');
 const CP_PLANS_PATH = join(CP_BILLING_ROOT, 'plans.py');

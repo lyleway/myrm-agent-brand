@@ -212,8 +212,8 @@ describe('COUNT_CLAIMS registry', () => {
   });
 });
 
-// 代码锚点与真实页面只能在 myrm-agent/ 与本仓库并列时核对；没有并列的 myrm-agent/ 时整体跳过。
-const monorepo = existsSync(join(import.meta.dir, '..', '..', '..', 'myrm-agent'));
+// 代码锚点与真实页面只能在可定位并列 myrm-agent/ 时核对（含单仓兄弟 worktree 追溯）；缺席时整体跳过。
+const monorepo = existsSync(join(claimRootsFrom().repoRoot, 'myrm-agent'));
 
 describe.skipIf(!monorepo)('documented numbers against the product code', () => {
   test('every registered number in every page and in the website copy matches the code', () => {

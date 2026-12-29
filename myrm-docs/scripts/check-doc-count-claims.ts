@@ -25,8 +25,9 @@ import type { CountClaim, PageSentence } from './doc-count-claim-types';
 import { COUNT_CLAIMS } from './doc-count-claim-registry';
 import { countCode, globalCopy } from './doc-count-counters';
 import { parseCount } from './doc-count-numerals';
+import { resolveMonorepoRoot } from '../../myrm-website/scripts/monorepo-root';
 
-const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
+const BRAND_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
 /** 守门读取的三处目录。 */
 export interface ClaimRoots {
@@ -38,9 +39,16 @@ export interface ClaimRoots {
   localesDir: string;
 }
 
-export function claimRootsFrom(repoRoot: string = REPO_ROOT): ClaimRoots {
-  const brand = join(repoRoot, 'myrm-agent-brand');
-  return { repoRoot, docsDir: join(brand, 'myrm-docs', 'docs'), localesDir: join(brand, 'myrm-website', 'locales') };
+export function claimRootsFrom(explicitRepoRoot?: string): ClaimRoots {
+  if (explicitRepoRoot !== undefined) {
+    const brand = join(explicitRepoRoot, 'myrm-agent-brand');
+    return { repoRoot: explicitRepoRoot, docsDir: join(brand, 'myrm-docs', 'docs'), localesDir: join(brand, 'myrm-website', 'locales') };
+  }
+  return {
+    repoRoot: resolveMonorepoRoot(BRAND_ROOT),
+    docsDir: join(BRAND_ROOT, 'myrm-docs', 'docs'),
+    localesDir: join(BRAND_ROOT, 'myrm-website', 'locales'),
+  };
 }
 
 const LOCALES = ['en', 'zh'] as const;
@@ -118,7 +126,7 @@ export function collectCountClaimViolations(
 function main(): void {
   const roots = claimRootsFrom(process.argv[2]);
   if (!existsSync(join(roots.repoRoot, 'myrm-agent'))) {
-    console.error('[error] 未找到 myrm-agent/：本校验需要 myrm-agent/ 与 myrm-agent-brand/ 并列的布局');
+    console.error('[error] 未找到 myrm-agent/：本校验需要并列的 myrm-agent/（或在单仓 worktree 下可追溯到 monorepo，或设置 MYRM_MONOREPO_ROOT）');
     process.exit(2);
   }
   const errors = collectCountClaimViolations(COUNT_CLAIMS, roots);

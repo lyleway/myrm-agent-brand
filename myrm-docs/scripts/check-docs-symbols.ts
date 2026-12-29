@@ -31,10 +31,12 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { EXTERNAL_SYMBOLS } from './external-symbols';
+import { resolveMonorepoRoot } from '../../myrm-website/scripts/monorepo-root';
 
-const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
-const DOCS_DIR = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-docs', 'docs');
-const WEBSITE_LOCALES = join(REPO_ROOT, 'myrm-agent-brand', 'myrm-website', 'locales');
+const BRAND_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
+export const REPO_ROOT = resolveMonorepoRoot(BRAND_ROOT);
+const DOCS_DIR = join(BRAND_ROOT, 'myrm-docs', 'docs');
+const WEBSITE_LOCALES = join(BRAND_ROOT, 'myrm-website', 'locales');
 const CORPUS_ROOT = 'myrm-agent';
 const ANCHOR_ROOTS = [
   'myrm-agent/myrm-agent-server/app',
@@ -179,7 +181,7 @@ function scanCode(): CodeCorpus {
 function collectCopy(): Array<{ label: string; text: string }> {
   const copy: Array<{ label: string; text: string }> = [];
   const add = (file: string): void => {
-    copy.push({ label: relative(REPO_ROOT, file), text: readFileSync(file, 'utf8') });
+    copy.push({ label: join('myrm-agent-brand', relative(BRAND_ROOT, file)), text: readFileSync(file, 'utf8') });
   };
   for (const name of readdirSync(WEBSITE_LOCALES)) {
     if (/^[a-z]{2}\.json$/.test(name)) add(join(WEBSITE_LOCALES, name));
@@ -243,7 +245,7 @@ export function collectSymbolViolations(): SymbolReport {
 
 function main(): void {
   if (!existsSync(join(REPO_ROOT, 'myrm-agent'))) {
-    console.error('[error] 未找到 myrm-agent/：本校验需要 myrm-agent/ 与 myrm-agent-brand/ 并列的布局');
+    console.error('[error] 未找到 myrm-agent/：本校验需要并列的 myrm-agent/（或在单仓 worktree 下可追溯到 monorepo，或设置 MYRM_MONOREPO_ROOT）');
     process.exit(2);
   }
   const report = collectSymbolViolations();

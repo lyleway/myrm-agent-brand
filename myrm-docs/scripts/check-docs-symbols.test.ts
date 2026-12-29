@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  REPO_ROOT,
   collectSymbolViolations,
   extractAnchors,
   extractIdentifiers,
@@ -182,8 +183,8 @@ describe('EXTERNAL_SYMBOLS', () => {
   });
 });
 
-// 官网文案与文档页的真实锚点只能在 myrm-agent/ 与本仓库并列时对照代码；没有并列的 myrm-agent/ 时整体跳过。
-const monorepo = existsSync(join(import.meta.dir, '..', '..', '..', 'myrm-agent'));
+// 官网文案与文档页的真实锚点只能在可定位并列 myrm-agent/ 时核对（含单仓兄弟 worktree 追溯）；缺席时整体跳过。
+const monorepo = existsSync(join(REPO_ROOT, 'myrm-agent'));
 
 describe.skipIf(!monorepo)('docs and website copy against the product code', () => {
   test('every identifier and code anchor resolves', () => {

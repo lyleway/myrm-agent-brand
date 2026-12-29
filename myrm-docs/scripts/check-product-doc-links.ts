@@ -22,8 +22,10 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 import { pageIds } from './check-docs-links';
+import { resolveMonorepoRoot } from '../../myrm-website/scripts/monorepo-root';
 
-const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
+const BRAND_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
+const REPO_ROOT = resolveMonorepoRoot(BRAND_ROOT);
 export const FRONTEND_SRC = join(REPO_ROOT, 'myrm-agent', 'myrm-agent-frontend', 'src');
 
 const CALLEE = 'getDocsUrl';
@@ -99,7 +101,7 @@ export function collectProductDocLinkViolations(srcDir: string, ids: ReadonlySet
 
 function main(): void {
   if (!existsSync(FRONTEND_SRC)) {
-    console.error('[error] 未找到 myrm-agent/myrm-agent-frontend/src：本校验需要 myrm-agent/ 与 myrm-agent-brand/ 并列的布局');
+    console.error('[error] 未找到 myrm-agent/myrm-agent-frontend/src：本校验需要并列的 myrm-agent/（或在单仓 worktree 下可追溯到 monorepo，或设置 MYRM_MONOREPO_ROOT）');
     process.exit(2);
   }
   const report = collectProductDocLinkViolations(FRONTEND_SRC, pageIds());
