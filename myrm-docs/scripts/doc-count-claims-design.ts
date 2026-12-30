@@ -8,7 +8,7 @@
  * - DESIGN_CLAIMS: 设计与工件类数量宣称：工件类型、设计系统模板、信息图的布局 / 风格 / 组合
  *
  * [POS]
- * 数量型宣称注册表的设计分册（由 doc-count-claim-registry.ts 汇总）：这些数字写在设计工作流页、智能体模板页、竞品对比页与官网文案里。
+ * 数量型宣称注册表的设计分册（由 doc-count-claim-registry.ts 汇总）：这些数字写在设计工作流页、智能体模板页与竞品对比页里；官网只剩工件类型数。
  */
 import { FRONTEND, SKILLS } from './doc-count-anchors';
 import type { CountClaim } from './doc-count-claim-types';
@@ -45,7 +45,7 @@ export const DESIGN_CLAIMS: readonly CountClaim[] = [
     ],
   },
   {
-    // 官网写「N 种工件内联渲染」：全部类型减去渲染器里 `cannotPreview` 列出的类型（现为 binary）。
+    // 官网写「N 种工件预览」：全部类型减去渲染器里 `cannotPreview` 列出的类型（现为 binary）。
     // 后一项取渲染器里那个数组的成员数（向后断言，数到 `[` 与 `]` 之间的引号串），不按名字硬排除。
     id: 'inlineArtifactTypes',
     expect: 17,
@@ -61,8 +61,8 @@ export const DESIGN_CLAIMS: readonly CountClaim[] = [
     sentences: [
       {
         site: true,
-        en: [/(\d+) artifact types previewed inline/, /(\d+) artifact types render inline/, /"(\d+) artifact types inline"/],
-        zh: [/(\d+)种工件预览/, /(\d+) 种工件内联渲染，主题自动适配/, /"(\d+) 种工件内联渲染"/],
+        en: [/(\d+) artifact types previewed inline/],
+        zh: [/(\d+)种工件预览/],
       },
     ],
   },
@@ -99,11 +99,6 @@ export const DESIGN_CLAIMS: readonly CountClaim[] = [
         en: [/popular-web-designs \((\d+) brand design systems as CSS tokens\)/],
         zh: [/popular-web-designs（(\d+) 套品牌设计系统，以 CSS token 落地）/],
       },
-      {
-        site: true,
-        en: [/"(\d+) design systems \+ \d+ infographic combinations/, /"(\d+) real brand design systems/, /Mermaid \+ (\d+) design systems/],
-        zh: [/"(\d+) 套设计系统 \+ \d+ 种信息图/, /内置 (\d+) 套真实品牌设计系统/, /Mermaid \+ (\d+) 设计系统/],
-      },
     ],
   },
   {
@@ -116,7 +111,6 @@ export const DESIGN_CLAIMS: readonly CountClaim[] = [
         en: [/Choose from (\d+) layouts ×/, /combines (\d+) layouts with/],
         zh: [/(\d+) 种布局 × \d+ 种风格/, /把 (\d+) 种布局与/],
       },
-      { site: true, en: [/(\d+)×\d+=\d+ infographic combinations/], zh: [/(\d+)×\d+=\d+ 种信息图组合/] },
     ],
   },
   {
@@ -129,7 +123,6 @@ export const DESIGN_CLAIMS: readonly CountClaim[] = [
         en: [/layouts × (\d+) styles/, /layouts with (\d+) visual styles/],
         zh: [/× (\d+) 种风格/, /与 (\d+) 种视觉风格/],
       },
-      { site: true, en: [/\d+×(\d+)=\d+ infographic combinations/], zh: [/\d+×(\d+)=\d+ 种信息图组合/] },
     ],
   },
   {
@@ -142,11 +135,6 @@ export const DESIGN_CLAIMS: readonly CountClaim[] = [
         page: 'guides/design-and-creative.mdx',
         en: [/, (\d+) infographic combinations,/, /styles = (\d+) combinations/, /^## (\d+) infographic combinations$/m],
         zh: [/、(\d+) 种信息图组合、/, /风格 = (\d+) 种组合/, /^## (\d+) 种信息图组合$/m],
-      },
-      {
-        site: true,
-        en: [/\+ (\d+) infographic combinations, rendered/, /×\d+=(\d+) infographic combinations/, /design systems \+ (\d+) infographics"/],
-        zh: [/\+ (\d+) 种信息图，结果直接/, /×\d+=(\d+) 种信息图组合/, /设计系统 \+ (\d+) 信息图"/],
       },
     ],
   },

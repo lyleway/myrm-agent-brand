@@ -247,18 +247,8 @@ const PLATFORM_CLAIMS: readonly CountClaim[] = [
       {
         // 官网标题常把数字拼写出来（Seven、七类），捕获组读得懂数词。
         site: true,
-        en: [
-          /Memory · (\d+) types,/,
-          /"(\w+) memory types, personal knowledge base/,
-          /"(\w+) memory types & preference radar/,
-          /"(\w+) memory types retain your context/,
-        ],
-        zh: [
-          /记忆系统 · (\d+) 种类型/,
-          /"([一二三四五六七八九十]+)种记忆 \+ 个人知识库/,
-          /"([一二三四五六七八九十]+)类记忆与偏好雷达/,
-          /"([一二三四五六七八九十]+)类记忆跨会话/,
-        ],
+        en: [/Memory · (\d+) types,/, /"(\w+) memory types, personal knowledge base/],
+        zh: [/记忆系统 · (\d+) 种类型/, /"([一二三四五六七八九十]+)种记忆 \+ 个人知识库/],
       },
     ],
   },

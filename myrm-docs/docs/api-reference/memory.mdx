@@ -128,7 +128,7 @@ Semantic and episodic memories are archived for 7 days by default and can be res
 
 ## Memory Command Center
 
-Get the full memory system health and diagnostics snapshot for the Settings UI. Memory Labs is experimental and off by default (`MYRM_MEMORY_LABS` on the server, `NEXT_PUBLIC_MEMORY_LABS=1` for the WebUI). The `/memory/command-center*` routes are mounted only then, except `GET /memory/command-center/graph` and `GET /memory/command-center/evidence/playback`, which the default Journey graph tab and memory evidence drawer use and which are always mounted.
+Get the full memory system health and diagnostics snapshot for the Settings UI. Memory Labs is experimental and off by default (`MYRM_MEMORY_LABS` on the server, `VITE_MEMORY_LABS=1` for the WebUI). The `/memory/command-center*` routes are mounted only then, except `GET /memory/command-center/graph` and `GET /memory/command-center/evidence/playback`, which the default Journey graph tab and memory evidence drawer use and which are always mounted.
 
 ```bash
 GET /api/v1/memory/command-center?project_id=<optional>
