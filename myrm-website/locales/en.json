@@ -1545,565 +1545,85 @@
       "nextAria": "Next highlight",
       "gotoSlideAria": "Go to highlight {index}",
       "slides": {
-        "aiWorkstation": {
-          "label": "AI Workstation & Companion",
-          "title": "Your old phone is the first device · one capability set across three surfaces",
-          "desc": "**No hardware to buy, nothing to flash.** Your phone browser is an installable PWA (install guide + Web Push notifications) with four voice modes (pure voice I/O / server-side agent bridge / OpenAI Realtime / Gemini Live with native function calling) and **barge-in awareness** — you talk and it stops, carrying \"I hadn't finished that\" into the model so it continues naturally. The same phone is your **command deck**: dispatch tasks, watch progress, approve, emergency-stop, with no loss of host capability. Live meeting notes are finalized during the session and archived into the knowledge base; one-click web clipping lands in the knowledge base instead of the clipboard. Local WebUI, Tauri desktop and the cloud sandbox share one capability set and one data model, and both `myrm-agent` and `myrm-agent-harness` are MIT — fork and self-host any time.",
-          "stat": "$0",
-          "statLabel": "hardware spend · your old phone is device #1",
-          "tag1": "Old phone as device #1 · nothing to flash",
-          "tag2": "Barge-in voice · phone command deck",
-          "tag3": "Live meeting notes · clipping into the knowledge base"
-        },
         "agentSandbox": {
-          "label": "Sandbox & Live Peek",
-          "title": "Transparent & Controllable: Real-Time Peek with Click-to-Correct",
-          "desc": "Long-running tasks execute securely in isolated sandboxes—ending the anxiety of blackbox execution. The proprietary SandboxAgentLivePeekPanel delivers a real-time viewport stream via 300ms-throttled SSE, using far less network bandwidth than raw VNC while keeping pristine 1:1 image clarity. A structured DOM/ARIA element overlay lets you hover to inspect control semantics and click any button or field to inject natural-language corrections directly into the instruction prompt. When encountering CAPTCHAs or 2FA, an embedded VNC takeover viewport opens instantly while LangGraph interrupt physically halts agent actions to prevent cursor fighting. With strict per-chat SSE data isolation and desktop micro-peek hover previews, background runs never cross-talk into foreground viewports—giving non-technical users instant clarity and developers total command.",
-          "stat": "1:1",
-          "statLabel": "Lossless viewport · Real-time live peek",
-          "tag1": "300ms Throttled Live Peek",
-          "tag2": "Click-to-Correct Element Overlay",
-          "tag3": "Strict Multi-Chat Isolation"
-        },
-        "browserSidePanel": {
-          "label": "Browser Side Panel",
-          "title": "Your agent stays beside the page — no window switching",
-          "desc": "Open the Side Panel on any page: it automatically carries the page title/URL and any selected text, and shows messages, tool progress and approvals right there. Page data stays in your own agent, not a third-party cloud. Browse, edit docs or reply to email without opening another chat window or handing your logged-in sessions to an external plugin.",
-          "stat": "0",
-          "statLabel": "No window switching · page context attached",
-          "tag1": "Current page + selected text",
-          "tag2": "In-panel approvals, no blind consent",
-          "tag3": "Local server · keys never leave"
-        },
-        "memoryKnowsYou": {
-          "label": "Memory & wiki",
-          "title": "Seven memory types & preference radar that learn you over time",
-          "desc": "Seven memory types retain your context across sessions. Three-Domain Memory Mesh isolates User, Assistant, and Task domains with progressive abstraction to save context tokens while offering instant WebUI drill-down and seamless Hermes/OpenViking migration. Proprietary 5D Dynamic Preference Radar (weighted geometric mean retrieval) with ambient slider tuning for recency and depth, backed by explicit lock invariance and implicit adaptation. Built-in tool self-reflection & dynamic rule injection: Pronoun guard prevents false tool bans, Tail-First extraction isolates root exceptions from deep tracebacks, and deterministic ascending assembly keeps the KV-cache prefix stable. Incognito when you need privacy; enable Wiki + Memory together for unified recall in one tool call—long articles stay in Wiki, short facts stay in Memory. After answers, tap Memory N to view grounded citations. Type @wiki: to inject concepts. Per-agent wiki vaults in Settings keep documents isolated with a split-pane Markdown editor and unsaved draft protection. Wiki pages enforce frontmatter `type` contracts with one-click legacy repair. Settings Overview shows Karpathy cognitive map readiness and zero-LLM health badges. Bulk ingest streams live progress over SSE; External Sources pull Gmail and RSS on schedule without consuming AI credits. Every recall has wall-clock time guards failing open gracefully. A Brand Style board defines brand identity once for consistent copy, design, and documents.",
-          "stat": "7",
-          "statLabel": "memory types · 5D Dynamic Radar",
-          "tag1": "5D Preference Radar Tuning",
-          "tag2": "Split-Pane Markdown Editor",
-          "tag3": "Frontmatter type gate"
-        },
-        "memoryPoisonGuard": {
-          "label": "Memory safety",
-          "title": "Every memory write passes security & trust screening",
-          "desc": "Hidden instructions inside malicious webpages, documents or emails can't sneak into your long-term memory even if they fool the conversation; API keys, passwords and SMS codes are sanitized before persistence. Manual stores, batch writes, memory updates, user profile, rules, the MCP tool, agent auto-extraction and import recovery—all nine write paths share one guard, and a CI poisoning benchmark gate keeps it from regressing. Every memory also passes nine layers of trust verification—guesses and unconfirmed inferences never masquerade as facts, and stale, contested or unsupported facts are automatically down-weighted at recall so your answers stay grounded in what's actually true. Your memory belongs to you.",
-          "stat": "9",
-          "statLabel": "write paths",
-          "tag1": "Injection blocked at write",
-          "tag2": "Secrets never persisted",
-          "tag3": "CI poisoning gate"
+          "label": "Sandbox & live view",
+          "title": "Long tasks run in a sandbox, and the key screens stay visible",
+          "desc": "Long-running tasks can execute in an isolated sandbox. When the host supports it, Myrm uses a native OS sandbox (Seatbelt on macOS, bubblewrap on Linux); when it is unavailable, AUTO falls back and logs a warning. Watch the browser the agent is driving in the UI, and hover to see each element's semantic box. When a step needs a person, you can take over the browser. Code-execution sandboxes do not allow network access by default.",
+          "stat": "Auto",
+          "statLabel": "OS sandbox auto-detected · warns and falls back",
+          "tag1": "Seatbelt on macOS · bubblewrap on Linux",
+          "tag2": "Live browser view · hover element boxes",
+          "tag3": "Take over the browser when needed"
         },
         "memoryStorageResilience": {
           "label": "Memory safety",
-          "title": "Memory stays in your sandbox, and deletions can be undone",
-          "desc": "Memory is stored in the sandbox or local instance you own. Deleting a memory moves it to a trash you can restore from. Event-log state is written through a durable atomic writer that calls fsync, which guards against half-written files after a crash. Sandbox backups can sync to S3-compatible storage.",
+          "title": "Memory stays in your sandbox or instance, and deletions can be undone",
+          "desc": "Memory is stored in a sandbox or local instance you own. Deleted memories move to a trash you can restore from. The event log is written through a durable atomic writer that calls fsync, which lowers the risk of half-written files after a crash. Memory can also be backed up to S3-compatible storage or WebDAV.",
           "stat": "Local",
           "statLabel": "memory stays in the sandbox or instance you own",
           "tag1": "Deleted memories go to a restorable trash",
           "tag2": "Event log uses durable atomic writes (fsync)",
-          "tag3": "Sandbox backups sync to S3-compatible storage"
-        },
-        "desktopComputerUse": {
-          "label": "Silent Desktop Agent",
-          "title": "Working for you, never stealing your mouse",
-          "desc": "Weak models treat “*” as a fake key name? A standing rule plus runtime reject stops lone operator key presses—fewer calculator retries and burned tokens. Direct active Chrome extension bridge reuses live tab authentication without credentials or deadlocking on login pages; full-flow Task Flow E2E self-verification replays interactions to assert network payloads and DOM rendering, ending half-baked fixes; unattended run gates eliminate lunch-break interruption anxiety. Background automation without stealing focus. Semantic UI trees plus vision fallback—and guardrails for risky actions. SDC semantic capabilities packaged as standard DesktopMCPServer, enabling instant integration from Cursor and Claude Code out of the box. Canvas visual mode: auto-detects Google Docs, Figma, Sheets and switches to coordinate interaction with humanized Bézier mouse trajectories. Just 3 tools—snapshot, interact, vision—cover the whole desktop. Turn-end control is always released: whether finished, stopped, errored, or budget exhausted, the controlling indicator vanishes instantly. Python calls OS APIs directly—pip install and go, no compiling native daemons, zero path conflicts.",
-          "stat": "3",
-          "statLabel": "desktop tools · snapshot, interact, vision",
-          "tag1": "Zero-password session reuse",
-          "tag2": "E2E self-verification",
-          "tag3": "Unattended run gate"
-        },
-        "multiAgent": {
-          "label": "Multi-agent Fleet",
-          "title": "Bring your external agents into the team, with work that can be verified",
-          "desc": "Default to a single agent for speed; heavy tasks escalate into five orchestration modes: single, batch, parallel, council and alternatives. In local and desktop builds, external CLIs you already pay for — Claude Code, Codex and others — sign in through their own official command and work as team workers instead of being replaced, and each request they make still asks you first; cloud sandboxes do not spawn host CLIs. A dedicated verifier re-checks every subtask against the workspace diff, never the agent's own claim. Critical steps go through approval cards that replay safely and stay auditable. Per-task git worktrees plus a project-level turn lock keep parallel agents from trampling each other. Each agent can use its own model and budget, with a cost estimate before execution so the bill is never a surprise.",
-          "stat": "5 modes",
-          "statLabel": "orchestration · external CLIs join as workers",
-          "tag1": "Local/desktop CLI workers · Claude Code / Codex",
-          "tag2": "Independent verifier · diff over claims",
-          "tag3": "Worktree isolation + approval gate"
-        },
-        "asyncReview": {
-          "label": "Async review",
-          "title": "Comment on the deliverable, send back to fix",
-          "desc": "The agent delivers first, you comment line by line when free, submit and it returns for precise revision with version diffs. No waiting around, no re-explaining.",
-          "stat": "1~3",
-          "statLabel": "rounds to final",
-          "tag1": "Inline comments · version timeline",
-          "tag2": "Chat resend · kanban reject",
-          "tag3": "GUI clicks · Chinese & English"
-        },
-        "omniChannel": {
-          "label": "Channels & automation",
-          "title": "Same agent on chat, voice, and cron",
-          "desc": "Chat, cron, and messaging from one agent—auto-adapts reply style per channel (concise on mobile IM, detailed on desktop); send commands remotely via WeChat/Telegram/Slack and approve risky actions right in the chat, without exposing your PC to the internet; completed/failed/blocked tasks push to your phone instantly — never 'discover next morning that a task hung all night'; per-member daily quotas and paired roles, with unpaired guests downgraded to a restricted identity; silent long tasks post one in-place heartbeat instead of looking hung; quiet when nothing needs you. After your computer was off or the service restarted, cron-scheduled tasks replay their most recent missed slot; one-off tasks run if they are still inside the grace window and are marked completed otherwise; a run cut short mid-way leaves an error record.",
-          "stat": "26",
-          "statLabel": "channel adapters",
-          "tag1": "Feishu · DingTalk · WeCom",
-          "tag2": "IM remote control · approve in chat",
-          "tag3": "Done/fail/blocked 3-status push"
-        },
-        "tokenSmart": {
-          "label": "Token smart",
-          "title": "More work on the same API budget",
-          "desc": "Skip the extra step universal PTC wrappers add to every call: 8 core tools run native Direct FC locked in the Golden Prefix so the cache prefix stays stable; external skills and heavy MCPs load progressively via sandbox scripts, and the first turn carries only a token-budgeted skill catalog. Client-side image admission compresses images before they reach the model, and 2MB quantum offload buffers lock the prefix cache to keep visual token costs down. The staged context pipeline and zero-LLM compaction prevent multi-turn crashes; pruned tool output keeps an archive pointer, so exact details can be restored without re-running the command. Every call is audited truthfully. Pricing is tiered by each request's context length; a model with no listed price shows a cost-unknown label in the usage bar instead of looking free.",
-          "stat": "Stable prefix",
-          "statLabel": "core prefix byte-identical · cache resident",
-          "tag1": "Golden Prefix cache lock",
-          "tag2": "Direct FC, no wrapper hop",
-          "tag3": "Budgeted Turn-1 skill catalog"
-        },
-        "evalLab": {
-          "label": "Eval Lab & Memory A/B",
-          "title": "Memory's value, proven with numbers, not hype",
-          "desc": "Eval Lab turns 'is my agent getting better?' into measurable, reproducible scores. Run the built-in WorkBuddy Bench — four realistic tracks (Code, Web, Office, Security) with checksum-verified downloads and live progress — and watch the agent execute real tests with pass rates scored from actual results, never an LLM judging itself. The killer proof: one-click Memory A/B runs the same tasks twice, memory on vs off, and reports side-by-side pass rates, token cost, and exactly how many memory tool calls happened — a real number honest enough to admit single-turn tasks benefit less. International benchmarks plug straight in: OpenAI BrowseComp (1,266 real questions) joins the same Eval Lab, and every report records both the scored agent model and the judge model, keeping numbers audit-proof. Each case runs in an isolated sandbox destroyed after the run — no cross-case file races, no disk buildup. Layered Evaluation runs the same tasks across an ascending harness chain — bare model, core harness, plus skills, plus memory — and reports each layer's measured gain. Integrity is engineered in: the agent is barred from Hugging Face and other answer-key repos so no benchmark can be gamed, each benchmark declares its own tool-call and iteration budget so stuck tasks stop automatically with the reason marked, and every report shows blocked attempts and which limit stopped the run.",
-          "stat": "260",
-          "statLabel": "real benchmark tasks built in",
-          "tag1": "One-click Memory A/B — memory on vs off",
-          "tag2": "Scores from real tests, zero LLM judging · per-case isolated sandbox, destroyed after run",
-          "tag3": "Layered eval quantifies each harness layer's gain · contamination-proof runs with declared budgets"
-        },
-        "memoryDoctor": {
-          "label": "Memory Doctor",
-          "title": "Know when memory breaks — and when it gets slower",
-          "desc": "Part of Memory Labs (off by default). One click runs a real memory check-up: your agent actually writes and re-reads 20 scenarios across 10 memory categories, then scores recall quality and retrieval latency. Every result is archived, and the trend panel plots recall and P50/P95/P99 latency over time — so “the agent feels slower” becomes a curve you can see, and the exact memory category regressing shows up immediately.",
-          "stat": "Real I/O",
-          "statLabel": "real write-read scenarios per run",
-          "tag1": "Recall quality + latency trends in one panel",
-          "tag2": "Per-category pass rates pinpoint regressions",
-          "tag3": "Model-switch drift hints keep scores honest"
-        },
-        "memoryKeywordRecall": {
-          "label": "Keyword Recall",
-          "title": "Recall everything you store: keywords never silently forget",
-          "desc": "The keyword (BM25) channel persists in the same store as memories themselves — indexed incrementally on write, zero per-query rebuilds, zero silent ceilings. A BM25 channel that rebuilds its statistics from the stored corpus on every query has to cap that corpus and drops the overflow; Myrm's persistent sparse index has no such cap, so **you search everything you stored**. Full jieba CJK tokenization: ask in a fresh, context-free chat \"what's my cat's name?\" and the real model answers \"Xueqiu\" — names, project codenames, tastes and habits stay searchable. Deleting a memory cascades into the sparse index, so purged keywords never ghost back; channel failures degrade gracefully with a trace and never block the main retrieval path.",
-          "stat": "No silent cap",
-          "statLabel": "persistent sparse index · indexed on write · no retrieval ceiling",
-          "tag1": "Persistent sparse index · zero silent truncation",
-          "tag2": "CJK keyword recall across sessions",
-          "tag3": "Delete cascade mirror · no ghost revival"
-        },
-        "voiceBgDone": {
-          "label": "Voice task closure",
-          "title": "Hand it off by voice — the result lands in your chat",
-          "desc": "Dispatch a background task by voice (research, report, script) and carry on, or step away. When it finishes, the result is posted to the chat it came from. If a voice session is open in that chat at that moment, the agent also says that the task finished and names it — in all four voice modes (audio_only / agent_bridge / OpenAI Realtime / Gemini Live). If the agent is mid-sentence, the announcement waits in the speech queue and plays once it has finished speaking. A task that finishes while no voice session is open is not announced later; its result waits in the chat, where you can ask for details by voice or by typing. Tasks run as persistent Kanban tasks that you can cancel or steer from the Background Tasks panel.",
-          "stat": "4",
-          "statLabel": "voice modes announce a finished task",
-          "tag1": "Result posted to the originating chat",
-          "tag2": "Queued behind current speech",
-          "tag3": "Persistent Kanban task · cancel or steer from the panel"
-        },
-        "i18nLocalization": {
-          "label": "Chinese & English, one agent",
-          "title": "Every built-in agent speaks your language",
-          "desc": "All 26 built-in agents are fully localized in English and Simplified Chinese — names and job descriptions stay consistent across chat, kanban, memory, settings, and every dropdown, picker and @mention. No corner leaks raw English into a Chinese interface. It also covers the runtime messages the server writes — delivery-failure notices in the notification center and in-chat copy (budget pause, privacy and safety-gate block reports, execution phase labels) follow the conversation's language, so a Chinese-speaking user never gets a half-translated conversation. Industrial-grade i18n gates in CI auto-block untranslated leaks and translation drift, so localization quality never decays release after release.",
-          "stat": "26×2",
-          "statLabel": "built-in agents × languages",
-          "tag1": "Names + descriptions across the full UI",
-          "tag2": "CI gates block English leaks & drift",
-          "tag3": "Consistent on 30+ UI surfaces"
-        },
-        "humanReview": {
-          "label": "Review, one tap away",
-          "title": "Tasks waiting for your call? See them globally, reach them instantly",
-          "desc": "Tasks that need a human sign-off (background jobs, cron, long-running deliverables) land in a 'pending review' state instead of pretending to be done. The nav badge counts, at a glance, how many items are waiting for your decision (plus failed scheduled jobs) — no matter which project they belong to. Tap the notification and you're dropped straight into the board's in-review column; approve to complete and auto-advance dependents, or reject with a reason to send it back for rework. The count updates in real time — a complete number → action → result loop, so no human gate is ever missed.",
-          "stat": "2",
-          "statLabel": "paths to review (notify / filter)",
-          "tag1": "Global pending count · cross-project",
-          "tag2": "Tap notification to land in review",
-          "tag3": "Approve completes · reject sends back with reason"
-        },
-        "reasoningModel": {
-          "label": "Any model, stable answers",
-          "title": "Reasoning models included — answers survive, thinking stays out",
-          "desc": "DeepSeek-R1, Qwen-QwQ, OpenAI o-series, minimax M3 — models that put the final answer in reasoning_content instead of content are a silent trap: scripts, tool results, and UI end up empty or printing 'None'. Myrm extracts the user-visible answer through a model-agnostic layer that also strips `think` blocks and tolerates Anthropic block lists, so generated scripts, wiki articles, and structured results stay clean no matter which provider you plug in. It also parses structured JSON from raw model output — fenced code, prose-wrapped, even with stray control characters or trailing commas — through one self-repairing extraction layer shared by every skill, wiki, and memory pipeline, so nothing needs a manual retry. No per-model whitelist to wait for — new models just work.",
-          "stat": "0",
-          "statLabel": "model whitelists to maintain",
-          "tag1": "Auto-fallback from reasoning_content",
-          "tag2": "Robust JSON extraction (fences, prose, stray chars)",
-          "tag3": "Strips `think` blocks everywhere"
-        },
-        "browserRecording": {
-          "label": "Record & replay browser work",
-          "title": "Record a browser flow once — replay it as a reusable skill",
-          "desc": "Click through a workflow in the recorder panel and Myrm turns it into an executable skill your agent can replay anytime — no scripting required. Recording is semantic, not raw: selects record both value and human-readable labels, multi-selects stay complete, form fields are disambiguated by their real labels (aria-label, label[for], wrapping label, placeholder), input-method composition never fragments Chinese/Japanese text, SPA route changes and redirect chains are folded automatically, and hover/Enter-submit steps are deduplicated. The generated skill is readable, token-lean, and replayable across sessions — record once, automate forever.",
-          "stat": "Real capture",
-          "statLabel": "recording scenarios verified",
-          "tag1": "Select value + label recorded",
-          "tag2": "Field-name disambiguation",
-          "tag3": "IME-safe text capture"
-        },
-        "browserHealthOps": {
-          "label": "Browser health ops",
-          "title": "One click diagnoses the browser stack — and cleans up orphan processes",
-          "desc": "Run a full browser check-up right from Settings: engines, memory, disk, proxy and the extension relay are all probed for real and graded, with concrete fix suggestions for anything failing. Orphan Chromium/driver processes that survive crashes are detected machine-wide and cleaned up in one click behind a confirm gate — no more hunting PIDs in Activity Monitor. Your agent can also run a Core Web Vitals check on any page it visits — LCP, CLS and INP graded against Google's official thresholds, with the fix already suggested.",
-          "stat": "Real check",
-          "statLabel": "real diagnostic checks per run",
-          "tag1": "Real probes, not guesses",
-          "tag2": "One-click orphan cleanup behind a confirm gate",
-          "tag3": "Fix suggestion for every failing check"
-        },
-        "humanizedBrowsing": {
-          "label": "Browses like a person",
-          "title": "Scrolls, clicks and moves like a human — invisible to anti-bot systems",
-          "desc": "Every scroll is a real mouse-wheel input with human rhythm — acceleration, deceleration, natural pauses, tiny overshoots and corrections — never a tell-tale JavaScript one-shot jump. Clicks first wheel the target into view the human way, honest scroll feedback means the agent never claims a success it didn't achieve, and nested scroll containers and iframes are handled precisely.",
-          "stat": "3",
-          "statLabel": "humanization levels (FAST/DEFAULT/CAREFUL)",
-          "tag1": "Real wheel input, not JS jumps",
-          "tag2": "Natural rhythm on every page",
-          "tag3": "No silent failed clicks"
-        },
-        "skillGrowth": {
-          "label": "Installable skills, compounding",
-          "title": "Install a skill pack once — compound it every run",
-          "desc": "Skills are installable assets, not one-off prompts: install from the marketplace or adopt your own SKILL.md, compose several skills into one workflow, and keep the result in governed memory and shared context. Every evolution is regression-checked, before/after scored, approve-before-apply and one-click reversible; long sessions stay protected and the skill library stays lean.",
-          "stat": "1-click",
-          "statLabel": "install · compose · evolve · rollback",
-          "tag1": "Installable packs + composable workflows",
-          "tag2": "Memory + Shared Context carry context across runs",
-          "tag3": "Regression-safe evolution + one-click rollback"
-        },
-        "richRendering": {
-          "label": "Design & rich rendering",
-          "title": "54 design systems + 441 infographic combinations, rendered right in the chat",
-          "desc": "54 real brand design systems (Stripe, Linear, Vercel…), 21×21=441 infographic combinations, with image and interactive HTML output; an anti-AI-slop contract and 10-point self-audit before generation, plus dHash + Vision verification before delivery (optional DOM structure check). 4 Mermaid DSL kinds, plus HTML, SVG, images, video and documents — 17 artifact types render inline, theme-aware, click-to-edit.",
-          "stat": "4 DSL kinds",
-          "statLabel": "Mermaid + 54 design systems + 441 infographics",
-          "tag1": "Anti-AI-slop · 10-point audit",
-          "tag2": "dHash + Vision verification",
-          "tag3": "17 artifact types inline"
+          "tag3": "Back up to S3-compatible storage or WebDAV"
         },
         "evidenceDiscipline": {
-          "label": "Honesty, enforced",
-          "title": "Knows what it knows — and says so",
-          "desc": "AI assistants fail in predictable ways: a command exits cleanly so it claims the service is fixed; a file is edited so it claims the feature works; it can check something itself but asks you to repeat it instead. Myrm's default agent ships with evidence discipline built in: it separates what it directly observed from what it inferred or what you told it, never upgrades a failed check or an empty result into a successful verification, bounds negative claims to what it actually checked, and verifies on its own before ever asking you to repeat information. No verification theater, no UNKNOWN as an excuse — results you can trust without re-checking. The same discipline covers undo: undoing a skill change restores the whole batch, and when an undo cannot be applied it says why instead of quietly reporting success.",
-          "stat": "6",
-          "statLabel": "evidence states · claim-to-evidence contract",
-          "tag1": "Observed vs inferred vs user-reported — always distinguished",
-          "tag2": "Never calls a failed check a success",
-          "tag3": "Checks before it asks · bounded negative claims"
+          "label": "Completion needs evidence",
+          "title": "\"Done\" has to be backed by this run's tool calls",
+          "desc": "When the agent claims a task is finished, that claim is checked against the tool calls recorded in this run, and a self-report alone does not count as evidence. The boundary matters: evidence shows that an action happened, not that its result is correct, so you still review the outcome.",
+          "stat": "This run",
+          "statLabel": "completion claims must match this run's tool calls",
+          "tag1": "Completion checked against tool calls",
+          "tag2": "A self-report is not evidence",
+          "tag3": "Action happened ≠ result is correct"
         },
         "rewindUndo": {
-          "label": "Rewind & undo, survives refresh",
-          "title": "Rewind conversations and file changes — even after refresh",
-          "desc": "A restore point is taken by default before the first change of every turn, whichever way the files change: file tools, patches, commands or Python. There is no setting to find and no git repository to set up. After a wrong turn, delete the messages after it, or restore just the files that turn modified — tick individual files, not everything — and the agent is told what you restored, so it rereads them instead of writing the old content back. The confirmation lists what a file restore cannot undo: a database change, a network write, a cloud action. And it survives a page refresh: message IDs, snapshot ownership and sandbox paths are wired so your undo button keeps working after reload, in parallel chats, and on cloud sandboxes.",
-          "stat": "3",
-          "statLabel": "granularity levels: message · file · session",
-          "tag1": "Undo a message, revert files, or roll back a whole session",
-          "tag2": "File diffs + selective per-file restore with confirm",
-          "tag3": "On by default, no git needed · survives refresh"
+          "label": "Rewind file changes",
+          "title": "A file went wrong? Roll back only the files that changed",
+          "desc": "File-tool edits are captured automatically by a snapshot observer and stored in a separate shadow Git repository, so the project itself does not need to be a git repository. Restore by ticking individual files instead of rolling back everything. After a restore, the agent receives a notice listing the files it brought back. Rewind covers workspace files only: database changes, network writes and cloud actions are outside it.",
+          "stat": "Per file",
+          "statLabel": "tick the files to restore · no full rollback needed",
+          "tag1": "Edits snapshotted automatically",
+          "tag2": "Restore selected files only",
+          "tag3": "Agent is notified after a restore"
         },
-        "threeCeilingRead": {
-          "label": "Compiler-grade file reads",
-          "title": "Read any file without blowing up your context",
-          "desc": "Logs, CSVs, minified JS — reading oversized or over-wide files like these can instantly eat your whole context window and token budget, sometimes handing back half a line of broken syntax. Myrm gates reads with three smart guardrails: a character budget, a line-count cap, and a per-line length cap. Anything beyond the limit is cut at a complete line boundary — never splitting a line of code — and you get a precise continuation offset, so reading on doesn't require guessing. Crucially, truncation happens at the display layer: the file on disk is left untouched, so post-read edit-integrity checks stay accurate. No faking the checks with edited content.",
-          "stat": "3",
-          "statLabel": "read guardrails · consistent across preview/stream/all/vault",
-          "tag1": "Auto-guard oversized files · no token-bill blowouts",
-          "tag2": "Truncate at full line boundaries · never split syntax",
-          "tag3": "Precomputed resume offset · display-only, disk untouched"
-        },
-        "filePreview": {
-          "label": "In-app file preview",
-          "title": "Open any file without leaving the workspace",
-          "desc": "Click a PDF, image, video or audio file in the workspace browser and it renders in-app — no garbled text, no download first. The backend decides text vs binary (zero-IO extension detection), text is capped to keep the page snappy, and binary streams fully over HTTP Range. Downloads stay safe too: header injection is blocked and non-ASCII filenames encode via RFC 5987.",
-          "stat": "10 types",
-          "statLabel": "artifact preview types · workspace and chat",
-          "tag1": "PDF · image · video · audio in-app",
-          "tag2": "Backend text/binary authority, never garbled",
-          "tag3": "Streaming + Range · safe download headers"
-        },
-        "pdfSmartReading": {
-          "label": "Reads scans — and says how much it actually read",
-          "title": "Mixed PDFs stop losing pages silently",
-          "desc": "A typeset contract body with scanned signature pages is the easiest document to get wrong: a whole-document text check calls it \"has text\", serves only the typed pages, and the scans vanish while you believe it read everything. Myrm judges text presence per page, OCRs the scanned ones, names the pages it could not read, and warns separately about pages the delivery ceiling withheld — instead of vaguely claiming they were \"sent as images\". @-mentions, knowledge-base imports and web downloads all hook in automatically, with local OCR and no cloud dependency.",
-          "stat": "Per page",
-          "statLabel": "coverage disclosure · user and model see the same facts",
-          "tag1": "Per-page text detection, not a whole-document character count",
-          "tag2": "Unreadable vs withheld reported separately — no false claims",
-          "tag3": "Local OCR · data stays on device · configurable languages"
-        },
-        "mcpEcosystem": {
-          "label": "MCP ecosystem · on demand, and governed per agent",
-          "title": "Direct FC + on-demand PTC — large MCP fleets without context blowup",
-          "desc": "Lightweight MCP tools stay on Direct FC with full parameter-schema and description fidelity; heavyweight servers demote to PTC skills that load only when needed. A per-agent MCP server/tool allowlist is enforced at runtime, so a sandbox script cannot call a tool the agent was not granted. No stale cross-session schema disk cache is claimed: routing stays honest, and each turn uses the live server catalog. The skill catalog is token-budgeted; L2/L3 load on demand, and unlisted capabilities are found through skill search instead of keeping every tool schema resident.",
-          "stat": "2-track",
-          "statLabel": "Direct FC + PTC · on-demand routing",
-          "tag1": "Direct FC · full schema fidelity, no arbitrary truncation",
-          "tag2": "PTC on demand · context-safe for large servers",
-          "tag3": "Agent-scoped MCP policy · runtime enforced"
-        },
-        "connectorDoctor": {
-          "label": "Connector Doctor",
-          "title": "External-agent connections verified on disk — no more configure-and-pray",
-          "desc": "Connecting Claude Code, Cursor, or any MCP client? Myrm's Doctor reads the client's actual config file on your machine — JSON or TOML, `~` expanded — verifies the `myrm` / `myrm-memory` entry exists and the Bearer token hash matches, then reports a machine-readable diagnosis with three-level severity (healthy / needs attention / failed). Supports both reverse memory sync and Semantic Desktop Control (SDC) automation tool exposure! Wrong path, missing token, corrupted file, env-var placeholder: each gets its own clear code and fix guidance, in English and Chinese. Tokens are stored as SHA-256 hashes only, and `$VAR` placeholders are honestly flagged as unverifiable instead of misreported.",
-          "stat": "9",
-          "statLabel": "machine-readable diagnosis codes",
-          "tag1": "Reads the real on-disk config — JSON + TOML",
-          "tag2": "Token hash verified · never stored in plaintext",
-          "tag3": "3-level severity · bilingual guidance"
-        },
-        "permissionUsageStats": {
-          "label": "Skill permissions, on camera",
-          "title": "Every permission call is a dashboard, not a blind trust",
-          "desc": "Trust third-party skills on faith, or drown in per-request popups? Myrm logs every sensitive action a skill takes (write files, run commands, touch the network, read env vars) and turns it into a visual dashboard: total vs allowed vs denied per permission type, the exact denial reason, and the last 10 operations, filterable over 1/7/30/90-day windows. Spot at a glance when a skill tried to read environment variables thirty times and got denied every time. Revoke access in one click and the very next call is refused.",
-          "stat": "All",
-          "statLabel": "of sensitive skill calls logged & visualized",
-          "tag1": "Per-permission totals · allowed / denied / reasons",
-          "tag2": "Last 10 operations · 1/7/30/90-day windows",
-          "tag3": "One-click revoke · next call refused instantly"
-        },
-        "governanceGate": {
-          "label": "Tool governance",
-          "title": "Every tool declared — no silent security bypass",
-          "desc": "Governing tools with manually maintained lists lets a newly added tool silently fall back to 'ask every time' — or quietly lose capability. Myrm enforces a registration-level governance gate: every built-in tool must carry an explicit declaration (auto-allow for read-only, ask for risky, explicit fallback for high-risk) or the build fails. The gate cross-checks declarations against the real tool universe in both directions, so the security report can never contradict the code. High-risk tools keep an explicit human-confirmation baseline — nothing flips to auto-allow by accident.",
-          "stat": "60+",
-          "statLabel": "built-in tools · 0 governance blind spots",
-          "tag1": "CI-enforced: undeclared tool fails the build",
-          "tag2": "Explicit ask, never implicit fallback",
-          "tag3": "Audit matrix matches code, or CI fails"
-        },
-        "failureFaultSide": {
-          "label": "Failure attribution",
-          "title": "Task failed? Myrm tells you whose fault it is",
-          "desc": "A red error block when a task fails — was it a model hallucination, a broken tool, a misconfigured environment, or your own unclear instruction? You'd have to guess. Myrm's failure attribution engine classifies every failure deterministically into six sides — model / tool / pipeline / environment / grader / user. The live progress panel pins a fault badge on each failed step, the execution timeline keeps the root cause of past failures, and when a model call fails, one-click recovery actions take you straight to the right fix — update API key, top up balance, switch model. Even when the problem is in your own instructions, it says so plainly instead of leaving you staring at a stack trace.",
-          "stat": "6",
-          "statLabel": "root-cause sides · deterministic · zero-LLM cost",
-          "tag1": "Instant fault attribution: model / tool / env / user",
-          "tag2": "One-click recovery buttons",
-          "tag3": "Compaction-dropped constraints are auditable"
-        },
-        "toolLineageAudit": {
-          "label": "Auditable AI actions",
-          "title": "Every tool call traced to its instruction — with the security verdict attached",
-          "desc": "A tool call is a black box — when something sensitive happens (a file edit, a command run, a network request), you can't tell which instruction caused it or whether the safety system even reviewed it. Myrm links every tool call back to the instruction that spawned it and attaches the security verdict to each step of the execution timeline. Replay any session: every sensitive action shows whether it was approved, denied, or flagged with a reason — so a 'works on my machine' claim is backed by an audit trail you can actually see, not a log you'd have to trust.",
-          "stat": "Every step",
-          "statLabel": "tool calls traced · security verdict per step",
-          "tag1": "Instruction → tool call → result, fully linked",
-          "tag2": "Approved / denied / flagged, each with a reason",
-          "tag3": "Session replay with verdicts attached"
-        },
-        "enterpriseAgentAudit": {
-          "label": "Organization-wide audit",
-          "title": "Every agent action across every team sandbox, on one auditable timeline",
-          "desc": "In a real business, agents run in many sandboxes — how do you know what they all did, and whether anything slipped past your safety controls? Without a cross-sandbox ledger there is no way to say which member or sandbox a sensitive action belongs to, and failed scans are silently skipped. Myrm aggregates every tool call, approval, and security decision from all member sandboxes into one org-wide timeline: real deny counts (block/deny/redact/leak) are exact, each event is attributed to the right member and sandbox, and sandboxes that couldn't be scanned are surfaced instead of hidden. Audit coverage you can prove, not a log you have to trust.",
-          "stat": "Full",
-          "statLabel": "of sandboxes audited · org-wide deny count",
-          "tag1": "All member sandboxes on one unified timeline",
-          "tag2": "Real deny counts — block / deny / redact / leak",
-          "tag3": "Unscannable sandboxes surfaced, never silently skipped"
-        },
-        "patternDiscovery": {
-          "label": "Memory, thinking",
-          "title": "Your agent discovers the behavior patterns you haven't noticed",
-          "desc": "Storing what you said is only half of memory. Myrm goes one step further: every week it scans everything you've accumulated and surfaces the behavioral patterns you may not see yourself — recurring work habits, how your understanding of a topic evolved, unresolved threads that keep coming back, preference drift, blind spots. Each pattern comes with evidence, a confidence score, and a stability level; the most certain ones are automatically promoted into behavioral rules (with your approval) so your agent proactively applies the work preferences it learned from you. In the WebUI evolution review panel you can browse every pattern, expand its evidence, and trigger a fresh analysis anytime.",
-          "stat": "weekly",
-          "statLabel": "auto analysis · patterns promoted to rules",
-          "tag1": "Cross-session pattern discovery with evidence & confidence",
-          "tag2": "High-confidence patterns auto-promote to rules (your approval)",
-          "tag3": "WebUI evolution review panel — browse & trigger anytime"
-        },
-        "sessionPerfObservability": {
-          "label": "Per-response performance",
-          "title": "See where every second and every dollar of a session went",
-          "desc": "When a long task feels slow, you just wait — there is no way to tell whether the time went to thinking, tool calls, or a slow model, and no number for how long you actually waited for the first token. Myrm's session analytics breaks every session down by model: how many calls each model made and how long they took, plus a response-speed summary (average and P95 time-to-first-token). Open any session's analytics panel and you immediately see which model is your bottleneck and which reply was the slow one — data you can act on, instead of a feeling.",
-          "stat": "P95",
-          "statLabel": "time-to-first-token per session · LLM duration by model",
-          "tag1": "LLM calls grouped by model with total duration",
-          "tag2": "Response speed — avg & P95 first-token latency",
-          "tag3": "Per-session analytics panel, zero configuration"
-        },
-        "gatewayRuntimeVitals": {
-          "label": "Gateway health vitals",
-          "title": "Know when your agent engine is healthy — before users feel it",
-          "desc": "Long-running self-hosted agents often look \"online\" while the event loop is stalling or memory is climbing — you only notice when chats freeze. Myrm exposes zero-payload gateway vitals on the liveness endpoint and Prometheus: event-loop lag, RSS, active asyncio tasks, and OTLP posture. Ops can alert on degraded vs unhealthy without ever scraping chat content.",
-          "stat": "0",
-          "statLabel": "user prompts in health payloads (redacted by design)",
-          "tag1": "Liveness JSON: busy/idle/degraded/draining + gatewayRuntime",
-          "tag2": "Prometheus gauges for lag, RSS, tasks, health code",
-          "tag3": "Harness GatewayHealthInspector — no chat content leakage"
-        },
-        "streamResilient": {
-          "label": "No character left behind",
-          "title": "Reconnect and resume — every character intact",
-          "desc": "Streaming with diffs or naive chunking means a dropped connection drops characters and reconnection is a gamble; on weak networks a slow client can pin the entire stream for everyone. Myrm's built-in stream buffer resumes exactly where you lost the connection using the standard SSE Last-Event-ID protocol — duplicates, gaps and reordering never happen. The Aug 2026 concurrency hardening means slow consumers (weak-network mobile) can no longer stall other clients, so several devices can watch the same live session without blocking each other.",
-          "stat": "0",
-          "statLabel": "content lost on reconnect (zero duplicates/gaps/reordering)",
-          "tag1": "SSE Last-Event-ID standard reconnect protocol",
-          "tag2": "Sliding-window buffer — zero-loss, zero-dup resume",
-          "tag3": "Slow-consumer isolation — multi-client, zero blocking"
-        },
-        "kanbanTaskModelSteer": {
-          "label": "Task model override & live steer",
-          "title": "Per-task model selection and reasoning depth with dynamic live steering",
-          "desc": "Locking an entire Kanban board into a single global model wastes budget on trivial subtasks or makes complex planning fail, and long-running tasks without steering are unguided black boxes. Myrm provides decoupled task-level model overrides with automated tree-wide inheritance, multi-protocol reasoning effort auto-mapping (OpenAI reasoning_effort, Anthropic thinking budget, DeepSeek), and non-blocking live steering handles to inject guidance mid-flight without aborting execution state.",
-          "stat": "Per task",
-          "statLabel": "per-task model override · protocol-level thinking mapping",
-          "tag1": "Per-task model_override decoupled selection",
-          "tag2": "Multi-protocol thinking intensity adaptation",
-          "tag3": "Non-blocking live steer dynamic steering"
-        },
-        "contextDoctor": {
-          "label": "Context Doctor",
-          "title": "Four-color context breakdown & instant token hotspot observability",
-          "desc": "As agent tasks expand, token bills easily become an uncontrollable black box—you never know if massive costs stem from system guidelines, gigantic tool JSON dumps, or huge file loads. Manually deleting messages invalidates the KV cache prefix, so the next turn pays the uncached price for the whole re-sent context. Myrm features built-in Context Doctor: vibrant four-color progress bars break down System, Chat, Tool, and File token distributions in real-time, automatically isolating Top 3 token-burning hotspots and health ratings. Powered by background automated pruning, you get crystal-clear spending transparency while keeping the prefix cache stable.",
-          "stat": "Four bands",
-          "statLabel": "prefix cache preserved · 4-color breakdown & hotspot visibility",
-          "tag1": "Four-color token composition (system/chat/tools/files)",
-          "tag2": "Intelligent hotspot detection with auto-pruning tags",
-          "tag3": "Zero manual garbage collection, KV cache prefix protected"
-        },
-        "openTelemetryTracing": {
-          "label": "Standard OTel Tracing & SRE Posture",
-          "title": "Industrial dual-mode OTLP connection, zero silent degradation illusions",
-          "desc": "Connecting agents to enterprise APM collectors often breaks due to proprietary vendor env vars, cardinality explosion OOMs, and shutdown hangs caused by unreachable collectors. Myrm delivers production-grade OpenTelemetry tracing with live SRE posture awareness: native HTTP/Protobuf (:4318) and gRPC (:4317) dual-mode resolution; zero-subprocess pure Python Git VCS semantic tagging; an active high-cardinality metric firewall preventing dimension explosion; and concurrent dual-channel 1500ms daemon thread timeouts ensuring true Fail-Open shutdown resilience. Paired with a live developer settings card, Git environment badge, and amber diagnostic banners, enterprise observability is completely robust and transparent.",
-          "stat": "W3C",
-          "statLabel": "W3C/OTel industrial standard · zero silent degradation deception",
-          "tag1": "HTTP/Protobuf & gRPC dual-mode resolution",
-          "tag2": "Zero-subprocess Git tagging & metric cardinality firewall",
-          "tag3": "Dual-channel 1500ms timeout resilience & posture card"
-        },
-        "circuitBreakerAlarm": {
-          "label": "Anti-Runaway Circuit Breaker",
-          "title": "Millisecond physical circuit breaking for unattended loops, zero surprise runaway bills",
-          "desc": "During offline cron or unattended automation runs, the most catastrophic failure is an agent entering a tight tool-call loop while downstream scheduler retries compound the disaster into an astronomical bill. Myrm introduces a complete execution-to-scheduling safety architecture: LoopGuard detects runaway patterns and raises RunawayCircuitBreakException to physically halt execution in milliseconds; the cron scheduler intercepts the exception, cancels further retries, and sets the run to circuit_break; and WebUI highlights the dedicated pulsing rose badge with recovery guidance for worry-free unattended workflows.",
-          "stat": "0",
-          "statLabel": "Infinite retry loops & runaway spend disasters (hardware-level blocked)",
-          "tag1": "Physical RunawayCircuitBreakException millisecond halt",
-          "tag2": "Scheduler cancels retries and marks circuit_break state",
-          "tag3": "Rose pulsing status badge with guided troubleshooting"
-        },
-        "timeMachineFork": {
-          "label": "Time-Travel Debug & Forking",
-          "title": "Full-fidelity historical model viewport replay, zero prompt cache waste on session branching",
-          "desc": "In complex multi-turn agent runs, decision deviations become debugging black boxes, and restarting from scratch wastes prompt cache prefixes and causes sandbox workspace chaos. Myrm delivers event-sourced time-travel debugging: 32KB raw model request viewports captured and structured into role segments; three-pane replay player with millisecond turn boundary snapping; one-click semantic branching (Fork) at any historical step with automatic sandbox workspace resets and semantic branch titles; and preservation of the upstream prompt cache prefix, which keeps multi-turn debugging iterations cheap.",
-          "stat": "No recompute",
-          "statLabel": "fork from a historical breakpoint · no recompute",
-          "tag1": "32KB event-sourced true model request viewport inspection",
-          "tag2": "Timeline turn boundary snap & sandbox isolation reset",
-          "tag3": "One-click semantic session forking that keeps the cache prefix"
-        },
-        "factCheckArbitration": {
-          "label": "Audited finance analysis",
-          "title": "Every number traces to official filings, with visual conflict arbitration",
-          "desc": "The biggest failure mode of generic AI finance analysis is confidently fabricated numbers. Myrm's Financial Analysis Suite only trusts official disclosures (SEC EDGAR, CnInfo, HKEXnews, official IR) and verifies every ratio with sandboxed Python reconciliation (Assets = Liabilities + Equity, DuPont decomposition). Multi-source conflicts are compiled into a visual fact-check sheet — every adopted value carries source anchors and confidence scores, with an executable verification appendix. Private companies automatically fall back to unit-economics analysis instead of fabricated statements.",
-          "stat": "6",
-          "statLabel": "6-dim institutional framework · official source gate",
-          "tag1": "Every number traceable to filings",
-          "tag2": "Visual conflict arbitration sheet",
-          "tag3": "Sandbox code reconciliation"
-        },
-        "xLiveSearch": {
-          "label": "X live insights",
-          "title": "Live X search, credentials never in plaintext",
-          "desc": "A built-in skill wired directly to xAI's official x_search: filter by author (up to 20 handles) and date range, automatic image/video understanding, and clickable citations rendered as readable @author labels. Credentials live in an encrypted database and are injected only into the sandboxed execution moment—scripts and chat logs never see a plaintext key. Without an xAI provider the skill auto-hides with a settings-page guide instead of polluting prompts; when a search returns no citations you get an explicit warning that the answer may rest on general knowledge. Zero install, zero setup.",
-          "stat": "20",
-          "statLabel": "handle-filter limit",
-          "tag1": "Sandboxed credential injection",
-          "tag2": "Warns when uncited",
-          "tag3": "Zero install, zero setup"
-        },
-        "functionHooks": {
-          "label": "Function hooks · Extensibility",
-          "title": "Four hook primitives, one line of config to inject your logic",
-          "desc": "Myrm's function hooks offer four types—a native Python callable (in-process, zero subprocess overhead), a shell command, a webhook (SSRF-guarded with HMAC signing), or even a sentence of plain language (an LLM decides whether the condition passes). Mount them on any of 12+ lifecycle points (before/after tool calls, session start/end, subagent scheduling) with one YAML line in a skill file. Hooks can intercept and rewrite arguments — rewrites stay bounded by loop, budget and privacy guards, so only install rewrite hooks from sources you trust; command hooks run behind the same safety gate as agent shell—extensibility never trades away safety. Oversized hook output spills to disk instead of eating your context budget.",
-          "stat": "12+ lifecycle hooks",
-          "statLabel": "lifecycle hooks · pre/post tool, session, subagent, user turn, approval correction",
-          "tag1": "Zero-code declarative hooks",
-          "tag2": "Rewrites stay behind safety guards",
-          "tag3": "Oversized output spills to disk"
-        },
-        "skillStepGate": {
-          "label": "Skill execution · No quiet skipping",
-          "title": "Your playbook runs every step — or the job doesn't count as done",
-          "desc": "Agents love shortcuts: the file that was never read still gets summarized, the check that never ran still gets reported. Myrm loads skills on demand instead of flooding the prompt, and when the agent says done, the finish is judged against the actual tool record — what was really read, run and produced. Missing evidence sends the work back with the gap named, instead of sliding through as a confident summary. You never wire up your own finish-line checker; it's built into every run.",
-          "stat": "Checked against the record",
-          "statLabel": "every finished run is judged by what the tools actually did, not by what the answer claims",
-          "tag1": "Progressive skill loading",
-          "tag2": "Missing evidence goes back",
-          "tag3": "Zero checker to wire up"
-        },
-        "truthfulVerification": {
-          "label": "Verification · No fake green",
-          "title": "Real browser, real model, real files — a green light only when the workflow truly runs",
-          "desc": "Every release is signed off in a real browser against a real model: an isolated backend per scenario, attachments sent through the real composer, and the answer judged by what a user would actually see. Two habits follow. Unreadable inputs are never dressed up as success — a scanned PDF with no text layer is reported as exactly that, with a pointer to the tool that can still read it, instead of a vague \"document too large\". And a passing suite is never trusted on its own: when a green run contradicts what the browser shows, the cause is traced to its root instead of papered over — including a test double that leaks out of its own test and silently replaces production code for the whole session. Headless-mock or script-only pipelines cannot see either class of failure.",
-          "stat": "0",
-          "statLabel": "fake green lights — unreadable input is reported, a green run that contradicts the facts is traced to its root",
-          "tag1": "Real Chrome + real model sign-off",
-          "tag2": "No text layer? Reported, not \"too large\"",
-          "tag3": "Green-versus-reality conflicts traced to the root"
-        },
-        "planDiffRollback": {
-          "label": "Approval & rollback",
-          "title": "See what it will change before you approve — roll back with one click",
-          "desc": "**Approval is not just \"allowed or not\"; it also has to answer \"what changed, and how do I undo it\".** Myrm turns that into a three-part handoff: the first version of a multi-step plan is shown to you before any action runs; every file edit streams an incremental diff into the conversation instead of a bare \"done\"; and a shadow Git snapshot (physically isolated from your own repository, so your working tree stays clean) is taken before the action, which puts a single undo button on the approval card — if it went wrong you roll it back on the spot, with no rework and no digging through history. **And when it asks you for a password, the password never goes into the chat**: you type it into a masked field on the approval card, it works for exactly one approved command, then it is gone.",
-          "stat": "1 click",
-          "statLabel": "Rollback · shadow snapshot + incremental diff + plan review",
-          "tag1": "Plan reviewed before it runs",
-          "tag2": "Incremental diffs stream live",
-          "tag3": "Shadow snapshot, one-click undo"
-        },
-        "keyAndMoneyGuard": {
-          "label": "Keys and money guard",
-          "title": "Private keys stay out of the model; YOLO cannot release a payment-like call",
-          "desc": "A private key in command output or a file view is masked before the model reads it: PEM/PGP, PuTTY, age and kubeconfig shapes are always on, and the body becomes ...redacted.... A tool call recognized as a payment or transfer still waits for your approval under YOLO, Always allow and Smart Intent Guard, and a scheduled run cannot approve one. The spending gate keeps integer-cent accounting, a merchant allowlist, per-action and daily caps, and one-click freeze. Honest boundary: its caps cover REST reservations, while the agent's own payment-like calls go through the approval flow; there is no built-in crypto wallet, and on-chain transaction simulation and safety checks are on the roadmap.",
-          "stat": "Per call",
-          "statLabel": "Payment-like calls · not released by YOLO or Always allow",
-          "tag1": "Keys masked before the model",
-          "tag2": "Payment-like calls need your approval",
-          "tag3": "Spend caps · merchant allowlist · one-click freeze"
-        },
-        "skillEffectAttribution": {
-          "label": "Skill effect attribution",
-          "title": "It says it used the skill — we can show what it actually produced",
-          "desc": "**A skill being loaded is not the same as an attributable outcome.** Three questions sit in between: did it actually run, is the result observable, and is the attribution unique. We model all three states directly in our accounting — **selections that never ran, skills that were only loaded, and runs where several skills make the owner ambiguous are counted separately and never folded into a success rate**. Alongside it sits a per-turn skill usage ledger (how many skills were selected on average, how much of it is attributable), so you can ask \"which skill actually did the work here?\" instead of reading the model's own account of itself.",
-          "stat": "3 states",
-          "statLabel": "Selected-not-run / ran-but-unobservable / ambiguous attribution",
-          "tag1": "Loaded ≠ used",
-          "tag2": "Ambiguity counted apart",
-          "tag3": "Per-turn skill usage ledger"
+        "humanReview": {
+          "label": "Human review",
+          "title": "Tasks that need your call wait in review until you decide",
+          "desc": "Tasks that need a human sign-off move to the board's in-review state instead of being marked done. Approving a task on the board completes it and releases the tasks that depend on it; rejecting it with a reason sends it back for rework. When many tasks are waiting, you can approve them all in one action.",
+          "stat": "2",
+          "statLabel": "actions: approve or reject (rejection can carry a reason)",
+          "tag1": "Board in-review state",
+          "tag2": "Approve completes and releases dependents",
+          "tag3": "Reject with reason · back to rework"
         },
         "officeFidelity": {
-          "label": "Auto-checked after every write",
-          "title": "AI rewrote your spreadsheet — are the formulas still there? We checked, and left you a way back",
-          "desc": "Handing a .docx or .xlsx to an Agent is rarely scary because it refused to edit; it is scary when it edited, then said \"done\". Myrm runs a check pass after every file write: it diffs the Excel formula set before and after (a formula flattened into a dead value is reported on the spot), re-runs LibreOffice recalc to catch `#REF!` / `#NAME?`, warns instead of silently delivering a package it cannot read, and runs a docx layout check. All **6 post-write check signals** land in the tool output with an `Office:` prefix, so **the Agent sees them first and fixes them first**. If the edit is wrong, the deliverable is an immutable version you can roll back, while workspace files also carry shadow snapshots and one-click revert. **In plain terms: after AI edits your spreadsheet, whether the formulas survived, whether the file is intact and whether the layout held up — it has been checked for you, and if it fails, it goes back.**",
+          "label": "Post-write checks for Office",
+          "title": "After AI edits a spreadsheet or document, formula problems surface",
+          "desc": "After the agent edits a .docx or .xlsx file, Myrm runs post-write checks. For spreadsheets, LibreOffice recalculates the workbook and flags errors such as #REF! and #NAME?. 6 post-write check signals are returned with the tool output, so the agent sees them before moving on. Recalculation requires LibreOffice on the host; without it, that step cannot run.",
           "stat": "6",
-          "statLabel": "post-write check signals · run after every write",
-          "tag1": "Formula-set diff · formulas never silently flattened to values",
-          "tag2": "Recalc catches #REF! / #NAME? · unreadable packages warn",
-          "tag3": "Immutable artifact versions · one-click rollback"
+          "statLabel": "post-write check signals returned with tool output",
+          "tag1": "LibreOffice recalc catches #REF! / #NAME?",
+          "tag2": "Signals returned with the tool output",
+          "tag3": "Recalc requires LibreOffice on the host"
         },
-        "desktopStateVisible": {
-          "label": "Desktop visibility",
-          "title": "You can see it working — concurrent subagents in plain sight, credential-named variables kept out of commands",
-          "desc": "Everything on the code path is something we can actually stand behind: **a horizontal swimlane strip for concurrent subagents** in the chat, so you can steer them directly; **drag-sortable pins and collapsible time groups** in the sidebar; **commands your agent runs in a terminal do not inherit variables named like API keys, tokens or passwords by default**, so a login token kept in one does not slip into a terminal that happens to record it; and **desktop-only instructions are injected only when desktop control is actually part of the task**, so your agent behaves identically in the browser, in scheduled jobs and in channel chats.",
-          "stat": "Visible",
-          "statLabel": "Concurrent subagents visible and steerable · drag-sortable pins · credential-named variables not inherited",
-          "tag1": "Swimlane strip for concurrent subagents",
-          "tag2": "Credential-named variables not inherited by child processes",
-          "tag3": "Desktop behaviour stays on the desktop"
+        "omniChannel": {
+          "label": "Channels",
+          "title": "One agent across 26 channels, including Feishu, WeCom and DingTalk",
+          "desc": "The same agent can reach you through 26 channel adapters, including Feishu, WeCom and DingTalk. Reply formatting adapts to each channel, and risky actions that need approval can be answered directly in the chat.",
+          "stat": "26",
+          "statLabel": "channel adapters (counted from the provider registry)",
+          "tag1": "Feishu · WeCom · DingTalk",
+          "tag2": "Answer approval prompts in the chat",
+          "tag3": "Reply format adapts per channel"
         },
-        "quotaResilience": {
-          "label": "Quota resilient",
-          "title": "Top-ups never expire · a quota window pauses work, it never kills it",
-          "desc": "Purchased Work Units have no expiry date, and unused subscription WU rolls into the next cycle (plan-capped) — the balance bar shows the rollover, so there is no use-it-or-lose-it day. When a provider's usage window closes mid-task, the goal parks itself, the panel shows the exact resume time in your timezone, and a wake daemon resumes it at reset; cron jobs re-schedule to the boundary without counting a failure. In cloud mode every message is pre-checked against estimated cost and remaining balance, and a low-balance banner switches you to a fallback model in one click.",
-          "stat": "Never expires",
-          "statLabel": "purchased WU · no expiry date",
-          "tag1": "Subscription rollover, plan-capped",
-          "tag2": "Wake at reset · your timezone",
-          "tag3": "Pre-send cost check"
-        },
-        "subscriptionFreedom": {
-          "label": "Subscription freedom",
-          "title": "Bring your own subscription — no invite code, no expiry cliff",
-          "desc": "Use subscriptions and API keys from any provider in one workspace: the MIT-licensed local and desktop builds need no invite code, waitlist or platform subscription, and there is no app whitelist or pilot deadline that takes the feature away. One workspace replaces the overlapping assistant layer of a multi-subscription stack; specialist data or growth services stay optional. Your chosen model provider's own regional and usage policies still apply, and we do not advise VPN, timezone or new-account workarounds to bypass them. Myrm has no live referral-code, reward-ledger or gift-subscription flow yet — those are on the roadmap, not features we pretend to ship. When a provider quota window closes, work parks with the exact resume time and continues by itself, and you can set budget caps that guard every run.",
-          "stat": "0",
-          "statLabel": "invite codes required for local/desktop",
-          "tag1": "Any provider · bring your own key",
-          "tag2": "No invite code · local/desktop BYOK",
-          "tag3": "Quota windows pause, never kill"
+        "evalLab": {
+          "label": "Eval Lab",
+          "title": "Measure what your agent and its memory deliver, with reproducible tests",
+          "desc": "Eval Lab runs 260 real tasks from WorkBuddy Bench, with checksum-verified dataset downloads, across four tracks: code, web, office and security. Code and office tracks are graded by the tests each task ships; the security track uses its own native scorer with no LLM judge; the web track grades through a VLM judge pipeline. One-click memory A/B runs the same tasks with memory on and off, and compares pass rates and memory tool calls. External benchmarks such as BrowseComp can be plugged in.",
+          "stat": "260",
+          "statLabel": "real benchmark tasks ready to run",
+          "tag1": "One-click memory A/B (on vs off)",
+          "tag2": "Code and office graded by task tests",
+          "tag3": "External benchmarks such as BrowseComp"
         }
       }
     }

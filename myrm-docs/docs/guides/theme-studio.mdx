@@ -1,6 +1,6 @@
 ---
 title: Theme Studio
-description: Full-workspace personalization with wallpapers, presets, community marketplace, and zero-flash persistence.
+description: Full-workspace personalization with wallpapers, presets, community marketplace, and persistent theme profiles.
 ---
 
 # Theme Studio
@@ -30,13 +30,13 @@ Myrm automatically classifies pages into **immersive** (Chat) and **functional**
 
 Layout (your aesthetic choice) and Scene (route-driven readability) are orthogonal — page switches are automatic with zero configuration.
 
-## Zero-Flash Persistence
+## Persistence Across Sessions and Devices
 
-Your theme persists across refreshes, new windows, and restarts through a three-layer mechanism:
+Your theme persists across refreshes, new windows, restarts, and devices through three layers:
 
-1. **Pre-init script** — A blocking `beforeInteractive` script restores theme tokens from `localStorage` before React hydrates, eliminating any flash of default theme.
-2. **ThemeProfileProvider** — Root-layout-level React context compiles your active profile and syncs CSS variables in real time.
-3. **ConfigSync** — Theme profile metadata syncs to the server, so switching devices restores your theme automatically (wallpaper assets use `.myrmtheme` re-import on new devices).
+1. **Pre-hydration script** — `public/theme-init.js`, loaded by a blocking `<script>` in `index.html`, applies the cached theme snapshot from `localStorage` before React hydrates.
+2. **ThemeProfileProvider** — compiles your active profile on the client, applies its CSS variables, and refreshes that cached snapshot.
+3. **ConfigSync** — the selected profile, the profile list, and the font override sync to the server, so another device restores your theme colors. Wallpaper files do not sync: on a new device the background shows as unavailable until you re-upload it or import your `.myrmtheme` package in Appearance.
 
 ## Portable `.myrmtheme` Packages
 

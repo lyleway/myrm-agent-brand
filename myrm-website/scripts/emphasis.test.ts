@@ -131,7 +131,7 @@ describe('appendEmphasisViolations', () => {
       'marketing.whyMyrmAgent.rows.memory.openclaw',
       'marketing.whyMyrmAgent.rows.memory.myrmAgent',
       'marketing.faq.items.what.answer',
-      'marketing.highlightsCarousel.slides.aiWorkstation.desc',
+      'marketing.highlightsCarousel.slides.agentSandbox.desc',
       'marketing.useCases.items.office.description',
       'marketing.integrations.llmList',
       'marketing.integrations.toolsList',

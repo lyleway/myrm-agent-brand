@@ -1,6 +1,6 @@
 ---
 title: 主题工作室
-description: 全工作区个性化 — 壁纸、预设、社区市场、零闪烁持久化。
+description: 全工作区个性化 — 壁纸、预设、社区市场、主题配置持久化。
 ---
 
 # 主题工作室
@@ -30,13 +30,13 @@ Myrm 自动将页面分为**沉浸式**（聊天页）和**功能性**（看板�
 
 布局（你的审美选择）与场景（路由驱动的可读性）正交 — 切页自动适配，零配置。
 
-## 零闪烁持久化
+## 跨会话与跨设备持久化
 
-主题在刷新、新窗口、重启后通过三层机制持久保持：
+主题在刷新、新窗口、重启以及其他设备上都能保持，靠三层机制协作：
 
-1. **预初始化脚本** — `beforeInteractive` 阻塞脚本在 React hydration 前从 `localStorage` 恢复所有主题 token，消除默认白屏闪烁。
-2. **ThemeProfileProvider** — Root Layout 级 React Context 实时编译激活的 theme profile 并同步 CSS 变量。
-3. **ConfigSync** — 主题配置元数据同步到服务端，切换设备后自动恢复（壁纸素材通过 `.myrmtheme` 重新导入）。
+1. **预初始化脚本** — `public/theme-init.js` 由 `index.html` 中的阻塞式 `<script>` 加载，在 React hydration 之前把 `localStorage` 中缓存的主题快照应用到页面。
+2. **ThemeProfileProvider** — 在客户端编译当前主题配置、应用 CSS 变量，并刷新这份缓存快照。
+3. **ConfigSync** — 当前选中的主题配置、配置列表与字体覆盖同步到服务端，其他设备因此恢复主题配色。壁纸文件不参与同步：在新设备上背景会显示为不可用，直到你在外观设置中重新上传背景或导入 `.myrmtheme` 主题包。
 
 ## 便携 `.myrmtheme` 包
 

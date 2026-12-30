@@ -37,25 +37,24 @@ const { errors, ossLocaleFileCount } = withScratchTree(
   (root) => collectClaimViolations(rootsIn(root)),
 );
 
-// A tree whose claims disagree with the code and with the copy: four anchors that do not reproduce their
-// expected value (one per way a claim can count), a carousel tile and a sentence of the copy that state a
+// A tree whose claims disagree with the code and with the copy: three anchors that do not reproduce their
+// expected value (one per counting mode), a carousel tile and a sentence of the copy that state a
 // different figure, an en copy without the registered sentence, and one phrase and one word the guard bans.
 // The app locales directory is absent.
-const SLIDE = slideOf('builtinAgents');
+const SLIDE = slideOf('officeWriteAuditSignals');
 const FIGURE = '5';
 const DRIFT_TREE: Readonly<Record<string, string>> = {
   'site/locales/zh.json': JSON.stringify({
     marketing: {
       highlightsCarousel: { slides: { [SLIDE]: { stat: FIGURE } } },
-      copy: `${FIGURE} 个内置智能体 ${MISATTRIBUTED_PHRASES[0]} ${UNDELIVERED_WORDS[0]}`,
+      copy: `${FIGURE} 类写后体检信号 ${MISATTRIBUTED_PHRASES[0]} ${UNDELIVERED_WORDS[0]}`,
     },
   }),
   'site/locales/en.json': JSON.stringify({ marketing: { highlightsCarousel: { slides: { [SLIDE]: { stat: FIGURE } } } } }),
-  [`repo/${claim('builtinAgents').anchor}`]: claim('builtinAgents').literal ?? '',
+  [`repo/${claim('officeWriteAuditSignals').anchor}`]: 'warnings.append(x)\n'.repeat(claim('officeWriteAuditSignals').expect),
   [`repo/${claim('planningTodoCap').anchor}`]: '',
   [`repo/${claim('evalBenchmarkTasks').anchor}`]: '',
   [`repo/${claim('bashCompressors').anchor}`]: '',
-  [`repo/${claim('artifactPreviewTypes').anchor}/Only.tsx`]: '',
 };
 const drift = withScratchTree(DRIFT_TREE, (root) => collectClaimViolations(rootsIn(root)).errors);
 
@@ -63,7 +62,6 @@ const drift = withScratchTree(DRIFT_TREE, (root) => collectClaimViolations(roots
 const ANCHOR_DRIFT: ReadonlyArray<readonly [id: ClaimId, prefix: string]> = [
   ['planningTodoCap', `[planningTodoCap] 锚点里找不到 ${claim('planningTodoCap').literal}`],
   ['evalBenchmarkTasks', `[evalBenchmarkTasks] 锚点求和 0 ≠ 期望值 ${claim('evalBenchmarkTasks').expect}`],
-  ['artifactPreviewTypes', `[artifactPreviewTypes] 锚点目录计数 1 ≠ 期望值 ${claim('artifactPreviewTypes').expect}`],
   ['bashCompressors', `[bashCompressors] 锚点计数 0 ≠ 期望值 ${claim('bashCompressors').expect}`],
 ];
 
@@ -102,16 +100,16 @@ describe('check-marketing-claims: a tree whose claims disagree with the code', (
   });
 
   test.each(LOCALES)('%s: a carousel tile whose figure differs from the code is reported', (locale) => {
-    const message = `[builtinAgents] ${locale} 轮播磁贴 ${SLIDE}.stat = ${FIGURE}，与代码 SSOT ${claim('builtinAgents').expect} 不一致`;
+    const message = `[officeWriteAuditSignals] ${locale} 轮播磁贴 ${SLIDE}.stat = ${FIGURE}，与代码 SSOT ${claim('officeWriteAuditSignals').expect} 不一致`;
     expect(drift).toContain(message);
   });
 
   test('a figure in the copy that differs from the code is reported', () => {
-    expect(drift.some((m) => m.startsWith(`[builtinAgents] zh 官网数字 ${FIGURE} ≠ 代码 SSOT ${claim('builtinAgents').expect}`))).toBe(true);
+    expect(drift.some((m) => m.startsWith(`[officeWriteAuditSignals] zh 官网数字 ${FIGURE} ≠ 代码 SSOT ${claim('officeWriteAuditSignals').expect}`))).toBe(true);
   });
 
   test('a registered sentence missing from the copy is reported', () => {
-    expect(drift.some((m) => m.startsWith('[builtinAgents] en 官网文案里找不到已登记的句式 '))).toBe(true);
+    expect(drift.some((m) => m.startsWith('[officeWriteAuditSignals] en 官网文案里找不到已登记的句式 '))).toBe(true);
   });
 
   test('a misattributing phrase and an undelivered capability word are reported', () => {
