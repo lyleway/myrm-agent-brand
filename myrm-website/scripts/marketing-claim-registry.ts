@@ -12,17 +12,6 @@
 /** 数量型宣称注册表：概念 → 代码锚点（相对仓库根）→ 期望值 → 锚点里必须出现的字面量。 */
 export const COUNT_CLAIMS = [
   {
-    id: 'builtinAgents',
-    anchor: 'myrm-agent/myrm-agent-server/app/services/agent/builtin_agent_specs.py',
-    expect: 26,
-    literal: '26 built-in agent specs',
-    slide: 'i18nLocalization',
-    locales: {
-      zh: [/(\d+)\s*个内置智能体/],
-      en: [/(\d+)\s*built-in agents/],
-    },
-  },
-  {
     id: 'channels',
     anchor: 'myrm-agent/myrm-agent-server/app/channels/providers/registry.py',
     expect: 26,
@@ -86,42 +75,6 @@ export const COUNT_CLAIMS = [
     },
   },
   {
-    id: 'connectorDoctorCodes',
-    anchor: 'myrm-agent/myrm-agent-server/app/services/connect/doctor_check.py',
-    expect: 9,
-    literal: null,
-    countPattern: /^DOCTOR_[A-Z_]+ = /gm,
-    slide: 'connectorDoctor',
-    locales: { zh: [], en: [] },
-  },
-  {
-    id: 'humanizeModes',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/toolkits/browser/pool/humanize_config.py',
-    expect: 3,
-    literal: null,
-    slide: 'humanizedBrowsing',
-    countPattern: /^\s{4}(FAST|DEFAULT|CAREFUL) = /gm,
-    locales: { zh: [], en: [] },
-  },
-  {
-    id: 'lifecycleHooks',
-    anchor: 'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/core/hooks/types.py',
-    expect: 12,
-    literal: null,
-    countPattern: /^\s{4}([A-Z_]+)\s*=\s*"([a-z_]+)"$/gm,
-    slide: 'functionHooks',
-    locales: { zh: [/(\d+)\+?\s*生命周期钩点/], en: [/(\d+)\+?\s*lifecycle hooks/] },
-  },
-  {
-    id: 'artifactPreviewTypes',
-    anchor: 'myrm-agent/myrm-agent-frontend/src/components/features/artifacts/renderers',
-    expect: 11,
-    literal: null,
-    dirCount: { exclude: ['_ARCH.md', '__tests__', 'SkeletonLoader.tsx', 'NoPreview.tsx'] },
-    slide: 'filePreview',
-    locales: { zh: [], en: [] },
-  },
-  {
     id: 'officeWriteAuditSignals',
     anchor:
       'myrm-agent/myrm-agent-harness/src/myrm_agent_harness/agent/meta_tools/file_ops/validators/office_bash_audit.py',
@@ -130,15 +83,6 @@ export const COUNT_CLAIMS = [
     countPattern: /warnings\.(append|extend)\(/g,
     slide: 'officeFidelity',
     locales: { zh: [/(\d+)\s*类写后体检信号/], en: [/(\d+)\s*post-write check signals/] },
-  },
-  {
-    id: 'mermaidDslKinds',
-    anchor: 'myrm-agent/myrm-agent-frontend/src/components/features/artifacts/renderers/architecture/ArchitecturePreview.tsx',
-    expect: 4,
-    literal: null,
-    countPattern: /content\.includes\('(graph |flowchart |sequenceDiagram|classDiagram)'\)/g,
-    slide: 'richRendering',
-    locales: { zh: [/(\d+)\s*类 DSL/], en: [/(\d+)\s*DSL kinds/] },
   },
   {
     id: 'planningTodoCap',

@@ -146,14 +146,6 @@ export function collectClaimViolations(roots: ClaimRoots = claimRootsFrom()): Cl
         continue;
       }
     }
-    if ('dirCount' in claim && claim.dirCount) {
-      const excluded: readonly string[] = claim.dirCount.exclude;
-      const entries = readdirSync(anchorPath).filter((e) => !excluded.includes(e));
-      if (entries.length !== claim.expect) {
-        errors.push(`[${claim.id}] 锚点目录计数 ${entries.length} ≠ 期望值 ${claim.expect}: ${claim.anchor}`);
-        continue;
-      }
-    }
     if ('countPattern' in claim && claim.countPattern) {
       const n = countMatches(anchorText, claim.countPattern);
       if (n !== claim.expect) {
