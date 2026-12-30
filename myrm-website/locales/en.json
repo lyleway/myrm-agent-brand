@@ -1809,7 +1809,7 @@
           "label": "In-app file preview",
           "title": "Open any file without leaving the workspace",
           "desc": "Click a PDF, image, video or audio file in the workspace browser and it renders in-app — no garbled text, no download first. The backend decides text vs binary (zero-IO extension detection), text is capped to keep the page snappy, and binary streams fully over HTTP Range. Downloads stay safe too: header injection is blocked and non-ASCII filenames encode via RFC 5987.",
-          "stat": "11 types",
+          "stat": "10 types",
           "statLabel": "artifact preview types · workspace and chat",
           "tag1": "PDF · image · video · audio in-app",
           "tag2": "Backend text/binary authority, never garbled",

@@ -115,7 +115,7 @@ export const COUNT_CLAIMS = [
   {
     id: 'artifactPreviewTypes',
     anchor: 'myrm-agent/myrm-agent-frontend/src/components/features/artifacts/renderers',
-    expect: 11,
+    expect: 10,
     literal: null,
     dirCount: { exclude: ['_ARCH.md', '__tests__', 'SkeletonLoader.tsx', 'NoPreview.tsx'] },
     slide: 'filePreview',
