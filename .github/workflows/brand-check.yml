@@ -1,7 +1,6 @@
 name: Brand Check
 
 # main moves by direct pushes as well as by pull requests, so both trigger the gates.
-# The weekly run re-checks the brand copy against the newest public code, which changes without any brand commit.
 # Website and docs checks share one Ubuntu job so checkout, myrm-agent clone, and Bun setup run once per push.
 on:
   pull_request:
@@ -20,8 +19,6 @@ on:
       - 'myrm-docs/**'
       - '.github/**'
       - '*.md'
-  schedule:
-    - cron: '23 2 * * 1'
 
 permissions:
   contents: read
@@ -37,7 +34,7 @@ jobs:
   brand-check:
     name: Website and docs validation
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code

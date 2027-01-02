@@ -2,7 +2,7 @@
 
 ## 架构概述
 
-Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 `brand-check.yml` 的 docs-check（PR、推送 `main`、每日定时）与本地运行；`check-docs-symbols.ts`、`check-product-doc-links.ts` 与 `check-doc-count-claims.ts` 需要 `myrm-agent/` 与本仓库并列的布局，docs-check 会先把公开仓库浅克隆到检出目录旁；导航维护脚本仅在导航结构批量变更时运行。
+Mintlify 文档站的校验门禁与导航维护脚本。校验门禁在 `brand-check.yml`（PR、推送 `main`）与本地运行；`check-docs-symbols.ts`、`check-product-doc-links.ts` 与 `check-doc-count-claims.ts` 需要 `myrm-agent/` 与本仓库并列的布局，`brand-check.yml` 会先把公开仓库浅克隆到检出目录旁；导航维护脚本仅在导航结构批量变更时运行。
 
 ## 文件清单
 

@@ -46,7 +46,7 @@ bun run test                     # 校验脚本单测（自动发现 myrm-docs/s
 
 ## 生产发布（Cloudflare Pages）
 
-**唯一 CI/CD 部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 `website-release.yml`（tag preflight + Deploy Hook）与 `brand-check.yml`（PR、推送 `main`、每日定时的校验，不部署）。禁止 Vercel、额外 deploy workflow 或 `vercel.json`。
+**唯一 CI/CD 部署路径：Cloudflare Pages。** 构建与部署在 CF Pages 完成；GHA 保留 `website-release.yml`（tag preflight + Deploy Hook）与 `brand-check.yml`（PR 与推送 `main` 校验，不部署）。禁止 Vercel、额外 deploy workflow 或 `vercel.json`。
 
 ### 日常开发（push 不自动上线）
 
